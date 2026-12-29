@@ -214,23 +214,42 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     el.innerHTML='<strong>损伤报告</strong><br>'+dmg.items.map(x=>x.name+' · '+x.level).join('<br>');
   }
   function removeDamageVisual(p){
-    const old=damageVisuals.get(p.d.id);if(old){old.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});if(old.parent)old.parent.remove(old);damageVisuals.delete(p.d.id);}
+    if(!p)return;
+    // Remove by both registry and scene-graph name. This also cleans up orphaned
+    // overlays left by older versions or after a model/root was rebuilt.
+    const targets=new Set();
+    const registered=damageVisuals.get(p.d.id);if(registered)targets.add(registered);
+    const scanRoot=p.model?.group||p.model?.root;
+    if(scanRoot)scanRoot.traverse(o=>{if(o.name==='phone-impact-damage')targets.add(o);});
+    for(const node of targets){
+      if(node.parent)node.parent.remove(node);
+      node.traverse(o=>{
+        if(o.geometry)o.geometry.dispose();
+        if(o.material){
+          const mats=Array.isArray(o.material)?o.material:[o.material];
+          mats.forEach(m=>{if(m&&m.userData&&m.userData.phoneDamageOverlay)m.dispose();});
+        }
+      });
+    }
+    damageVisuals.delete(p.d.id);
+    // Clear any stale report even when no overlay group was registered.
+    if(p===phone())renderDamageReport(null);
   }
   function applyDamageVisual(p,dmg){
     removeDamageVisual(p);renderDamageReport(dmg);if(!dmg?.items?.length)return;
     const T=window.THREE,root=p.model.root,group=new T.Group();group.name='phone-impact-damage';root.add(group);
     const screen=p.model.screen,sw=p.model.sw||p.d.dims[1]*.88,sh=p.model.sh||p.d.dims[0]*.88;
     const keys=dmg.items.map(x=>x.key);
-    const overlay=(color,opacity,x=0,y=0,w=sw,h=sh)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));m.position.set(x,y,.04);m.renderOrder=34;sg.add(m);return m;};
+    const overlay=(color,opacity,x=0,y=0,w=sw,h=sh)=>{const mat=new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide});mat.userData.phoneDamageOverlay=true;const m=new T.Mesh(new T.PlaneGeometry(w,h),mat);m.name='phone-damage-burn-overlay';m.position.set(x,y,.04);m.renderOrder=34;sg.add(m);return m;};
     if(screen){
       const sg=new T.Group();sg.position.set(screen.position.x,screen.position.y,screen.position.z+.16);group.add(sg);
-      const makePatch=(color,opacity,x,y,r)=>{const m=new T.Mesh(new T.CircleGeometry(r,32),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));m.position.set(x,y,.02);m.renderOrder=31;sg.add(m);};
+      const makePatch=(color,opacity,x,y,r)=>{const mat=new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false});mat.userData.phoneDamageOverlay=true;const m=new T.Mesh(new T.CircleGeometry(r,32),mat);m.name='phone-damage-liquid-patch';m.position.set(x,y,.02);m.renderOrder=31;sg.add(m);};
       if(keys.some(k=>k.startsWith('liquid'))){const amount=keys.includes('liquidHigh')?7:keys.includes('liquidMid')?4:2;for(let i=0;i<amount;i++)makePatch(i%2?'#6d174f':'#21104b',.42,((i*37)%7-3)*sw*.075,((i*53)%9-4)*sh*.075,Math.min(sw,sh)*(.055+(i%3)*.025));}
       if(keys.includes('batteryBurnt')){overlay('#050505',.98,sw*.22,-sh*.12,sw*.42,sh*.38);}
       if(keys.some(k=>['crack','innerScreen','innerDead','outerScreen'].includes(k))){
         const pts=[];const crackLevel=dmg.items.find(x=>x.key==='crack')?.level||1;const lines=keys.includes('innerDead')||keys.includes('outerScreen')?24:keys.includes('crack')?(crackLevel===3?22:crackLevel===2?14:8):5;
         for(let i=0;i<lines;i++){const x=(Math.random()-.5)*sw*.8,y=(Math.random()-.5)*sh*.8,ex=x+(Math.random()-.5)*sw*.42,ey=y+(Math.random()-.5)*sh*.42;pts.push(new T.Vector3(x,y,.035),new T.Vector3(ex,ey,.035),new T.Vector3(ex,ey,.035),new T.Vector3(ex+(Math.random()-.5)*sw*.16,ey+(Math.random()-.5)*sh*.16,.035));}
-        const geo=new T.BufferGeometry().setFromPoints(pts);const line=new T.LineSegments(geo,new T.LineBasicMaterial({color:'#dce8f4',transparent:true,opacity:.88}));line.renderOrder=33;sg.add(line);
+        const geo=new T.BufferGeometry().setFromPoints(pts);const lineMat=new T.LineBasicMaterial({color:'#dce8f4',transparent:true,opacity:.88});lineMat.userData.phoneDamageOverlay=true;const line=new T.LineSegments(geo,lineMat);line.name='phone-damage-cracks';line.renderOrder=33;sg.add(line);
       }
       if(keys.includes('innerDead')||keys.includes('board'))overlay('#08080a',.82,0,0,sw,sh);
     }
@@ -282,7 +301,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     toast('已捡起手机');
   });
   $('labFixDamage').addEventListener('click',() => {
-    const p=phone();if(p){removeDamageVisual(p);damageById.delete(p.d.id);state.damage=null;state.damaged=false;state.batteryOut=false;state.charging=false;p.os.go('on');}
+    const p=phone();if(p){removeDamageVisual(p);damageById.delete(p.d.id);state.damage=null;state.damaged=false;state.batteryOut=false;state.charging=false;p.model?.root?.traverse(o=>{if(o.name==='phone-impact-damage'&&o.parent)o.parent.remove(o);});p.os.go('on');}
     saveBattery();stage.classList.remove('lab-damaged');$('labDamageStatus').classList.remove('damaged');
     $('labDamageStatus').textContent='全面维修完成：屏幕、后盖、摄像头、电池与主板故障已清除。';renderDamageReport(null);toast('全面维修完成');updatePower();
   });
