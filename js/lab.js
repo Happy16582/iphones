@@ -87,7 +87,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if (state.batteryMesh && state.batteryMesh.parent) state.batteryMesh.parent.remove(state.batteryMesh);
     state.opened = false; state.cable = true; state.back = false; state.batteryOut = false; state.charging = false;
     state.screenZ = null; state.backMesh = null; state.detachedBack = null; state.batteryMesh = null;
-    removeDamageVisual(p); state.damage=null; state.damaged=false; damageById.delete(p.d.id);\n    const restoreOS = state.osBeforeRepair;
+    const restoreOS = state.osBeforeRepair;
     state.osBeforeRepair = null;
     if (restoreOS && state.battery > 0 && p.os.state !== restoreOS) p.os.go(restoreOS);
     updatePower();
@@ -223,7 +223,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const T=window.THREE,root=p.model.root,group=new T.Group();group.name='phone-impact-damage';root.add(group);
     const screen=p.model.screen,sw=p.model.sw||p.d.dims[1]*.88,sh=p.model.sh||p.d.dims[0]*.88;
     const keys=dmg.items.map(x=>x.key);
-    const overlay=(color,opacity,x=0,y=0,w=sw,h=sh)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));m.position.set(x,y,0);m.renderOrder=30;group.add(m);return m;};
+    const overlay=(color,opacity,x=0,y=0,w=sw,h=sh)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));m.position.set(x,y,.04);m.renderOrder=34;sg.add(m);return m;};
     if(screen){
       const sg=new T.Group();sg.position.set(screen.position.x,screen.position.y,screen.position.z+.16);group.add(sg);
       const makePatch=(color,opacity,x,y,r)=>{const m=new T.Mesh(new T.CircleGeometry(r,32),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));m.position.set(x,y,.02);m.renderOrder=31;sg.add(m);};
@@ -333,7 +333,18 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     }
     requestAnimationFrame(watchPhone);
   }
-  window.__lab = { get battery(){return state.battery;}, get charging(){return state.charging;}, get damaged(){return state.damaged;}, restore:()=>restore(phone()) };
+  window.__labTouchDisabled = (model,screenMesh,pt) => {
+    const items=state.damage?.items||[];
+    if(items.some(x=>x.key==='touchHeavy'||x.key==='innerDead'||x.key==='board'))return true;
+    if(items.some(x=>x.key==='touchMedium')&&pt&&Math.abs(pt.x-model.os.W*.5)<model.os.W*.28&&pt.y<model.os.H*.58)return true;
+    if(items.some(x=>x.key==='touchLight')&&pt&&pt.x>model.os.W*.68&&pt.y<model.os.H*.42)return true;
+    if(items.some(x=>x.key==='batteryBurnt')&&pt){
+      const u=pt.x/model.os.W,v=pt.y/model.os.H;
+      if(u>.01&&u<.43&&v>.31&&v<.69)return true;
+    }
+    return false;
+  };
+  window.__lab = { get battery(){return state.battery;}, get charging(){return state.charging;}, get damaged(){return state.damaged;}, get damage(){return state.damage;}, restore:()=>restore(phone()) };
   window.__labPhysicsActive=false;
   lastPhone=phone(); state.owner=lastPhone; state.battery=batteryById.get(lastPhone.d.id)??100;
   $('labPhoneName').textContent=lastPhone.d.name; updatePower();
