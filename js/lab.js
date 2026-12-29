@@ -72,8 +72,9 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if (state.batteryMesh && state.batteryMesh.parent) state.batteryMesh.parent.remove(state.batteryMesh);
     state.opened = false; state.cable = true; state.back = false; state.batteryOut = false; state.charging = false;
     state.screenZ = null; state.backMesh = null; state.detachedBack = null; state.batteryMesh = null;
+    const restoreOS = state.osBeforeRepair;
     state.osBeforeRepair = null;
-    if (state.osBeforeRepair && state.battery > 0 && p.os.state !== state.osBeforeRepair) p.os.go(state.osBeforeRepair);
+    if (restoreOS && state.battery > 0 && p.os.state !== restoreOS) p.os.go(restoreOS);
     updatePower();
   }
   function openScreen() {
