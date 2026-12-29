@@ -17,20 +17,24 @@ async function clickSceneObject(name) {
     const meshes=[];target.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.position)meshes.push(o);});
     if(target.isMesh)meshes.unshift(target);
     const canvas=document.querySelector('#stage canvas'),rect=canvas.getBoundingClientRect();
+    const candidates=[];
+    const bounds=new THREE.Box3().setFromObject(target);
+    if(!bounds.isEmpty())candidates.push(bounds.getCenter(new THREE.Vector3()));
     for(const mesh of meshes){
-      const attr=mesh.geometry.attributes.position,step=Math.max(1,Math.floor(attr.count/500));
-      for(let i=0;i<attr.count;i+=step){
-        world.fromBufferAttribute(attr,i).applyMatrix4(mesh.matrixWorld);ndc.copy(world).project(window.__cam);
-        if(ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x)>.96 || Math.abs(ndc.y)>.96)continue;
-        ray.setFromCamera(ndc,window.__cam);
-        const hit=(/screw/i.test(name)?ray.intersectObject(target,true):ray.intersectObject(root,true))[0]?.object;
-        let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
-        if(!belongs)continue;
-        const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
-        return {clicked:true,hit:hit.name||hit.type,x,y};
-      }
+      const attr=mesh.geometry.attributes.position,step=Math.max(1,Math.floor(attr.count/160));
+      for(let i=0;i<attr.count;i+=step)candidates.push(world.fromBufferAttribute(attr,i).clone().applyMatrix4(mesh.matrixWorld));
     }
-    return {clicked:false,meshCount:meshes.length};
+    for(const point of candidates){
+      ndc.copy(point).project(window.__cam);
+      if(ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x)>.96 || Math.abs(ndc.y)>.96)continue;
+      ray.setFromCamera(ndc,window.__cam);
+      const hit=ray.intersectObject(root,true)[0]?.object;
+      let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
+      if(!belongs)continue;
+      const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
+      return {clicked:true,hit:hit.name||hit.type,x,y};
+    }
+    return {clicked:false,meshCount:meshes.length,candidateCount:candidates.length};
   },name);
   if(!result.clicked)throw new Error('Could not find a visible raycast point for '+name+' '+JSON.stringify(result));
   console.log('3D click',name,'hit=',result.hit,'at=',Math.round(result.x),Math.round(result.y));
