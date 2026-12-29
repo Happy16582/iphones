@@ -376,6 +376,7 @@
     const hb = $('#bHome'), assistant = assistantKind(); hb.querySelector('b').textContent = os.hasHome ? '◯' : '⌃'; hb.querySelector('span').textContent = assistant === 'siri-home' ? '主屏幕 / 长按 Siri' : (os.hasHome ? '主屏幕' : '上滑回主屏');
     const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : '音量 +');
     volUpBtn.title = assistant === 'siri-volume' ? '短按：音量增加；长按：Siri' : (assistant === 'apple-ai' ? '短按：音量增加；长按：Apple AI' : '音量增加');
+    volUpBtn.hidden = !d.buttons.vol; $('#bVolDown').hidden = !d.buttons.vol;
     const isAction = d.buttons.mute === 'action';
     $('#bMute').querySelector('b').textContent = isAction ? '◖' : (os.muted ? '🔕' : '🔔');
     $('#bMuteLabel').textContent = isAction ? '操作按钮' : (os.muted ? '静音中' : '响铃/静音');
