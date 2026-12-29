@@ -192,7 +192,10 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     add('crack','屏幕玻璃裂纹',.12+base*.78);
     add('touchLight','触摸层失灵',.08+base*.35,1);
     add('touchMedium','触摸层失灵',.03+base*.34,2);
-    add('touchHeavy','触摸层失灵',.015+base*.27,3);\n    add('touchFailLight','触摸层失效',.025+base*.16,1);\n    add('touchFailMedium','触摸层失效',.012+base*.13,2);\n    add('touchFailHeavy','触摸层失效',.006+base*.09,3);
+    add('touchHeavy','触摸层失灵',.015+base*.27,3);
+    add('touchFailLight','触摸层失效',.025+base*.16,1);
+    add('touchFailMedium','触摸层失效',.012+base*.13,2);
+    add('touchFailHeavy','触摸层失效',.006+base*.09,3);
     add('liquidLow','屏幕低等漏液',.02+base*.28,1);
     add('liquidMid','屏幕中等漏液',.01+base*.23,2);
     add('liquidHigh','屏幕高等漏液',.005+base*.16,3);
@@ -333,7 +336,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   window.__labTouchDisabled = (model,screenMesh,pt) => {
     const items=state.damage?.items||[];
     if(items.some(x=>['touchHeavy','touchFailHeavy','innerDead','board'].includes(x.key)))return true;
-    if(items.some(x=>['touchMedium','touchFailMedium'].includes(x.key))&&pt&&Math.abs(pt.x-model.os.W*.5)<model.os.W*.28&&pt.y<model.os.H*.58)return true;\n    if(items.some(x=>x.key==='touchFailLight')&&pt&&pt.x<model.os.W*.22&&pt.y<model.os.H*.28)return true;
+    if(items.some(x=>['touchMedium','touchFailMedium'].includes(x.key))&&pt&&Math.abs(pt.x-model.os.W*.5)<model.os.W*.28&&pt.y<model.os.H*.58)return true;
+    if(items.some(x=>x.key==='touchFailLight')&&pt&&pt.x<model.os.W*.22&&pt.y<model.os.H*.28)return true;
     if(items.some(x=>x.key==='touchLight')&&pt&&pt.x>model.os.W*.68&&pt.y<model.os.H*.42)return true;
     if(items.some(x=>x.key==='batteryBurnt')&&pt){
       const u=pt.x/model.os.W,v=pt.y/model.os.H;
