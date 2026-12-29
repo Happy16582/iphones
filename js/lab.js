@@ -228,7 +228,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
       if(keys.some(k=>k.startsWith('liquid'))){const amount=keys.includes('liquidHigh')?7:keys.includes('liquidMid')?4:2;for(let i=0;i<amount;i++)makePatch(i%2?'#6d174f':'#21104b',.42,((i*37)%7-3)*sw*.075,((i*53)%9-4)*sh*.075,Math.min(sw,sh)*(.055+(i%3)*.025));}
       if(keys.includes('batteryBurnt')){overlay('#050505',.98,sw*.22,-sh*.12,sw*.42,sh*.38);}
       if(keys.some(k=>['crack','innerScreen','innerDead','outerScreen'].includes(k))){
-        const pts=[];const lines=keys.includes('innerDead')||keys.includes('outerScreen')?18:keys.includes('crack')?9:5;
+        const pts=[];const crackLevel=dmg.items.find(x=>x.key==='crack')?.level||1;const lines=keys.includes('innerDead')||keys.includes('outerScreen')?24:keys.includes('crack')?(crackLevel===3?22:crackLevel===2?14:8):5;
         for(let i=0;i<lines;i++){const x=(Math.random()-.5)*sw*.8,y=(Math.random()-.5)*sh*.8,ex=x+(Math.random()-.5)*sw*.42,ey=y+(Math.random()-.5)*sh*.42;pts.push(new T.Vector3(x,y,.035),new T.Vector3(ex,ey,.035),new T.Vector3(ex,ey,.035),new T.Vector3(ex+(Math.random()-.5)*sw*.16,ey+(Math.random()-.5)*sh*.16,.035));}
         const geo=new T.BufferGeometry().setFromPoints(pts);const line=new T.LineSegments(geo,new T.LineBasicMaterial({color:'#dce8f4',transparent:true,opacity:.88}));line.renderOrder=33;sg.add(line);
       }
