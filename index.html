@@ -60,6 +60,29 @@
           <button id="bUnlock"><b>🔓</b><span>快速解锁</span></button>
         </div>
       </div>
+      <section class="lab-panel" id="labPanel" aria-label="维修与物理实验室">
+        <div class="lab-head"><div><b>真实维修实验室</b><small id="labPhoneName">当前展品</small></div><span class="lab-pill">实验模式</span></div>
+        <div class="lab-tabs"><button class="active" data-lab-tab="power">电源 / 充电</button><button data-lab-tab="repair">拆机 / 维修</button><button data-lab-tab="drop">摔落实验</button></div>
+        <section class="lab-page active" data-lab-page="power">
+          <div class="lab-stat"><span>电池电量</span><strong id="labBatteryText">100%</strong></div>
+          <input id="labBattery" type="range" min="0" max="100" value="100">
+          <div class="lab-actions"><button id="labCharge">连接充电器</button><button id="labDrain">模拟耗电</button></div>
+          <div class="lab-charger"><div class="lab-plug" id="labPlug">⚡</div><div><b id="labChargerName">Lightning 充电器</b><small id="labChargeState">未连接 · 待机</small></div><div class="lab-bolt" id="labBolt">ϟ</div></div>
+          <p class="lab-note">充电接口按机型年代切换；电量可手动调整，开机时会缓慢耗电。</p>
+        </section>
+        <section class="lab-page" data-lab-page="repair" hidden>
+          <div class="lab-status" id="labRepairStatus">设备完整，尚未拆解。</div>
+          <div class="lab-actions wrap"><button id="labOpenScreen">拆开屏幕</button><button id="labDisconnect">断开屏幕排线</button><button id="labOpenBack">打开后盖</button><button id="labRemoveBattery">取出电池</button><button id="labRestore">复原并维修</button></div>
+          <p class="lab-note">屏幕拆开但排线保持连接时，系统画面仍会显示；断开排线后屏幕熄灭。部件为交互式 3D 示意。</p>
+        </section>
+        <section class="lab-page" data-lab-page="drop" hidden>
+          <div class="lab-stat"><span>摔落高度</span><strong id="labHeightText">1.0 m</strong></div>
+          <input id="labHeight" type="range" min="0.2" max="3" step="0.1" value="1">
+          <div class="lab-actions"><button id="labDrop">开始摔落</button><button id="labPick">捡起手机</button><button id="labFixDamage">维修外观</button></div>
+          <div class="lab-status" id="labDamageStatus">机身完好。可选择高度进行碰撞测试。</div>
+          <p class="lab-note">采用 Cannon-es 刚体物理模拟重力、旋转和地面碰撞；损伤表现为可修复的实验状态。</p>
+        </section>
+      </section>
     </main>
 
     <section class="info" id="info"></section>
@@ -89,5 +112,6 @@
   <script src="js/model.js"></script>
   <script src="js/os.js"></script>
   <script src="js/app.js"></script>
+  <script type="module" src="js/lab.js"></script>
 </body>
 </html>
