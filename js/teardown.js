@@ -14,7 +14,7 @@
     {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。'},
     {title:'主板芯片级拆解',detail:'逐颗拆下逻辑板上的处理器、内存、闪存、电源管理、基带、射频与连接芯片；取出的芯片会独立悬浮展示，可旋转观察。'}
   ];
-  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
+  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;\n  let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -45,7 +45,7 @@
     current.model.teardownDisconnected=false;
     window.__teardownActive=false;
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
-    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();chassisParts=[];step=0;
+    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();chassisParts=[];step=0;lighterGroup=null;lighterFlame=null;lighterOpen=false;lighterLit=false;burnMode=false;
   }
   function build(e){
     clear();current=e;const model=e.model,d=e.d,[H,W,D]=d.dims;
@@ -154,6 +154,49 @@
     screenMeshes.forEach((m,i)=>{m.position.copy(screenBase[i].position);m.rotation.copy(screenBase[i].rotation);if(lift)m.position.z+=13;});
     if(parts.displayFrame)parts.displayFrame.visible=false;
   }
+  function setLighterStatus(msg){const el=$('tearLighterStatus');if(el)el.textContent=msg;}
+  function buildLighter(){
+    if(lighterGroup||!scene)return;
+    const Tm=mat('#aeb5bd',.92,.2),caseMat=mat('#b7bec5',.88,.22),black=mat('#16191d',.45,.28),gold=mat('#c49a52',.82,.22);
+    lighterGroup=new T.Group();lighterGroup.name='Pocket lighter';lighterGroup.userData.lighter=true;scene.add(lighterGroup);
+    const w=current.d.dims[1]*.17,h=current.d.dims[0]*.245;
+    makeBox(lighterGroup,'Lighter metal body',w,h,w*.36,0,0,0,caseMat,.5);
+    makeBox(lighterGroup,'Lighter front inset',w*.76,h*.78,w*.025,0,-h*.015,w*.2,black,.2);
+    const cap=new T.Group();cap.name='Hinged lighter lid';cap.position.set(0,h*.49,0);lighterGroup.add(cap);
+    makeBox(cap,'Lighter lid',w*1.02,h*.19,w*.4,0,h*.09,0,Tm,.35);
+    const hinge=new T.Mesh(new T.CylinderGeometry(w*.055,w*.055,h*.28,20),gold);hinge.rotation.z=Math.PI/2;hinge.position.set(w*.38,h*.02,0);cap.add(hinge);
+    const wheel=new T.Mesh(new T.CylinderGeometry(w*.13,w*.13,w*.08,24),Tm);wheel.rotation.z=Math.PI/2;wheel.position.set(w*.28,h*.31,w*.22);lighterGroup.add(wheel);
+    const flint=new T.Mesh(new T.CylinderGeometry(w*.035,w*.035,h*.08,12),gold);flint.position.set(w*.08,h*.3,w*.2);lighterGroup.add(flint);
+    const wick=makeBox(lighterGroup,'Lighter wick',w*.08,h*.035,w*.07,0,h*.34,w*.2,mat('#29221b',.05,.95),.05);
+    lighterFlame=new T.Group();lighterFlame.name='Lighter flame';lighterFlame.position.set(0,h*.49,w*.18);lighterGroup.add(lighterFlame);
+    const flame=new T.Mesh(new T.ConeGeometry(w*.105,h*.42,18),new T.MeshBasicMaterial({color:'#ff7a18',transparent:true,opacity:.92}));flame.position.y=h*.22;lighterFlame.add(flame);
+    const core=new T.Mesh(new T.ConeGeometry(w*.047,h*.25,14),new T.MeshBasicMaterial({color:'#fff0a0'}));core.position.y=h*.13;lighterFlame.add(core);
+    lighterFlame.visible=false;lighterGroup.userData.cap=cap;lighterGroup.userData.bodyHeight=h;
+    lighterGroup.position.set(current.d.dims[1]*.72,-current.d.dims[0]*.22,12);
+    lighterGroup.rotation.z=-.12;
+  }
+  function setLighter(){
+    if(!current||!scene)build(current);
+    if(!scene)return;
+    buildLighter();
+    lighterGroup.visible=true;
+    setLighterStatus('打火机已取出。可打开上盖、点火；开启虚拟烧灼模式后，点击手机屏幕或内部零件留下烧灼痕迹。');
+  }
+  function burnAt(hit){
+    if(!hit||!hit.object||hit.object.userData.lighter)return;
+    const target=hit.object;
+    const local=target.worldToLocal(hit.point.clone());
+    const normal=target.worldToLocal(hit.point.clone().add(hit.face?.normal?.clone().applyMatrix3(new T.Matrix3().getNormalMatrix(target.matrixWorld))||new T.Vector3(0,0,1))).sub(local).normalize();
+    const mark=new T.Group();mark.name='virtual-burn-mark';mark.position.copy(local);mark.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),normal);target.add(mark);
+    const scale=Math.max(.8,Math.min(4,current.d.dims[1]*.035));
+    const soot=new T.Mesh(new T.CircleGeometry(scale,36),new T.MeshBasicMaterial({color:'#090909',transparent:true,opacity:.88,depthWrite:false,side:T.DoubleSide}));soot.position.z=.025;mark.add(soot);
+    const halo=new T.Mesh(new T.RingGeometry(scale*.72,scale*1.18,36),new T.MeshBasicMaterial({color:'#7c321b',transparent:true,opacity:.58,depthWrite:false,side:T.DoubleSide}));halo.position.z=.03;mark.add(halo);
+    const ember=new T.Mesh(new T.CircleGeometry(scale*.24,24),new T.MeshBasicMaterial({color:'#b84c20',transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}));ember.position.set(scale*.16,-scale*.1,.035);mark.add(ember);
+    burnEffects.push(mark);
+    const screen=screenMeshes.includes(target)||target.userData.part==='screen';
+    if(screen){target.userData.burned=true;setLighterStatus('屏幕已出现局部烧灼痕迹；该区域在本次实验中标记为不可触摸。');}
+    else setLighterStatus('已在 '+(target.name||'内部配件')+' 上留下虚拟烧灼痕迹。再次点击可继续增加烧灼区域。');
+  }
   function apply(){
     if(!current)return;
     const p=current.model;
@@ -235,6 +278,13 @@
     return null;
   }
   if(canvas)canvas.addEventListener('pointerup',ev=>{
+    if(burnMode&&lighterLit&&current&&scene){
+      const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
+      ray.setFromCamera(pointer,window.__cam);
+      const targets=[...screenMeshes,...scene.children.filter(o=>o!==lighterGroup)];
+      const hits=ray.intersectObjects(targets,true).filter(h=>!lighterGroup||!lighterGroup.getObjectById(h.object.id));
+      if(hits.length){burnAt(hits[0]);return;}
+    }
     if(ev.button!==0||!current||current!==window.museum.current||!scene||!scene.visible||!window.__cam)return;
     const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
     ray.setFromCamera(pointer,window.__cam);
@@ -257,6 +307,39 @@
       $('labRepairStatus').textContent='已取出：'+(chip?.userData.chipKind||'芯片')+' · '+(chip?.userData.chipLabel||''); 
     }
     apply();
+  });
+  $('tearLighterToggle')?.addEventListener('click',()=>{
+    if(!current||current!==window.museum.current)build(window.museum.current);
+    if(!current)return;
+    setLighter();$('tearLighterOpen').disabled=false;$('tearLighterIgnite').disabled=false;
+    $('tearLighterMode').disabled=false;$('tearLighterToggle').textContent='收起打火机';
+  });
+  $('tearLighterOpen')?.addEventListener('click',()=>{
+    if(!lighterGroup)return;
+    lighterOpen=!lighterOpen;const cap=lighterGroup.userData.cap;
+    cap.rotation.x=lighterOpen?-1.05:0;cap.rotation.z=lighterOpen?-.18:0;
+    $('tearLighterOpen').textContent=lighterOpen?'合上打火机后盖':'打开打火机后盖';
+    setLighterStatus(lighterOpen?'打火机上盖已打开，可看到内部火石轮与棉芯结构。':'打火机上盖已合上。');
+  });
+  $('tearLighterIgnite')?.addEventListener('click',()=>{
+    if(!lighterGroup)return;
+    if(!lighterOpen){setLighterStatus('请先打开打火机上盖，再进行点火演示。');return;}
+    lighterLit=!lighterLit;lighterFlame.visible=lighterLit;
+    $('tearLighterIgnite').textContent=lighterLit?'熄火':'点火';
+    $('tearLighterMode').disabled=!lighterLit;
+    if(!lighterLit){burnMode=false;$('tearLighterMode').textContent='烧灼模式：关闭';}
+    setLighterStatus(lighterLit?'已点燃虚拟火焰。点击“烧灼模式”后，再点击屏幕或配件进行虚拟烧灼。':'虚拟火焰已熄灭。');
+  });
+  $('tearLighterMode')?.addEventListener('click',()=>{
+    if(!lighterLit)return;
+    burnMode=!burnMode;$('tearLighterMode').textContent='烧灼模式：'+(burnMode?'开启':'关闭');
+    setLighterStatus(burnMode?'烧灼模式已开启：点击屏幕或内部配件，生成局部烧灼痕迹。':'烧灼模式已关闭。');
+  });
+  $('tearLighterToggle')?.addEventListener('dblclick',()=>{
+    if(lighterGroup)lighterGroup.visible=false;lighterLit=false;burnMode=false;
+    if(lighterFlame)lighterFlame.visible=false;
+    $('tearLighterOpen').disabled=true;$('tearLighterIgnite').disabled=true;$('tearLighterMode').disabled=true;
+    $('tearLighterToggle').textContent='取出打火机';setLighterStatus('打火机已收起。');
   });
   // Build the service assembly only when the repair tab is opened.
   document.querySelector('[data-lab-tab=repair]').addEventListener('click',()=>{if(!current||current!==window.museum.current){clear();build(window.museum.current);apply();}});
