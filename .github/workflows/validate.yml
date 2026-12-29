@@ -14,3 +14,7 @@ jobs:
         with:
           node-version: 20
       - run: node scripts/validate.mjs
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - run: python3 -m http.server 8080 > /tmp/iphone-museum-server.log 2>&1 &
+      - run: npm run test:smoke
