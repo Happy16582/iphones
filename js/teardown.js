@@ -32,6 +32,7 @@
     for(const o of original)o.mesh.visible=o.visible;
     screenMeshes.forEach((m,i)=>{m.visible=screenBase[i].visible;m.position.copy(screenBase[i].position);m.rotation.copy(screenBase[i].rotation)});
     current.model.teardownDisconnected=false;
+    window.__teardownActive=false;
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
     current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();step=0;
   }
@@ -89,9 +90,8 @@
     // Display carrier and glass frame. Move the original live screen as a hinged component.
     parts.displayFrame=makeBox(scene,'Display carrier',W-3,H-3,.65,0,0,5.2,mat('#161a20',.72,.25));
     parts.displayFrame.visible=false;
-    // Extra screw points around screen perimeter
+    // The two bottom pentalobe-style fasteners are the only screws exposed in step 1.
     screws.push(makeScrew(scene,-W*.22,-H*.48,5.7,.82),makeScrew(scene,W*.22,-H*.48,5.7,.82));
-    for(let i=0;i<5;i++){const y=-H*.34+i*H*.17;makeScrew(scene,-W*.46,y,5.7,.72);makeScrew(scene,W*.46,y,5.7,.72);}
     scene.visible=false;
   }
   function setScreenLift(lift){
@@ -101,8 +101,9 @@
   function apply(){
     if(!current)return;
     const p=current.model;
-    scene.visible=step>0;
-    original.forEach(x=>{x.mesh.visible=step===0?x.visible:screenMeshes.includes(x.mesh)?x.visible:false;});
+    scene.visible=step>=2;
+    original.forEach(x=>{x.mesh.visible=step<=1?x.visible:screenMeshes.includes(x.mesh)?x.visible:false;});
+    window.__teardownActive=step>0;
     const show=(o,on)=>{if(o)o.visible=!!on};
     screws.forEach((s,i)=>show(s,step===1&&!removedBottom.has(i)));
     if(parts.shieldScrews)parts.shieldScrews.forEach((s,i)=>show(s,step===5&&!removedShield.has(i)));
