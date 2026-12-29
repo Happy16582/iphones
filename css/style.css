@@ -154,3 +154,5 @@ body.lineup .controls, body.lineup .views { display: none; }
 .lab-quick-repair .lab-actions button{flex:1 1 28%;min-width:0}
 .lab-quick-repair small{display:block;color:#9b9ba4;line-height:1.5}
 .stage.lab-damaged:after{background:linear-gradient(112deg,transparent 43%,#eaf4ffb8 43.15%,transparent 43.45%),linear-gradient(28deg,transparent 58%,#dceaffaa 58.15%,transparent 58.45%),linear-gradient(155deg,transparent 67%,#dceaff99 67.12%,transparent 67.4%),linear-gradient(78deg,transparent 30%,#dceaff88 30.1%,transparent 30.35%)}
+
+body.lineup .lab-panel{display:none}
