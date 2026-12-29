@@ -436,6 +436,7 @@
         mk(capsule(b.powerLen, bt, prot, 'y'), M.btn, 'power', new T.Vector3(W / 2, H / 2 - b.powerY, z), R, 0.35);
       }
       // 音量
+      if (b.vol) {
       if (b.vol === 'top') {
         b.volX.forEach((vx, i) => mk(capsule(b.volLen, bt * 0.9, prot, 'x'), M.btn, i ? 'volDown' : 'volUp', new T.Vector3(W / 2 - vx, H / 2, z), DN, 0.3));
       } else if (b.vol === 'pill' || b.vol === 'rocker') {
@@ -447,6 +448,7 @@
         const g = () => { const c = new T.CylinderGeometry(r, r, prot * 2, 40); c.rotateZ(Math.PI / 2); return c; };
         mk(g(), M.btn, 'volUp', new T.Vector3(-W / 2, H / 2 - b.volY[0], z), L, 0.3);
         mk(g(), M.btn, 'volDown', new T.Vector3(-W / 2, H / 2 - b.volY[1], z), L, 0.3);
+      } 
       }
       // 静音拨片 / 操作按钮
       if (b.mute === 'switch') {
