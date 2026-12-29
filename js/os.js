@@ -1033,5 +1033,55 @@
     }
   }
 
+
+  // ---------- 时代软件与游戏扩展接口 ----------
+  PhoneOS.prototype.installMuseumApp = function (app) {
+    this.museumInstalled = this.museumInstalled || [];
+    if (!this.museumInstalled.includes(app.id)) this.museumInstalled.push(app.id);
+    if (!this.apps.grid.includes(app.id) && !this.apps.dock.includes(app.id)) this.apps.grid.push(app.id);
+    if (app.name) NAMES[app.id] = app.name;
+    this.layout(); this.lastDraw = -1; this.dirtyOff = true;
+    return true;
+  };
+  PhoneOS.prototype.drawMuseumGame = function (g, k) {
+    const app = window.MUSEUM_SOFTWARE_BY_ID && window.MUSEUM_SOFTWARE_BY_ID[k];
+    if (!app || app.type !== 'game') return false;
+    const W=this.W,H=this.H,score=this.museumScores?.[k]||0,dark=this.osv<7;
+    const bg=dark?'#17243a':'#101b32',accent=app.color||'#ffcc66';
+    g.fillStyle=bg;g.fillRect(0,0,W,H);
+    g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+    g.font=F(700,Math.min(25,W*.075));g.fillText(app.name,W/2,this.L.statusH+44);
+    g.font=F(500,14);g.fillStyle='#b9c8df';g.fillText(app.year+' 年 · 时代游戏体验',W/2,this.L.statusH+70);
+    const top=this.L.statusH+105, bottom=H-72, mid=(top+bottom)/2;
+    g.fillStyle='#1d3152';rr(g,14,top,W-28,bottom-top,18);g.fill();
+    g.fillStyle=accent;
+    if(k.includes('flappy')||k.includes('doodle')) {
+      for(let n=0;n<4;n++){const x= W*.2+n*W*.19;rr(g,x,top+35+(n%2)*65,14,85,6);g.fill();}
+      g.beginPath();g.arc(W*.5,mid,18,0,Math.PI*2);g.fill();
+    } else if(k.includes('angry')||k.includes('cutrope')) {
+      g.beginPath();g.arc(W*.35,mid,22,0,Math.PI*2);g.fill();rr(g,W*.58,mid-34,42,68,5);g.fill();
+    } else if(k.includes('fruit')||k.includes('ninja')) {
+      for(let n=0;n<5;n++){g.beginPath();g.arc(W*(.2+n*.15),mid+Math.sin(n+score)*36,13+n%2*5,0,7);g.fill();}
+    } else {
+      for(let n=0;n<9;n++){const x=W*.25+(n%3)*W*.25,y=mid-55+Math.floor(n/3)*55;rr(g,x-17,y-17,34,34,8);g.fill();}
+    }
+    g.fillStyle='#fff';g.font=F(700,20);g.fillText('得分  '+score,W/2,bottom+27);
+    g.font=F(400,13);g.fillStyle='#d5deeb';g.fillText('点击游戏区域开始 / 继续游戏',W/2,bottom+51);
+    this.statusBar(g,'#fff','app');
+    return true;
+  };
+  const museumOriginalDrawApp=PhoneOS.prototype.drawApp;
+  PhoneOS.prototype.drawApp=function(g,k){if(this.drawMuseumGame(g,k))return;return museumOriginalDrawApp.call(this,g,k);};
+  const museumOriginalAppTap=PhoneOS.prototype.appTap;
+  PhoneOS.prototype.appTap=function(x,y){
+    const app=window.MUSEUM_SOFTWARE_BY_ID&&window.MUSEUM_SOFTWARE_BY_ID[this.app];
+    if(app&&app.type==='game'){
+      this.museumScores=this.museumScores||{};
+      this.museumScores[this.app]=(this.museumScores[this.app]||0)+1;
+      this.lastDraw=-1;this.dirtyOff=true;return;
+    }
+    return museumOriginalAppTap.call(this,x,y);
+  };
+
   window.PhoneOS = PhoneOS;
 })();
