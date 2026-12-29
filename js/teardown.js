@@ -114,7 +114,7 @@
   }
   function setScreenLift(lift){
     screenMeshes.forEach((m,i)=>{m.position.copy(screenBase[i].position);m.rotation.copy(screenBase[i].rotation);if(lift)m.position.z+=13;});
-    if(parts.displayFrame)parts.displayFrame.visible=lift;
+    if(parts.displayFrame)parts.displayFrame.visible=false;
   }
   function apply(){
     if(!current)return;
@@ -141,7 +141,7 @@
       const o=parts[k],removed=removedComponents.has(k);
       show(o,step>=4&&!removed);if(o)o.position.z=removed?13:o.userData.baseZ;
     });
-    show(parts.displayFrame,step>=2&&step<4);
+    show(parts.displayFrame,false);
     const disconnected=removedComponents.has('screenFlex');
     p.teardownDisconnected=disconnected;
     if(disconnected){p.os.go('off');}
