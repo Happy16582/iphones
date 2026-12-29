@@ -151,7 +151,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const p = phone(); if (state.batteryOut) { toast('电池已拆下，不能充电'); return; }
     state.charging = !(state.charging && state.chargeMode==='wired');
     state.chargeMode='wired';
-    if (state.charging) addCable(p); else removeCable();
+    if (state.charging) {addCable(p);if((state.damage?.items||[]).some(x=>x.key==='batteryDead'||x.key==='batteryBurnt')&&state.battery>0&&!p.os.isOn())p.os.go('on');} else removeCable();
     updatePower(); toast(state.charging ? '已连接 ' + portName(p.d) + ' 充电线' : '已拔下充电器');
   });
   $('labWireless').addEventListener('click', () => {
@@ -159,7 +159,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if(p.d.year<2017){toast('此机型不支持无线充电');return;}
     state.charging=!(state.charging&&state.chargeMode==='wireless');
     state.chargeMode='wireless';
-    if(state.charging)addWireless(p);else removeWireless();
+    if(state.charging){addWireless(p);if((state.damage?.items||[]).some(x=>x.key==='batteryDead'||x.key==='batteryBurnt')&&state.battery>0&&!p.os.isOn())p.os.go('on');}else removeWireless();
     updatePower();toast(state.charging?'已放置在 Qi / MagSafe 无线充电器上':'已停止无线充电');
   });
   $('labDrain').addEventListener('click', () => {
@@ -175,14 +175,9 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     });
   }));
   const labPanel = $('labPanel'), labMinimize = $('labMinimize'), labRestorePanel = $('labRestorePanel');
-  labMinimize?.addEventListener('click', () => {
-    labPanel?.classList.add('is-minimized');
-    if (labRestorePanel) labRestorePanel.hidden = false;
-  });
-  labRestorePanel?.addEventListener('click', () => {
-    labPanel?.classList.remove('is-minimized');
-    labRestorePanel.hidden = true;
-  });
+  function toggleLabPanel(){const minimized=labPanel?.classList.toggle('is-minimized');if(labRestorePanel)labRestorePanel.hidden=!minimized;if(labMinimize){labMinimize.textContent=minimized?'↗':'−';labMinimize.title=minimized?'还原':'最小化';}}
+  labMinimize?.addEventListener('click',toggleLabPanel);
+  labRestorePanel?.addEventListener('click',()=>{labPanel?.classList.remove('is-minimized');if(labRestorePanel)labRestorePanel.hidden=true;if(labMinimize){labMinimize.textContent='−';labMinimize.title='最小化';}});
   $('labHeight').addEventListener('input',e => {
     state.height=+e.target.value; $('labHeightText').textContent=state.height.toFixed(1)+' m';
   });
@@ -284,9 +279,9 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     toast('已捡起手机');
   });
   $('labFixDamage').addEventListener('click',() => {
-    state.damaged=false; if(phone())damageById.delete(phone().d.id); saveBattery(); stage.classList.remove('lab-damaged');
-    $('labDamageStatus').classList.remove('damaged');
-    $('labDamageStatus').textContent='外观维修完成，机身状态恢复。'; toast('外观维修完成');
+    const p=phone();if(p){removeDamageVisual(p);damageById.delete(p.d.id);state.damage=null;state.damaged=false;state.batteryOut=false;state.charging=false;p.os.go('on');}
+    saveBattery();stage.classList.remove('lab-damaged');$('labDamageStatus').classList.remove('damaged');
+    $('labDamageStatus').textContent='全面维修完成：屏幕、后盖、摄像头、电池与主板故障已清除。';renderDamageReport(null);toast('全面维修完成');updatePower();
   });
 
   let previousFrame=performance.now();
