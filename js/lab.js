@@ -5,7 +5,12 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   const stage = $('stage'), panel = $('labPanel');
   if (!window.museum || !panel || !window.THREE) return;
   const T = window.THREE;
-  const batteryById = new Map();
+  const batteryById = new Map(), damageById = new Map();
+  try {
+    const saved=JSON.parse(localStorage.getItem('iphoneMuseumLabState')||'{}');
+    Object.entries(saved.batteries||{}).forEach(([id,value])=>batteryById.set(id,Math.max(0,Math.min(100,+value||0))));
+    Object.entries(saved.damage||{}).forEach(([id,value])=>damageById.set(id,!!value));
+  } catch (_) {}
   const state = {
     battery: 100, charging: false, last: performance.now(), owner: null,
     opened: false, cable: true, back: false, batteryOut: false,
@@ -52,7 +57,10 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     state.cableLine.name = 'External charging cable';
     p.model.root.add(state.cableLine);
   }
-  function saveBattery() { if (state.owner) batteryById.set(state.owner.d.id, state.battery); }
+  function saveBattery() {
+    if (state.owner) batteryById.set(state.owner.d.id, state.battery);
+    try { localStorage.setItem('iphoneMuseumLabState',JSON.stringify({batteries:Object.fromEntries(batteryById),damage:Object.fromEntries(damageById)})); } catch (_) {}
+  }
   function restore(owner = state.owner) {
     if (!owner) return;
     const p = owner;
@@ -184,7 +192,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     toast('已捡起手机');
   });
   $('labFixDamage').addEventListener('click',() => {
-    state.damaged=false; stage.classList.remove('lab-damaged');
+    state.damaged=false; if(phone())damageById.delete(phone().d.id); saveBattery(); stage.classList.remove('lab-damaged');
     $('labDamageStatus').classList.remove('damaged');
     $('labDamageStatus').textContent='外观维修完成，机身状态恢复。'; toast('外观维修完成');
   });
@@ -202,7 +210,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
         if (b.sleepState===CANNON.Body.SLEEPING) {
           window.__labPhysicsActive=false; state.body=null;
           if (state.maxImpact>2.1) {
-            state.damaged=true; stage.classList.add('lab-damaged');
+            state.damaged=true; damageById.set(p.d.id,true); saveBattery(); stage.classList.add('lab-damaged');
             $('labDamageStatus').textContent='检测到较强碰撞：屏幕 / 外壳出现实验性裂纹与磕碰效果。请维修。';
             $('labDamageStatus').classList.add('damaged');
           } else $('labDamageStatus').textContent='碰撞结束，手机已落地。可捡起或继续维修。';
@@ -226,8 +234,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
       if (lastPhone) { restore(lastPhone); batteryById.set(lastPhone.d.id,state.battery); }
       stopDrop(true); state.charging=false; state.owner=p;
       state.battery=batteryById.has(p.d.id)?batteryById.get(p.d.id):100;
-      state.damaged=false; stage.classList.remove('lab-damaged');
-      $('labDamageStatus').classList.remove('damaged'); $('labDamageStatus').textContent='机身完好。可选择高度进行碰撞测试。';
+      state.damaged=!!damageById.get(p.d.id); stage.classList.toggle('lab-damaged',state.damaged);
+      $('labDamageStatus').classList.toggle('damaged',state.damaged); $('labDamageStatus').textContent=state.damaged?'该展品仍有上次摔落损伤，请执行维修。':'机身完好。可选择高度进行碰撞测试。';
       lastPhone=p; $('labPhoneName').textContent=p.d.name; updatePower();
     }
     requestAnimationFrame(watchPhone);
