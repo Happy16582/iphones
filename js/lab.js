@@ -174,6 +174,15 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
       x.classList.toggle('active',!x.hidden);
     });
   }));
+  const labPanel = $('labPanel'), labMinimize = $('labMinimize'), labRestorePanel = $('labRestorePanel');
+  labMinimize?.addEventListener('click', () => {
+    labPanel?.classList.add('is-minimized');
+    if (labRestorePanel) labRestorePanel.hidden = false;
+  });
+  labRestorePanel?.addEventListener('click', () => {
+    labPanel?.classList.remove('is-minimized');
+    labRestorePanel.hidden = true;
+  });
   $('labHeight').addEventListener('input',e => {
     state.height=+e.target.value; $('labHeightText').textContent=state.height.toFixed(1)+' m';
   });
