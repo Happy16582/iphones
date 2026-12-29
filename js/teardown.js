@@ -212,7 +212,7 @@
     const blocked=(step===1&&removedBottom.size<2)||(step===3&&!disconnected)||(step===5&&(removedShield.size<4||!removedComponents.has('shield')))||(step===6&&!removedComponents.has('batteryFlex'))||(step===7&&!removedComponents.has('battery'))||(step===8&&(!removedComponents.has('board')||!removedComponents.has('camera')))||(step===9&&!['speaker','taptic','port'].every(k=>removedComponents.has(k)))||(step===10&&!Object.keys(parts.chipObjects||{}).every(k=>removedComponents.has('chip:'+k)));
     $('tearNext').disabled=step===steps.length||blocked;
     $('tearNext').textContent=step===0?'开始拆机':step===steps.length?'拆机完成':blocked?'先完成当前拆卸':'下一步';
-    $('tearInventory').querySelector('div').textContent='已拆：'+(removedBottom.size?'底部螺丝 ':'')+Array.from(removedComponents).map(k=>({screenFlex:'屏幕排线',shield:'屏蔽板',batteryFlex:'电池连接器',battery:'电池',board:'主板',camera:'摄像头',speaker:'扬声器',taptic:'Taptic Engine',port:'充电接口排线'}[k])).join(' · ');
+    $('tearInventory').querySelector('div').textContent='已拆：'+(removedBottom.size?'底部螺丝 ':'')+Array.from(removedComponents).map(k=>k.startsWith('chip:')?'芯片 '+(parts.chipObjects?.[k.slice(5)]?.userData.chipKind||k.slice(5)):({screenFlex:'屏幕排线',shield:'屏蔽板',batteryFlex:'电池连接器',battery:'电池',board:'主板',camera:'摄像头',speaker:'扬声器',taptic:'Taptic Engine',port:'充电接口排线'}[k]||k)).join(' · ');
     if(step===steps.length)$('labRepairStatus').textContent='拆机完成：主要组件已逐件分离。点击「上一步」按步骤装回，或点击「复原 / 重装」恢复整机。';
   }
   function start(){if(!current||current!==window.museum.current)build(window.museum.current);if(step===0)step=1;apply();}
