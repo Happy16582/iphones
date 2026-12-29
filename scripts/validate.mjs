@@ -38,8 +38,7 @@ if (!html.includes('src="js/software.js"')) errors.push('Software catalogue modu
 if (!data.includes('window.PHONES.push')) errors.push('iPod touch catalogue is not appended at runtime');
 
 if (errors.length) {
-  console.error(errors.join('
-'));
+  console.error(errors.join('\\n'));
   process.exit(1);
 }
 console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, and seven iPod touch records (34 total).');
