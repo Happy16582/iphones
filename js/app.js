@@ -30,21 +30,8 @@
   const rim = new T.DirectionalLight(0xc8dcff, 0.9); rim.position.set(-3, 1.5, -3.5); scene.add(rim);
   scene.add(new T.HemisphereLight(0xffffff, 0x202024, 0.25));
 
-  // 展台
-  function radialTex(stops) {
-    const c = document.createElement('canvas'); c.width = c.height = 256;
-    const g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-    stops.forEach(([o, col]) => gr.addColorStop(o, col)); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
-  }
+  // 无圆形展台：手机直接置于无缝暗色摄影棚地面上
   const focusRoot = new T.Group(); scene.add(focusRoot);
-  const pedestal = new T.Group(); focusRoot.add(pedestal);
-  const ped = new T.Mesh(new T.CylinderGeometry(0.62, 0.66, 0.06, 96), new T.MeshStandardMaterial({ color: '#0d0d0f', roughness: 0.75, metalness: 0.1, envMapIntensity: 0.12 }));
-  pedestal.add(ped);
-  const pedRing = new T.Mesh(new T.TorusGeometry(0.64, 0.004, 8, 128), new T.MeshBasicMaterial({ color: '#e8c88a' }));
-  pedRing.rotation.x = Math.PI / 2; pedRing.position.y = 0.031; pedestal.add(pedRing);
-  const shadow = new T.Mesh(new T.PlaneGeometry(1.1, 1.1), new T.MeshBasicMaterial({ map: radialTex([[0, 'rgba(0,0,0,0.7)'], [0.45, 'rgba(0,0,0,0.25)'], [1, 'rgba(0,0,0,0)']]), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.032; pedestal.add(shadow);
   const holder = new T.Group(); focusRoot.add(holder);
 
   const lineupRoot = new T.Group(); lineupRoot.visible = false; scene.add(lineupRoot);
@@ -93,8 +80,6 @@
     holder.add(e.model.group);
     e.model.group.position.set(0, 0, 0);
     e.model.group.rotation.set(0, 0, 0);
-    const h = e.d.dims[0] * 0.01;
-    pedestal.position.y = -h / 2 - 0.12;
     intro = { t0: performance.now(), from: opts.noAnim ? 0 : -Math.PI * 0.9 };
     renderTimeline(); renderInfo(); updateControls();
     if (!opts.keepView) fitView('three', !opts.noAnim);
@@ -456,12 +441,12 @@
     if (mode === 'focus' && cur) {
       stepCam(now);
       const g = cur.model.group;
-      if (intro) {
+      if (intro && !window.__labPhysicsActive) {
         const k = Math.min(1, (now - intro.t0) / 900), e = 1 - Math.pow(1 - k, 3);
         g.rotation.y = intro.from * (1 - e);
         g.position.y = 0.25 * (1 - e) + Math.sin(now / 1400) * 0.012 * e;
         if (k >= 1) intro = null;
-      } else g.position.y = Math.sin(now / 1400) * 0.012;
+      } else if (!window.__labPhysicsActive) g.position.y = Math.sin(now / 1400) * 0.012;
       controls.autoRotate = autoRotate && !drag && !camTween && now - idleT > 6000 && !cur.os.isOn();
       cur.os.tick(now); cur.model.update(now);
       controls.update();
