@@ -45,7 +45,7 @@ const $=id=>document.getElementById(id);
 let active=null,lastId=null,progressTimer=null;
 const installedByDevice=new Map(),jailbrokenByDevice=new Map();
 function device(){return window.museum?.current||null;}
-function catalogFor(d){return ALL.filter(x=>d.d.year>=x.from&&d.d.year<=x.to&&x.year<=d.d.year+1);}
+function catalogFor(d){return ALL.filter(x=>d.d.year>=x.from&&d.d.year<=x.to&&x.year<=d.d.year);}
 function isInstalled(d,id){return (installedByDevice.get(d.d.id)||[]).includes(id);}
 function draw(){
  const d=device(),root=$('softwareLab');if(!root)return;
