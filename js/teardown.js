@@ -15,7 +15,8 @@
     {title:'主板芯片级拆解',detail:'逐颗拆下逻辑板上的处理器、内存、闪存、电源管理、基带、射频与连接芯片；取出的芯片会独立悬浮展示，可旋转观察。'}
   ];
   let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
-  let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];\n  let knifeGroup=null,knifeMode=false,cutMarks=[];
+  let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
+  let knifeGroup=null,knifeMode=false,cutMarks=[];
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -215,20 +216,67 @@
     const bolster=new T.Mesh(new T.BoxGeometry(W*.15,H*.045,.58),steel);bolster.position.set(0,-H*.005,0);knifeGroup.add(bolster);
     knifeGroup.position.set(W*.78,-H*.1,13);knifeGroup.rotation.z=-.18;
   }
+  function clipPolygon(poly,axis,offset,keepPositive,intersections){
+    const out=[];
+    for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=poly[(i+1)%poly.length],da=a[axis]-offset,db=b[axis]-offset;
+      const ina=keepPositive?da>=-1e-6:da<=1e-6,inb=keepPositive?db>=-1e-6:db<=1e-6;
+      if(ina)out.push(a);
+      if(ina!==inb){
+        const t=da/(da-db),p=a.clone().lerp(b,t);out.push(p);intersections.push(p);
+      }
+    }
+    return out;
+  }
+  function uniquePoints(points){
+    const out=[];points.forEach(p=>{if(!out.some(q=>q.distanceToSquared(p)<1e-8))out.push(p);});return out;
+  }
+  function buildClippedGeometry(source,axis,offset,positive,capPoints){
+    const pos=source.attributes.position,idx=source.index,triCount=idx?idx.count/3:pos.count/3,verts=[];
+    const read=i=>new T.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i));
+    for(let t=0;t<triCount;t++){
+      const ids=idx?[idx.getX(t*3),idx.getX(t*3+1),idx.getX(t*3+2)]:[t*3,t*3+1,t*3+2];
+      const poly=clipPolygon(ids.map(read),axis,offset,positive,capPoints);
+      for(let k=1;k<poly.length-1;k++)[poly[0],poly[k],poly[k+1]].forEach(v=>verts.push(v.x,v.y,v.z));
+    }
+    if(capPoints.length>=3){
+      const pts=uniquePoints(capPoints),center=pts.reduce((a,p)=>a.add(p),new T.Vector3()).multiplyScalar(1/pts.length);
+      const u=new T.Vector3(axis===0?0:1,axis===1?0:1,axis===2?0:1),v=new T.Vector3().crossVectors(new T.Vector3(axis===0?1:0,axis===1?1:0,axis===2?1:0),u).normalize();
+      pts.sort((a,b)=>Math.atan2(a.clone().sub(center).dot(v),a.clone().sub(center).dot(u))-Math.atan2(b.clone().sub(center).dot(v),b.clone().sub(center).dot(u)));
+      const cap=[...pts].reverse();
+      for(let k=1;k<cap.length-1;k++)[cap[0],cap[k],cap[k+1]].forEach(p=>verts.push(p.x,p.y,p.z));
+    }
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.computeVertexNormals();g.computeBoundingSphere();return g;
+  }
+  function splitMeshAtLocalPlane(mesh,localPoint){
+    if(!mesh?.isMesh||!mesh.geometry?.attributes?.position)return null;
+    const geometry=mesh.geometry.clone();if(geometry.index)geometry.toNonIndexed();
+    const box=new T.Box3().setFromBufferAttribute(geometry.attributes.position),size=box.getSize(new T.Vector3());
+    const axis=size.x>=size.y&&size.x>=size.z?0:size.y>=size.z?1:2,offset=localPoint.getComponent(axis);
+    const plusHits=[],minusHits=[];
+    const plus=buildClippedGeometry(geometry,axis,offset,true,plusHits),minus=buildClippedGeometry(geometry,axis,offset,false,minusHits);
+    geometry.dispose();
+    if(plus.attributes.position.count<3||minus.attributes.position.count<3){plus.dispose();minus.dispose();return null;}
+    const parent=mesh.parent;if(!parent){plus.dispose();minus.dispose();return null;}
+    const make=(geo,suffix,shift)=>{
+      const obj=new T.Mesh(geo,Array.isArray(mesh.material)?mesh.material.map(m=>m.clone()):mesh.material.clone());
+      obj.name=mesh.name+' · cut '+suffix;obj.position.copy(mesh.position);obj.quaternion.copy(mesh.quaternion);obj.scale.copy(mesh.scale);obj.castShadow=true;obj.receiveShadow=true;
+      obj.userData={...mesh.userData,cutFragment:true};obj.position.setComponent(axis,obj.position.getComponent(axis)+shift);parent.add(obj);return obj;
+    };
+    const span=size.getComponent(axis),a=make(plus,'A',-span*.018),b=make(minus,'B',span*.018);
+    parent.remove(mesh);mesh.visible=false;
+    return {a,b,axis,offset};
+  }
   function cutAt(hit){
     if(!hit?.object||hit.object===knifeGroup||knifeGroup?.getObjectById(hit.object.id))return;
-    const target=hit.object,local=target.worldToLocal(hit.point.clone());
-    const mark=new T.Group();mark.name='virtual-cut-mark';mark.position.copy(local);
-    const normal=hit.face?.normal?.clone()||new T.Vector3(0,0,1);
-    normal.transformDirection(target.matrixWorld);mark.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),normal);target.add(mark);
-    const size=Math.max(.7,Math.min(3.2,current.d.dims[1]*.028));
-    const geo=new T.BufferGeometry().setFromPoints([new T.Vector3(-size,0,.04),new T.Vector3(size,0,.04)]);
-    const slit=new T.Line(geo,new T.LineBasicMaterial({color:'#171719',transparent:true,opacity:.98}));slit.name='cut incision';mark.add(slit);
-    const edgeGeo=new T.BufferGeometry().setFromPoints([new T.Vector3(-size*.8,.12,.045),new T.Vector3(size*.8,.12,.045)]);
-    const edgeLine=new T.Line(edgeGeo,new T.LineBasicMaterial({color:'#a34b43',transparent:true,opacity:.9}));mark.add(edgeLine);
-    cutMarks.push(mark);
-    const key=componentOf(target);
-    setKnifeStatus('已在 '+(target.name||key||'手机表面')+' 留下切割痕迹。当前为视觉仿真，不会真实改变零件几何或产生可用刀具。');
+    let target=hit.object;
+    while(target&&!target.isMesh)target=target.parent;
+    if(!target||!target.geometry?.attributes?.position){setKnifeStatus('这个对象没有可切割的网格几何。');return;}
+    const local=target.worldToLocal(hit.point.clone());
+    const result=splitMeshAtLocalPlane(target,local);
+    if(!result){setKnifeStatus('切割位置未能将该网格分成两部分，请换一个位置再试。');return;}
+    cutMarks.push(result.a,result.b);
+    setKnifeStatus('已执行真实网格剖分：原网格被替换为 A / B 两个独立 3D 几何片段。可分别选中观察；复杂多材质模型的切面封口目前为简化处理。');
   }
   function apply(){
     if(!current)return;
