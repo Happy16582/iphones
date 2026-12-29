@@ -1,36 +1,242 @@
 import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
+
 (() => {
   const $ = id => document.getElementById(id);
   const stage = $('stage'), panel = $('labPanel');
-  if (!window.museum || !panel) return;
-  const state = { battery:100, charging:false, last:performance.now(), opened:false, cable:true, back:false, batteryOut:false, damaged:false, physics:null, body:null, height:1 };
+  if (!window.museum || !panel || !window.THREE) return;
+  const T = window.THREE;
+  const batteryById = new Map();
+  const state = {
+    battery: 100, charging: false, last: performance.now(), owner: null,
+    opened: false, cable: true, back: false, batteryOut: false,
+    damaged: false, physics: null, body: null, bodyOwner: null,
+    height: 1, screenZ: null, backMesh: null, detachedBack: null,
+    batteryMesh: null, cableLine: null, osBeforeRepair: null, maxImpact: 0
+  };
   const phone = () => window.museum.current;
-  const chargerName = d => { const y=d.year||2007; if(y<=2011)return '30 针 Dock 连接器'; if(y<=2016)return 'Lightning 充电器'; if(y<=2022)return 'Lightning / MagSafe'; return 'USB‑C / MagSafe'; };
-  function toast(s){const el=$('toast');if(el){el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}}
-  function updatePower(){ $('labBatteryText').textContent=Math.round(state.battery)+'%';$('labBattery').value=state.battery;$('labChargerName').textContent=chargerName(phone().d);$('labChargeState').textContent=state.charging?'已连接 · 正在充电':'未连接 · 待机';$('labCharger').classList.toggle('charging',state.charging);$('labPlug').textContent=state.charging?'🔌':'⚡'; }
-  function tick(now){const dt=Math.min(2,(now-state.last)/1000);state.last=now;const p=phone();if(state.charging)state.battery=Math.min(100,state.battery+dt*1.15);else if(p.os.isOn())state.battery=Math.max(0,state.battery-dt*.035);if(state.battery<=0&&p.os.isOn()){p.os.go('off');toast('电量耗尽，设备已关机');}updatePower();requestAnimationFrame(tick)}
-  $('labBattery').addEventListener('input',e=>{state.battery=+e.target.value;updatePower();if(state.battery===0&&phone().os.isOn())phone().os.go('off')});
-  $('labCharge').addEventListener('click',()=>{state.charging=!state.charging;updatePower();toast(state.charging?'已连接 '+chargerName(phone().d):'已拔下充电器')});
-  $('labDrain').addEventListener('click',()=>{state.battery=Math.max(0,state.battery-20);if(!state.battery&&phone().os.isOn())phone().os.go('off');updatePower();toast('已模拟 20% 电量消耗')});
-  document.querySelectorAll('[data-lab-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-lab-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('[data-lab-page]').forEach(x=>{x.hidden=x.dataset.labPage!==b.dataset.labTab;x.classList.toggle('active',!x.hidden)})}));
-  let cableLine=null, detachedBack=null, batteryMesh=null;
-  function removePart(o){if(o&&o.parent)o.parent.remove(o)}
-  function ensureCable(p){if(cableLine)return;const T=window.THREE,m=p.model,d=p.d,root=m.root,z=d.dims[2]/2;const pts=[new T.Vector3(0,d.display.y-8,z-1),new T.Vector3(7,d.display.y-14,z+10),new T.Vector3(0,d.display.y-20,z+10)];cableLine=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:state.cable?0xe8c88a:0x777777}));cableLine.userData.labCable=true;root.add(cableLine)}
-  function openScreen(){const p=phone(),s=p.model.screen;if(!state.opened){state.opened=true;state.screenZ=s.position.z;s.position.z+=9;ensureCable(p);$('labRepairStatus').textContent=state.cable?'屏幕已抬起，排线仍连接：画面保持显示。':'排线已断开：屏幕无显示。';toast('屏幕已抬起，注意排线');} }
-  $('labOpenScreen').addEventListener('click',openScreen);
-  $('labDisconnect').addEventListener('click',()=>{if(!state.opened)openScreen();state.cable=false;const p=phone();p.os.go('off');if(cableLine)cableLine.material.color.set('#777777');$('labRepairStatus').textContent='屏幕排线已断开，屏幕熄灭。';toast('屏幕排线已断开')});
-  $('labOpenBack').addEventListener('click',()=>{const p=phone();if(state.back)return;const T=window.THREE;const back=p.model.root.children.find(o=>o.isMesh&&o.userData.part==='body'&&o.position.z<0);if(back){state.backMesh=back;back.visible=false;detachedBack=back.clone();detachedBack.position.copy(back.position);detachedBack.position.z-=9;p.model.root.add(detachedBack)}const [h,w,d]=p.d.dims;batteryMesh=new T.Mesh(new T.BoxGeometry(Math.min(42,w*.65),Math.min(62,h*.5),2.4),new T.MeshStandardMaterial({color:'#30343a',metalness:.45,roughness:.35}));batteryMesh.position.set(0,0,-d/2+2);p.model.root.add(batteryMesh);state.back=true;$('labRepairStatus').textContent='后盖已打开，内部电池组件已露出。';toast('后盖已打开')});
-  $('labRemoveBattery').addEventListener('click',()=>{if(!state.back){$('labOpenBack').click()}if(batteryMesh){batteryMesh.position.z-=12;batteryMesh.position.x+=phone().d.dims[1]*.35}state.batteryOut=true;$('labRepairStatus').textContent='电池已取出；装回电池后才能恢复供电。';toast('电池已取出')});
-  function restore(){const p=phone();if(state.opened){p.model.screen.position.z=state.screenZ??p.model.screen.position.z-9}if(cableLine){removePart(cableLine);cableLine.geometry.dispose();cableLine.material.dispose();cableLine=null}if(detachedBack)removePart(detachedBack);if(state.backMesh)state.backMesh.visible=true;if(batteryMesh)removePart(batteryMesh);detachedBack=batteryMesh=null;state.opened=false;state.cable=true;state.back=false;state.batteryOut=false;if(p.os.state==='off'&&state.battery>0)p.os.powerShort();$('labRepairStatus').textContent='已复原：屏幕排线、后盖和电池均已装回。';toast('维修完成，设备已复原')}
-  $('labRestore').addEventListener('click',restore);
-  $('labHeight').addEventListener('input',e=>{state.height=+e.target.value;$('labHeightText').textContent=state.height.toFixed(1)+' m'});
-  function makeWorld(){const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.82,0)});world.broadphase=new CANNON.SAPBroadphase(world);world.allowSleep=true;const ground=new CANNON.Body({mass:0,shape:new CANNON.Plane()});ground.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(ground);return world}
-  function drop(){const p=phone();if(!state.physics)state.physics=makeWorld();if(state.body)state.physics.removeBody(state.body);const [h,w,d]=p.d.dims;const body=new CANNON.Body({mass:.18,linearDamping:.08,angularDamping:.16,allowSleep:true});body.addShape(new CANNON.Box(new CANNON.Vec3(w/200,h/200,d/200)));body.position.set(p.model.group.position.x,h/200+state.height,p.model.group.position.z);body.quaternion.setFromEuler((Math.random()-.5)*.2,(Math.random()-.5)*.3,(Math.random()-.5)*.35);body.velocity.set((Math.random()-.5)*.25,0,(Math.random()-.5)*.25);body.angularVelocity.set(1.4,1.1,1.8);state.physics.addBody(body);state.body=body;state.startY=body.position.y;state.maxImpact=0;window.__labPhysicsActive=true;state.damaged=false;stage.classList.remove('lab-damaged');$('labDamageStatus').textContent='正在下落…';toast('手机已释放，重力模拟开始')}
+  const portName = d => d.port === '30pin' ? '30 针 Dock 连接器' : d.port === 'usbc' ? 'USB‑C' : 'Lightning';
+  const chargerName = d => portName(d) + (d.year >= 2020 ? ' / MagSafe' : d.year >= 2017 ? ' / Qi 无线充电' : '');
+  function toast(s) {
+    const el = $('toast');
+    if (!el) return;
+    el.textContent = s; el.classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function rememberOS(p) { if (state.osBeforeRepair === null) state.osBeforeRepair = p.os.state; }
+  function updatePower() {
+    const p = phone(); if (!p) return;
+    $('labBatteryText').textContent = Math.round(state.battery) + '%';
+    $('labBattery').value = state.battery;
+    $('labChargerName').textContent = chargerName(p.d);
+    $('labChargeState').textContent = state.batteryOut ? '电池已拆下 · 无法充电' : state.charging ? '已连接 · 正在充电' : '未连接 · 待机';
+    $('labCharger').classList.toggle('charging', state.charging);
+    $('labPlug').textContent = state.charging ? '🔌' : '⚡';
+  }
+  function removeCable() {
+    if (!state.cableLine) return;
+    const line = state.cableLine;
+    if (line.parent) line.parent.remove(line);
+    line.geometry.dispose(); line.material.dispose(); state.cableLine = null;
+  }
+  function addCable(p) {
+    removeCable();
+    const [h,w,d] = p.d.dims;
+    const y = -h * .48, z = d / 2 + .8;
+    const points = [
+      new T.Vector3(0,y,z), new T.Vector3(0,y-5,z+3),
+      new T.Vector3(9,y-12,z+7), new T.Vector3(18,y-18,z+7)
+    ];
+    const curve = new T.CatmullRomCurve3(points);
+    state.cableLine = new T.Mesh(new T.TubeGeometry(curve,32,.65,8,false),
+      new T.MeshStandardMaterial({color:p.d.port==='30pin'?'#b5b8bd':'#e8c88a',metalness:.45,roughness:.4}));
+    state.cableLine.name = 'External charging cable';
+    p.model.root.add(state.cableLine);
+  }
+  function saveBattery() { if (state.owner) batteryById.set(state.owner.d.id, state.battery); }
+  function restore(owner = state.owner) {
+    if (!owner) return;
+    const p = owner;
+    if (state.opened && p.model.screen && state.screenZ !== null) p.model.screen.position.z = state.screenZ;
+    p.model.teardownDisconnected = false;
+    removeCable();
+    if (state.detachedBack && state.detachedBack.parent) state.detachedBack.parent.remove(state.detachedBack);
+    if (state.backMesh) state.backMesh.visible = true;
+    if (state.batteryMesh && state.batteryMesh.parent) state.batteryMesh.parent.remove(state.batteryMesh);
+    state.opened = false; state.cable = true; state.back = false; state.batteryOut = false;
+    state.screenZ = null; state.backMesh = null; state.detachedBack = null; state.batteryMesh = null;
+    state.osBeforeRepair = null;
+    if (p.os.state === 'off' && state.battery > 0) {
+      // Restoration never forces an unexpected boot; the user can power on normally.
+    }
+    updatePower();
+  }
+  function openScreen() {
+    const p = phone(); if (!p || state.opened) return;
+    rememberOS(p);
+    if (!p.model.screen) return;
+    state.owner = p; state.opened = true; state.screenZ = p.model.screen.position.z;
+    p.model.screen.position.z += 9;
+    addCable(p);
+    $('labRepairStatus').textContent = '屏幕已抬起，排线仍连接，屏幕系统保持原状态。';
+    toast('屏幕已抬起：排线仍连接');
+  }
+  $('labOpenScreen')?.addEventListener('click', openScreen);
+  $('labDisconnect')?.addEventListener('click', () => {
+    const p = phone(); if (!p) return;
+    if (!state.opened) openScreen();
+    rememberOS(p); state.cable = false; p.model.teardownDisconnected = true; p.os.go('off');
+    if (state.cableLine) state.cableLine.material.color.set('#777777');
+    $('labRepairStatus').textContent = '屏幕排线已断开，显示屏熄灭。';
+    toast('屏幕排线已断开');
+  });
+  $('labOpenBack')?.addEventListener('click', () => {
+    const p = phone(); if (!p || state.back) return;
+    rememberOS(p);
+    const back = p.model.backPlate;
+    if (back) {
+      state.backMesh = back; back.visible = false;
+      state.detachedBack = back.clone(); state.detachedBack.position.copy(back.position);
+      state.detachedBack.position.z -= 9; p.model.root.add(state.detachedBack);
+    }
+    const [h,w,d] = p.d.dims;
+    state.batteryMesh = new T.Mesh(
+      new T.BoxGeometry(Math.min(42,w*.65),Math.min(62,h*.5),2.4),
+      new T.MeshStandardMaterial({color:'#30343a',metalness:.45,roughness:.35})
+    );
+    state.batteryMesh.position.set(0,0,-d/2+2); p.model.root.add(state.batteryMesh);
+    state.back = true; $('labRepairStatus').textContent = '后盖已打开，内部电池位置已暴露。';
+    toast('后盖已打开');
+  });
+  $('labRemoveBattery')?.addEventListener('click', () => {
+    const p = phone(); if (!p) return;
+    if (!state.back) $('labOpenBack').click();
+    if (state.batteryMesh) { state.batteryMesh.position.z -= 12; state.batteryMesh.position.x += p.d.dims[1]*.35; }
+    state.batteryOut = true; state.charging = false; p.os.go('off'); updatePower();
+    $('labRepairStatus').textContent = '电池已取出；当前设备已断电，装回电池后才能供电。';
+    toast('电池已取出');
+  });
+  $('labRestore')?.addEventListener('click', () => {
+    restore(phone()); $('labRepairStatus').textContent = '快速维修复原完成：屏幕、后盖与电池已恢复。';
+    toast('已装回并复原');
+  });
+
+  $('labBattery').addEventListener('input', e => {
+    state.battery = +e.target.value; saveBattery();
+    const p = phone(); if (state.battery === 0 && p.os.isOn()) p.os.go('off');
+    updatePower();
+  });
+  $('labCharge').addEventListener('click', () => {
+    const p = phone(); if (state.batteryOut) { toast('电池已拆下，不能充电'); return; }
+    state.charging = !state.charging;
+    if (state.charging) addCable(p); else removeCable();
+    updatePower(); toast(state.charging ? '已连接 ' + portName(p.d) + ' 充电线' : '已拔下充电器');
+  });
+  $('labDrain').addEventListener('click', () => {
+    state.battery = Math.max(0,state.battery-20); saveBattery();
+    if (!state.battery && phone().os.isOn()) phone().os.go('off');
+    updatePower(); toast('已模拟 20% 电量消耗');
+  });
+  document.querySelectorAll('[data-lab-tab]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-lab-tab]').forEach(x => x.classList.toggle('active',x===b));
+    document.querySelectorAll('[data-lab-page]').forEach(x => {
+      x.hidden = x.dataset.labPage !== b.dataset.labTab;
+      x.classList.toggle('active',!x.hidden);
+    });
+  }));
+  $('labHeight').addEventListener('input',e => {
+    state.height=+e.target.value; $('labHeightText').textContent=state.height.toFixed(1)+' m';
+  });
+
+  function makeWorld() {
+    const world = new CANNON.World({gravity:new CANNON.Vec3(0,-9.82,0)});
+    world.broadphase = new CANNON.SAPBroadphase(world); world.allowSleep = true;
+    const ground = new CANNON.Body({mass:0,shape:new CANNON.Plane()});
+    ground.quaternion.setFromEuler(-Math.PI/2,0,0); world.addBody(ground); return world;
+  }
+  function stopDrop(resetPose=false) {
+    if (state.body && state.physics) state.physics.removeBody(state.body);
+    if (resetPose && state.bodyOwner) {
+      state.bodyOwner.model.group.position.set(0,0,0);
+      state.bodyOwner.model.group.rotation.set(0,0,0);
+    }
+    state.body = null; state.bodyOwner = null; window.__labPhysicsActive = false;
+  }
+  function drop() {
+    const p=phone(); if (!p) return;
+    if (state.opened || state.back || state.batteryOut || window.__teardownActive) {
+      $('labDamageStatus').textContent='请先完成装回，再进行摔落测试。'; toast('维修状态下不能摔落'); return;
+    }
+    if (!state.physics) state.physics=makeWorld();
+    stopDrop(true);
+    const [h,w,d]=p.d.dims;
+    const body=new CANNON.Body({mass:.18,linearDamping:.08,angularDamping:.16,allowSleep:true});
+    body.addShape(new CANNON.Box(new CANNON.Vec3(w/200,h/200,d/200)));
+    body.position.set(0,h/200+state.height,0);
+    body.quaternion.setFromEuler((Math.random()-.5)*.2,(Math.random()-.5)*.3,(Math.random()-.5)*.35);
+    body.angularVelocity.set(1.4,1.1,1.8); state.physics.addBody(body);
+    state.body=body; state.bodyOwner=p; state.maxImpact=0; state.damaged=false;
+    stage.classList.remove('lab-damaged'); $('labDamageStatus').classList.remove('damaged');
+    window.__labPhysicsActive=true; $('labDamageStatus').textContent='正在下落并计算碰撞冲击…';
+    toast('手机已释放：重力与碰撞模拟开始');
+  }
   $('labDrop').addEventListener('click',drop);
-  let prev=performance.now();function physicsFrame(now){const p=phone(),body=state.body;if(body&&state.physics){const dt=Math.min((now-prev)/1000,1/30);prev=now;state.physics.step(1/60,dt,3);p.model.group.position.set(body.position.x,body.position.y,body.position.z);p.model.group.quaternion.set(body.quaternion.x,body.quaternion.y,body.quaternion.z,body.quaternion.w);state.maxImpact=Math.max(state.maxImpact,Math.abs(body.velocity.y));if(body.sleepState===CANNON.Body.SLEEPING||body.position.y< p.d.dims[0]/200+.005){body.velocity.scale(.88,body.velocity);if(Math.abs(body.velocity.y)<.12&&body.position.y< p.d.dims[0]/200+.01){body.velocity.set(0,0,0);body.angularVelocity.set(0,0,0);body.sleep();if(!state.damaged&&state.maxImpact>2.1){state.damaged=true;stage.classList.add('lab-damaged');$('labDamageStatus').textContent='检测到碰撞冲击：外观出现裂纹 / 磕碰损伤。请维修。';$('labDamageStatus').classList.add('damaged')}else $('labDamageStatus').textContent='碰撞结束，手机已落地。可捡起或继续维修。'}}}requestAnimationFrame(physicsFrame)}
-  $('labPick').addEventListener('click',()=>{const p=phone();if(state.body&&state.physics){state.physics.removeBody(state.body);state.body=null}window.__labPhysicsActive=false;p.model.group.position.set(0,0,0);p.model.group.rotation.set(0,0,0);$('labDamageStatus').textContent=state.damaged?'手机已捡起，外观仍有损伤。请点维修外观。':'手机已捡起。';toast('已捡起手机')});
-  $('labFixDamage').addEventListener('click',()=>{state.damaged=false;stage.classList.remove('lab-damaged');$('labDamageStatus').classList.remove('damaged');$('labDamageStatus').textContent='外观维修完成，机身状态恢复。';toast('外观维修完成')});
-  let lastPhone=null;function watchPhone(){const p=phone();if(p!==lastPhone){lastPhone=p;restoreForSwitch();$('labPhoneName').textContent=p.d.name;updatePower();}requestAnimationFrame(watchPhone)}
-  function restoreForSwitch(){if(state.body&&state.physics)state.physics.removeBody(state.body);state.body=null;window.__labPhysicsActive=false;if(state.opened||state.back)restore();}
-  $('labPhoneName').textContent=phone().d.name;updatePower();requestAnimationFrame(tick);requestAnimationFrame(physicsFrame);requestAnimationFrame(watchPhone);
+  $('labPick').addEventListener('click',() => {
+    stopDrop(true);
+    $('labDamageStatus').textContent=state.damaged?'手机已捡起，外观仍有损伤，请执行维修。':'手机已捡起，机身已复位。';
+    toast('已捡起手机');
+  });
+  $('labFixDamage').addEventListener('click',() => {
+    state.damaged=false; stage.classList.remove('lab-damaged');
+    $('labDamageStatus').classList.remove('damaged');
+    $('labDamageStatus').textContent='外观维修完成，机身状态恢复。'; toast('外观维修完成');
+  });
+
+  let previousFrame=performance.now();
+  function physicsFrame(now) {
+    if (state.body && state.physics) {
+      if (state.bodyOwner !== phone()) stopDrop(true);
+      else {
+        const dt=Math.min((now-previousFrame)/1000,1/30); state.physics.step(1/60,dt,3);
+        const p=state.bodyOwner, b=state.body;
+        p.model.group.position.set(b.position.x,b.position.y,b.position.z);
+        p.model.group.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);
+        state.maxImpact=Math.max(state.maxImpact,Math.abs(b.velocity.y));
+        if (b.sleepState===CANNON.Body.SLEEPING) {
+          window.__labPhysicsActive=false; state.body=null; state.bodyOwner=null;
+          if (state.maxImpact>2.1) {
+            state.damaged=true; stage.classList.add('lab-damaged');
+            $('labDamageStatus').textContent='检测到较强碰撞：屏幕 / 外壳出现实验性裂纹与磕碰效果。请维修。';
+            $('labDamageStatus').classList.add('damaged');
+          } else $('labDamageStatus').textContent='碰撞结束，手机已落地。可捡起或继续维修。';
+        }
+      }
+    }
+    previousFrame=now; requestAnimationFrame(physicsFrame);
+  }
+  function tick(now) {
+    const dt=Math.min(2,(now-state.last)/1000); state.last=now;
+    const p=phone();
+    if (state.charging && !state.batteryOut) state.battery=Math.min(100,state.battery+dt*1.15);
+    else if (p && p.os.isOn()) state.battery=Math.max(0,state.battery-dt*.035);
+    if (state.battery<=0 && p && p.os.isOn()) {p.os.go('off');toast('电量耗尽，设备已关机');}
+    saveBattery(); updatePower(); requestAnimationFrame(tick);
+  }
+  let lastPhone=null;
+  function watchPhone() {
+    const p=phone();
+    if (p!==lastPhone) {
+      if (lastPhone) { restore(lastPhone); batteryById.set(lastPhone.d.id,state.battery); }
+      stopDrop(true); state.charging=false; state.owner=p;
+      state.battery=batteryById.has(p.d.id)?batteryById.get(p.d.id):100;
+      state.damaged=false; stage.classList.remove('lab-damaged');
+      $('labDamageStatus').classList.remove('damaged'); $('labDamageStatus').textContent='机身完好。可选择高度进行碰撞测试。';
+      lastPhone=p; $('labPhoneName').textContent=p.d.name; updatePower();
+    }
+    requestAnimationFrame(watchPhone);
+  }
+  window.__lab = { get battery(){return state.battery;}, get charging(){return state.charging;}, get damaged(){return state.damaged;}, restore:()=>restore(phone()) };
+  window.__labPhysicsActive=false;
+  lastPhone=phone(); state.owner=lastPhone; state.battery=batteryById.get(lastPhone.d.id)??100;
+  $('labPhoneName').textContent=lastPhone.d.name; updatePower();
+  requestAnimationFrame(tick); requestAnimationFrame(physicsFrame); requestAnimationFrame(watchPhone);
 })();
