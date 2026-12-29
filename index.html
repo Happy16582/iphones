@@ -89,10 +89,10 @@
         </section>
         <section class="lab-page" data-lab-page="drop" hidden>
           <div class="lab-stat"><span>摔落高度</span><strong id="labHeightText">1.0 m</strong></div>
-          <input id="labHeight" type="range" min="0.2" max="3" step="0.1" value="1">
+          <input id="labHeight" type="range" min="0.2" max="1000" step="0.1" value="1">
           <div class="lab-actions"><button id="labDrop">开始摔落</button><button id="labPick">捡起手机</button><button id="labFixDamage">全面维修</button></div>
           <div class="lab-status" id="labDamageStatus">机身完好。可选择高度进行碰撞测试。</div><div class="lab-damage-report" id="labDamageReport">损伤报告：暂无损伤。</div>
-          <p class="lab-note">采用 Cannon-es 刚体物理模拟重力、旋转和地面碰撞；损伤表现为可修复的实验状态。</p>
+          <p class="lab-note">摔落高度范围：0.2 米至 1,000 米（1 公里）。采用加速比例的实验物理模拟；高空冲击会显著提高严重损伤概率。</p>
         </section>
       </section>
       <button id="labRestorePanel" class="lab-restore-panel" type="button" hidden>↗ 还原维修实验室</button>
