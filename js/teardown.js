@@ -15,7 +15,7 @@
     {title:'主板芯片级拆解',detail:'逐颗拆下逻辑板上的处理器、内存、闪存、电源管理、基带、射频与连接芯片；取出的芯片会独立悬浮展示，可旋转观察。'}
   ];
   let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
-  let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
+  let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];\n  let knifeGroup=null,knifeMode=false,cutMarks=[];
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -46,7 +46,7 @@
     current.model.teardownDisconnected=false;
     window.__teardownActive=false;
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
-    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();chassisParts=[];step=0;lighterGroup=null;lighterFlame=null;lighterOpen=false;lighterLit=false;burnMode=false;
+    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();chassisParts=[];step=0;lighterGroup=null;lighterFlame=null;lighterOpen=false;lighterLit=false;burnMode=false;knifeGroup=null;knifeMode=false;
   }
   function build(e){
     clear();current=e;const model=e.model,d=e.d,[H,W,D]=d.dims;
@@ -199,6 +199,37 @@
     if(screen){target.userData.burned=true;setLighterStatus('屏幕已出现局部烧灼痕迹；该区域在本次实验中标记为不可触摸。');}
     else setLighterStatus('已在 '+(target.name||'内部配件')+' 上留下虚拟烧灼痕迹。再次点击可继续增加烧灼区域。');
   }
+  function setKnifeStatus(msg){const el=$('tearKnifeStatus');if(el)el.textContent=msg;}
+  function buildKnife(){
+    if(knifeGroup||!scene)return;
+    knifeGroup=new T.Group();knifeGroup.name='Realistic kitchen knife';knifeGroup.userData.tool='knife';scene.add(knifeGroup);
+    const W=current.d.dims[1],H=current.d.dims[0],scale=Math.max(.7,Math.min(1.5,W/45));
+    const steel=new T.MeshStandardMaterial({color:'#bfc7ce',metalness:.94,roughness:.19});
+    const edge=new T.MeshStandardMaterial({color:'#eef2f5',metalness:.98,roughness:.12});
+    const handle=new T.MeshStandardMaterial({color:'#24282d',metalness:.18,roughness:.42});
+    const blade=new T.Mesh(new T.BoxGeometry(W*.12,H*.47,.34),steel);blade.position.set(0,H*.22,0);knifeGroup.add(blade);
+    const bevel=new T.Mesh(new T.BoxGeometry(W*.115,H*.44,.08),edge);bevel.position.set(0,H*.22,.2);knifeGroup.add(bevel);
+    const spine=new T.Mesh(new T.BoxGeometry(W*.125,H*.47,.08),steel);spine.position.set(0,H*.22,-.2);knifeGroup.add(spine);
+    const grip=new T.Mesh(new T.BoxGeometry(W*.145,H*.27,.52),handle);grip.position.set(0,-H*.16,0);knifeGroup.add(grip);
+    for(let n=0;n<3;n++){const pin=new T.Mesh(new T.CylinderGeometry(W*.012,W*.012,.06,16),edge);pin.rotation.x=Math.PI/2;pin.position.set(0,-H*.08-n*H*.07,.29);knifeGroup.add(pin);}
+    const bolster=new T.Mesh(new T.BoxGeometry(W*.15,H*.045,.58),steel);bolster.position.set(0,-H*.005,0);knifeGroup.add(bolster);
+    knifeGroup.position.set(W*.78,-H*.1,13);knifeGroup.rotation.z=-.18;
+  }
+  function cutAt(hit){
+    if(!hit?.object||hit.object===knifeGroup||knifeGroup?.getObjectById(hit.object.id))return;
+    const target=hit.object,local=target.worldToLocal(hit.point.clone());
+    const mark=new T.Group();mark.name='virtual-cut-mark';mark.position.copy(local);
+    const normal=hit.face?.normal?.clone()||new T.Vector3(0,0,1);
+    normal.transformDirection(target.matrixWorld);mark.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),normal);target.add(mark);
+    const size=Math.max(.7,Math.min(3.2,current.d.dims[1]*.028));
+    const geo=new T.BufferGeometry().setFromPoints([new T.Vector3(-size,0,.04),new T.Vector3(size,0,.04)]);
+    const slit=new T.Line(geo,new T.LineBasicMaterial({color:'#171719',transparent:true,opacity:.98}));slit.name='cut incision';mark.add(slit);
+    const edgeGeo=new T.BufferGeometry().setFromPoints([new T.Vector3(-size*.8,.12,.045),new T.Vector3(size*.8,.12,.045)]);
+    const edgeLine=new T.Line(edgeGeo,new T.LineBasicMaterial({color:'#a34b43',transparent:true,opacity:.9}));mark.add(edgeLine);
+    cutMarks.push(mark);
+    const key=componentOf(target);
+    setKnifeStatus('已在 '+(target.name||key||'手机表面')+' 留下切割痕迹。当前为视觉仿真，不会真实改变零件几何或产生可用刀具。');
+  }
   function apply(){
     if(!current)return;
     const p=current.model;
@@ -280,6 +311,12 @@
     return null;
   }
   if(canvas)canvas.addEventListener('pointerup',ev=>{
+    if(knifeMode&&current&&scene&&window.__cam){
+      const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
+      ray.setFromCamera(pointer,window.__cam);
+      const hits=ray.intersectObject(scene,true).filter(h=>!knifeGroup||!knifeGroup.getObjectById(h.object.id));
+      if(hits.length){cutAt(hits[0]);return;}
+    }
     if(burnMode&&lighterLit&&current&&scene&&window.__cam){
       const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
       ray.setFromCamera(pointer,window.__cam);
@@ -309,6 +346,21 @@
       $('labRepairStatus').textContent='已取出：'+(chip?.userData.chipKind||'芯片')+' · '+(chip?.userData.chipLabel||''); 
     }
     apply();
+  });
+  $('tearKnifeToggle')?.addEventListener('click',()=>{
+    if(!current||current!==window.museum.current)build(window.museum.current);
+    if(!current)return;
+    if(knifeGroup?.visible){knifeGroup.visible=false;knifeMode=false;$('tearKnifeMode').disabled=true;$('tearKnifeReset').disabled=true;$('tearKnifeToggle').textContent='取出菜刀';$('tearKnifeMode').textContent='切割模式：关闭';setKnifeStatus('菜刀已收起。');return;}
+    buildKnife();knifeGroup.visible=true;$('tearKnifeMode').disabled=false;$('tearKnifeReset').disabled=cutMarks.length===0;$('tearKnifeToggle').textContent='收起菜刀';setKnifeStatus('3D 菜刀已取出。开启切割模式后，点击手机表面或组件留下切痕。');
+  });
+  $('tearKnifeMode')?.addEventListener('click',()=>{
+    if(!knifeGroup?.visible)return;
+    knifeMode=!knifeMode;$('tearKnifeMode').textContent='切割模式：'+(knifeMode?'开启':'关闭');
+    setKnifeStatus(knifeMode?'切割模式已开启：点击手机屏幕、后盖或内部组件添加局部切痕。':'切割模式已关闭。');
+  });
+  $('tearKnifeReset')?.addEventListener('click',()=>{
+    cutMarks.forEach(g=>{if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});});cutMarks=[];
+    $('tearKnifeReset').disabled=true;setKnifeStatus('本次切割痕迹已清除。');
   });
   $('tearLighterToggle')?.addEventListener('click',()=>{
     if(!current||current!==window.museum.current)build(window.museum.current);
