@@ -125,6 +125,9 @@
   let lineupX = 0, lineupTarget = 0, lineupMin = 0, lineupMax = 0, lineupFlip = false, lineupItems = [];
   const labelsEl = $('#labels');
   function enterLineup() {
+    if (window.__labPhysicsActive) { toast('请先捡起摔落中的手机，再进入全家福模式。'); return; }
+    if (window.__teardownActive && window.__teardown) window.__teardown.reset();
+    if (window.__lab && window.__lab.restore) window.__lab.restore();
     mode = 'lineup'; document.body.classList.add('lineup'); $('#tip').classList.remove('show');
     focusRoot.visible = false; lineupRoot.visible = true;
     controls.enabled = false;
