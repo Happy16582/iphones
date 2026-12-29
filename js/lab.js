@@ -65,9 +65,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     state.opened = false; state.cable = true; state.back = false; state.batteryOut = false;
     state.screenZ = null; state.backMesh = null; state.detachedBack = null; state.batteryMesh = null;
     state.osBeforeRepair = null;
-    if (p.os.state === 'off' && state.battery > 0) {
-      // Restoration never forces an unexpected boot; the user can power on normally.
-    }
+    if (state.osBeforeRepair && state.battery > 0 && p.os.state !== state.osBeforeRepair) p.os.go(state.osBeforeRepair);
     updatePower();
   }
   function openScreen() {
@@ -202,7 +200,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
         p.model.group.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);
         state.maxImpact=Math.max(state.maxImpact,Math.abs(b.velocity.y));
         if (b.sleepState===CANNON.Body.SLEEPING) {
-          window.__labPhysicsActive=false; state.body=null; state.bodyOwner=null;
+          window.__labPhysicsActive=false; state.body=null;
           if (state.maxImpact>2.1) {
             state.damaged=true; stage.classList.add('lab-damaged');
             $('labDamageStatus').textContent='检测到较强碰撞：屏幕 / 外壳出现实验性裂纹与磕碰效果。请维修。';
