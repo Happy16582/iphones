@@ -179,7 +179,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   });
 
   function makeWorld() {
-    const world = new CANNON.World({gravity:new CANNON.Vec3(0,-9.82,0)});
+    const world = new CANNON.World({gravity:new CANNON.Vec3(0,-98.2,0)});
     world.broadphase = new CANNON.SAPBroadphase(world); world.allowSleep = true;
     const ground = new CANNON.Body({mass:0,shape:new CANNON.Plane()});
     ground.quaternion.setFromEuler(-Math.PI/2,0,0); world.addBody(ground); return world;
@@ -203,7 +203,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const [h,w,d]=p.d.dims;
     const body=new CANNON.Body({mass:.18,linearDamping:.08,angularDamping:.16,allowSleep:true});
     body.addShape(new CANNON.Box(new CANNON.Vec3(w/200,h/200,d/200)));
-    body.position.set(0,h/200+state.height,0);
+    body.position.set(0,h/200+state.height*10,0);
     body.quaternion.setFromEuler((Math.random()-.5)*.2,(Math.random()-.5)*.3,(Math.random()-.5)*.35);
     body.angularVelocity.set(1.4,1.1,1.8); state.physics.addBody(body);
     state.body=body; state.bodyOwner=p; state.maxImpact=0; state.damaged=!!damageById.get(p.d.id);
@@ -236,7 +236,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
         if (b.sleepState===CANNON.Body.SLEEPING) {
           // Keep the museum's idle animation paused while the device rests on the floor.
           window.__labPhysicsActive=true; state.body=null;
-          if (state.maxImpact>2.1) {
+          if (state.maxImpact>20) {
             state.damaged=true; damageById.set(p.d.id,true); saveBattery(); stage.classList.add('lab-damaged');
             $('labDamageStatus').textContent='检测到较强碰撞：屏幕 / 外壳出现实验性裂纹与磕碰效果。请维修。';
             $('labDamageStatus').classList.add('damaged');
