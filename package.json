@@ -1,0 +1,12 @@
+{
+  "name": "iphone-museum",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static interactive iPhone 3D museum",
+  "scripts": {
+    "test:smoke": "node tests/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  }
+}
