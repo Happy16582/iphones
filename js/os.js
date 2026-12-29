@@ -246,7 +246,8 @@
       L.dockTop = H - L.dockH - (this.modern ? 12 : 0);
       L.rows = Math.min(6, Math.floor((L.dockTop - 24 - L.top) / L.rowH));
       L.icons = [];
-      const grid = this.apps.grid.slice(0, L.rows * cols);
+      const pinned = (this.museumInstalled || []).filter(k => this.apps.grid.includes(k));
+      const grid = [...pinned, ...this.apps.grid.filter(k => !pinned.includes(k))].slice(0, L.rows * cols);
       grid.forEach((k, i) => {
         const c = i % cols, r = Math.floor(i / cols);
         L.icons.push({ k, x: L.gap + c * (L.s + L.gap), y: L.top + r * L.rowH, s: L.s, label: true });
