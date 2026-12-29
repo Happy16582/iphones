@@ -280,7 +280,7 @@
     return null;
   }
   if(canvas)canvas.addEventListener('pointerup',ev=>{
-    if(burnMode&&lighterLit&&current&&scene){
+    if(burnMode&&lighterLit&&current&&scene&&window.__cam){
       const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
       ray.setFromCamera(pointer,window.__cam);
       const targets=[...screenMeshes,...scene.children.filter(o=>o!==lighterGroup)];
