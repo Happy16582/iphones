@@ -73,6 +73,22 @@ iphones/
 └── .github/workflows/validate.yml
 ```
 
+## 🗂️ 项目结构
+
+```text
+iphones/
+├── index.html
+├── css/style.css
+├── js/data.js       # 27 台机型资料
+├── js/model.js      # 机身、屏幕与按键建模
+├── js/os.js         # iOS 界面与交互模拟
+├── js/app.js        # 场景、展品选择和输入
+├── js/lab.js        # 电量、充电、快速维修、摔落物理
+├── js/teardown.js   # 分步拆机、部件点选与回装
+├── scripts/validate.mjs
+└── .github/workflows/validate.yml
+```
+
 ## 🔧 实验室使用说明
 
 1. 选中一台 iPhone，打开中央场景左下角的「真实维修实验室」。
