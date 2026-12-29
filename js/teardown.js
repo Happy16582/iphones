@@ -228,7 +228,7 @@
     if(step===10){Object.keys(parts.chipObjects||{}).forEach(k=>removedComponents.delete('chip:'+k));}
     if(step>0)step--;apply();
   });
-  $('tearReset').addEventListener('click',()=>{clear();$('labRepairStatus').textContent='已完成重装：机身外壳、显示屏与内部组件恢复原位。';$('tearStepTitle').textContent='准备拆机';$('tearStepCount').textContent='0 / 9';$('tearProgressFill').style.width='0%';$('tearPrev').disabled=true;$('tearNext').disabled=false;$('tearNext').textContent='开始拆机';});
+  $('tearReset').addEventListener('click',()=>{clear();$('labRepairStatus').textContent='已完成重装：机身外壳、显示屏与内部组件恢复原位。';$('tearStepTitle').textContent='准备拆机';$('tearStepCount').textContent='0 / 10';$('tearProgressFill').style.width='0%';$('tearPrev').disabled=true;$('tearNext').disabled=false;$('tearNext').textContent='开始拆机';});
   const canvas=document.querySelector('#stage canvas'), ray=new T.Raycaster(), pointer=new T.Vector2();
   function componentOf(obj){
     while(obj){if(obj.userData&&obj.userData.component)return obj.userData.component;obj=obj.parent;}
