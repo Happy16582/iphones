@@ -87,13 +87,13 @@
           <div class="tear-inventory" id="tearInventory"><span>待拆部件</span><div>底部螺丝 · 显示屏 · 屏幕排线 · 屏蔽板 · 电池 · 主板 · 扬声器 · Taptic Engine · 充电接口排线</div></div>
           <div class="tear-lighter">
             <div class="tear-lighter-head"><strong>火焰实验工具</strong><button id="tearLighterToggle" type="button">取出打火机</button></div>
-            <div class="tear-lighter-actions"><button id="tearLighterOpen" type="button" disabled>打开打火机后盖</button><button id="tearLighterIgnite" type="button" disabled>点火</button><button id="tearLighterMode" type="button" disabled>烧灼模式：关闭</button></div>
-            <small id="tearLighterStatus">取出后可观察打火机结构；开启烧灼模式，再点击屏幕或内部配件进行虚拟烧灼。</small>
+            <div class="tear-lighter-actions"><button id="tearLighterOpen" type="button" disabled>打开打火机后盖</button><button id="tearLighterIgnite" type="button" disabled>点火</button><button id="tearLighterMode" type="button" disabled>烧灼模式：关闭</button><button id="tearLighterRepair" type="button">修复打火机 / 清除烧灼</button></div>
+            <small id="tearLighterStatus">修复按钮可熄火、合盖、清除焦痕，并恢复被烧灼标记的屏幕与配件状态。</small>
           </div>
           <div class="tear-lighter">
             <div class="tear-lighter-head"><strong>切割实验工具</strong><button id="tearKnifeToggle" type="button">取出菜刀</button></div>
-            <div class="tear-lighter-actions"><button id="tearKnifeMode" type="button" disabled>切割模式：关闭</button><button id="tearKnifeReset" type="button" disabled>清除切痕</button></div>
-            <small id="tearKnifeStatus">取出 3D 菜刀后，开启切割模式并点击手机表面或内部组件，可留下局部切割痕迹。此为虚拟破坏效果。</small>
+            <div class="tear-lighter-actions"><button id="tearKnifeMode" type="button" disabled>切割模式：关闭</button><button id="tearKnifeReset" type="button" disabled>修复切割网格</button><button id="tearKnifeRepair" type="button">修复菜刀 / 全部复原</button></div>
+            <small id="tearKnifeStatus">修复按钮会按切割的逆序合并碎片，恢复原始网格；可连续切割同一碎片后再统一修复。</small>
           </div>
           <p class="lab-note">屏幕抬起时由柔性排线连接并继续显示；执行断开排线步骤后才熄屏。内部组件按当前机身尺寸生成。</p>
         </section>
