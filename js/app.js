@@ -4,6 +4,18 @@
   T.ColorManagement.legacyMode = false;
   const PH = window.PHONES;
   const $ = s => document.querySelector(s);
+  function radialTex(stops) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    stops.forEach(([offset, color]) => gradient.addColorStop(offset, color));
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 256, 256);
+    const texture = new T.CanvasTexture(canvas);
+    texture.encoding = T.sRGBEncoding;
+    return texture;
+  }
   document.getElementById('logoPath').setAttribute('d', window.APPLE_PATH);
 
   // ---------- 渲染器 ----------
