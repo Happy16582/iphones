@@ -194,6 +194,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   }
   function drop() {
     const p=phone(); if (!p) return;
+    if(document.body.classList.contains('lineup')){toast('请先退出全家福模式，再进行摔落实验。');return;}
     if (state.opened || state.back || state.batteryOut || window.__teardownActive) {
       $('labDamageStatus').textContent='请先完成装回，再进行摔落测试。'; toast('维修状态下不能摔落'); return;
     }
