@@ -27,7 +27,7 @@ for (const file of ['js/lab.js', 'js/teardown.js']) {
 const data = read('js/data.js');
 const phoneCount = [...data.matchAll(/\bid:\s*'([^']+)'/g)].length;
 if (phoneCount !== 27) errors.push('Expected 27 phone models, found ' + phoneCount);
-for (const id of ['labBattery','labCharge','labDrain','labCharger','labOpenScreen','labDisconnect','labOpenBack','labRemoveBattery','labRestore','labDrop','labPick','labFixDamage','tearNext','tearPrev','tearReset']) {
+for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger','labOpenScreen','labDisconnect','labOpenBack','labRemoveBattery','labRestore','labDrop','labPick','labFixDamage','tearNext','tearPrev','tearReset']) {
   if (!ids.has(id)) errors.push('Missing required control #' + id);
 }
 if (!html.includes('src="js/lab.js"') || !html.includes('src="js/teardown.js"')) errors.push('Lab modules are not loaded by index.html');
