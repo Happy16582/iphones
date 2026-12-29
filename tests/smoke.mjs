@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const browser = await chromium.launch({
   headless: true,
-  args: ['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist']
+  args: ['--no-sandbox','--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage']
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const pageErrors = [], consoleErrors = [], failedRequests = [];
