@@ -16,7 +16,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     opened: false, cable: true, back: false, batteryOut: false,
     damaged: false, physics: null, body: null, bodyOwner: null,
     height: 1, screenZ: null, backMesh: null, detachedBack: null,
-    batteryMesh: null, cableLine: null, osBeforeRepair: null, maxImpact: 0
+    batteryMesh: null, cableLine: null, wirelessMesh: null, chargeMode: 'wired', osBeforeRepair: null, maxImpact: 0
   };
   const phone = () => window.museum.current;
   const portName = d => d.port === '30pin' ? '30 针 Dock 连接器' : d.port === 'usbc' ? 'USB‑C' : 'Lightning';
@@ -33,7 +33,9 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     $('labBatteryText').textContent = Math.round(state.battery) + '%';
     $('labBattery').value = state.battery;
     $('labChargerName').textContent = chargerName(p.d);
-    $('labChargeState').textContent = state.batteryOut ? '电池已拆下 · 无法充电' : state.charging ? '已连接 · 正在充电' : '未连接 · 待机';
+    $('labChargeState').textContent = state.batteryOut ? '电池已拆下 · 无法充电' : state.charging ? (state.chargeMode==='wireless'?'已连接 · Qi / MagSafe 无线充电':'已连接 · 正在有线充电') : '未连接 · 待机';
+    $('labWireless').disabled = p.d.year < 2017;
+    $('labWireless').title = p.d.year < 2017 ? '此年代机型不支持 Qi 无线充电' : '开始 / 停止 Qi 无线充电';
     $('labCharger').classList.toggle('charging', state.charging);
     $('labPlug').textContent = state.charging ? '🔌' : '⚡';
   }
@@ -43,8 +45,21 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if (line.parent) line.parent.remove(line);
     line.geometry.dispose(); line.material.dispose(); state.cableLine = null;
   }
+  function removeWireless() {
+    if(!state.wirelessMesh)return;
+    const m=state.wirelessMesh;if(m.parent)m.parent.remove(m);
+    m.geometry.dispose();m.material.dispose();state.wirelessMesh=null;
+  }
+  function addWireless(p) {
+    removeCable();removeWireless();
+    const [h,w,d]=p.d.dims;
+    state.wirelessMesh=new T.Mesh(new T.TorusGeometry(Math.min(w,h)*.17,.65,10,72),
+      new T.MeshBasicMaterial({color:0x72e6ae,transparent:true,opacity:.62,depthWrite:false}));
+    state.wirelessMesh.position.set(0,0,-d/2-1.1);
+    state.wirelessMesh.name='Qi wireless charging coil';p.model.root.add(state.wirelessMesh);
+  }
   function addCable(p) {
-    removeCable();
+    removeCable();removeWireless();
     const [h,w,d] = p.d.dims;
     const y = -h * .48, z = d / 2 + .8;
     const points = [
@@ -66,7 +81,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const p = owner;
     if (state.opened && p.model.screen && state.screenZ !== null) p.model.screen.position.z = state.screenZ;
     p.model.teardownDisconnected = false;
-    removeCable();
+    removeCable();removeWireless();
     if (state.detachedBack && state.detachedBack.parent) state.detachedBack.parent.remove(state.detachedBack);
     if (state.backMesh) state.backMesh.visible = true;
     if (state.batteryMesh && state.batteryMesh.parent) state.batteryMesh.parent.remove(state.batteryMesh);
@@ -134,9 +149,18 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   });
   $('labCharge').addEventListener('click', () => {
     const p = phone(); if (state.batteryOut) { toast('电池已拆下，不能充电'); return; }
-    state.charging = !state.charging;
+    state.charging = !(state.charging && state.chargeMode==='wired');
+    state.chargeMode='wired';
     if (state.charging) addCable(p); else removeCable();
     updatePower(); toast(state.charging ? '已连接 ' + portName(p.d) + ' 充电线' : '已拔下充电器');
+  });
+  $('labWireless').addEventListener('click', () => {
+    const p=phone();if(state.batteryOut){toast('电池已拆下，不能充电');return;}
+    if(p.d.year<2017){toast('此机型不支持无线充电');return;}
+    state.charging=!(state.charging&&state.chargeMode==='wireless');
+    state.chargeMode='wireless';
+    if(state.charging)addWireless(p);else removeWireless();
+    updatePower();toast(state.charging?'已放置在 Qi / MagSafe 无线充电器上':'已停止无线充电');
   });
   $('labDrain').addEventListener('click', () => {
     state.battery = Math.max(0,state.battery-20); saveBattery();
@@ -224,6 +248,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const dt=Math.min(2,(now-state.last)/1000); state.last=now;
     const p=phone();
     if (state.charging && !state.batteryOut) state.battery=Math.min(100,state.battery+dt*1.15);
+    if(state.wirelessMesh){const pulse=1+Math.sin(now/240)*.045;state.wirelessMesh.scale.setScalar(pulse);state.wirelessMesh.material.opacity=.48+Math.sin(now/240)*.14;}
     else if (p && p.os.isOn()) state.battery=Math.max(0,state.battery-dt*.035);
     if (state.battery<=0 && p && p.os.isOn()) {p.os.go('off');toast('电量耗尽，设备已关机');}
     saveBattery(); updatePower(); requestAnimationFrame(tick);
@@ -233,7 +258,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const p=phone();
     if (p!==lastPhone) {
       if (lastPhone) { restore(lastPhone); batteryById.set(lastPhone.d.id,state.battery); }
-      stopDrop(true); state.charging=false; state.owner=p;
+      stopDrop(true); state.charging=false; removeCable();removeWireless();state.owner=p;
       state.battery=batteryById.has(p.d.id)?batteryById.get(p.d.id):100;
       state.damaged=!!damageById.get(p.d.id); stage.classList.toggle('lab-damaged',state.damaged);
       $('labDamageStatus').classList.toggle('damaged',state.damaged); $('labDamageStatus').textContent=state.damaged?'该展品仍有上次摔落损伤，请执行维修。':'机身完好。可选择高度进行碰撞测试。';
