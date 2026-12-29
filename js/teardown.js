@@ -32,7 +32,7 @@
     for(const o of original)o.mesh.visible=o.visible;
     screenMeshes.forEach((m,i)=>{m.visible=screenBase[i].visible;m.position.copy(screenBase[i].position);m.rotation.copy(screenBase[i].rotation)});
     current.model.teardownDisconnected=false;
-    if(current.osState)current.os.go(current.osState);
+    if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
     current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];step=0;
   }
   function build(e){
@@ -45,7 +45,7 @@
     screenMeshes=original.map(x=>x.mesh).filter(m=>m.userData.part==='screen'&&m.visible);
     screenBase=screenMeshes.map(m=>({visible:m.visible,position:m.position.clone(),rotation:m.rotation.clone()}));
     // Hide the monolithic exterior while retaining the active display surface.
-    original.forEach(x=>{x.mesh.visible=screenMeshes.includes(x.mesh)?x.visible:false;});
+    // Keep the complete factory exterior visible until the first teardown action.
     scene=new T.Group();scene.name='serviceable-internals';model.root.add(scene);
     const chassis=mat('#343a42',.82,.38),steel=mat('#aeb5bd',.88,.26),dark=mat('#171b20',.35,.42),pcb=mat('#1c5547',.38,.52),gold=mat('#c5a15d',.75,.28),battery=mat('#252a31',.28,.42),shield=mat('#9ba3ac',.9,.3),flex=mat('#c38b42',.25,.48);
     const frame=makeBox(scene,'Internal mid-frame',W-2.6,H-2.6,1.4,0,0,0,chassis);
@@ -70,9 +70,9 @@
     parts.camera=new T.Group();parts.camera.position.set(-W*.24,H*.37,2.5);scene.add(parts.camera);
     for(let i=0;i<(d.rear?.lenses?.length||1);i++){const x=(i%2)*6;const lens=new T.Mesh(new T.CylinderGeometry(3.2,3.2,2,32),mat('#11161d',.55,.22));lens.rotation.x=Math.PI/2;lens.position.set(x,0,0);parts.camera.add(lens);const glass=new T.Mesh(new T.CircleGeometry(2.4,32),mat('#273c55',.65,.12));glass.position.set(x,0,1.1);parts.camera.add(glass);}
     // Bottom acoustic / haptic / charging flex assemblies
-    parts.speaker=makeBox(scene,'Loudspeaker module',W*.32,9,3,-W*.29,-H*.43,2.5,dark);
-    parts.taptic=makeBox(scene,'Taptic Engine',W*.22,12,4,W*.25,-H*.34,2.8,mat('#555b63',.8,.3));
-    parts.port=makeBox(scene,'Charging port flex',W*.42,4,1.1,0,-H*.48,3.2,flex);
+    parts.speaker=makeBox(scene,'Loudspeaker module',W*.32,9,3,-W*.29,-H*.43,2.5,dark);parts.speaker.userData.baseZ=2.5;
+    parts.taptic=makeBox(scene,'Taptic Engine',W*.22,12,4,W*.25,-H*.34,2.8,mat('#555b63',.8,.3));parts.taptic.userData.baseZ=2.8;
+    parts.port=makeBox(scene,'Charging port flex',W*.42,4,1.1,0,-H*.48,3.2,flex);parts.port.userData.baseZ=3.2;
     makeBox(parts.port,'Connector tongue',d.port==='usbc'?9:7,2,.5,0,-1,1,gold);
     // Antenna and flex ribbons
     flexes.push(curveTube(scene,[[-W*.1,H*.36,3.5],[-W*.02,H*.24,3.8],[W*.18,H*.18,3.8]],.55,flex));
@@ -90,7 +90,8 @@
     parts.displayFrame=makeBox(scene,'Display carrier',W-3,H-3,.65,0,0,5.2,mat('#161a20',.72,.25));
     parts.displayFrame.visible=false;
     // Extra screw points around screen perimeter
-    for(let i=0;i<6;i++){const y=-H*.35+i*H*.14;screws.push(makeScrew(scene,-W*.46,y,5.7,.78),makeScrew(scene,W*.46,y,5.7,.78));}
+    screws.push(makeScrew(scene,-W*.22,-H*.48,5.7,.82),makeScrew(scene,W*.22,-H*.48,5.7,.82));
+    for(let i=0;i<5;i++){const y=-H*.34+i*H*.17;makeScrew(scene,-W*.46,y,5.7,.72);makeScrew(scene,W*.46,y,5.7,.72);}
     scene.visible=false;
   }
   function setScreenLift(lift){
@@ -101,6 +102,7 @@
     if(!current)return;
     const p=current.model;
     scene.visible=step>0;
+    original.forEach(x=>{x.mesh.visible=step===0?x.visible:screenMeshes.includes(x.mesh)?x.visible:false;});
     const show=(o,on)=>{if(o)o.visible=!!on};
     screws.forEach((s,i)=>show(s,step<1));
     if(parts.shieldScrews)parts.shieldScrews.forEach((s,i)=>show(s,step<4));
@@ -109,17 +111,16 @@
     show(parts.screenFlex,step>=2&&step<3);
     show(parts.shield,step<5);
     show(parts.batteryFlex,step<6);
-    show(parts.battery,step<7);
-    show(parts.board,step<8);
-    show(parts.camera,step<8);
-    show(parts.speaker,step<9);show(parts.taptic,step<9);show(parts.port,step<9);
+    show(parts.battery,true);parts.battery.position.z=step>=7?13:1.35;
+    show(parts.board,true);parts.board.position.z=step>=8?14:2.65;
+    show(parts.camera,true);parts.camera.position.z=step>=8?14:2.5;
+    show(parts.speaker,true);show(parts.taptic,true);show(parts.port,true);
+    [parts.speaker,parts.taptic,parts.port].forEach(o=>{if(o)o.position.z=step>=9?13:o.userData.baseZ??2.8;});
     show(parts.displayFrame,step>=2&&step<4);
     p.teardownDisconnected=step>=3;
     if(step>=3){p.os.go('off');}
-    else if(current.osState&&p.os.state==='off'){p.os.go(current.osState);}
-    if(step>=7&&parts.battery)parts.battery.visible=false;
-    if(step>=8&&parts.board)parts.board.position.x=current.d.dims[1]*.8;
-    if(step<8&&parts.board)parts.board.position.x=current.d.dims[1]*.19;
+    else if(p.osState&&p.os.state!==p.osState){p.os.go(p.osState);}
+
     const status=step===0?'设备完整。点击「开始拆机」后，先拆卸底部固定螺丝。':steps[step-1]?.detail||'拆机完成。';
     $('labRepairStatus').textContent=status;
     $('tearStepTitle').textContent=step===0?'准备拆机':steps[step-1].title;
