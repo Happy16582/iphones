@@ -48,7 +48,11 @@
       this.muted = false; this.vol = 0.5; this.hud = null; this.flashlight = false;
       this.drag = null; this.knob = 0; this.lockDX = 0; this.lockDY = 0;
       this.apps = appLists(this.osv, this.modern);
-      if (d.family === 'ipod-touch') { this.apps.grid = this.apps.grid.filter(k => k !== 'phone' && (d.osv >= 5 || k !== 'messages')); this.apps.dock = this.apps.dock.filter(k => k !== 'phone'); }
+      if (d.family === 'ipod-touch') {
+        this.apps.grid = this.apps.grid.filter(k => k !== 'phone' && (d.osv >= 5 || k !== 'messages') && (d.generation >= 4 || k !== 'camera'));
+        this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
+        if (d.generation === 1 && !this.apps.grid.includes('itunes')) this.apps.grid.push('itunes');
+      }
       this.calc = { disp: '0', acc: null, op: null, fresh: true };
       this.photos = []; this.dial = ''; this.playing = true; this.musicT = 0;
       this.lastDraw = -1; this.dirtyOff = true;
