@@ -13,7 +13,7 @@
     {title:'拆卸主板与摄像头',detail:'断开摄像头、天线和主板排线，抬起主板组件并露出逻辑板芯片。'},
     {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。拆机完成，可按反方向逐步装回。'}
   ];
-  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set();
+  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[];
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -34,7 +34,7 @@
     current.model.teardownDisconnected=false;
     window.__teardownActive=false;
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
-    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();step=0;
+    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();chassisParts=[];step=0;
   }
   function build(e){
     clear();current=e;const model=e.model,d=e.d,[H,W,D]=d.dims;
@@ -50,10 +50,12 @@
     scene=new T.Group();scene.name='serviceable-internals';model.root.add(scene);
     const chassis=mat('#343a42',.82,.38),steel=mat('#aeb5bd',.88,.26),dark=mat('#171b20',.35,.42),pcb=mat('#1c5547',.38,.52),gold=mat('#c5a15d',.75,.28),battery=mat('#252a31',.28,.42),shield=mat('#9ba3ac',.9,.3),flex=mat('#c38b42',.25,.48);
     const frame=makeBox(scene,'Internal mid-frame',W-2.6,H-2.6,1.4,0,0,0,chassis);
-    frame.userData.component='frame';
-    // Rails, screw bosses and antenna grounds
-    [-1,1].forEach(s=>{makeBox(scene,'Side rail',1.1,H-5,2.2,s*(W/2-2.0),0,.9,steel);[-H*.42,-H*.2,H*.18,H*.42].forEach(y=>makeBox(scene,'Ground contact',1.3,3.2,.5,s*(W/2-3),y,2.0,gold));});
-    for(let i=0;i<8;i++){const y=-H*.43+i*(H*.86/7);makeScrew(scene,-W/2+4,y,2.4,.85);makeScrew(scene,W/2-4,y,2.4,.85);}
+    frame.userData.component='frame';chassisParts.push(frame);
+    // Rails and antenna grounds are revealed only after the display is lifted.
+    [-1,1].forEach(side=>{
+      const rail=makeBox(scene,'Side rail',1.1,H-5,2.2,side*(W/2-2.0),0,.9,steel);chassisParts.push(rail);
+      [-H*.42,-H*.2,H*.18,H*.42].forEach(y=>{const contact=makeBox(scene,'Ground contact',1.3,3.2,.5,side*(W/2-3),y,2.0,gold);chassisParts.push(contact);});
+    }
     // Battery is central and scaled to the available chassis.
     parts.battery=makeBox(scene,'Lithium-ion battery',W*.67,H*.48,2.1,-W*.035,-H*.025,1.35,battery);
     parts.battery.userData.component='battery';parts.battery.userData.baseZ=1.35;
@@ -101,7 +103,8 @@
   function apply(){
     if(!current)return;
     const p=current.model;
-    scene.visible=step>=2;
+    scene.visible=step>0;
+    chassisParts.forEach(o=>o.visible=step>=2);
     original.forEach(x=>{x.mesh.visible=step<=1?x.visible:screenMeshes.includes(x.mesh)?x.visible:false;});
     window.__teardownActive=step>0;
     const show=(o,on)=>{if(o)o.visible=!!on};
