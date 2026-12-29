@@ -35,7 +35,7 @@ for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger'
 }
 if (!html.includes('src="js/lab.js"') || !html.includes('src="js/teardown.js"')) errors.push('Lab modules are not loaded by index.html');
 if (!html.includes('src="js/software.js"')) errors.push('Software catalogue module is not loaded by index.html');
-if (!html.includes('window.PHONES.push')) errors.push('iPod touch catalogue is not appended at runtime');
+if (!data.includes('window.PHONES.push')) errors.push('iPod touch catalogue is not appended at runtime');
 
 if (errors.length) {
   console.error(errors.join('
