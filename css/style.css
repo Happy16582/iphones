@@ -159,3 +159,12 @@ body.lineup .lab-panel{display:none}
 
 /* 维修实验室最小化 / 恢复 */
 .lab-head-tools{display:flex;align-items:center;gap:8px}.lab-minimize{width:30px;height:30px;border-radius:9px;border:1px solid #ffffff24;background:#ffffff12;color:#f5f5f7;font-size:22px;line-height:1;cursor:pointer}.lab-minimize:active,.lab-restore-panel:active{transform:scale(.96)}.lab-panel.is-minimized{display:none}.lab-restore-panel{position:absolute;z-index:5;left:16px;bottom:16px;padding:10px 14px;border-radius:999px;border:1px solid #e8c88a88;background:rgba(20,21,25,.92);color:#e8c88a;font-size:12px;box-shadow:0 8px 24px #0008;backdrop-filter:blur(14px)}.lab-restore-panel[hidden]{display:none!important}@media(max-width:860px){.lab-restore-panel{left:10px;bottom:82px;padding:9px 13px}}
+
+/* 顶部最小化 / 还原切换 */
+.lab-panel.is-minimized{display:none!important}
+.lab-restore-panel{position:absolute;z-index:8;top:12px;right:14px;left:auto;bottom:auto;padding:9px 13px;border-radius:12px;border:1px solid #e8c88a99;background:rgba(18,19,23,.94);color:#f0d29a;font-size:12px;box-shadow:0 8px 26px #0009;backdrop-filter:blur(14px)}
+.lab-restore-panel[hidden]{display:none!important}
+.lab-damage-report{margin-top:8px;padding:9px 10px;border-radius:10px;background:#ffffff0a;border:1px solid #ffffff14;color:#c8c8d0;font-size:11px;line-height:1.65;white-space:normal}
+.lab-damage-report strong{color:#e8c88a}
+.stage.lab-damaged:before,.stage.lab-damaged:after{display:none!important}
+@media(max-width:860px){.lab-restore-panel{top:10px;right:10px;left:auto;bottom:auto}.lab-panel.is-minimized{display:none!important}}
