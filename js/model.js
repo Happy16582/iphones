@@ -319,7 +319,7 @@
       // 机身扫掠
       const keys = ['front', 'frame', 'back', 'chrome', 'chamfer'];
       const body = this.add(new T.Mesh(sweep(ol, P, keys), [M.front, M.frame, M.sweepBack, M.chrome, M.chamfer]));
-      body.userData.part = 'body';
+      body.userData.part = 'body'; this.shellMesh = body;
       // 2007 初代：底部黑色塑料延伸到侧面 —— 用一圈薄壳覆盖
       if (d.id === 'iphone') {
         const clip = new T.Mesh(sweep(ol, P.slice(4).map(p => Object.assign({}, p, { i: p.i - 0.03, crease: false, m: 'back' })), ['back']), new T.MeshPhysicalMaterial({ color: '#1b1b1d', roughness: 0.45, clippingPlanes: [new T.Plane(new T.Vector3(0, -1, 0), 0)] }));
@@ -330,12 +330,12 @@
       // 前盖
       const fIn = P[0].i, bIn = P[P.length - 1].i;
       const fGeo = new T.ShapeGeometry(new T.Shape(inset(ol, fIn)));
-      const front = this.add(new T.Mesh(fGeo, M.front)); front.position.z = d2;
+      const front = this.add(new T.Mesh(fGeo, M.front)); front.position.z = d2; this.frontPlate = front;
       // 后盖
       const bGeo = new T.ShapeGeometry(new T.Shape(inset(ol, bIn)));
       planarUV(bGeo, W, H); bGeo.rotateY(Math.PI);
       const back = this.add(new T.Mesh(bGeo, M.back)); back.position.z = -d2;
-      back.userData.part = 'body';
+      back.userData.part = 'body'; this.backPlate = back;
 
       // 屏幕
       const { sw, sh, mmPerPt } = displaySize(d);
@@ -586,10 +586,10 @@
       });
       if (this.muteNub && this.muteNub.userData.target !== undefined) this.muteNub.position.z += (this.muteNub.userData.target - this.muteNub.position.z) * 0.25;
       // 屏幕亮度
-      const target = this.os.brightness();
+      const target = this.teardownDisconnected ? 0 : this.os.brightness();
       this.screenMat.emissiveIntensity += (target - this.screenMat.emissiveIntensity) * 0.2;
       // 熄屏时卸下贴图，节省显存
-      const want = target > 0 || this.screenMat.emissiveIntensity > 0.005 ? this.os.texture : null;
+      const want = !this.teardownDisconnected && (target > 0 || this.screenMat.emissiveIntensity > 0.005) ? this.os.texture : null;
       if (this.screenMat.emissiveMap !== want) { this.screenMat.emissiveMap = want; this.screenMat.needsUpdate = true; }
       if (this.clipMesh) {
         // 初代：底部黑色塑料（世界坐标裁剪平面跟随机身）
@@ -735,10 +735,10 @@
       }
       const b = this.os.foldMoving ? 0 : this.os.brightness();
       const set = (mat, on) => {
-        const tg = on ? b : 0;
+        const tg = on && !this.teardownDisconnected ? b : 0;
         // 开合时非当前屏幕立即熄灭；其余情况平滑过渡
         mat.emissiveIntensity = on ? mat.emissiveIntensity + (tg - mat.emissiveIntensity) * 0.2 : 0;
-        const want = tg > 0 || mat.emissiveIntensity > 0.005 ? this.os.texture : null;
+        const want = !this.teardownDisconnected && (tg > 0 || mat.emissiveIntensity > 0.005) ? this.os.texture : null;
         if (mat.emissiveMap !== want) { mat.emissiveMap = want; mat.needsUpdate = true; }
       };
       set(this.innerMat, this.unfolded && this.os.disp === 'inner');
