@@ -207,14 +207,15 @@
     ray.setFromCamera(pointer,window.__cam);
     if(step===1||step===5){
       const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
-      const hits=ray.intersectObjects(active,true);if(!hits.length)return;
-      const hit=hits[0].object,idx=active.findIndex(s=>s===hit||s.getObjectById(hit.id));if(idx<0||removed.has(idx))return;
-      removed.add(idx);active[idx].visible=false;apply();return;
+      const hits=ray.intersectObjects(active,true);
+      const candidate=hits.map(h=>({object:h.object,idx:active.findIndex(s=>s===h.object||s.getObjectById(h.object.id))})).find(x=>x.idx>=0&&!removed.has(x.idx));
+      if(!candidate)return;
+      removed.add(candidate.idx);active[candidate.idx].visible=false;apply();return;
     }
-    const hits=ray.intersectObject(scene,true);if(!hits.length)return;
-    const key=componentOf(hits[0].object);
+    const hits=ray.intersectObject(scene,true);
     const allowed={3:['screenFlex'],5:['shield'],6:['batteryFlex'],7:['battery'],8:['board','camera'],9:['speaker','taptic','port']}[step]||[];
-    if(!allowed.includes(key)||removedComponents.has(key))return;
+    const key=hits.map(h=>componentOf(h.object)).find(k=>allowed.includes(k)&&!removedComponents.has(k));
+    if(!key)return;
     if(key==='shield'&&removedShield.size<4){$('labRepairStatus').textContent='请先拆完屏蔽板的四颗固定螺丝。';return;}
     removedComponents.add(key);apply();
   });
