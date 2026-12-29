@@ -61,7 +61,7 @@
         </div>
       </div>
       <section class="lab-panel" id="labPanel" aria-label="维修与物理实验室">
-        <div class="lab-head"><div><b>真实维修实验室</b><small id="labPhoneName">当前展品</small></div><div class="lab-head-tools"><span class="lab-pill">实验模式</span><button id="labMinimize" class="lab-minimize" type="button" aria-label="最小化实验室" title="最小化">−</button></div></div>
+        <div class="lab-head"><div><b>真实维修实验室</b><small id="labPhoneName">当前展品</small></div><div class="lab-head-tools"><span class="lab-pill">实验模式</span><button id="labMinimize" class="lab-minimize" type="button" aria-label="最小化维修实验室" title="最小化">−</button></div></div>
         <div class="lab-tabs"><button class="active" data-lab-tab="power">电源 / 充电</button><button data-lab-tab="repair">拆机 / 维修</button><button data-lab-tab="drop">摔落实验</button></div>
         <section class="lab-page active" data-lab-page="power">
           <div class="lab-stat"><span>电池电量</span><strong id="labBatteryText">100%</strong></div>
@@ -90,12 +90,12 @@
         <section class="lab-page" data-lab-page="drop" hidden>
           <div class="lab-stat"><span>摔落高度</span><strong id="labHeightText">1.0 m</strong></div>
           <input id="labHeight" type="range" min="0.2" max="3" step="0.1" value="1">
-          <div class="lab-actions"><button id="labDrop">开始摔落</button><button id="labPick">捡起手机</button><button id="labFixDamage">维修外观</button></div>
-          <div class="lab-status" id="labDamageStatus">机身完好。可选择高度进行碰撞测试。</div>
+          <div class="lab-actions"><button id="labDrop">开始摔落</button><button id="labPick">捡起手机</button><button id="labFixDamage">全面维修</button></div>
+          <div class="lab-status" id="labDamageStatus">机身完好。可选择高度进行碰撞测试。</div><div class="lab-damage-report" id="labDamageReport">损伤报告：暂无损伤。</div>
           <p class="lab-note">采用 Cannon-es 刚体物理模拟重力、旋转和地面碰撞；损伤表现为可修复的实验状态。</p>
         </section>
       </section>
-      <button id="labRestorePanel" class="lab-restore-panel" type="button" hidden>＋ 打开维修实验室</button>
+      <button id="labRestorePanel" class="lab-restore-panel" type="button" hidden>↗ 还原维修实验室</button>
     </main>
 
     <section class="info" id="info"></section>
