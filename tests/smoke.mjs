@@ -42,7 +42,7 @@ page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.fa
 
 try {
   await page.goto('http://127.0.0.1:8080', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.museum && window.PHONES?.length === 27, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length === 34, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -65,10 +65,16 @@ try {
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 27);
+  assert.equal(modelCount, 34);
+  const catalogue = await page.evaluate(() => ({
+    iphones: window.PHONES.filter(p => p.family !== 'ipod-touch').length,
+    ipods: window.PHONES.filter(p => p.family === 'ipod-touch').map(p => p.id)
+  }));
+  assert.equal(catalogue.iphones, 27, 'The iPhone catalogue should retain all 27 entries');
+  assert.deepEqual(catalogue.ipods, ['ipod-touch-1','ipod-touch-2','ipod-touch-3','ipod-touch-4','ipod-touch-5','ipod-touch-6','ipod-touch-7']);
 
   // Check model-specific battery persistence and wired / wireless charging UI.
-  await page.evaluate(() => window.museum.select(25, { noAnim: true }));
+  await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-18-pro'), { noAnim: true }));
   await page.waitForTimeout(150);
   assert.equal(await page.locator('#labWireless').isEnabled(), true);
   await page.locator('#labBattery').evaluate(el => {
@@ -84,24 +90,24 @@ try {
     el.value = '68';
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await page.evaluate(() => window.museum.select(24, { noAnim: true }));
+  await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-air'), { noAnim: true }));
   await page.waitForTimeout(120);
   await page.evaluate(() => window.museum.select(25, { noAnim: true }));
   await page.waitForTimeout(120);
   assert.equal(await page.evaluate(() => window.__lab.battery), 68);
 
-  // Complete all nine teardown stages using actual 3D raycast clicks.
-  await page.evaluate(() => window.museum.select(21, { noAnim: true }));
+  // Complete all ten teardown stages using actual 3D raycast clicks.
+  await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-15-pro'), { noAnim: true }));
   await page.locator('[data-lab-tab="repair"]').click();
   await page.locator('#tearNext').click();
-  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '1 / 9');
+  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '1 / 10');
   assert.equal(await page.locator('#tearNext').isDisabled(), true, 'Bottom screws must be removed before proceeding');
   await clickSceneObject('Bottom pentalobe screw 1');
   await clickSceneObject('Bottom pentalobe screw 2');
   assert.equal(await page.locator('#tearNext').isDisabled(), false);
   await page.locator('#tearNext').click(); // lift display
   await page.locator('#tearNext').click(); // disconnect display flex
-  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '3 / 9');
+  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '3 / 10');
   await clickSceneObject('Display flex cable');
   assert.equal(await page.locator('#tearNext').isDisabled(), false);
   await page.locator('#tearNext').click(); // remove display assembly
@@ -120,10 +126,20 @@ try {
   await clickSceneObject('Loudspeaker module');
   await clickSceneObject('Taptic Engine');
   await clickSceneObject('Charging port flex');
-  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '9 / 9');
-  assert.equal(await page.locator('#tearNext').isDisabled(), true);
+  await page.locator('#tearNext').click(); // enter chip-level teardown
+  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '10 / 10');
+  const chipNames = await page.evaluate(() => {
+    const names = [];
+    window.museum.current.model.root.traverse(o => {
+      if (o.type === 'Group' && o.userData?.component?.startsWith('chip:')) names.push(o.name);
+    });
+    return names;
+  });
+  assert.equal(chipNames.length, 9, 'The logic board should expose nine independently removable IC packages');
+  for (const name of chipNames) await clickSceneObject(name);
+  assert.equal(await page.locator('#tearNext').isDisabled(), true, 'All IC packages must be removed before teardown can finish');
   await page.locator('#tearReset').click();
-  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '0 / 9');
+  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '0 / 10');
 
   // Drop at low height, wait for the physics body to settle, then pick the phone up.
   await page.locator('[data-lab-tab="drop"]').click();
@@ -139,7 +155,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: 27 models, WebGL canvas, charging, battery persistence, all nine teardown stages with raycast part removal and reset, and drop/pick-up.');
+  console.log('Browser smoke test passed: 34 devices (27 iPhone + 7 iPod touch), WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
