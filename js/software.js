@@ -32,6 +32,7 @@ const APPS=[
  {id:'chatgpt',name:'ChatGPT',year:2023,from:2023,to:2026,genre:'AI 助手'}
 ];
 const JAILBREAK=[
+ {id:'installer',name:'Installer.app',year:2007,genre:'早期越狱软件安装器'},
  {id:'cydia',name:'Cydia',year:2008,genre:'越狱软件商店'},
  {id:'winterboard',name:'WinterBoard',year:2008,genre:'主题美化'},
  {id:'ifile',name:'iFile',year:2009,genre:'文件管理'},
@@ -77,9 +78,9 @@ function toggleJailbreak(d){
   jailbrokenByDevice.delete(id);installedByDevice.set(id,(installedByDevice.get(id)||[]).filter(k=>!JAILBREAK.some(x=>x.id===k)));
   draw();return;
  }
- if(d.d.year<2008){const p=$('jbProgress');p.hidden=false;$('jbProgressText').textContent='初代 iPhone 需要早期专用引导流程；当前演示暂不支持该版本。';return;}
+ if(d.d.year<2008 && d.d.family!=='ipod-touch'){const p=$('jbProgress');p.hidden=false;$('jbProgressText').textContent='该早期 iPhone 需要专用引导流程；当前演示暂不支持该版本。';return;}
  const box=$('jbProgress'),fill=$('jbProgressFill'),txt=$('jbProgressText');box.hidden=false;let n=0;btn.disabled=true;
- const stages=['检查机型与系统版本……','模拟进入引导模式……','模拟写入越狱环境……','重启并验证扩展环境……'];
+ const stages=d.d.family==='ipod-touch'&&d.d.generation===1?['识别 iPod touch 第一代固件……','模拟早期引导漏洞……','安装 Installer / 越狱环境……','重启并验证扩展环境……']:['检查机型与系统版本……','模拟进入引导模式……','模拟写入越狱环境……','重启并验证扩展环境……'];
  clearInterval(progressTimer);progressTimer=setInterval(()=>{
   n++;fill.style.width=(n/4*100)+'%';txt.textContent=stages[n-1]||'完成';
   if(n>=4){clearInterval(progressTimer);jailbrokenByDevice.set(id,true);btn.disabled=false;draw();}
