@@ -141,7 +141,7 @@
     if(step>=4&&!screenDetached){
       current.model.root.updateMatrixWorld(true);
       screenMeshes.forEach(m=>scene.attach(m));
-      screenMeshes.forEach(m=>{m.position.x+=current.d.dims[1]*.82;m.position.z+=5;m.visible=true;});
+      screenMeshes.forEach(m=>{m.position.x+=current.d.dims[1]*1.45;m.position.z+=5;m.visible=true;});
       screenDetached=true;
     }
     screenMeshes.forEach(m=>m.visible=screenDetached||step<4);
