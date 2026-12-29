@@ -243,7 +243,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if(keys.includes('board')||keys.includes('batteryBurnt')){p.os.go('off');}
     if(keys.includes('batteryDead')||keys.includes('batteryBurnt')){if(!state.charging&&p.os.isOn())p.os.go('off');}
   }
-\n  function makeWorld() {
+
+  function makeWorld() {
     const world = new CANNON.World({gravity:new CANNON.Vec3(0,-98.2,0)});
     world.broadphase = new CANNON.SAPBroadphase(world); world.allowSleep = true;
     const ground = new CANNON.Body({mass:0,shape:new CANNON.Plane()});
@@ -301,11 +302,12 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
         if (b.sleepState===CANNON.Body.SLEEPING) {
           // Keep the museum's idle animation paused while the device rests on the floor.
           window.__labPhysicsActive=true; state.body=null;
-          if (state.maxImpact>20) {
-            state.damaged=true; damageById.set(p.d.id,true); saveBattery(); stage.classList.add('lab-damaged');
-            $('labDamageStatus').textContent='检测到较强碰撞：屏幕 / 外壳出现实验性裂纹与磕碰效果。请维修。';
-            $('labDamageStatus').classList.add('damaged');
-          } else $('labDamageStatus').textContent='碰撞结束，手机已落地。可捡起或继续维修。';
+          state.damage=generateDamage(p,state.height,state.maxImpact);
+          state.damaged=state.damage.items.length>0;
+          damageById.set(p.d.id,state.damage);saveBattery();applyDamageVisual(p,state.damage);
+          stage.classList.remove('lab-damaged');
+          $('labDamageStatus').classList.toggle('damaged',state.damaged);
+          $('labDamageStatus').textContent=state.damaged?'碰撞检测完成：手机本体出现损伤。查看损伤报告并进行维修。':'碰撞检测完成：本次没有触发可见损伤。';
         }
       }
     }
