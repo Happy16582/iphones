@@ -33,8 +33,9 @@ async function clickSceneObject(name) {
     return {clicked:false,meshCount:meshes.length};
   },name);
   if(!result.clicked)throw new Error('Could not find a visible raycast point for '+name+' '+JSON.stringify(result));
+  console.log('3D click',name,'hit=',result.hit,'at=',Math.round(result.x),Math.round(result.y));
   await page.mouse.click(result.x,result.y);
-  await page.waitForTimeout(100);
+  await page.waitForTimeout(150);
 }
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
@@ -104,6 +105,7 @@ try {
   assert.equal(await page.locator('#tearNext').isDisabled(), true, 'Bottom screws must be removed before proceeding');
   await clickSceneObject('Bottom pentalobe screw 1');
   await clickSceneObject('Bottom pentalobe screw 2');
+  console.log('bottom screw status', await page.locator('#labRepairStatus').textContent());
   assert.equal(await page.locator('#tearNext').isDisabled(), false);
   await page.locator('#tearNext').click(); // lift display
   await page.locator('#tearNext').click(); // disconnect display flex
