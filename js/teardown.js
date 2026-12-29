@@ -57,13 +57,25 @@
       [-H*.42,-H*.2,H*.18,H*.42].forEach(y=>{const contact=makeBox(scene,'Ground contact',1.3,3.2,.5,side*(W/2-3),y,2.0,gold);chassisParts.push(contact);});
     }
     // Battery is central and scaled to the available chassis.
-    parts.battery=makeBox(scene,'Lithium-ion battery',W*.67,H*.48,2.1,-W*.035,-H*.025,1.35,battery);
-    parts.battery.userData.component='battery';parts.battery.userData.baseZ=1.35;
-    makeBox(parts.battery,'Battery foil label',W*.48,H*.27,.08,0,0,1.1,mat('#5c626b',.15,.72));
-    for(let i=0;i<3;i++)makeBox(parts.battery,'Battery cell seam',W*.58,.18,.1,0,-H*.12+i*H*.12,1.18,mat('#a0a5ab',.25,.55));
-    // Main logic board and major shield cans
-    parts.board=new T.Group();parts.board.position.set(W*.19,H*.13,2.65);parts.board.userData.component='board';parts.board.userData.baseZ=2.65;scene.add(parts.board);
-    makeBox(parts.board,'Logic board',W*.39,H*.49,1.1,0,0,0,pcb);
+    const era=d.year<=2011?'legacy':d.year<=2016?'classic':d.year<=2019?'notch':'modern';
+    // Battery pack geometry varies by generation; the foldable prototype uses two packs around its hinge.
+    parts.battery=new T.Group();parts.battery.position.set(0,0,1.35);parts.battery.userData.component='battery';parts.battery.userData.baseZ=1.35;scene.add(parts.battery);
+    if(d.fold){
+      makeBox(parts.battery,'Left lithium-ion battery',W*.29,H*.43,2.1,-W*.18,0,0,battery);
+      makeBox(parts.battery,'Right lithium-ion battery',W*.29,H*.43,2.1,W*.18,0,0,battery);
+    }else{
+      const bw=era==='legacy'?W*.58:W*.67,bh=era==='modern'?H*.52:H*.48;
+      makeBox(parts.battery,'Lithium-ion battery',bw,bh,2.1,-W*.035,-H*.025,0,battery);
+      if(era==='modern'&&/Pro|Air/.test(d.name))makeBox(parts.battery,'Auxiliary battery lobe',W*.16,H*.18,2.1,W*.31,-H*.16,0,battery);
+    }
+    makeBox(parts.battery,'Battery foil label',W*.42,H*.24,.08,0,0,1.1,mat('#5c626b',.15,.72));
+    for(let i=0;i<3;i++)makeBox(parts.battery,'Battery cell seam',W*.48,.18,.1,0,-H*.12+i*H*.12,1.18,mat('#a0a5ab',.25,.55));
+    // Logic board size and location follow the major exterior generations.
+    const boardW=era==='legacy'?W*.46:era==='classic'?W*.42:W*.38;
+    const boardH=era==='legacy'?H*.38:era==='modern'?H*.43:H*.49;
+    const boardX=era==='legacy'?W*.02:W*.19,boardY=era==='legacy'?H*.27:H*.13;
+    parts.board=new T.Group();parts.board.position.set(boardX,boardY,2.65);parts.board.userData.component='board';parts.board.userData.baseZ=2.65;scene.add(parts.board);
+    makeBox(parts.board,'Logic board',boardW,boardH,1.1,0,0,0,pcb);
     makeBox(parts.board,'SoC package',W*.22,H*.19,.8,0,H*.07,.85,dark);
     makeBox(parts.board,'Memory package',W*.16,H*.11,.65,-W*.08,-H*.11,.82,steel);
     makeBox(parts.board,'RF shield',W*.3,H*.13,.5,W*.025,-H*.17,.85,shield);
@@ -71,7 +83,9 @@
     for(let i=0;i<10;i++)makeBox(parts.board,'Board connector',1.5,2.3,.45,-W*.17+i*W*.035,-H*.22,1.0,gold);
     // Camera blocks at top edge
     parts.camera=new T.Group();parts.camera.position.set(-W*.24,H*.37,2.5);parts.camera.userData.component='camera';parts.camera.userData.baseZ=2.5;scene.add(parts.camera);
-    for(let i=0;i<(d.rear?.lenses?.length||1);i++){const x=(i%2)*6;const lens=new T.Mesh(new T.CylinderGeometry(3.2,3.2,2,32),mat('#11161d',.55,.22));lens.rotation.x=Math.PI/2;lens.position.set(x,0,0);parts.camera.add(lens);const glass=new T.Mesh(new T.CircleGeometry(2.4,32),mat('#273c55',.65,.12));glass.position.set(x,0,1.1);parts.camera.add(glass);}
+    const lensCount=Math.max(1,d.rear?.lenses?.length||1);
+    const lensPositions=lensCount>=4?[[0,4],[6,4],[0,-4],[6,-4]]:lensCount===3?[[0,4],[6,0],[0,-4]]:lensCount===2?[[0,0],[6,0]]:[[0,0]];
+    for(let i=0;i<lensCount;i++){const [x,y]=lensPositions[i];const lens=new T.Mesh(new T.CylinderGeometry(3.2,3.2,2,32),mat('#11161d',.55,.22));lens.rotation.x=Math.PI/2;lens.position.set(x,y,0);parts.camera.add(lens);const glass=new T.Mesh(new T.CircleGeometry(2.4,32),mat('#273c55',.65,.12));glass.position.set(x,y,1.1);parts.camera.add(glass);}
     // Bottom acoustic / haptic / charging flex assemblies
     parts.speaker=makeBox(scene,'Loudspeaker module',W*.32,9,3,-W*.29,-H*.43,2.5,dark);parts.speaker.userData.baseZ=2.5;parts.speaker.userData.component='speaker';
     parts.taptic=makeBox(scene,'Taptic Engine',W*.22,12,4,W*.25,-H*.34,2.8,mat('#555b63',.8,.3));parts.taptic.userData.baseZ=2.8;parts.taptic.userData.component='taptic';
