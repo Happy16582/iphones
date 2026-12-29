@@ -61,7 +61,7 @@
         </div>
       </div>
       <section class="lab-panel" id="labPanel" aria-label="维修与物理实验室">
-        <div class="lab-head"><div><b>真实维修实验室</b><small id="labPhoneName">当前展品</small></div><span class="lab-pill">实验模式</span></div>
+        <div class="lab-head"><div><b>真实维修实验室</b><small id="labPhoneName">当前展品</small></div><div class="lab-head-tools"><span class="lab-pill">实验模式</span><button id="labMinimize" class="lab-minimize" type="button" aria-label="最小化实验室" title="最小化">−</button></div></div>
         <div class="lab-tabs"><button class="active" data-lab-tab="power">电源 / 充电</button><button data-lab-tab="repair">拆机 / 维修</button><button data-lab-tab="drop">摔落实验</button></div>
         <section class="lab-page active" data-lab-page="power">
           <div class="lab-stat"><span>电池电量</span><strong id="labBatteryText">100%</strong></div>
@@ -95,6 +95,7 @@
           <p class="lab-note">采用 Cannon-es 刚体物理模拟重力、旋转和地面碰撞；损伤表现为可修复的实验状态。</p>
         </section>
       </section>
+      <button id="labRestorePanel" class="lab-restore-panel" type="button" hidden>＋ 打开维修实验室</button>
     </main>
 
     <section class="info" id="info"></section>
