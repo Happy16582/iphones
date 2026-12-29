@@ -186,8 +186,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   const levelName=n=>n===1?'轻度':n===2?'中度':'重度';
   function generateDamage(p,height,impact){
     const items=[],fold=!!p.d.fold,roll=chance=>Math.random()<Math.min(.96,chance);
-    const severity=()=>height>=2.5?3:height>=1.5?2:1;
-    const lv=severity(),base=Math.max(0,height-.25)/2.75;
+    const severity=()=>height>=100?3:height>=10?2:1;
+    const lv=severity(),base=Math.min(1,Math.max(0,height)/1000);
     const add=(key,name,prob,level=lv)=>{if(roll(prob))items.push({key,name,level:levelName(level)});};
     add('crack','屏幕玻璃裂纹',.12+base*.78);
     add('touchLight','触摸层失灵',.08+base*.35,1);
@@ -286,7 +286,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const [h,w,d]=p.d.dims;
     const body=new CANNON.Body({mass:.18,linearDamping:.08,angularDamping:.16,allowSleep:true});
     body.addShape(new CANNON.Box(new CANNON.Vec3(w/200,h/200,d/200)));
-    body.position.set(0,h/200+state.height*10,0);
+    body.position.set(0,h/200+state.height*10,0); // 物理世界采用 10 倍高度比例，支持最高 1 km 的实验落差
     body.quaternion.setFromEuler((Math.random()-.5)*.2,(Math.random()-.5)*.3,(Math.random()-.5)*.35);
     body.angularVelocity.set(1.4,1.1,1.8); state.physics.addBody(body);
     state.body=body; state.bodyOwner=p; state.maxImpact=0; state.damage=damageById.get(p.d.id)||null;state.damaged=!!(state.damage&&state.damage.items&&state.damage.items.length);
