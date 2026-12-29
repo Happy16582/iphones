@@ -8,20 +8,33 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const pageErrors = [], consoleErrors = [], failedRequests = [];
 async function clickSceneObject(name) {
-  await page.evaluate(name => {
+  const result=await page.evaluate(name => {
     const root=window.museum.current.model.root;
-    let target=null;
-    root.traverse(o=>{if(!target&&o.name===name)target=o;});
+    let target=null;root.traverse(o=>{if(!target&&o.name===name)target=o;});
     if(!target)throw new Error('3D component not found: '+name);
     root.updateMatrixWorld(true);
-    const box=new THREE.Box3().setFromObject(target);
-    const point=box.getCenter(new THREE.Vector3()).project(window.__cam);
+    const ray=new THREE.Raycaster(),world=new THREE.Vector3(),ndc=new THREE.Vector3();
+    const meshes=[];target.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.position)meshes.push(o);});
+    if(target.isMesh)meshes.unshift(target);
     const canvas=document.querySelector('#stage canvas'),rect=canvas.getBoundingClientRect();
-    const x=rect.left+(point.x+1)*rect.width/2;
-    const y=rect.top+(1-point.y)*rect.height/2;
-    canvas.dispatchEvent(new PointerEvent('pointerup',{clientX:x,clientY:y,button:0,bubbles:true}));
+    for(const mesh of meshes){
+      const attr=mesh.geometry.attributes.position,step=Math.max(1,Math.floor(attr.count/500));
+      for(let i=0;i<attr.count;i+=step){
+        world.fromBufferAttribute(attr,i).applyMatrix4(mesh.matrixWorld);ndc.copy(world).project(window.__cam);
+        if(ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x)>.96 || Math.abs(ndc.y)>.96)continue;
+        ray.setFromCamera(ndc,window.__cam);
+        const hit=ray.intersectObject(root,true)[0]?.object;
+        let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
+        if(!belongs)continue;
+        const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
+        canvas.dispatchEvent(new PointerEvent('pointerup',{clientX:x,clientY:y,button:0,bubbles:true}));
+        return {clicked:true,hit:hit.name||hit.type};
+      }
+    }
+    return {clicked:false,meshCount:meshes.length};
   },name);
-  await page.waitForTimeout(80);
+  if(!result.clicked)throw new Error('Could not find a visible raycast point for '+name+' '+JSON.stringify(result));
+  await page.waitForTimeout(100);
 }
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
