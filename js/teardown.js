@@ -180,7 +180,7 @@
     parts.battery.position.z=removedComponents.has('battery')?13:parts.battery.userData.baseZ;
     show(parts.board,step>=4&&!removedComponents.has('board'));
     if(parts.chips)parts.chips.visible=step>=8&&!removedComponents.has('board');
-    if(parts.chipObjects)Object.entries(parts.chipObjects).forEach(([k,o])=>{o.visible=!removedComponents.has('chip:'+k);});
+    if(parts.chipObjects)Object.entries(parts.chipObjects).forEach(([k,o])=>{o.visible=true;});
 
     parts.board.position.z=removedComponents.has('board')?14:parts.board.userData.baseZ;
     show(parts.camera,step>=4&&!removedComponents.has('camera'));
@@ -202,7 +202,8 @@
     if(step===6)status=removedComponents.has('batteryFlex')?'电池连接器已断开。':'请点击电池排线连接器，断开主板供电。';
     if(step===7)status=removedComponents.has('battery')?'电池已取出。':'请点击电池组件，将电池从机身中取出。';
     if(step===8)status=(removedComponents.has('board')?'主板已取下。 ':'请点击主板。 ')+(removedComponents.has('camera')?'摄像头模组已取下。':'请点击摄像头模组。');
-    if(step===9)status=['speaker','taptic','port'].every(k=>removedComponents.has(k))?'扬声器、Taptic Engine 与充电接口排线均已取下。':'请依次点击扬声器、Taptic Engine 和充电接口排线，将它们从机身中取出。';\n    if(step===10)status='芯片已取出 '+Object.keys(parts.chipObjects||{}).filter(k=>removedComponents.has('chip:'+k)).length+'/'+Object.keys(parts.chipObjects||{}).length+' 颗。点击主板上的独立芯片即可取出并在机身旁观察。';
+    if(step===9)status=['speaker','taptic','port'].every(k=>removedComponents.has(k))?'扬声器、Taptic Engine 与充电接口排线均已取下。':'请依次点击扬声器、Taptic Engine 和充电接口排线，将它们从机身中取出。';
+    if(step===10)status='芯片已取出 '+Object.keys(parts.chipObjects||{}).filter(k=>removedComponents.has('chip:'+k)).length+'/'+Object.keys(parts.chipObjects||{}).length+' 颗。点击主板上的独立芯片即可取出并在机身旁观察。';
     $('labRepairStatus').textContent=status;
     $('tearStepTitle').textContent=step===0?'准备拆机':steps[step-1].title;
     $('tearStepCount').textContent=step+' / '+steps.length;
@@ -223,7 +224,8 @@
     if(step===6)removedComponents.delete('batteryFlex');
     if(step===7)removedComponents.delete('battery');
     if(step===8){removedComponents.delete('board');removedComponents.delete('camera');}
-    if(step===9){removedComponents.delete('speaker');removedComponents.delete('taptic');removedComponents.delete('port');}\n    if(step===10){Object.keys(parts.chipObjects||{}).forEach(k=>removedComponents.delete('chip:'+k));}
+    if(step===9){removedComponents.delete('speaker');removedComponents.delete('taptic');removedComponents.delete('port');}
+    if(step===10){Object.keys(parts.chipObjects||{}).forEach(k=>removedComponents.delete('chip:'+k));}
     if(step>0)step--;apply();
   });
   $('tearReset').addEventListener('click',()=>{clear();$('labRepairStatus').textContent='已完成重装：机身外壳、显示屏与内部组件恢复原位。';$('tearStepTitle').textContent='准备拆机';$('tearStepCount').textContent='0 / 9';$('tearProgressFill').style.width='0%';$('tearPrev').disabled=true;$('tearNext').disabled=false;$('tearNext').textContent='开始拆机';});
