@@ -13,7 +13,7 @@
     {title:'拆卸主板与摄像头',detail:'断开摄像头、天线和主板排线，抬起主板组件并露出逻辑板芯片。'},
     {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。拆机完成，可按反方向逐步装回。'}
   ];
-  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[];
+  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -26,11 +26,21 @@
     const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
     const mesh=new T.Mesh(new T.TubeGeometry(curve,32,r,8,false),material);parent.add(mesh);return mesh;
   };
+  function restoreScreenParent(){
+    if(!screenDetached)return;
+    screenMeshes.forEach((m,i)=>{
+      const base=screenBase[i];
+      if(base.parent)base.parent.attach(m);
+      m.position.copy(base.position);m.rotation.copy(base.rotation);m.scale.copy(base.scale);m.visible=base.visible;
+    });
+    screenDetached=false;
+  }
   function clear(){
     if(!current)return;
+    restoreScreenParent();
     if(scene){current.model.root.remove(scene);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()});scene=null;}
     for(const o of original)o.mesh.visible=o.visible;
-    screenMeshes.forEach((m,i)=>{m.visible=screenBase[i].visible;m.position.copy(screenBase[i].position);m.rotation.copy(screenBase[i].rotation)});
+    screenMeshes.forEach((m,i)=>{m.visible=screenBase[i].visible;m.position.copy(screenBase[i].position);m.rotation.copy(screenBase[i].rotation);m.scale.copy(screenBase[i].scale)});
     current.model.teardownDisconnected=false;
     window.__teardownActive=false;
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
@@ -44,7 +54,7 @@
     original=[];
     model.root.traverse(o=>{if(o.isMesh){original.push({mesh:o,visible:o.visible});}});
     screenMeshes=original.map(x=>x.mesh).filter(m=>m.userData.part==='screen'&&m.visible);
-    screenBase=screenMeshes.map(m=>({visible:m.visible,position:m.position.clone(),rotation:m.rotation.clone()}));
+    screenBase=screenMeshes.map(m=>({visible:m.visible,parent:m.parent,position:m.position.clone(),rotation:m.rotation.clone(),scale:m.scale.clone()}));screenDetached=false;
     // Hide the monolithic exterior while retaining the active display surface.
     // Keep the complete factory exterior visible until the first teardown action.
     scene=new T.Group();scene.name='serviceable-internals';model.root.add(scene);
@@ -126,8 +136,15 @@
     const show=(o,on)=>{if(o)o.visible=!!on};
     screws.forEach((s,i)=>show(s,step===1&&!removedBottom.has(i)));
     if(parts.shieldScrews)parts.shieldScrews.forEach((s,i)=>show(s,step===5&&!removedShield.has(i)));
+    if(step<4)restoreScreenParent();
     setScreenLift(step>=2&&step<=3);
-    screenMeshes.forEach(m=>m.visible=step<4);
+    if(step>=4&&!screenDetached){
+      current.model.root.updateMatrixWorld(true);
+      screenMeshes.forEach(m=>scene.attach(m));
+      screenMeshes.forEach(m=>{m.position.x+=current.d.dims[1]*.82;m.position.z+=5;m.visible=true;});
+      screenDetached=true;
+    }
+    screenMeshes.forEach(m=>m.visible=screenDetached||step<4);
     show(parts.screenFlex,step>=2&&step<=3&&!removedComponents.has('screenFlex'));
     show(parts.shield,step>=4&&step<=5&&!removedComponents.has('shield'));
     show(parts.batteryFlex,step>=4&&step<=6&&!removedComponents.has('batteryFlex'));
