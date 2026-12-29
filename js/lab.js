@@ -233,7 +233,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
         p.model.group.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);
         state.maxImpact=Math.max(state.maxImpact,Math.abs(b.velocity.y));
         if (b.sleepState===CANNON.Body.SLEEPING) {
-          window.__labPhysicsActive=false; state.body=null;
+          // Keep the museum's idle animation paused while the device rests on the floor.
+          window.__labPhysicsActive=true; state.body=null;
           if (state.maxImpact>2.1) {
             state.damaged=true; damageById.set(p.d.id,true); saveBattery(); stage.classList.add('lab-damaged');
             $('labDamageStatus').textContent='检测到较强碰撞：屏幕 / 外壳出现实验性裂纹与磕碰效果。请维修。';
