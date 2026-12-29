@@ -13,7 +13,7 @@
     {title:'拆卸主板与摄像头',detail:'断开摄像头、天线和主板排线，抬起主板组件并露出逻辑板芯片。'},
     {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。拆机完成，可按反方向逐步装回。'}
   ];
-  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[];
+  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set();
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -33,7 +33,7 @@
     screenMeshes.forEach((m,i)=>{m.visible=screenBase[i].visible;m.position.copy(screenBase[i].position);m.rotation.copy(screenBase[i].rotation)});
     current.model.teardownDisconnected=false;
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
-    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];step=0;
+    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();step=0;
   }
   function build(e){
     clear();current=e;const model=e.model,d=e.d,[H,W,D]=d.dims;
@@ -104,12 +104,12 @@
     scene.visible=step>0;
     original.forEach(x=>{x.mesh.visible=step===0?x.visible:screenMeshes.includes(x.mesh)?x.visible:false;});
     const show=(o,on)=>{if(o)o.visible=!!on};
-    screws.forEach((s,i)=>show(s,step<1));
-    if(parts.shieldScrews)parts.shieldScrews.forEach((s,i)=>show(s,step<4));
+    screws.forEach((s,i)=>show(s,step===1&&!removedBottom.has(i)));
+    if(parts.shieldScrews)parts.shieldScrews.forEach((s,i)=>show(s,step===5&&!removedShield.has(i)));
     setScreenLift(step>=2&&step<=3);
     screenMeshes.forEach(m=>m.visible=step<4);
     show(parts.screenFlex,step>=2&&step<3);
-    show(parts.shield,step<5);
+    show(parts.shield,step<6);
     show(parts.batteryFlex,step<6);
     show(parts.battery,true);parts.battery.position.z=step>=7?13:1.35;
     show(parts.board,true);parts.board.position.z=step>=8?14:2.65;
@@ -121,14 +121,14 @@
     if(step>=3){p.os.go('off');}
     else if(p.osState&&p.os.state!==p.osState){p.os.go(p.osState);}
 
-    const status=step===0?'设备完整。点击「开始拆机」后，先拆卸底部固定螺丝。':steps[step-1]?.detail||'拆机完成。';
+    const status=step===0?'设备完整。点击「开始拆机」后，直接点击 3D 机身底部的两颗螺丝逐颗卸下。':step===1?`已拆下 ${removedBottom.size}/2 颗底部螺丝。请在 3D 机身上点击剩余螺丝。`:step===5?`已拆下 ${removedShield.size}/4 颗屏蔽板螺丝。请点击 3D 内部的四颗小螺丝。`:steps[step-1]?.detail||'拆机完成。';
     $('labRepairStatus').textContent=status;
     $('tearStepTitle').textContent=step===0?'准备拆机':steps[step-1].title;
     $('tearStepCount').textContent=step+' / '+steps.length;
     $('tearProgressFill').style.width=(step/steps.length*100)+'%';
     $('tearPrev').disabled=step===0;
-    $('tearNext').disabled=step===steps.length;
-    $('tearNext').textContent=step===0?'开始拆机':step===steps.length?'拆机完成':'下一步';
+    $('tearNext').disabled=step===steps.length||(step===1&&removedBottom.size<2)||(step===5&&removedShield.size<4);
+    $('tearNext').textContent=step===0?'开始拆机':step===steps.length?'拆机完成':step===1?'先拆下两颗螺丝':step===5?'拆下屏蔽板螺丝':'下一步';
     $('tearInventory').querySelector('div').textContent=[
       '底部螺丝 · 显示屏 · 显示屏排线 · 屏蔽板 · 电池 · 主板 · 摄像头 · 扬声器 · Taptic Engine · 充电接口排线'
     ][0];
@@ -138,6 +138,17 @@
   $('tearNext').addEventListener('click',()=>{if(!current||current!==window.museum.current)build(window.museum.current);if(step<steps.length)step++;apply();});
   $('tearPrev').addEventListener('click',()=>{if(step>0)step--;apply();});
   $('tearReset').addEventListener('click',()=>{clear();$('labRepairStatus').textContent='已完成重装：机身外壳、显示屏与内部组件恢复原位。';$('tearStepTitle').textContent='准备拆机';$('tearStepCount').textContent='0 / 9';$('tearProgressFill').style.width='0%';$('tearPrev').disabled=true;$('tearNext').disabled=false;$('tearNext').textContent='开始拆机';});
+  const canvas=document.querySelector('#stage canvas'), ray=new T.Raycaster(), pointer=new T.Vector2();
+  if(canvas)canvas.addEventListener('pointerup',ev=>{
+    if(!current||current!==window.museum.current||!scene||!scene.visible||!window.__cam)return;
+    if(step!==1&&step!==5)return;
+    const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
+    ray.setFromCamera(pointer,window.__cam);
+    const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
+    const hits=ray.intersectObjects(active,true);if(!hits.length)return;
+    const hit=hits[0].object,idx=active.findIndex(s=>s===hit||s.getObjectById(hit.id));if(idx<0||removed.has(idx))return;
+    removed.add(idx);active[idx].visible=false;apply();
+  });
   // Build the service assembly only when the repair tab is opened.
   document.querySelector('[data-lab-tab=repair]').addEventListener('click',()=>{if(!current||current!==window.museum.current){clear();build(window.museum.current);apply();}});
   let last=null;function watch(){const e=window.museum.current;if(e!==last){if(current)clear();last=e;}requestAnimationFrame(watch);}requestAnimationFrame(watch);
