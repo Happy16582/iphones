@@ -20,7 +20,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   };
   const phone = () => window.museum.current;
   const portName = d => d.port === '30pin' ? '30 针 Dock 连接器' : d.port === 'usbc' ? 'USB‑C' : 'Lightning';
-  const chargerName = d => portName(d) + (d.year >= 2020 ? ' / MagSafe' : d.year >= 2017 ? ' / Qi 无线充电' : '');
+  const chargerName = d => portName(d) + (d.family === 'ipod-touch' ? '' : (d.year >= 2020 ? ' / MagSafe' : d.year >= 2017 ? ' / Qi 无线充电' : ''));
   function toast(s) {
     const el = $('toast');
     if (!el) return;
@@ -34,8 +34,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     $('labBattery').value = state.battery;
     $('labChargerName').textContent = chargerName(p.d);
     $('labChargeState').textContent = state.batteryOut ? '电池已拆下 · 无法充电' : state.charging ? (state.chargeMode==='wireless'?'已连接 · Qi / MagSafe 无线充电':'已连接 · 正在有线充电') : '未连接 · 待机';
-    $('labWireless').disabled = p.d.year < 2017;
-    $('labWireless').title = p.d.year < 2017 ? '此年代机型不支持 Qi 无线充电' : '开始 / 停止 Qi 无线充电';
+    $('labWireless').disabled = p.d.family === 'ipod-touch' || p.d.year < 2017;
+    $('labWireless').title = p.d.family === 'ipod-touch' ? 'iPod touch 全系列仅支持有线充电' : (p.d.year < 2017 ? '此年代机型不支持 Qi 无线充电' : '开始 / 停止 Qi 无线充电');
     $('labCharger').classList.toggle('charging', state.charging);
     $('labPlug').textContent = state.charging ? '🔌' : '⚡';
   }
