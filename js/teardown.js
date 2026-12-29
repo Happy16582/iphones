@@ -55,7 +55,7 @@
     [-1,1].forEach(side=>{
       const rail=makeBox(scene,'Side rail',1.1,H-5,2.2,side*(W/2-2.0),0,.9,steel);chassisParts.push(rail);
       [-H*.42,-H*.2,H*.18,H*.42].forEach(y=>{const contact=makeBox(scene,'Ground contact',1.3,3.2,.5,side*(W/2-3),y,2.0,gold);chassisParts.push(contact);});
-    }
+    });
     // Battery is central and scaled to the available chassis.
     const era=d.year<=2011?'legacy':d.year<=2016?'classic':d.year<=2019?'notch':'modern';
     // Battery pack geometry varies by generation; the foldable prototype uses two packs around its hinge.
