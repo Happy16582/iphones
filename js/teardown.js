@@ -23,7 +23,11 @@
   };
   const makeScrew=(parent,x,y,z,r=1.15)=>{
     const g=new T.Group();g.position.set(x,y,z);const body=new T.Mesh(new T.CylinderGeometry(r,r,.8,24),mat('#9da3aa',.85,.25));body.rotation.x=Math.PI/2;g.add(body);
-    const slot=new T.Mesh(new T.BoxGeometry(r*1.15,.18,.12),mat('#30343a',.6,.35));slot.position.z=.47;g.add(slot);parent.add(g);return g;
+    const slot=new T.Mesh(new T.BoxGeometry(r*1.15,.18,.12),mat('#30343a',.6,.35));slot.position.z=.47;g.add(slot);
+    // Invisible enlarged hit area makes tiny pentalobe fasteners reliably tappable on touch screens.
+    const hitTarget=new T.Mesh(new T.CylinderGeometry(r*2.6,r*2.6,.9,20),new T.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:T.DoubleSide}));
+    hitTarget.name='Screw touch target';hitTarget.rotation.x=Math.PI/2;hitTarget.position.z=.47;hitTarget.castShadow=false;hitTarget.receiveShadow=false;g.add(hitTarget);
+    parent.add(g);return g;
   };
   const curveTube=(parent,points,r,material)=>{
     const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
