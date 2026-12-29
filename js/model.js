@@ -394,7 +394,7 @@
           const ig = new T.CircleGeometry(r * 0.98, 48);
           const icon = new T.Mesh(ig, new T.MeshBasicMaterial({ map: homeSquareTex(), transparent: true, depthWrite: false }));
           icon.position.z = 0.16; home.add(icon); this.disposables.push(ig);
-        } else {
+        } else if (f.home === 'ring') {
           const tr = new T.Mesh(new T.TorusGeometry(r - 0.25, 0.22, 10, 72), material('steel', col.front === 'white' ? shade(col.frame, -0.05).getStyle() : '#55565a'));
           tr.position.z = 0.16; home.add(tr); this.disposables.push(tr.geometry);
         }
