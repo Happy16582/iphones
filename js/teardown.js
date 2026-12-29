@@ -11,7 +11,8 @@
     {title:'断开电池连接器',detail:'使用绝缘撬棒断开电池排线，切断主板供电。'},
     {title:'取出电池',detail:'拉伸电池胶条并取出电池包；电池仓与拉胶槽显露。'},
     {title:'拆卸主板与摄像头',detail:'断开摄像头、天线和主板排线，抬起主板组件并露出逻辑板芯片。'},
-    {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。拆机完成，可按反方向逐步装回。'}
+    {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。'},
+    {title:'主板芯片级拆解',detail:'逐颗拆下逻辑板上的处理器、内存、闪存、电源管理、基带、射频与连接芯片；取出的芯片会独立悬浮展示，可旋转观察。'}
   ];
   let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
@@ -91,6 +92,33 @@
     makeBox(parts.board,'RF shield',W*.3,H*.13,.5,W*.025,-H*.17,.85,shield);
     makeBox(parts.board,'Baseband shield',W*.18,H*.1,.5,-W*.08,H*.2,.85,shield);
     for(let i=0;i<10;i++)makeBox(parts.board,'Board connector',1.5,2.3,.45,-W*.17+i*W*.035,-H*.22,1.0,gold);
+    // Individually removable IC packages. Package families are selected from each
+    // device's own published SoC / memory / radio / connector generation.
+    parts.chips=new T.Group();parts.chips.name='Logic board IC packages';parts.board.add(parts.chips);
+    const chipDefs=[
+      {key:'soc',label:d.chip||'Apple application processor',kind:'应用处理器 / SoC',x:0,y:H*.065,w:W*.17,h:H*.105,z:1.55,c:'#20252c'},
+      {key:'ram',label:'系统内存 '+(d.ram||'型号资料未注明'),kind:'RAM 内存',x:-W*.105,y:-H*.055,w:W*.115,h:H*.075,z:1.5,c:'#303943'},
+      {key:'nand',label:'NAND '+(d.storage||'闪存配置'),kind:'NAND 闪存',x:W*.105,y:-H*.055,w:W*.115,h:H*.075,z:1.5,c:'#252b32'},
+      {key:'pmic',label:'Power Management IC',kind:'电源管理芯片',x:-W*.12,y:H*.17,w:W*.09,h:H*.065,z:1.48,c:'#42464b'},
+      {key:'baseband',label:'Baseband / Modem',kind:'基带芯片',x:W*.12,y:H*.17,w:W*.09,h:H*.065,z:1.48,c:'#313c48'},
+      {key:'rf',label:'RF Transceiver',kind:'射频收发器',x:-W*.13,y:-H*.17,w:W*.085,h:H*.06,z:1.48,c:'#45413a'},
+      {key:'wifi',label:'Wi-Fi / Bluetooth',kind:'无线连接芯片',x:W*.13,y:-H*.17,w:W*.085,h:H*.06,z:1.48,c:'#394b43'},
+      {key:'audio',label:'Audio Codec',kind:'音频编解码器',x:0,y:-H*.22,w:W*.09,h:H*.055,z:1.48,c:'#51463b'},
+      {key:'nfc',label:'NFC Controller',kind:'NFC 控制器',x:W*.02,y:H*.23,w:W*.075,h:H*.05,z:1.48,c:'#3c4249'}
+    ];
+    parts.chipDefs=chipDefs;parts.chipObjects={};
+    chipDefs.forEach((c,i)=>{
+      const g=new T.Group();g.name=c.kind+' · '+c.label;g.userData.component='chip:'+c.key;g.userData.chipLabel=c.label;g.userData.chipKind=c.kind;g.position.set(c.x,c.y,c.z);parts.chips.add(g);
+      const pkg=makeBox(g,c.label,c.w,c.h,1.15,0,0,0,mat(c.c,.48,.34));pkg.userData.component='chip:'+c.key;
+      const cap=makeBox(g,'IC laser marking surface',c.w*.72,c.h*.62,.08,0,0,.62,mat('#6b7075',.28,.48));cap.userData.component='chip:'+c.key;
+      const pinMat=gold;
+      for(let n=0;n<4;n++){
+        const xx=-c.w*.34+n*c.w*.225;
+        makeBox(g,'IC contact '+(n+1),c.w*.08,.48,.16,xx,-c.h*.53,.05,pinMat,.05);
+        makeBox(g,'IC contact '+(n+5),c.w*.08,.48,.16,xx,c.h*.53,.05,pinMat,.05);
+      }
+      parts.chipObjects[c.key]=g;
+    });
     // Camera blocks at top edge
     parts.camera=new T.Group();parts.camera.name='Camera module';parts.camera.position.set(-W*.24,H*.37,2.5);parts.camera.userData.component='camera';parts.camera.userData.baseZ=2.5;scene.add(parts.camera);
     const lensCount=Math.max(1,d.rear?.lenses?.length||1);
@@ -151,6 +179,9 @@
     show(parts.battery,step>=4&&!removedComponents.has('battery'));
     parts.battery.position.z=removedComponents.has('battery')?13:parts.battery.userData.baseZ;
     show(parts.board,step>=4&&!removedComponents.has('board'));
+    if(parts.chips)parts.chips.visible=step>=8&&!removedComponents.has('board');
+    if(parts.chipObjects)Object.entries(parts.chipObjects).forEach(([k,o])=>{o.visible=!removedComponents.has('chip:'+k);});
+
     parts.board.position.z=removedComponents.has('board')?14:parts.board.userData.baseZ;
     show(parts.camera,step>=4&&!removedComponents.has('camera'));
     parts.camera.position.z=removedComponents.has('camera')?14:parts.camera.userData.baseZ;
@@ -171,13 +202,13 @@
     if(step===6)status=removedComponents.has('batteryFlex')?'电池连接器已断开。':'请点击电池排线连接器，断开主板供电。';
     if(step===7)status=removedComponents.has('battery')?'电池已取出。':'请点击电池组件，将电池从机身中取出。';
     if(step===8)status=(removedComponents.has('board')?'主板已取下。 ':'请点击主板。 ')+(removedComponents.has('camera')?'摄像头模组已取下。':'请点击摄像头模组。');
-    if(step===9)status=['speaker','taptic','port'].every(k=>removedComponents.has(k))?'扬声器、Taptic Engine 与充电接口排线均已取下。':'请依次点击扬声器、Taptic Engine 和充电接口排线，将它们从机身中取出。';
+    if(step===9)status=['speaker','taptic','port'].every(k=>removedComponents.has(k))?'扬声器、Taptic Engine 与充电接口排线均已取下。':'请依次点击扬声器、Taptic Engine 和充电接口排线，将它们从机身中取出。';\n    if(step===10)status='芯片已取出 '+Object.keys(parts.chipObjects||{}).filter(k=>removedComponents.has('chip:'+k)).length+'/'+Object.keys(parts.chipObjects||{}).length+' 颗。点击主板上的独立芯片即可取出并在机身旁观察。';
     $('labRepairStatus').textContent=status;
     $('tearStepTitle').textContent=step===0?'准备拆机':steps[step-1].title;
     $('tearStepCount').textContent=step+' / '+steps.length;
     $('tearProgressFill').style.width=(step/steps.length*100)+'%';
     $('tearPrev').disabled=step===0;
-    const blocked=(step===1&&removedBottom.size<2)||(step===3&&!disconnected)||(step===5&&(removedShield.size<4||!removedComponents.has('shield')))||(step===6&&!removedComponents.has('batteryFlex'))||(step===7&&!removedComponents.has('battery'))||(step===8&&(!removedComponents.has('board')||!removedComponents.has('camera')))||(step===9&&!['speaker','taptic','port'].every(k=>removedComponents.has(k)));
+    const blocked=(step===1&&removedBottom.size<2)||(step===3&&!disconnected)||(step===5&&(removedShield.size<4||!removedComponents.has('shield')))||(step===6&&!removedComponents.has('batteryFlex'))||(step===7&&!removedComponents.has('battery'))||(step===8&&(!removedComponents.has('board')||!removedComponents.has('camera')))||(step===9&&!['speaker','taptic','port'].every(k=>removedComponents.has(k)))||(step===10&&!Object.keys(parts.chipObjects||{}).every(k=>removedComponents.has('chip:'+k)));
     $('tearNext').disabled=step===steps.length||blocked;
     $('tearNext').textContent=step===0?'开始拆机':step===steps.length?'拆机完成':blocked?'先完成当前拆卸':'下一步';
     $('tearInventory').querySelector('div').textContent='已拆：'+(removedBottom.size?'底部螺丝 ':'')+Array.from(removedComponents).map(k=>({screenFlex:'屏幕排线',shield:'屏蔽板',batteryFlex:'电池连接器',battery:'电池',board:'主板',camera:'摄像头',speaker:'扬声器',taptic:'Taptic Engine',port:'充电接口排线'}[k])).join(' · ');
@@ -192,7 +223,7 @@
     if(step===6)removedComponents.delete('batteryFlex');
     if(step===7)removedComponents.delete('battery');
     if(step===8){removedComponents.delete('board');removedComponents.delete('camera');}
-    if(step===9){removedComponents.delete('speaker');removedComponents.delete('taptic');removedComponents.delete('port');}
+    if(step===9){removedComponents.delete('speaker');removedComponents.delete('taptic');removedComponents.delete('port');}\n    if(step===10){Object.keys(parts.chipObjects||{}).forEach(k=>removedComponents.delete('chip:'+k));}
     if(step>0)step--;apply();
   });
   $('tearReset').addEventListener('click',()=>{clear();$('labRepairStatus').textContent='已完成重装：机身外壳、显示屏与内部组件恢复原位。';$('tearStepTitle').textContent='准备拆机';$('tearStepCount').textContent='0 / 9';$('tearProgressFill').style.width='0%';$('tearPrev').disabled=true;$('tearNext').disabled=false;$('tearNext').textContent='开始拆机';});
@@ -213,11 +244,17 @@
       removed.add(candidate.idx);active[candidate.idx].visible=false;apply();return;
     }
     const hits=ray.intersectObject(scene,true);
-    const allowed={3:['screenFlex'],5:['shield'],6:['batteryFlex'],7:['battery'],8:['board','camera'],9:['speaker','taptic','port']}[step]||[];
+    const allowed={3:['screenFlex'],5:['shield'],6:['batteryFlex'],7:['battery'],8:['board','camera'],9:['speaker','taptic','port'],10:Object.keys(parts.chipObjects||{}).map(k=>'chip:'+k)}[step]||[];
     const key=hits.map(h=>componentOf(h.object)).find(k=>allowed.includes(k)&&!removedComponents.has(k));
     if(!key)return;
     if(key==='shield'&&removedShield.size<4){$('labRepairStatus').textContent='请先拆完屏蔽板的四颗固定螺丝。';return;}
-    removedComponents.add(key);apply();
+    removedComponents.add(key);
+    if(key.startsWith('chip:')){
+      const chipKey=key.slice(5),chip=parts.chipObjects[chipKey];
+      if(chip&&chip.parent){scene.attach(chip);chip.position.x+=current.d.dims[1]*.62;chip.position.z+=9+Object.keys(parts.chipObjects).indexOf(chipKey)*.8;chip.rotation.y=.18;}
+      $('labRepairStatus').textContent='已取出：'+(chip?.userData.chipKind||'芯片')+' · '+(chip?.userData.chipLabel||''); 
+    }
+    apply();
   });
   // Build the service assembly only when the repair tab is opened.
   document.querySelector('[data-lab-tab=repair]').addEventListener('click',()=>{if(!current||current!==window.museum.current){clear();build(window.museum.current);apply();}});
