@@ -49,7 +49,7 @@ function catalogFor(d){return ALL.filter(x=>d.d.year>=x.from&&d.d.year<=x.to&&x.
 function isInstalled(d,id){return (installedByDevice.get(d.d.id)||[]).includes(id);}
 function draw(){
  const d=device(),root=$('softwareLab');if(!root)return;
- if(!d){root.innerHTML='<div class="lab-status">请先选择一台 iPhone 展品。</div>';return;}
+ if(!d){root.innerHTML='<div class="lab-status">请先选择一台 iPhone 或 iPod touch 展品。</div>';return;}
  if(d!==active){active=d;lastId=d.d.id;}
  const jb=!!jailbrokenByDevice.get(d.d.id),list=catalogFor(d.d);
  const groups=[['时代热门游戏',list.filter(x=>x.type==='game')],['时代常用应用',list.filter(x=>x.type==='app')],['越狱扩展',JAILBREAK.filter(x=>x.year<=d.d.year&&d.d.year>=2008)]];
