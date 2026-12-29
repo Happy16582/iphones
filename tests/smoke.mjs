@@ -39,7 +39,6 @@ try {
   await page.locator('#labWireless').click();
   assert.match(await page.locator('#labChargeState').textContent(), /无线充电/);
   await page.locator('#labWireless').click();
-  await page.locator('#labWireless').click();
   await page.locator('#labBattery').evaluate(el => {
     el.value = '68';
     el.dispatchEvent(new Event('input', { bubbles: true }));
