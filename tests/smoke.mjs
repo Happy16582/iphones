@@ -6,13 +6,19 @@ const browser = await chromium.launch({
   args: ['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist']
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
-const pageErrors = [];
+const pageErrors = [], consoleErrors = [], failedRequests = [];
 page.on('pageerror', error => pageErrors.push(error.message));
+page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.failure()?.errorText || 'failed')));
 
 try {
   await page.goto('http://127.0.0.1:8080', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.museum && window.PHONES?.length === 27 && window.__lab, { timeout: 30000 });
-  await page.waitForSelector('#stage canvas');
+  await page.waitForFunction(() => window.museum && window.PHONES?.length === 27, { timeout: 30000 });
+  await page.waitForSelector('#stage canvas', { timeout: 15000 });
+  await page.waitForFunction(() => window.__lab, { timeout: 30000 }).catch(() => {
+    throw new Error('Repair lab module did not initialize. pageErrors=' + JSON.stringify(pageErrors) +
+      ' consoleErrors=' + JSON.stringify(consoleErrors) + ' failedRequests=' + JSON.stringify(failedRequests));
+  });
   const canvas = await page.locator('#stage canvas').evaluate(el => ({ width: el.width, height: el.height }));
   assert.ok(canvas.width > 0 && canvas.height > 0, 'Three.js canvas should have a drawable size');
 
@@ -70,7 +76,9 @@ try {
   assert.match(await page.locator('#labDamageStatus').textContent(), /已捡起/);
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
+  assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
   console.log('Browser smoke test passed: 27 models, WebGL canvas, charging, battery persistence, teardown start/reset, and drop/pick-up.');
+  console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
 }
