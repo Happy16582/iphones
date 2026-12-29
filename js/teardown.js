@@ -14,7 +14,8 @@
     {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。'},
     {title:'主板芯片级拆解',detail:'逐颗拆下逻辑板上的处理器、内存、闪存、电源管理、基带、射频与连接芯片；取出的芯片会独立悬浮展示，可旋转观察。'}
   ];
-  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;\n  let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
+  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
+  let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -60,7 +61,7 @@
     // Keep the complete factory exterior visible until the first teardown action.
     scene=new T.Group();scene.name='serviceable-internals';model.root.add(scene);
     const chassis=mat('#343a42',.82,.38),steel=mat('#aeb5bd',.88,.26),dark=mat('#171b20',.35,.42),pcb=mat('#1c5547',.38,.52),gold=mat('#c5a15d',.75,.28),battery=mat('#252a31',.28,.42),shield=mat('#9ba3ac',.9,.3),flex=mat('#c38b42',.25,.48);
-    const frame=makeBox(scene,'Internal mid-frame',W-2.6,H-2.6,1.4,0,0,0,chassis);
+    const frame=makeBox(scene,'Internal mid-frame',W-2.6,H-2.6,1.4,0,0,0,chassis);\n    parts.backCover=makeBox(scene,'Rear glass / back cover',W-1.2,H-1.2,.7,0,0,-1.55,mat('#343a43',.62,.24));parts.backCover.userData.component='backCover';
     frame.userData.component='frame';chassisParts.push(frame);
     // Rails and antenna grounds are revealed only after the display is lifted.
     [-1,1].forEach(side=>{
