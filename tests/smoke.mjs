@@ -23,7 +23,7 @@ async function clickSceneObject(name) {
         world.fromBufferAttribute(attr,i).applyMatrix4(mesh.matrixWorld);ndc.copy(world).project(window.__cam);
         if(ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x)>.96 || Math.abs(ndc.y)>.96)continue;
         ray.setFromCamera(ndc,window.__cam);
-        const hit=ray.intersectObject(root,true)[0]?.object;
+        const hit=(/screw/i.test(name)?ray.intersectObject(target,true):ray.intersectObject(root,true))[0]?.object;
         let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
         if(!belongs)continue;
         const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
