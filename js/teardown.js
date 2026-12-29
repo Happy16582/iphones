@@ -111,8 +111,8 @@
     parts.batteryFlex=curveTube(scene,[[0,-H*.23,3.4],[W*.18,-H*.18,3.7],[W*.25,-H*.12,3.7]],.58,gold);parts.batteryFlex.name='Battery connector flex';parts.batteryFlex.userData.component='batteryFlex';
     for(let i=0;i<2;i++){const tab=makeBox(parts.battery,'Stretch-release adhesive tab',2,H*.22,.25,-W*.25+i*W*.5,-H*.34,1.3,mat('#e0c9a0',.05,.7));tab.rotation.z=(i?1:-1)*.16;}
     // Shield plate is an actual removable mesh with visible fasteners.
-    parts.shield=makeBox(scene,'Connector shield plate',W*.34,H*.2,.8,W*.19,H*.1,4.2,shield);parts.shield.userData.component='shield';parts.shield.userData.baseZ=4.2;
-    parts.shieldScrews=[];for(let i=0;i<4;i++)parts.shieldScrews.push(makeScrew(scene,W*.19+(i%2?1:-1)*W*.14,H*.1+(i<2?1:-1)*H*.08,4.8,.72));
+    parts.shield=makeBox(scene,'Connector shield plate',W*.34,H*.2,.8,W*.19,H*.1,7.4,shield);parts.shield.userData.component='shield';parts.shield.userData.baseZ=7.4;
+    parts.shieldScrews=[];for(let i=0;i<4;i++)parts.shieldScrews.push(makeScrew(scene,W*.19+(i%2?1:-1)*W*.14,H*.1+(i<2?1:-1)*H*.08,8.0,.72));
     // Display carrier and glass frame. Move the original live screen as a hinged component.
     parts.displayFrame=makeBox(scene,'Display carrier',W-3,H-3,.65,0,0,5.2,mat('#161a20',.72,.25));
     parts.displayFrame.visible=false;
