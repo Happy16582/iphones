@@ -89,6 +89,7 @@
     const e = entry(curIdx);
     if (cur && cur !== e && cur.model.group.parent === holder) holder.remove(cur.model.group);
     cur = e;
+    clearTimeout(heldActionTimer); heldActionPart = null; heldActionFired = false;
     holder.add(e.model.group);
     e.model.group.position.set(0, 0, 0);
     e.model.group.rotation.set(0, 0, 0);
@@ -194,6 +195,7 @@
   }
   const NAMES = { power: '电源键（单击开机/锁屏，长按关机）', home: '主屏幕按钮', volUp: '音量 +', volDown: '音量 −', mute: '响铃/静音拨片', action: '操作按钮', camCtrl: '相机控制', screen: '屏幕' };
   let drag = null, powerTimer = null, longFired = false, idleT = performance.now(), downPos = null;
+  let heldActionTimer = null, heldActionPart = null, heldActionFired = false;
 
   cvs.addEventListener('pointerdown', ev => {
     idleT = performance.now(); downPos = { x: ev.clientX, y: ev.clientY };
@@ -217,7 +219,7 @@
     }
     controls.enabled = false; cvs.setPointerCapture(ev.pointerId);
     drag = { type: 'button', part };
-    if (part === 'power') powerDown(); else pressPart(part);
+    if (part === 'power') powerDown(); else if (!beginHeldAction(part)) pressPart(part);
   }, { capture: true });
 
   cvs.addEventListener('pointermove', ev => {
@@ -236,6 +238,7 @@
     const d = drag; drag = null;
     if (d.type === 'screen' && d.last) cur.os.pointer('up', d.last.x, d.last.y);
     if (d.type === 'button' && d.part === 'power') powerUp();
+    else if (d.type === 'button' && (d.part === 'home' || d.part === 'volUp')) endHeldAction(d.part);
     if (d.type === 'lineup') {
       if (downPos && Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y) < 5) {
         setRay(ev);
@@ -305,12 +308,57 @@
     updateControls();
   }
 
+  function assistantKind() {
+    const ids = PH.map(d => d.id);
+    const ranges = [
+      { first: 'iphone-4s', last: 'iphone-8', kind: 'siri-home' },
+      { first: 'iphone-x', last: 'iphone-14-pro', kind: 'siri-volume' },
+      { first: 'iphone-15-pro', last: 'iphone-duo', kind: 'apple-ai' }
+    ];
+    for (const r of ranges) {
+      const a = ids.indexOf(r.first), b = ids.indexOf(r.last);
+      if (a >= 0 && b >= a && curIdx >= a && curIdx <= b) return r.kind;
+    }
+    return null;
+  }
+  function beginHeldAction(part) {
+    const kind = assistantKind();
+    if ((part === 'home' && kind !== 'siri-home') || (part === 'volUp' && kind !== 'siri-volume' && kind !== 'apple-ai')) return false;
+    if (part !== 'home' && part !== 'volUp') return false;
+    clearTimeout(heldActionTimer);
+    heldActionPart = part; heldActionFired = false;
+    cur.model.press(part);
+    heldActionTimer = setTimeout(() => {
+      heldActionFired = !!cur.os.openAssistant(kind);
+      if (heldActionFired) toast(kind === 'apple-ai' ? 'Apple AI 已启动' : 'Siri 已启动');
+    }, 650);
+    return true;
+  }
+  function endHeldAction(part) {
+    if (heldActionPart !== part) return;
+    clearTimeout(heldActionTimer);
+    if (!heldActionFired) {
+      if (part === 'home') cur.os.home();
+      else cur.os.volume(1);
+      updateControls();
+    }
+    heldActionPart = null; heldActionFired = false;
+  }
+
   // HTML 控制条
   const bPower = $('#bPower');
   bPower.addEventListener('pointerdown', ev => { bPower.setPointerCapture(ev.pointerId); bPower.classList.add('down'); powerDown(); });
   bPower.addEventListener('pointerup', () => { bPower.classList.remove('down'); powerUp(); });
-  $('#bHome').addEventListener('click', () => { if (cur.os.hasHome) pressPart('home'); else { cur.os.goHome(); } updateControls(); });
-  $('#bVolUp').addEventListener('click', () => pressPart('volUp'));
+  const bHome = $('#bHome'), bVolUp = $('#bVolUp');
+  let homePointerUsed = false, volPointerUsed = false;
+  bHome.addEventListener('pointerdown', ev => { if (assistantKind() === 'siri-home') { homePointerUsed = beginHeldAction('home'); if (homePointerUsed) bHome.setPointerCapture(ev.pointerId); } });
+  bHome.addEventListener('pointerup', () => { if (homePointerUsed) { endHeldAction('home'); } });
+  bHome.addEventListener('pointercancel', () => { if (homePointerUsed) endHeldAction('home'); });
+  bHome.addEventListener('click', () => { if (homePointerUsed) { homePointerUsed = false; return; } if (cur.os.hasHome) pressPart('home'); else cur.os.goHome(); updateControls(); });
+  bVolUp.addEventListener('pointerdown', ev => { if (beginHeldAction('volUp')) { volPointerUsed = true; bVolUp.setPointerCapture(ev.pointerId); } });
+  bVolUp.addEventListener('pointerup', () => { if (volPointerUsed) endHeldAction('volUp'); });
+  bVolUp.addEventListener('pointercancel', () => { if (volPointerUsed) endHeldAction('volUp'); });
+  bVolUp.addEventListener('click', () => { if (volPointerUsed) { volPointerUsed = false; return; } pressPart('volUp'); });
   $('#bVolDown').addEventListener('click', () => pressPart('volDown'));
   $('#bMute').addEventListener('click', () => pressPart(cur.d.buttons.mute === 'action' ? 'action' : 'mute'));
   $('#bCam').addEventListener('click', () => pressPart('camCtrl'));
