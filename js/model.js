@@ -196,6 +196,14 @@
     let textFill = '#' + shade(base, light ? -0.28 : 0.3).getHexString();
     let logoS = 13, logoY = H * b.logoY;
 
+    if (b.style === 'ipod-touch') {
+      drawApple(g, W / 2, logoY, 13, logoFill);
+      txt(g, 'iPod', W / 2, H * 0.57, 5.2, textFill, 500);
+      txt(g, 'touch', W / 2, H * 0.615, 2.1, textFill, 400);
+      txt(g, 'Designed by Apple in California', W / 2, H * 0.91, 1.05, textFill, 400);
+      txt(g, 'Model ' + (d.modelNumber || ''), W / 2, H * 0.94, 0.95, textFill, 400);
+      return tex(cv);
+    }
     if (b.style === '2007') {
       g.fillStyle = '#1b1b1d'; g.fillRect(0, H - 19, W, 19);
       g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(0, H - 19, W, 0.3);
@@ -364,6 +372,13 @@
           const ring = this.add(new T.Mesh(new T.RingGeometry(1.15, 1.55, 32), new T.MeshStandardMaterial({ color: col.front === 'white' ? '#bdbdbd' : '#121214', roughness: 0.4 })));
           ring.position.copy(c.position);
         }
+      }
+      if (f.cam && !f.ear) {
+        const cy = sTop + Math.max(2.2, f.cam.y || 0);
+        const c = this.add(new T.Mesh(new T.CircleGeometry(0.85, 28), M.darkGlass));
+        c.position.set(f.cam.x || 0, cy, d2 + 0.02);
+        const ring = this.add(new T.Mesh(new T.RingGeometry(0.85, 1.12, 28), new T.MeshStandardMaterial({ color: col.front === 'white' ? '#bdbdbd' : '#121214', roughness: 0.4 })));
+        ring.position.copy(c.position);
       }
       // 主屏幕按钮
       if (f.home) {
