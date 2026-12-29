@@ -27,10 +27,7 @@ git clone -b feature/realistic-repair-lab https://github.com/Happy16582/iphones.
 cd iphones
 ```
 
-然后任选一种方式打开：
-
-- **直接双击 `index.html`**（推荐 Chrome / Edge）；
-- 或启动一个本地服务器：
+必须通过 HTTP / HTTPS 访问（不要直接双击 `index.html`，因为实验室使用 ES modules，`file://` 会触发浏览器跨域限制）。启动本地服务器：
 
 ```bash
 # Python
@@ -42,7 +39,7 @@ npx serve .
 
 访问 `http://localhost:8080` 即可入馆。
 
-> ⚠️ 页面通过 CDN 加载 Three.js（three@0.147.0），首次打开需要联网。
+> ⚠️ Three.js 与 Cannon-es 通过 CDN 加载，首次打开需要联网。
 
 ## 🎮 操作说明
 
