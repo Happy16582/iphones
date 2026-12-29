@@ -180,8 +180,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     body.position.set(0,h/200+state.height,0);
     body.quaternion.setFromEuler((Math.random()-.5)*.2,(Math.random()-.5)*.3,(Math.random()-.5)*.35);
     body.angularVelocity.set(1.4,1.1,1.8); state.physics.addBody(body);
-    state.body=body; state.bodyOwner=p; state.maxImpact=0; state.damaged=false;
-    stage.classList.remove('lab-damaged'); $('labDamageStatus').classList.remove('damaged');
+    state.body=body; state.bodyOwner=p; state.maxImpact=0; state.damaged=!!damageById.get(p.d.id);
+    stage.classList.toggle('lab-damaged',state.damaged); $('labDamageStatus').classList.toggle('damaged',state.damaged);
     window.__labPhysicsActive=true; $('labDamageStatus').textContent='正在下落并计算碰撞冲击…';
     toast('手机已释放：重力与碰撞模拟开始');
   }
