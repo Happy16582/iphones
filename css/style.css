@@ -168,3 +168,10 @@ body.lineup .lab-panel{display:none}
 .lab-damage-report strong{color:#e8c88a}
 .stage.lab-damaged:before,.stage.lab-damaged:after{display:none!important}
 @media(max-width:860px){.lab-restore-panel{top:10px;right:10px;left:auto;bottom:auto}.lab-panel.is-minimized{display:none!important}}
+
+.tear-lighter{margin-top:12px;padding:12px;border:1px solid #d6a85a44;border-radius:13px;background:linear-gradient(145deg,#2b2520aa,#17191f)}
+.tear-lighter-head,.tear-lighter-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tear-lighter-head{justify-content:space-between;color:#e8c88a;margin-bottom:9px}
+.tear-lighter-actions button,.tear-lighter-head button{border:1px solid #ffffff24;border-radius:9px;background:#ffffff12;color:#eee;padding:9px 10px;font-size:12px}
+.tear-lighter button:disabled{opacity:.35}
+#tearLighterStatus{display:block;color:#aaa;margin-top:8px;font-size:11px;line-height:1.5}
