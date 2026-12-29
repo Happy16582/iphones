@@ -7,6 +7,22 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const pageErrors = [], consoleErrors = [], failedRequests = [];
+async function clickSceneObject(name) {
+  await page.evaluate(name => {
+    const root=window.museum.current.model.root;
+    let target=null;
+    root.traverse(o=>{if(!target&&o.name===name)target=o;});
+    if(!target)throw new Error('3D component not found: '+name);
+    root.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(target);
+    const point=box.getCenter(new THREE.Vector3()).project(window.__cam);
+    const canvas=document.querySelector('#stage canvas'),rect=canvas.getBoundingClientRect();
+    const x=rect.left+(point.x+1)*rect.width/2;
+    const y=rect.top+(1-point.y)*rect.height/2;
+    canvas.dispatchEvent(new PointerEvent('pointerup',{clientX:x,clientY:y,button:0,bubbles:true}));
+  },name);
+  await page.waitForTimeout(80);
+}
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
 page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.failure()?.errorText || 'failed')));
@@ -61,11 +77,38 @@ try {
   await page.waitForTimeout(120);
   assert.equal(await page.evaluate(() => window.__lab.battery), 68);
 
-  // Verify the teardown workflow starts and can be reset cleanly.
+  // Complete all nine teardown stages using actual 3D raycast clicks.
   await page.evaluate(() => window.museum.select(21, { noAnim: true }));
   await page.locator('[data-lab-tab="repair"]').click();
   await page.locator('#tearNext').click();
   assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '1 / 9');
+  assert.equal(await page.locator('#tearNext').isDisabled(), true, 'Bottom screws must be removed before proceeding');
+  await clickSceneObject('Bottom pentalobe screw 1');
+  await clickSceneObject('Bottom pentalobe screw 2');
+  assert.equal(await page.locator('#tearNext').isDisabled(), false);
+  await page.locator('#tearNext').click(); // lift display
+  await page.locator('#tearNext').click(); // disconnect display flex
+  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '3 / 9');
+  await clickSceneObject('Display flex cable');
+  assert.equal(await page.locator('#tearNext').isDisabled(), false);
+  await page.locator('#tearNext').click(); // remove display assembly
+  await page.locator('#tearNext').click(); // shield plate
+  for (let i=1;i<=4;i++) await clickSceneObject('Shield plate screw '+i);
+  await clickSceneObject('Connector shield plate');
+  assert.equal(await page.locator('#tearNext').isDisabled(), false);
+  await page.locator('#tearNext').click(); // battery connector
+  await clickSceneObject('Battery connector flex');
+  await page.locator('#tearNext').click(); // battery
+  await clickSceneObject('Battery pack');
+  await page.locator('#tearNext').click(); // board and cameras
+  await clickSceneObject('Logic board assembly');
+  await clickSceneObject('Camera module');
+  await page.locator('#tearNext').click(); // bottom modules
+  await clickSceneObject('Loudspeaker module');
+  await clickSceneObject('Taptic Engine');
+  await clickSceneObject('Charging port flex');
+  assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '9 / 9');
+  assert.equal(await page.locator('#tearNext').isDisabled(), true);
   await page.locator('#tearReset').click();
   assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '0 / 9');
 
@@ -83,7 +126,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: 27 models, WebGL canvas, charging, battery persistence, teardown start/reset, and drop/pick-up.');
+  console.log('Browser smoke test passed: 27 models, WebGL canvas, charging, battery persistence, all nine teardown stages with raycast part removal and reset, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
