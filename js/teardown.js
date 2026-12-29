@@ -16,7 +16,7 @@
   ];
   let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
   let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
-  let knifeGroup=null,knifeMode=false,cutMarks=[];
+  let knifeGroup=null,knifeMode=false,cutMarks=[],cutHistory=[],burnHistory=[];
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -47,7 +47,7 @@
     current.model.teardownDisconnected=false;
     window.__teardownActive=false;
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
-    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();chassisParts=[];step=0;lighterGroup=null;lighterFlame=null;lighterOpen=false;lighterLit=false;burnMode=false;knifeGroup=null;knifeMode=false;
+    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();chassisParts=[];step=0;lighterGroup=null;lighterFlame=null;lighterOpen=false;lighterLit=false;burnMode=false;knifeGroup=null;knifeMode=false;cutHistory=[];cutMarks=[];burnHistory=[];burnEffects=[];
   }
   function build(e){
     clear();current=e;const model=e.model,d=e.d,[H,W,D]=d.dims;
@@ -196,6 +196,7 @@
     const halo=new T.Mesh(new T.RingGeometry(scale*.72,scale*1.18,36),new T.MeshBasicMaterial({color:'#7c321b',transparent:true,opacity:.58,depthWrite:false,side:T.DoubleSide}));halo.position.z=.03;mark.add(halo);
     const ember=new T.Mesh(new T.CircleGeometry(scale*.24,24),new T.MeshBasicMaterial({color:'#b84c20',transparent:true,opacity:.55,depthWrite:false,side:T.DoubleSide}));ember.position.set(scale*.16,-scale*.1,.035);mark.add(ember);
     burnEffects.push(mark);
+    burnHistory.push({mark,target,hadOwn:Object.prototype.hasOwnProperty.call(target.userData,'burned'),previous:target.userData.burned});
     const screen=screenMeshes.includes(target)||target.userData.part==='screen';
     if(screen){target.userData.burned=true;setLighterStatus('屏幕已出现局部烧灼痕迹；该区域在本次实验中标记为不可触摸。');}
     else setLighterStatus('已在 '+(target.name||'内部配件')+' 上留下虚拟烧灼痕迹。再次点击可继续增加烧灼区域。');
@@ -265,7 +266,7 @@
     };
     const span=size.getComponent(axis),a=make(plus,'A',-span*.018),b=make(minus,'B',span*.018);
     parent.remove(mesh);mesh.visible=false;
-    return {a,b,axis,offset};
+    return {a,b,axis,offset,original:mesh,parent};
   }
   function cutAt(hit){
     if(!hit?.object||hit.object===knifeGroup||knifeGroup?.getObjectById(hit.object.id))return;
@@ -275,7 +276,8 @@
     const local=target.worldToLocal(hit.point.clone());
     const result=splitMeshAtLocalPlane(target,local);
     if(!result){setKnifeStatus('切割位置未能将该网格分成两部分，请换一个位置再试。');return;}
-    cutMarks.push(result.a,result.b);
+    cutHistory.push(result);cutMarks.push(result.a,result.b);
+    $('tearKnifeReset').disabled=false;
     setKnifeStatus('已执行真实网格剖分：原网格被替换为 A / B 两个独立 3D 几何片段。可分别选中观察；复杂多材质模型的切面封口目前为简化处理。');
   }
   function apply(){
@@ -406,9 +408,42 @@
     knifeMode=!knifeMode;$('tearKnifeMode').textContent='切割模式：'+(knifeMode?'开启':'关闭');
     setKnifeStatus(knifeMode?'切割模式已开启：点击手机屏幕、后盖或内部组件添加局部切痕。':'切割模式已关闭。');
   });
-  $('tearKnifeReset')?.addEventListener('click',()=>{
-    cutMarks.forEach(g=>{if(g.parent)g.parent.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});});cutMarks=[];
-    $('tearKnifeReset').disabled=true;setKnifeStatus('本次切割痕迹已清除。');
+  function disposeCutObject(g){
+    if(!g)return;if(g.parent)g.parent.remove(g);
+    g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m?.dispose());}});
+  }
+  function repairKnifeCuts(){
+    // Reverse order is essential: a fragment may itself have been cut again.
+    for(let i=cutHistory.length-1;i>=0;i--){
+      const rec=cutHistory[i];disposeCutObject(rec.a);disposeCutObject(rec.b);
+      if(rec.parent&&rec.original){rec.original.visible=true;rec.parent.add(rec.original);}
+    }
+    cutHistory=[];cutMarks=[];
+    $('tearKnifeReset').disabled=true;setKnifeStatus('菜刀切割修复完成：所有切割片段已合并，还原为切割前的原始网格。');
+  }
+  $('tearKnifeReset')?.addEventListener('click',repairKnifeCuts);
+  $('tearKnifeRepair')?.addEventListener('click',()=>{
+    repairKnifeCuts();knifeMode=false;
+    if(knifeGroup){knifeGroup.visible=true;knifeGroup.rotation.set(0,0,0);knifeGroup.position.set(current.d.dims[1]*.78,-current.d.dims[0]*.1,13);}
+    $('tearKnifeMode').textContent='切割模式：关闭';$('tearKnifeMode').disabled=!knifeGroup?.visible;
+    setKnifeStatus('菜刀已检修，切割网格也已全部修复，可以重新使用。');
+  });
+  function repairBurns(){
+    burnHistory.forEach(rec=>{
+      if(rec.mark?.parent)rec.mark.parent.remove(rec.mark);
+      rec.mark?.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});
+      if(rec.target){if(rec.hadOwn)rec.target.userData.burned=rec.previous;else delete rec.target.userData.burned;}
+    });
+    burnHistory=[];burnEffects=[];
+    setLighterStatus('烧灼修复完成：已清除所有焦痕，并恢复屏幕与配件原有状态。');
+  }
+  $('tearLighterRepair')?.addEventListener('click',()=>{
+    repairBurns();lighterLit=false;burnMode=false;lighterOpen=false;
+    if(lighterFlame)lighterFlame.visible=false;
+    if(lighterGroup?.userData.cap){lighterGroup.userData.cap.rotation.set(0,0,0);}
+    $('tearLighterOpen').textContent='打开打火机后盖';$('tearLighterIgnite').textContent='点火';
+    $('tearLighterMode').textContent='烧灼模式：关闭';$('tearLighterMode').disabled=true;
+    setLighterStatus('打火机已熄火、合盖并完成检修；手机烧灼痕迹已修复。');
   });
   $('tearLighterToggle')?.addEventListener('click',()=>{
     if(!current||current!==window.museum.current)build(window.museum.current);
