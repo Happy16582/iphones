@@ -13,7 +13,7 @@
     {title:'拆卸主板与摄像头',detail:'断开摄像头、天线和主板排线，抬起主板组件并露出逻辑板芯片。'},
     {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。拆机完成，可按反方向逐步装回。'}
   ];
-  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set();
+  let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set();
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -34,7 +34,7 @@
     current.model.teardownDisconnected=false;
     window.__teardownActive=false;
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
-    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();step=0;
+    current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();step=0;
   }
   function build(e){
     clear();current=e;const model=e.model,d=e.d,[H,W,D]=d.dims;
@@ -56,11 +56,11 @@
     for(let i=0;i<8;i++){const y=-H*.43+i*(H*.86/7);makeScrew(scene,-W/2+4,y,2.4,.85);makeScrew(scene,W/2-4,y,2.4,.85);}
     // Battery is central and scaled to the available chassis.
     parts.battery=makeBox(scene,'Lithium-ion battery',W*.67,H*.48,2.1,-W*.035,-H*.025,1.35,battery);
-    parts.battery.userData.component='battery';
+    parts.battery.userData.component='battery';parts.battery.userData.baseZ=1.35;
     makeBox(parts.battery,'Battery foil label',W*.48,H*.27,.08,0,0,1.1,mat('#5c626b',.15,.72));
     for(let i=0;i<3;i++)makeBox(parts.battery,'Battery cell seam',W*.58,.18,.1,0,-H*.12+i*H*.12,1.18,mat('#a0a5ab',.25,.55));
     // Main logic board and major shield cans
-    parts.board=new T.Group();parts.board.position.set(W*.19,H*.13,2.65);scene.add(parts.board);
+    parts.board=new T.Group();parts.board.position.set(W*.19,H*.13,2.65);parts.board.userData.component='board';parts.board.userData.baseZ=2.65;scene.add(parts.board);
     makeBox(parts.board,'Logic board',W*.39,H*.49,1.1,0,0,0,pcb);
     makeBox(parts.board,'SoC package',W*.22,H*.19,.8,0,H*.07,.85,dark);
     makeBox(parts.board,'Memory package',W*.16,H*.11,.65,-W*.08,-H*.11,.82,steel);
@@ -68,24 +68,24 @@
     makeBox(parts.board,'Baseband shield',W*.18,H*.1,.5,-W*.08,H*.2,.85,shield);
     for(let i=0;i<10;i++)makeBox(parts.board,'Board connector',1.5,2.3,.45,-W*.17+i*W*.035,-H*.22,1.0,gold);
     // Camera blocks at top edge
-    parts.camera=new T.Group();parts.camera.position.set(-W*.24,H*.37,2.5);scene.add(parts.camera);
+    parts.camera=new T.Group();parts.camera.position.set(-W*.24,H*.37,2.5);parts.camera.userData.component='camera';parts.camera.userData.baseZ=2.5;scene.add(parts.camera);
     for(let i=0;i<(d.rear?.lenses?.length||1);i++){const x=(i%2)*6;const lens=new T.Mesh(new T.CylinderGeometry(3.2,3.2,2,32),mat('#11161d',.55,.22));lens.rotation.x=Math.PI/2;lens.position.set(x,0,0);parts.camera.add(lens);const glass=new T.Mesh(new T.CircleGeometry(2.4,32),mat('#273c55',.65,.12));glass.position.set(x,0,1.1);parts.camera.add(glass);}
     // Bottom acoustic / haptic / charging flex assemblies
-    parts.speaker=makeBox(scene,'Loudspeaker module',W*.32,9,3,-W*.29,-H*.43,2.5,dark);parts.speaker.userData.baseZ=2.5;
-    parts.taptic=makeBox(scene,'Taptic Engine',W*.22,12,4,W*.25,-H*.34,2.8,mat('#555b63',.8,.3));parts.taptic.userData.baseZ=2.8;
-    parts.port=makeBox(scene,'Charging port flex',W*.42,4,1.1,0,-H*.48,3.2,flex);parts.port.userData.baseZ=3.2;
+    parts.speaker=makeBox(scene,'Loudspeaker module',W*.32,9,3,-W*.29,-H*.43,2.5,dark);parts.speaker.userData.baseZ=2.5;parts.speaker.userData.component='speaker';
+    parts.taptic=makeBox(scene,'Taptic Engine',W*.22,12,4,W*.25,-H*.34,2.8,mat('#555b63',.8,.3));parts.taptic.userData.baseZ=2.8;parts.taptic.userData.component='taptic';
+    parts.port=makeBox(scene,'Charging port flex',W*.42,4,1.1,0,-H*.48,3.2,flex);parts.port.userData.baseZ=3.2;parts.port.userData.component='port';
     makeBox(parts.port,'Connector tongue',d.port==='usbc'?9:7,2,.5,0,-1,1,gold);
     // Antenna and flex ribbons
     flexes.push(curveTube(scene,[[-W*.1,H*.36,3.5],[-W*.02,H*.24,3.8],[W*.18,H*.18,3.8]],.55,flex));
     flexes.push(curveTube(scene,[[W*.34,H*.22,3.5],[W*.28,H*.05,3.8],[W*.12,-H*.05,3.8]],.5,flex));
     // Screen FPC: remains attached and visible while the screen is lifted.
     parts.screenFlex=curveTube(scene,[[W*.25,H*.36,4],[W*.42,H*.3,6],[W*.38,H*.12,5],[W*.22,H*.1,3.8]],.72,flex);
-    parts.screenFlex.name='Display flex cable';
+    parts.screenFlex.name='Display flex cable';parts.screenFlex.userData.component='screenFlex';
     // Battery connector and adhesive pull tabs
-    parts.batteryFlex=curveTube(scene,[[0,-H*.23,3.4],[W*.18,-H*.18,3.7],[W*.25,-H*.12,3.7]],.58,gold);
+    parts.batteryFlex=curveTube(scene,[[0,-H*.23,3.4],[W*.18,-H*.18,3.7],[W*.25,-H*.12,3.7]],.58,gold);parts.batteryFlex.userData.component='batteryFlex';
     for(let i=0;i<2;i++){const tab=makeBox(parts.battery,'Stretch-release adhesive tab',2,H*.22,.25,-W*.25+i*W*.5,-H*.34,1.3,mat('#e0c9a0',.05,.7));tab.rotation.z=(i?1:-1)*.16;}
     // Shield plate is an actual removable mesh with visible fasteners.
-    parts.shield=makeBox(scene,'Connector shield plate',W*.34,H*.2,.8,W*.19,H*.1,4.2,shield);
+    parts.shield=makeBox(scene,'Connector shield plate',W*.34,H*.2,.8,W*.19,H*.1,4.2,shield);parts.shield.userData.component='shield';parts.shield.userData.baseZ=4.2;
     parts.shieldScrews=[];for(let i=0;i<4;i++)parts.shieldScrews.push(makeScrew(scene,W*.19+(i%2?1:-1)*W*.14,H*.1+(i<2?1:-1)*H*.08,4.8,.72));
     // Display carrier and glass frame. Move the original live screen as a hinged component.
     parts.displayFrame=makeBox(scene,'Display carrier',W-3,H-3,.65,0,0,5.2,mat('#161a20',.72,.25));
@@ -109,46 +109,78 @@
     if(parts.shieldScrews)parts.shieldScrews.forEach((s,i)=>show(s,step===5&&!removedShield.has(i)));
     setScreenLift(step>=2&&step<=3);
     screenMeshes.forEach(m=>m.visible=step<4);
-    show(parts.screenFlex,step>=2&&step<3);
-    show(parts.shield,step<6);
-    show(parts.batteryFlex,step<6);
-    show(parts.battery,true);parts.battery.position.z=step>=7?13:1.35;
-    show(parts.board,true);parts.board.position.z=step>=8?14:2.65;
-    show(parts.camera,true);parts.camera.position.z=step>=8?14:2.5;
-    show(parts.speaker,true);show(parts.taptic,true);show(parts.port,true);
-    [parts.speaker,parts.taptic,parts.port].forEach(o=>{if(o)o.position.z=step>=9?13:o.userData.baseZ??2.8;});
+    show(parts.screenFlex,step>=2&&step<=3&&!removedComponents.has('screenFlex'));
+    show(parts.shield,step>=4&&step<=5&&!removedComponents.has('shield'));
+    show(parts.batteryFlex,step>=4&&step<=6&&!removedComponents.has('batteryFlex'));
+    show(parts.battery,step>=4&&!removedComponents.has('battery'));
+    parts.battery.position.z=removedComponents.has('battery')?13:parts.battery.userData.baseZ;
+    show(parts.board,step>=4&&!removedComponents.has('board'));
+    parts.board.position.z=removedComponents.has('board')?14:parts.board.userData.baseZ;
+    show(parts.camera,step>=4&&!removedComponents.has('camera'));
+    parts.camera.position.z=removedComponents.has('camera')?14:parts.camera.userData.baseZ;
+    ['speaker','taptic','port'].forEach(k=>{
+      const o=parts[k],removed=removedComponents.has(k);
+      show(o,step>=4&&!removed);if(o)o.position.z=removed?13:o.userData.baseZ;
+    });
     show(parts.displayFrame,step>=2&&step<4);
-    p.teardownDisconnected=step>=3;
-    if(step>=3){p.os.go('off');}
+    const disconnected=removedComponents.has('screenFlex');
+    p.teardownDisconnected=disconnected;
+    if(disconnected){p.os.go('off');}
     else if(p.osState&&p.os.state!==p.osState){p.os.go(p.osState);}
 
-    const status=step===0?'设备完整。点击「开始拆机」后，直接点击 3D 机身底部的两颗螺丝逐颗卸下。':step===1?`已拆下 ${removedBottom.size}/2 颗底部螺丝。请在 3D 机身上点击剩余螺丝。`:step===5?`已拆下 ${removedShield.size}/4 颗屏蔽板螺丝。请点击 3D 内部的四颗小螺丝。`:steps[step-1]?.detail||'拆机完成。';
+    let status=steps[step-1]?.detail||'设备完整。点击「开始拆机」后，按顺序逐件拆卸。';
+    if(step===1)status=`已拆下 ${removedBottom.size}/2 颗底部螺丝。请点击机身底部两颗螺丝。`;
+    if(step===3)status=disconnected?'屏幕排线已断开，屏幕熄灭。':'请点击 3D 视图中的屏幕柔性排线，断开后屏幕才会熄灭。';
+    if(step===5)status=removedComponents.has('shield')?'屏蔽板已取下。':'已拆下 '+removedShield.size+'/4 颗螺丝；螺丝全部取下后，点击金属屏蔽板。';
+    if(step===6)status=removedComponents.has('batteryFlex')?'电池连接器已断开。':'请点击电池排线连接器，断开主板供电。';
+    if(step===7)status=removedComponents.has('battery')?'电池已取出。':'请点击电池组件，将电池从机身中取出。';
+    if(step===8)status=(removedComponents.has('board')?'主板已取下。 ':'请点击主板。 ')+(removedComponents.has('camera')?'摄像头模组已取下。':'请点击摄像头模组。');
+    if(step===9)status=['speaker','taptic','port'].every(k=>removedComponents.has(k))?'扬声器、Taptic Engine 与充电接口排线均已取下。':'请依次点击扬声器、Taptic Engine 和充电接口排线，将它们从机身中取出。';
     $('labRepairStatus').textContent=status;
     $('tearStepTitle').textContent=step===0?'准备拆机':steps[step-1].title;
     $('tearStepCount').textContent=step+' / '+steps.length;
     $('tearProgressFill').style.width=(step/steps.length*100)+'%';
     $('tearPrev').disabled=step===0;
-    $('tearNext').disabled=step===steps.length||(step===1&&removedBottom.size<2)||(step===5&&removedShield.size<4);
-    $('tearNext').textContent=step===0?'开始拆机':step===steps.length?'拆机完成':step===1?'先拆下两颗螺丝':step===5?'拆下屏蔽板螺丝':'下一步';
-    $('tearInventory').querySelector('div').textContent=[
-      '底部螺丝 · 显示屏 · 显示屏排线 · 屏蔽板 · 电池 · 主板 · 摄像头 · 扬声器 · Taptic Engine · 充电接口排线'
-    ][0];
-    if(step===steps.length)$('labRepairStatus').textContent='拆机完成：所有主要可维修模组均已分离。点击「上一步」可按步骤回装，或点击「复原 / 重装」恢复外观。';
+    const blocked=(step===1&&removedBottom.size<2)||(step===3&&!disconnected)||(step===5&&(removedShield.size<4||!removedComponents.has('shield')))||(step===6&&!removedComponents.has('batteryFlex'))||(step===7&&!removedComponents.has('battery'))||(step===8&&(!removedComponents.has('board')||!removedComponents.has('camera')))||(step===9&&!['speaker','taptic','port'].every(k=>removedComponents.has(k)));
+    $('tearNext').disabled=step===steps.length||blocked;
+    $('tearNext').textContent=step===0?'开始拆机':step===steps.length?'拆机完成':blocked?'先完成当前拆卸':'下一步';
+    $('tearInventory').querySelector('div').textContent='已拆：'+(removedBottom.size?'底部螺丝 ':'')+Array.from(removedComponents).map(k=>({screenFlex:'屏幕排线',shield:'屏蔽板',batteryFlex:'电池连接器',battery:'电池',board:'主板',camera:'摄像头',speaker:'扬声器',taptic:'Taptic Engine',port:'充电接口排线'}[k])).join(' · ');
+    if(step===steps.length)$('labRepairStatus').textContent='拆机完成：主要组件已逐件分离。点击「上一步」按步骤装回，或点击「复原 / 重装」恢复整机。';
   }
   function start(){if(!current||current!==window.museum.current)build(window.museum.current);if(step===0)step=1;apply();}
   $('tearNext').addEventListener('click',()=>{if(!current||current!==window.museum.current)build(window.museum.current);if(step<steps.length)step++;apply();});
-  $('tearPrev').addEventListener('click',()=>{if(step>0)step--;apply();});
+  $('tearPrev').addEventListener('click',()=>{
+    if(step===1)removedBottom.clear();
+    if(step===3)removedComponents.delete('screenFlex');
+    if(step===5){removedComponents.delete('shield');removedShield.clear();}
+    if(step===6)removedComponents.delete('batteryFlex');
+    if(step===7)removedComponents.delete('battery');
+    if(step===8){removedComponents.delete('board');removedComponents.delete('camera');}
+    if(step===9){removedComponents.delete('speaker');removedComponents.delete('taptic');removedComponents.delete('port');}
+    if(step>0)step--;apply();
+  });
   $('tearReset').addEventListener('click',()=>{clear();$('labRepairStatus').textContent='已完成重装：机身外壳、显示屏与内部组件恢复原位。';$('tearStepTitle').textContent='准备拆机';$('tearStepCount').textContent='0 / 9';$('tearProgressFill').style.width='0%';$('tearPrev').disabled=true;$('tearNext').disabled=false;$('tearNext').textContent='开始拆机';});
   const canvas=document.querySelector('#stage canvas'), ray=new T.Raycaster(), pointer=new T.Vector2();
+  function componentOf(obj){
+    while(obj){if(obj.userData&&obj.userData.component)return obj.userData.component;obj=obj.parent;}
+    return null;
+  }
   if(canvas)canvas.addEventListener('pointerup',ev=>{
-    if(!current||current!==window.museum.current||!scene||!scene.visible||!window.__cam)return;
-    if(step!==1&&step!==5)return;
+    if(ev.button!==0||!current||current!==window.museum.current||!scene||!scene.visible||!window.__cam)return;
     const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
     ray.setFromCamera(pointer,window.__cam);
-    const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
-    const hits=ray.intersectObjects(active,true);if(!hits.length)return;
-    const hit=hits[0].object,idx=active.findIndex(s=>s===hit||s.getObjectById(hit.id));if(idx<0||removed.has(idx))return;
-    removed.add(idx);active[idx].visible=false;apply();
+    if(step===1||step===5){
+      const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
+      const hits=ray.intersectObjects(active,true);if(!hits.length)return;
+      const hit=hits[0].object,idx=active.findIndex(s=>s===hit||s.getObjectById(hit.id));if(idx<0||removed.has(idx))return;
+      removed.add(idx);active[idx].visible=false;apply();return;
+    }
+    const hits=ray.intersectObject(scene,true);if(!hits.length)return;
+    const key=componentOf(hits[0].object);
+    const allowed={3:['screenFlex'],5:['shield'],6:['batteryFlex'],7:['battery'],8:['board','camera'],9:['speaker','taptic','port']}[step]||[];
+    if(!allowed.includes(key)||removedComponents.has(key))return;
+    if(key==='shield'&&removedShield.size<4){$('labRepairStatus').textContent='请先拆完屏蔽板的四颗固定螺丝。';return;}
+    removedComponents.add(key);apply();
   });
   // Build the service assembly only when the repair tab is opened.
   document.querySelector('[data-lab-tab=repair]').addEventListener('click',()=>{if(!current||current!==window.museum.current){clear();build(window.museum.current);apply();}});
