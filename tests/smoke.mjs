@@ -27,13 +27,13 @@ async function clickSceneObject(name) {
         let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
         if(!belongs)continue;
         const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
-        canvas.dispatchEvent(new PointerEvent('pointerup',{clientX:x,clientY:y,button:0,bubbles:true}));
-        return {clicked:true,hit:hit.name||hit.type};
+        return {clicked:true,hit:hit.name||hit.type,x,y};
       }
     }
     return {clicked:false,meshCount:meshes.length};
   },name);
   if(!result.clicked)throw new Error('Could not find a visible raycast point for '+name+' '+JSON.stringify(result));
+  await page.mouse.click(result.x,result.y);
   await page.waitForTimeout(100);
 }
 page.on('pageerror', error => pageErrors.push(error.message));
@@ -114,6 +114,8 @@ try {
   await page.locator('#tearNext').click(); // shield plate
   for (let i=1;i<=4;i++) await clickSceneObject('Shield plate screw '+i);
   await clickSceneObject('Connector shield plate');
+  const shieldStatus = await page.locator('#labRepairStatus').textContent();
+  assert.match(shieldStatus, /屏蔽板已取下/, 'Shield plate click should remove the plate: ' + shieldStatus);
   assert.equal(await page.locator('#tearNext').isDisabled(), false);
   await page.locator('#tearNext').click(); // battery connector
   await clickSceneObject('Battery connector flex');
