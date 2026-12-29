@@ -61,7 +61,8 @@
     // Keep the complete factory exterior visible until the first teardown action.
     scene=new T.Group();scene.name='serviceable-internals';model.root.add(scene);
     const chassis=mat('#343a42',.82,.38),steel=mat('#aeb5bd',.88,.26),dark=mat('#171b20',.35,.42),pcb=mat('#1c5547',.38,.52),gold=mat('#c5a15d',.75,.28),battery=mat('#252a31',.28,.42),shield=mat('#9ba3ac',.9,.3),flex=mat('#c38b42',.25,.48);
-    const frame=makeBox(scene,'Internal mid-frame',W-2.6,H-2.6,1.4,0,0,0,chassis);\n    parts.backCover=makeBox(scene,'Rear glass / back cover',W-1.2,H-1.2,.7,0,0,-1.55,mat('#343a43',.62,.24));parts.backCover.userData.component='backCover';
+    const frame=makeBox(scene,'Internal mid-frame',W-2.6,H-2.6,1.4,0,0,0,chassis);
+    parts.backCover=makeBox(scene,'Rear glass / back cover',W-1.2,H-1.2,.7,0,0,-1.55,mat('#343a43',.62,.24));parts.backCover.userData.component='backCover';
     frame.userData.component='frame';chassisParts.push(frame);
     // Rails and antenna grounds are revealed only after the display is lifted.
     [-1,1].forEach(side=>{
@@ -312,8 +313,14 @@
   $('tearLighterToggle')?.addEventListener('click',()=>{
     if(!current||current!==window.museum.current)build(window.museum.current);
     if(!current)return;
+    if(lighterGroup?.visible){
+      lighterGroup.visible=false;lighterLit=false;burnMode=false;
+      if(lighterFlame)lighterFlame.visible=false;
+      $('tearLighterOpen').disabled=true;$('tearLighterIgnite').disabled=true;$('tearLighterMode').disabled=true;
+      $('tearLighterToggle').textContent='取出打火机';setLighterStatus('打火机已收起。');return;
+    }
     setLighter();$('tearLighterOpen').disabled=false;$('tearLighterIgnite').disabled=false;
-    $('tearLighterMode').disabled=false;$('tearLighterToggle').textContent='收起打火机';
+    $('tearLighterMode').disabled=true;$('tearLighterToggle').textContent='收起打火机';
   });
   $('tearLighterOpen')?.addEventListener('click',()=>{
     if(!lighterGroup)return;
