@@ -5,16 +5,16 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   const stage = $('stage'), panel = $('labPanel');
   if (!window.museum || !panel || !window.THREE) return;
   const T = window.THREE;
-  const batteryById = new Map(), damageById = new Map();
+  const batteryById = new Map(), damageById = new Map(), damageVisuals = new Map();
   try {
     const saved=JSON.parse(localStorage.getItem('iphoneMuseumLabState')||'{}');
     Object.entries(saved.batteries||{}).forEach(([id,value])=>batteryById.set(id,Math.max(0,Math.min(100,+value||0))));
-    Object.entries(saved.damage||{}).forEach(([id,value])=>damageById.set(id,!!value));
+    Object.entries(saved.damage||{}).forEach(([id,value])=>damageById.set(id,value&&typeof value==='object'?value:(value?{legacy:true,items:[{name:'历史损伤',level:'轻度'}]}:null)));
   } catch (_) {}
   const state = {
     battery: 100, charging: false, last: performance.now(), owner: null,
     opened: false, cable: true, back: false, batteryOut: false,
-    damaged: false, physics: null, body: null, bodyOwner: null,
+    damaged: false, damage: null, physics: null, body: null, bodyOwner: null,
     height: 1, screenZ: null, backMesh: null, detachedBack: null,
     batteryMesh: null, cableLine: null, wirelessMesh: null, chargeMode: 'wired', osBeforeRepair: null, maxImpact: 0
   };
@@ -87,7 +87,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if (state.batteryMesh && state.batteryMesh.parent) state.batteryMesh.parent.remove(state.batteryMesh);
     state.opened = false; state.cable = true; state.back = false; state.batteryOut = false; state.charging = false;
     state.screenZ = null; state.backMesh = null; state.detachedBack = null; state.batteryMesh = null;
-    const restoreOS = state.osBeforeRepair;
+    removeDamageVisual(p); state.damage=null; state.damaged=false; damageById.delete(p.d.id);\n    const restoreOS = state.osBeforeRepair;
     state.osBeforeRepair = null;
     if (restoreOS && state.battery > 0 && p.os.state !== restoreOS) p.os.go(restoreOS);
     updatePower();
@@ -187,7 +187,63 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     state.height=+e.target.value; $('labHeightText').textContent=state.height.toFixed(1)+' m';
   });
 
-  function makeWorld() {
+
+  const levelName=n=>n===1?'轻度':n===2?'中度':'重度';
+  function generateDamage(p,height,impact){
+    const items=[],fold=!!p.d.fold,roll=chance=>Math.random()<Math.min(.96,chance);
+    const severity=()=>height>=2.5?3:height>=1.5?2:1;
+    const lv=severity(),base=Math.max(0,height-.25)/2.75;
+    const add=(key,name,prob,level=lv)=>{if(roll(prob))items.push({key,name,level:levelName(level)});};
+    add('crack','屏幕玻璃裂纹',.12+base*.78);
+    add('touchLight','触摸层失灵',.08+base*.35,1);
+    add('touchMedium','触摸层失灵',.03+base*.34,2);
+    add('touchHeavy','触摸层失效',.015+base*.27,3);
+    add('liquidLow','屏幕低等漏液',.02+base*.28,1);
+    add('liquidMid','屏幕中等漏液',.01+base*.23,2);
+    add('liquidHigh','屏幕高等漏液',.005+base*.16,3);
+    add('back','后盖脱落',.04+base*.42);
+    add('camera','摄像头彻底损坏',.015+base*.19);
+    add('batteryDead','电池损坏（只能连接充电器维持亮屏）',.012+base*.16);
+    add('board','主板损坏',.006+base*.10);
+    add('batteryBurnt','电池烧毁并灼伤屏幕',.002+base*.045);
+    if(fold){add('hinge','折叠铰链断裂',.025+base*.25);add('innerScreen','折叠内屏损坏',.08+base*.42);add('innerDead','折叠内屏彻底损坏',.01+base*.18,3);add('outerScreen','折叠外屏重度损坏',.02+base*.24,3);}
+    if(impact>42&&items.length===0)add('crack','屏幕玻璃裂纹',.45,1);
+    return {height,impact,items};
+  }
+  function renderDamageReport(dmg){
+    const el=$('labDamageReport');if(!el)return;
+    if(!dmg||!dmg.items?.length){el.textContent='损伤报告：暂无损伤。';return;}
+    el.innerHTML='<strong>损伤报告</strong><br>'+dmg.items.map(x=>x.name+' · '+x.level).join('<br>');
+  }
+  function removeDamageVisual(p){
+    const old=damageVisuals.get(p.d.id);if(old){old.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});if(old.parent)old.parent.remove(old);damageVisuals.delete(p.d.id);}
+  }
+  function applyDamageVisual(p,dmg){
+    removeDamageVisual(p);renderDamageReport(dmg);if(!dmg?.items?.length)return;
+    const T=window.THREE,root=p.model.root,group=new T.Group();group.name='phone-impact-damage';root.add(group);
+    const screen=p.model.screen,sw=p.model.sw||p.d.dims[1]*.88,sh=p.model.sh||p.d.dims[0]*.88;
+    const keys=dmg.items.map(x=>x.key);
+    const overlay=(color,opacity,x=0,y=0,w=sw,h=sh)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));m.position.set(x,y,0);m.renderOrder=30;group.add(m);return m;};
+    if(screen){
+      const sg=new T.Group();sg.position.set(screen.position.x,screen.position.y,screen.position.z+.16);group.add(sg);
+      const makePatch=(color,opacity,x,y,r)=>{const m=new T.Mesh(new T.CircleGeometry(r,32),new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));m.position.set(x,y,.02);m.renderOrder=31;sg.add(m);};
+      if(keys.some(k=>k.startsWith('liquid'))){const amount=keys.includes('liquidHigh')?7:keys.includes('liquidMid')?4:2;for(let i=0;i<amount;i++)makePatch(i%2?'#6d174f':'#21104b',.42,((i*37)%7-3)*sw*.075,((i*53)%9-4)*sh*.075,Math.min(sw,sh)*(.055+(i%3)*.025));}
+      if(keys.includes('batteryBurnt')){overlay('#050505',.98,sw*.22,-sh*.12,sw*.42,sh*.38);}
+      if(keys.some(k=>['crack','innerScreen','innerDead','outerScreen'].includes(k))){
+        const pts=[];const lines=keys.includes('innerDead')||keys.includes('outerScreen')?18:keys.includes('crack')?9:5;
+        for(let i=0;i<lines;i++){const x=(Math.random()-.5)*sw*.8,y=(Math.random()-.5)*sh*.8,ex=x+(Math.random()-.5)*sw*.42,ey=y+(Math.random()-.5)*sh*.42;pts.push(new T.Vector3(x,y,.035),new T.Vector3(ex,ey,.035),new T.Vector3(ex,ey,.035),new T.Vector3(ex+(Math.random()-.5)*sw*.16,ey+(Math.random()-.5)*sh*.16,.035));}
+        const geo=new T.BufferGeometry().setFromPoints(pts);const line=new T.LineSegments(geo,new T.LineBasicMaterial({color:'#dce8f4',transparent:true,opacity:.88}));line.renderOrder=33;sg.add(line);
+      }
+      if(keys.includes('innerDead')||keys.includes('board'))overlay('#08080a',.82,0,0,sw,sh);
+    }
+    if(keys.includes('back')&&p.model.backPlate){const back=p.model.backPlate.clone();back.position.copy(p.model.backPlate.position);back.position.z-=8;back.position.x+=p.d.dims[1]*.12;back.rotation.y=.12;group.add(back);}
+    if(keys.includes('camera')){const mark=new T.Mesh(new T.SphereGeometry(4,16,12),new T.MeshBasicMaterial({color:'#080808'}));mark.position.set(-p.d.dims[1]*.34,p.d.dims[0]*.38,p.d.dims[2]/2+2);group.add(mark);}
+    if(keys.includes('hinge')&&p.d.fold){const hinge=new T.Mesh(new T.BoxGeometry(7,p.d.dims[0]*.82,5),new T.MeshStandardMaterial({color:'#a32626',metalness:.5,roughness:.3}));hinge.position.set(0,0,0);group.add(hinge);}
+    damageVisuals.set(p.d.id,group);
+    if(keys.includes('board')||keys.includes('batteryBurnt')){p.os.go('off');}
+    if(keys.includes('batteryDead')||keys.includes('batteryBurnt')){if(!state.charging&&p.os.isOn())p.os.go('off');}
+  }
+\n  function makeWorld() {
     const world = new CANNON.World({gravity:new CANNON.Vec3(0,-98.2,0)});
     world.broadphase = new CANNON.SAPBroadphase(world); world.allowSleep = true;
     const ground = new CANNON.Body({mass:0,shape:new CANNON.Plane()});
@@ -215,8 +271,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     body.position.set(0,h/200+state.height*10,0);
     body.quaternion.setFromEuler((Math.random()-.5)*.2,(Math.random()-.5)*.3,(Math.random()-.5)*.35);
     body.angularVelocity.set(1.4,1.1,1.8); state.physics.addBody(body);
-    state.body=body; state.bodyOwner=p; state.maxImpact=0; state.damaged=!!damageById.get(p.d.id);
-    stage.classList.toggle('lab-damaged',state.damaged); $('labDamageStatus').classList.toggle('damaged',state.damaged);
+    state.body=body; state.bodyOwner=p; state.maxImpact=0; state.damage=damageById.get(p.d.id)||null;state.damaged=!!(state.damage&&state.damage.items&&state.damage.items.length);
+    stage.classList.remove('lab-damaged'); $('labDamageStatus').classList.toggle('damaged',state.damaged);
     window.__labPhysicsActive=true; $('labDamageStatus').textContent='正在下落并计算碰撞冲击…';
     toast('手机已释放：重力与碰撞模拟开始');
   }
@@ -260,8 +316,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const p=phone();
     if (state.charging && !state.batteryOut) state.battery=Math.min(100,state.battery+dt*1.15);
     if(state.wirelessMesh){const pulse=1+Math.sin(now/240)*.045;state.wirelessMesh.scale.setScalar(pulse);state.wirelessMesh.material.opacity=.48+Math.sin(now/240)*.14;}
-    else if (p && p.os.isOn()) state.battery=Math.max(0,state.battery-dt*.035);
-    if (state.battery<=0 && p && p.os.isOn()) {p.os.go('off');toast('电量耗尽，设备已关机');}
+    else if (p && p.os.isOn() && !(state.damage?.items||[]).some(x=>x.key==='batteryDead'||x.key==='batteryBurnt')) state.battery=Math.max(0,state.battery-dt*.035);
+    if (state.battery<=0 && p && p.os.isOn() && !(state.damage?.items||[]).some(x=>x.key==='batteryDead'||x.key==='batteryBurnt')) {p.os.go('off');toast('电量耗尽，设备已关机');}
     saveBattery(); updatePower(); requestAnimationFrame(tick);
   }
   let lastPhone=null;
@@ -271,7 +327,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
       if (lastPhone) { restore(lastPhone); batteryById.set(lastPhone.d.id,state.battery); }
       stopDrop(true); state.charging=false; removeCable();removeWireless();state.owner=p;
       state.battery=batteryById.has(p.d.id)?batteryById.get(p.d.id):100;
-      state.damaged=!!damageById.get(p.d.id); stage.classList.toggle('lab-damaged',state.damaged);
+      state.damage=damageById.get(p.d.id)||null;state.damaged=!!(state.damage&&state.damage.items&&state.damage.items.length); applyDamageVisual(p,state.damage); stage.classList.toggle('lab-damaged',false);
       $('labDamageStatus').classList.toggle('damaged',state.damaged); $('labDamageStatus').textContent=state.damaged?'该展品仍有上次摔落损伤，请执行维修。':'机身完好。可选择高度进行碰撞测试。';
       lastPhone=p; $('labPhoneName').textContent=p.d.name; updatePower();
     }
