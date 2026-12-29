@@ -91,6 +91,18 @@
     emit() { this.onChange && this.onChange(this.state); }
     go(state) { this.state = state; this.t0 = this.t; this.drag = null; this.emit(); }
 
+    openAssistant(kind) {
+      if (!this.isOn() || this.state === 'boot' || this.state === 'shutdown' || this.state === 'powermenu') return false;
+      this.assistantPrev = this.state;
+      this.assistantKind = kind;
+      this.go('assistant');
+      return true;
+    }
+    closeAssistant() {
+      if (this.state !== 'assistant') return;
+      this.go(this.assistantPrev || 'home');
+      this.assistantPrev = null;
+    }
     powerShort() {
       if (this.state === 'off') return this.go('boot');
       if (this.state === 'boot' || this.state === 'shutdown') return;
@@ -106,6 +118,7 @@
       this.go('powermenu');
     }
     home() {
+      if (this.state === 'assistant') return this.closeAssistant();
       if (this.state === 'sleep') { this.go('lock'); return; }
       if (!this.hasHome) return;
       if (this.state === 'lock') {
@@ -117,6 +130,7 @@
       if (this.state === 'powermenu') return this.go(this.prev);
     }
     goHome() {
+      if (this.state === 'assistant') return this.closeAssistant();
       if (this.state === 'app') return this.closeApp();
       if (this.state === 'lock') return this.unlock();
       if (this.state === 'sleep') return this.go('lock');
@@ -185,7 +199,8 @@
           } else if (this.lockStyle === 'swipe') this.drag = 'swipeR';
           else if (this.lockStyle === 'faceid') this.drag = 'swipeUp';
           else this.drag = 'tapLock';
-        } else if (st === 'powermenu') {
+        } else if (st === 'assistant') this.drag = 'assistantTap';
+        else if (st === 'powermenu') {
           const k = this.pmKnobRect();
           this.drag = (x >= k.x - 8 && x <= k.x + k.w + 8 && y >= k.y - 8 && y <= k.y + k.h + 8) ? 'pm' : 'pmTap';
         } else if (st === 'app') {
@@ -220,6 +235,7 @@
         else if (d === 'pm') { if (this.pmKnob > 0.92) this.go('shutdown'); else this.pmKnob = 0; }
         else if (d === 'pmTap') { const c = this.pmCancelRect(); if (tap && y >= c.y && y <= c.y + c.h && x >= c.x && x <= c.x + c.w) this.go(this.prev); }
         else if (d === 'homeBar') { if (this.state === 'app' && dy < -40) this.closeApp(); this.appPull = 0; }
+        else if (d === 'assistantTap' && tap) this.closeAssistant();
         else if (d === 'homeTap' && tap) this.homeTap(x, y);
         else if (d === 'appTap' && tap) this.appTap(x, y);
       }
@@ -363,6 +379,7 @@
       const st = this.state;
       if (st === 'boot') this.drawBoot(g);
       else if (st === 'shutdown') this.drawShutdown(g);
+      else if (st === 'assistant') this.drawAssistant(g);
       else if (st === 'sleep') { this.drawLock(g, true); }
       else {
         const base = st === 'powermenu' ? this.prev : st;
@@ -463,6 +480,46 @@
 
     drawWall(g, home) {
       g.drawImage(home ? this.wallHome : this.wallLock, 0, 0, this.W, this.H);
+    }
+
+    drawAssistant(g) {
+      const W = this.W, H = this.H, appleAI = this.assistantKind === 'apple-ai';
+      const bg = g.createLinearGradient(0, 0, W, H);
+      if (appleAI) { bg.addColorStop(0, '#111426'); bg.addColorStop(0.55, '#171326'); bg.addColorStop(1, '#071c25'); }
+      else { bg.addColorStop(0, '#090d18'); bg.addColorStop(0.5, '#17102b'); bg.addColorStop(1, '#071a24'); }
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H * 0.53, pulse = 0.5 + 0.5 * Math.sin(this.t * 2.4);
+      const glow = g.createRadialGradient(cx, cy, 4, cx, cy, W * 0.43);
+      glow.addColorStop(0, appleAI ? 'rgba(95,150,255,.34)' : 'rgba(115,105,255,.3)');
+      glow.addColorStop(1, 'rgba(20,20,40,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, W, H);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#fff'; g.font = F(600, appleAI ? 23 : 30);
+      g.fillText(appleAI ? 'Apple Intelligence' : 'Siri', cx, H * 0.2);
+      g.fillStyle = 'rgba(255,255,255,.82)'; g.font = F(400, appleAI ? 15 : 17);
+      g.fillText(appleAI ? '我能帮你完成什么？' : '有什么可以帮你？', cx, H * 0.29);
+      const colors = appleAI ? ['#5ed6ff','#8c8bff','#ff80c8','#ffc36b'] : ['#52d9ff','#8c7bff','#d77bff'];
+      for (let i = 0; i < 4; i++) {
+        const x = cx + Math.cos(this.t * 1.2 + i * Math.PI / 2) * (W * 0.12 + pulse * 5);
+        const y = cy + Math.sin(this.t * 1.2 + i * Math.PI / 2) * (H * 0.055 + pulse * 3);
+        const r = (appleAI ? 17 : 13) + pulse * 5;
+        const grad = g.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);
+        grad.addColorStop(0, '#ffffff'); grad.addColorStop(.28, colors[i % colors.length]); grad.addColorStop(1, 'rgba(60,70,150,0)');
+        g.fillStyle = grad; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+      }
+      g.strokeStyle = appleAI ? 'rgba(155,180,255,.8)' : 'rgba(125,190,255,.75)';
+      g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath();
+      for (let x = 0; x <= W; x += 3) {
+        const y = H * .78 + Math.sin(x * .055 + this.t * 5) * (4 + pulse * 13) * Math.sin(Math.PI * x / W);
+        if (!x) g.moveTo(x,y); else g.lineTo(x,y);
+      }
+      g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.58)'; g.font = F(400, 12);
+      g.fillText('语音助手模拟界面 · 点按屏幕返回', cx, H * .91);
+      if (appleAI) {
+        g.strokeStyle = 'rgba(120,155,255,.45)'; g.lineWidth = 5;
+        rr(g, 5, 5, W - 10, H - 10, 30); g.stroke();
+      }
     }
 
     drawLock(g, dim) {
