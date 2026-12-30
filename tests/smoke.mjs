@@ -8,40 +8,46 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const pageErrors = [], consoleErrors = [], failedRequests = [];
 async function clickSceneObject(name) {
-  const result=await page.evaluate(name => {
-    const root=window.museum.current.model.root;
-    let target=null;root.traverse(o=>{if(!target&&o.name===name)target=o;});
-    if(!target)throw new Error('3D component not found: '+name);
-    root.updateMatrixWorld(true);
-    const ray=new THREE.Raycaster(),world=new THREE.Vector3(),ndc=new THREE.Vector3();
-    const meshes=[];target.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.position)meshes.push(o);});
-    if(target.isMesh)meshes.unshift(target);
-    const canvas=document.querySelector('#stage canvas'),rect=canvas.getBoundingClientRect();
-    const candidates=[],blocked=[];
-    const bounds=new THREE.Box3().setFromObject(target);
-    if(!bounds.isEmpty())candidates.push(bounds.getCenter(new THREE.Vector3()));
-    for(const mesh of meshes){
-      const attr=mesh.geometry.attributes.position,step=Math.max(1,Math.floor(attr.count/160));
-      for(let i=0;i<attr.count;i+=step)candidates.push(world.fromBufferAttribute(attr,i).clone().applyMatrix4(mesh.matrixWorld));
-    }
-    for(const point of candidates){
-      ndc.copy(point).project(window.__cam);
-      if(ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x)>.96 || Math.abs(ndc.y)>.96)continue;
-      ray.setFromCamera(ndc,window.__cam);
-      const hit=ray.intersectObject(root,true)[0]?.object;
-      let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
-      if(!belongs)continue;
-      const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
-      const domTarget=document.elementFromPoint(x,y);
-      if(domTarget!==canvas&&!canvas.contains(domTarget)){if(blocked.length<12)blocked.push({x:Math.round(x),y:Math.round(y),tag:domTarget?.tagName,id:domTarget?.id,className:typeof domTarget?.className==='string'?domTarget.className.slice(0,80):''});continue;}
-      return {clicked:true,hit:hit.name||hit.type,x,y,domTarget:domTarget?.tagName};
-    }
-    return {clicked:false,meshCount:meshes.length,candidateCount:candidates.length,blocked};
-  },name);
-  if(!result.clicked)throw new Error('Could not find a visible raycast point for '+name+' '+JSON.stringify(result));
-  console.log('3D click',name,'hit=',result.hit,'at=',Math.round(result.x),Math.round(result.y));
-  await page.mouse.click(result.x,result.y);
-  await page.waitForTimeout(150);
+  const panelVisible = await page.locator('#labPanel').isVisible();
+  if (panelVisible) await page.locator('#labMinimize').click();
+  try {
+    const result=await page.evaluate(name => {
+      const root=window.museum.current.model.root;
+      let target=null;root.traverse(o=>{if(!target&&o.name===name)target=o;});
+      if(!target)throw new Error('3D component not found: '+name);
+      root.updateMatrixWorld(true);
+      const ray=new THREE.Raycaster(),world=new THREE.Vector3(),ndc=new THREE.Vector3();
+      const meshes=[];target.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.position)meshes.push(o);});
+      if(target.isMesh)meshes.unshift(target);
+      const canvas=document.querySelector('#stage canvas'),rect=canvas.getBoundingClientRect();
+      const candidates=[],blocked=[];
+      const bounds=new THREE.Box3().setFromObject(target);
+      if(!bounds.isEmpty())candidates.push(bounds.getCenter(new THREE.Vector3()));
+      for(const mesh of meshes){
+        const attr=mesh.geometry.attributes.position,step=Math.max(1,Math.floor(attr.count/160));
+        for(let i=0;i<attr.count;i+=step)candidates.push(world.fromBufferAttribute(attr,i).clone().applyMatrix4(mesh.matrixWorld));
+      }
+      for(const point of candidates){
+        ndc.copy(point).project(window.__cam);
+        if(ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x)>.96 || Math.abs(ndc.y)>.96)continue;
+        ray.setFromCamera(ndc,window.__cam);
+        const hit=ray.intersectObject(root,true)[0]?.object;
+        let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
+        if(!belongs)continue;
+        const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
+        const domTarget=document.elementFromPoint(x,y);
+        if(domTarget!==canvas&&!canvas.contains(domTarget)){if(blocked.length<12)blocked.push({x:Math.round(x),y:Math.round(y),tag:domTarget?.tagName,id:domTarget?.id,className:typeof domTarget?.className==='string'?domTarget.className.slice(0,80):''});continue;}
+        return {clicked:true,hit:hit.name||hit.type,x,y,domTarget:domTarget?.tagName};
+      }
+      return {clicked:false,meshCount:meshes.length,candidateCount:candidates.length,blocked};
+    },name);
+    if(!result.clicked)throw new Error('Could not find a visible raycast point for '+name+' '+JSON.stringify(result));
+    console.log('3D click',name,'hit=',result.hit,'at=',Math.round(result.x),Math.round(result.y));
+    await page.mouse.click(result.x,result.y);
+    await page.waitForTimeout(150);
+  } finally {
+    if (panelVisible) await page.locator('#labRestorePanel').click();
+  }
 }
 page.on('pageerror', error => pageErrors.push(error.message));
 page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
