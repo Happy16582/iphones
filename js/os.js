@@ -559,9 +559,10 @@
       else if(this.t-this.watchLastCrownTap<.42){this.watchMode='appSwitcher';this.watchSelected=0;this.watchScroll=0;this.watchLastCrownTap=-Infinity;}
       else {
         this.watchLastCrownTap=this.t;
-        if(['face','smartstack','notifications','control','timeTravel'].includes(this.watchMode)){this.watchMode='grid';this.watchSelected=0;this.watchScroll=0;}
+        if(['face','smartstack','notifications','control','timeTravel','appViewMenu'].includes(this.watchMode)){this.watchMode='grid';this.watchSelected=0;this.watchScroll=0;}
         else if(['grid','list','dock'].includes(this.watchMode))this.watchMode='face';
         else if(this.watchMode==='app'){this.watchRecent=[this.watchAppName,...this.watchRecentApps().filter(x=>x!==this.watchAppName)].slice(0,5);this.watchMode='face';}
+        else if(this.watchMode==='forceTouch')this.watchMode='app';
         else if(this.watchMode==='appSwitcher'){const app=this.watchRecentApps()[this.watchSelected];if(app){this.watchAppName=app;this.watchMode='app';}}
         else if(['siri','settings'].includes(this.watchMode))this.watchMode='face';
       }
@@ -605,10 +606,16 @@
       } else if(mode==='faceGallery'){
         this.watchFace=this.watchSelected%this.watchFaceCount();this.watchMode='face';
       } else if(mode==='grid'||mode==='list'||mode==='dock'){
-        const cols=mode==='grid'?5:1,cellW=W/cols,cellH=mode==='grid'?42:H/Math.max(5,this.watchApps.length);
-        const row=Math.max(0,Math.round((y-H/2+this.watchScroll*42)/42+2));const col=Math.max(0,Math.min(4,Math.round((x-W/2-(row%2?23:0))/46+2)));const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,row*5+col)):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
-        this.watchSelected=idx;this.watchAppName=this.watchApps[idx];this.watchMode='app';this.watchAnimT=this.t;
-      } else if(mode==='appSwitcher'){const app=this.watchRecentApps()[this.watchSelected];if(app){this.watchAppName=app;this.watchMode='app';}}
+        if(duration>.55){this.watchMode='appViewMenu';}
+        else {
+          const cols=mode==='grid'?5:1,cellW=W/cols,cellH=mode==='grid'?42:H/Math.max(5,this.watchApps.length);
+          const row=Math.max(0,Math.round((y-H/2+this.watchScroll*42)/42+2));const col=Math.max(0,Math.min(4,Math.round((x-W/2-(row%2?23:0))/46+2)));const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,row*5+col)):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
+          this.watchSelected=idx;this.watchAppName=this.watchApps[idx];this.watchMode='app';this.watchAnimT=this.t;
+        }
+      } else if(mode==='appViewMenu'){this.watchMode=y<H*.5?'grid':'list';this.watchSelected=0;this.watchScroll=0;}
+      else if(mode==='app'&&duration>.55&&this.d.watchForceTouch){this.watchMode='forceTouch';this.watchAnimT=this.t;}
+      else if(mode==='forceTouch'){this.watchMode='app';this.watchTapAction='context';}
+      else if(mode==='appSwitcher'){const app=this.watchRecentApps()[this.watchSelected];if(app){this.watchAppName=app;this.watchMode='app';}}
       else if(['siri','applePay','emergency','siren'].includes(mode)){this.watchMode='face';}
       else if(mode==='app'){
         if(y<H*.18&&x<W*.38)this.watchMode='grid';
@@ -709,6 +716,19 @@
         });
         const selected=names[this.watchSelected];if(selected)text(selected,W/2,H*.91,10,'#d0d4da',600);
         text('应用',W/2,H*.91,10,'#d0d4da',500);
+      } else if(this.watchMode==='list'){
+        status();header('应用');const start=Math.max(0,this.watchSelected-2);
+        for(let i=start;i<Math.min(this.watchApps.length,start+5);i++){
+          const yy=H*(.25+(i-start)*.135);card(W*.08,yy,W*.84,H*.115,i===this.watchSelected?'#394653':'#20242a');
+          circle(W*.2,yy+H*.057,9,['#ff375f','#30d158','#0a84ff','#ff9f0a'][i%4]);
+          text(this.watchApps[i],W*.34,yy+H*.057,11,'#fff',550,'left');
+        }
+      } else if(this.watchMode==='appViewMenu'){
+        header('应用视图');card(W*.1,H*.3,W*.8,H*.2,'#27384b');text('网格视图',W*.5,H*.4,14,'#fff',650);
+        card(W*.1,H*.56,W*.8,H*.2,'#20242a');text('列表视图',W*.5,H*.66,14,'#fff',650);text('轻点选择',W*.5,H*.84,9,'#aeb4bd',500);
+      } else if(this.watchMode==='forceTouch'){
+        header('快捷操作');text(this.watchAppName,W/2,H*.32,14,'#fff',600);
+        ['新建','更换视图','设置'].forEach((v,i)=>{const yy=H*(.43+i*.14);card(W*.1,yy,W*.8,H*.11);text(v,W*.5,yy+H*.055,11,'#fff',550);});
       } else if(this.watchMode==='app'){
         const intro=ease((this.t-this.watchAnimT)/.24);g.save();g.globalAlpha=intro;g.translate(W/2*(1-intro),H/2*(1-intro));g.translate(-W/2,-H/2);g.scale(.88+.12*intro,.88+.12*intro);
         g.fillStyle='#05070a';g.fillRect(0,0,W,H);status();
