@@ -528,7 +528,8 @@
         const count=mode==='appSwitcher'?Math.max(1,this.watchRecentApps().length):this.watchApps.length;
         this.watchSelected=(this.watchSelected+(delta>0?1:count-1))%count;
         this.watchScroll=Math.max(0,Math.floor(this.watchSelected/(mode==='grid'?5:1))-2);
-      } else if(mode==='faceGallery')this.watchSelected=(this.watchSelected+(delta>0?1:this.watchFaceCount()-1))%this.watchFaceCount();\n      else if(['app','smartstack','notifications','control','timeTravel','settings'].includes(mode))this.watchScroll=Math.max(0,Math.min(12,this.watchScroll+(delta>0?1:-1)));
+      } else if(mode==='faceGallery')this.watchSelected=(this.watchSelected+(delta>0?1:this.watchFaceCount()-1))%this.watchFaceCount();
+      else if(['app','smartstack','notifications','control','timeTravel','settings'].includes(mode))this.watchScroll=Math.max(0,Math.min(12,this.watchScroll+(delta>0?1:-1)));
       this.dirtyOff=true;this.lastDraw=-1;
     }
     watchFaceCount(){return this.watchOSMajor()>=10?8:(this.watchOSMajor()>=5?7:6);}
