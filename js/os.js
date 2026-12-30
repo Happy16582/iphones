@@ -29,6 +29,7 @@
     constructor(d) {
       this.d = d;
       this.isMac = d.family === 'mac';
+      this.isAppleTV = d.family === 'apple-tv';
       this.osv = d.osv;
       this.nonTouchIpod = !!(d.family && d.family.startsWith('ipod-') && d.family !== 'ipod-touch');
       this.appleWatch = d.family === 'apple-watch';
@@ -518,9 +519,22 @@
       return true;
     }
 
+    drawAppleTV(g){
+      const W=this.W,H=this.H;g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#070b14';g.fillRect(0,0,W,H);
+      if(this.state==='off'||this.state==='sleep'){g.restore();return;}
+      if(this.state==='boot'){g.fillStyle='#fff';g.font=F(500,64);g.textAlign='center';g.fillText('',W/2,H/2);g.restore();return;}
+      const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#101b34');grad.addColorStop(1,'#080b14');g.fillStyle=grad;g.fillRect(0,0,W,H);
+      g.fillStyle='#fff';g.font=F(600,30);g.textAlign='left';g.fillText('tv',54,58);g.font=F(400,15);g.fillStyle='#cbd3e5';g.fillText('现在就看',54,100);
+      const cards=[[' TV+','原创影视','#253b62'],['电影','精选影片','#70433d'],['电视节目','热门剧集','#42636a'],['音乐','聆听音乐','#7a4a78'],['照片','家庭共享','#46634a'],['App Store','更多精彩','#45516e']];
+      cards.forEach((a,i)=>{const x=54+(i%3)*(W*.29),y=130+Math.floor(i/3)*145,w=W*.25,h=116;g.fillStyle=a[2];rr(g,x,y,w,h,13);g.fill();g.fillStyle='#fff';g.font=F(600,20);g.fillText(a[0],x+16,y+42);g.font=F(400,12);g.fillText(a[1],x+16,y+72);if(i===(this.tvSelected||0)){g.strokeStyle='#fff';g.lineWidth=4;rr(g,x-3,y-3,w+6,h+6,16);g.stroke();}});
+      g.fillStyle='#aab4c8';g.font=F(400,12);g.fillText('遥控器：方向键选择 · 中央键打开 · 返回键回到主屏幕',54,H-28);
+      if(this.tvPlaying){g.fillStyle='rgba(0,0,0,.88)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=F(600,28);g.textAlign='center';g.fillText(this.tvPlayingTitle||'正在播放',W/2,H/2);g.font=F(400,14);g.fillText('模拟播放 · 按返回键退出',W/2,H/2+42);}
+      g.restore();
+    }
     draw() {
       const g=this.g,W=this.W,H=this.H,st=this.state;
       if(this.appleWatch){this.drawAppleWatch(g);return;}
+      if(this.isAppleTV){this.drawAppleTV(g);return;}
       if(this.nonTouchIpod){this.drawIpodFirmware(g);return;}
       if(this.isMac){
         const scale=this.renderScale||S;g.save();g.setTransform(scale,0,0,scale,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
