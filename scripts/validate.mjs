@@ -31,7 +31,7 @@ const ipodCount = [...data.matchAll(/"id":"ipod-touch-[1-7]"/g)].length;
 if (ipodCount !== 7) errors.push('Expected seven appended iPod touch records, found ' + ipodCount);
 const ipad = read('js/ipad-data.js');
 const ipadCount = (ipad.match(/\["ipad-/g) || []).length;
-if (ipadCount !== 46) errors.push('Expected 45 iPad model and screen-size variants, found ' + ipadCount);
+if (ipadCount !== 46) errors.push('Expected 46 iPad model and screen-size variants, found ' + ipadCount);
 if (!html.includes('src=\"js/ipad-data.js\"')) errors.push('iPad catalogue module is not loaded by index.html');
 if (!data.includes('window.PHONES.push(...[')) errors.push('iPod touch catalogue extension is missing');
 for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger','labOpenScreen','labDisconnect','labOpenBack','labRemoveBattery','labRestore','labDrop','labPick','labFixDamage','tearNext','tearPrev','tearReset']) {
