@@ -203,6 +203,7 @@ try {
   await clickSceneObject('Loudspeaker module');
   await clickSceneObject('Taptic Engine');
   await clickSceneObject('Charging port flex');
+  console.log('bottom modules teardown debug', JSON.stringify(await page.evaluate(() => window.__teardown.debug())));
   await page.locator('#tearNext').click(); // enter chip-level teardown
   assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '10 / 10');
   const chipNames = await page.evaluate(() => {
