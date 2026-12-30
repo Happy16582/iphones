@@ -1005,16 +1005,38 @@
         const baseDepth=D,baseH=d.macBodyThickness||13,sw=W*.94,sh=sw*(d.display.pts[1]/d.display.pts[0]);
         this.box(W,baseH,baseDepth,0,baseH/2,0,aluminum,5);
         this.box(W*.88,1,baseDepth*.76,0,baseH+0.7,0,key,4);
-        const cols=14,rows=5,kw=W*.052,kh=baseDepth*.095,gapx=kw*.12,gapy=kh*.16;
-        for(let ry=0;ry<rows;ry++)for(let cx=0;cx<cols;cx++){
-          const x=(cx-(cols-1)/2)*(kw+gapx),z=-baseDepth*.31+ry*(kh+gapy);
-          this.box(kw,1.2,kh,x,baseH+1.8,z,dark,1.5);
+        // Model-specific laptop keyboard deck: staggered rows, dedicated function row,
+        // wide space bar, palm rest and glass trackpad instead of a generic 14x5 grid.
+        const rowCounts=[14,14,13,12,10],kh=baseDepth*.082,gapy=kh*.20;
+        rowCounts.forEach((count,ry)=>{
+          const kw=Math.min(W*.057,W*.84/count),rowWidth=count*kw*.9+(count-1)*kw*.11;
+          for(let cx=0;cx<count;cx++){
+            const x=(cx-(count-1)/2)*(rowWidth/count),z=-baseDepth*.34+ry*(kh+gapy);
+            const wide=(ry===4&&cx===4)?1.75:1;
+            this.box(kw*.88*wide,1.35,kh*.88,x,baseH+1.85,z,key,1.25);
+          }
+        });
+        const trackpad=this.mat('#aeb4bc',.18,.2);
+        this.box(W*.34,1.15,baseDepth*.235,0,baseH+1.65,baseDepth*.29,trackpad,4);
+        const padEdge=this.mat('#737a84',.45,.35);
+        this.box(W*.342,.35,baseDepth*.237,0,baseH+1.25,baseDepth*.29,padEdge,4);
+        // Side I/O: USB-C / USB-A / audio apertures vary by era.
+        const portMat=this.mat('#17191d',.25,.48),sideCount=d.year>=2016?2:3;
+        for(let i=0;i<sideCount;i++){
+          const zz=-baseDepth*.30+i*baseDepth*.25;
+          this.box(5,2.4,8,-W/2-1,baseH*.58,zz,portMat,1);
+          this.box(5,2.4,8,W/2+1,baseH*.58,zz,portMat,1);
         }
-        this.box(W*.32,1.1,baseDepth*.19,0,baseH+1.7,baseDepth*.31,silver,4);
+        if(d.year>=2021){
+          this.box(4,2.2,12,-W/2-1,baseH*.62,-baseDepth*.36,portMat,1);
+          this.box(4,2.2,12,W/2+1,baseH*.62,-baseDepth*.36,portMat,1);
+        }
         const screenY=baseH+sh/2+4,screenZ=-baseDepth*.47;
         this.box(W,sh+12,7,0,screenY,screenZ,dark,6);
         const geo=new T.PlaneGeometry(sw,sh),mesh=new T.Mesh(geo,screenMat);mesh.position.set(0,screenY,screenZ+4);this.root.add(mesh);this.disposables.push(geo);this.screen=mesh;this.parts.push(mesh);
         const hinge=this.box(W*.82,4,8,0,baseH+2,-baseDepth*.45,aluminum,2);hinge.rotation.x=.12;
+        const cameraMat=this.mat('#08090c',.05,.1);
+        this.box(3.2,2,1.2,0,screenY+sh/2-2,screenZ+4.8,cameraMat,1);
         if(form==='laptop-notch'){const notch=this.mat('#050506',.1,.12);this.box(W*.16,5,1,0,screenY+sh/2-1,screenZ+4.8,notch,2);}
         // root is already scaled by 0.01; translate in scene metres, not model millimetres.
         this.root.position.y=-screenY*.01;
@@ -1034,6 +1056,14 @@
         const sw=W*.78,sh=sw*(d.display.pts[1]/d.display.pts[0]);makeScreen(sw,sh,0,H*.02,D/2+1,16);
         const chin=this.mat('#aaa99f',.3,.55);this.box(W*.72,H*.06,3,0,-H*.39,D/2+3,chin,3);
         const slot=this.box(W*.18,3,2,0,-H*.44,D/2+3,dark,1);
+        if(form==='crt'||d.display.tech?.includes('CRT')){
+          const vent=this.mat('#55564f',.2,.7);for(let i=0;i<9;i++)this.box(W*.42,1.2,2,0,-H*.25+i*H*.018,D/2+3.2,vent,.4);
+          this.box(7,7,2,W*.34,-H*.43,D/2+3.5,black,3);
+        }else{
+          const logo=this.mat('#d9dce0',.75,.25);
+          this.box(W*.055,H*.035,1.2,0,-H*.39,D/2+4,logo,2);
+          const camera=this.mat('#08090c',.05,.1);this.box(5,5,1,0,H*.16+sh/2-8,D/2+4, camera,2);
+        }
       }else if(form==='mini'||form==='studio'){
         this.box(W,H,D,0,H/2,0,aluminum,form==='mini'?13:18);
         const port=this.mat('#22252a',.3,.5);for(let i=0;i<4;i++)this.box(3,5,2,-W*.3+i*W*.2,H*.45,D/2+1,port,1);
