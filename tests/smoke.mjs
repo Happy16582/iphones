@@ -174,9 +174,7 @@ try {
   assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '1 / 10');
   assert.equal(await page.locator('#tearNext').isDisabled(), true, 'Bottom screws must be removed before proceeding');
   await clickSceneObject('Bottom pentalobe screw 1');
-  console.log('after screw 1', await page.evaluate(() => window.__teardown.debug()));
   await clickSceneObject('Bottom pentalobe screw 2');
-  console.log('after screw 2', await page.evaluate(() => window.__teardown.debug()));
   console.log('bottom screw status', await page.locator('#labRepairStatus').textContent());
   assert.equal(await page.locator('#tearNext').isDisabled(), false);
   await page.locator('#tearNext').click(); // lift display
@@ -193,7 +191,6 @@ try {
   assert.equal(await page.locator('#tearNext').isDisabled(), false);
   await page.locator('#tearNext').click(); // battery connector
   await clickSceneObject('Battery connector flex');
-  console.log('battery flex teardown debug', JSON.stringify(await page.evaluate(() => window.__teardown.debug())));
   await page.locator('#tearNext').click(); // battery
   await clickSceneObject('Battery pack');
   await page.locator('#tearNext').click(); // board and cameras
@@ -203,7 +200,6 @@ try {
   await clickSceneObject('Loudspeaker module');
   await clickSceneObject('Taptic Engine');
   await clickSceneObject('Charging port flex');
-  console.log('bottom modules teardown debug', JSON.stringify(await page.evaluate(() => window.__teardown.debug())));
   await page.locator('#tearNext').click(); // enter chip-level teardown
   assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '10 / 10');
   const chipNames = await page.evaluate(() => {
