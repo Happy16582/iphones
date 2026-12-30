@@ -93,7 +93,18 @@
     const parent = e.model.group.parent, pos = e.model.group.position.clone(), rot = e.model.group.rotation.clone();
     e.model.dispose();
     e.colorIdx = ci;
-    if(e.d.watch){const weights=e.d.watchConnectivity==='cellular'?e.d.watchWeightCellularByFinish:e.d.watchWeightByFinish;if(weights)e.d.weight=weights[ci]||e.d.weight;if(e.d.watchDimsByFinish)e.d.dims=e.d.watchDimsByFinish[ci]||e.d.dims;}
+    if(e.d.watch){
+      const opts=e.d.watchConnectivityOptionsByFinish?.[ci];
+      if(opts){
+        e.d.watchConnectivityOptions=opts;
+        const current=e.d.watchConnectivity==='cellular'?'GPS + Cellular':(e.d.watchConnectivity==='gps'?'GPS':'Bluetooth / Wi-Fi');
+        if(!opts.includes(current))e.d.watchConnectivity=opts.includes('GPS')?'gps':(opts.includes('GPS + Cellular')?'cellular':'none');
+        e.d.watchCellular=e.d.watchConnectivity==='cellular';
+      }
+      const weights=e.d.watchConnectivity==='cellular'?e.d.watchWeightCellularByFinish:e.d.watchWeightByFinish;
+      if(weights)e.d.weight=weights[ci]||e.d.weight;
+      if(e.d.watchDimsByFinish)e.d.dims=e.d.watchDimsByFinish[ci]||e.d.dims;
+    }
     e.os.colorFrontWhite = e.d.colors[ci].front === 'white';
     e.os.setAccent(e.d.colors[ci].back);
     const onFold = e.model.onFoldDone;
