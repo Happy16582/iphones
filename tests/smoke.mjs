@@ -193,6 +193,7 @@ try {
   assert.equal(await page.locator('#tearNext').isDisabled(), false);
   await page.locator('#tearNext').click(); // battery connector
   await clickSceneObject('Battery connector flex');
+  console.log('battery flex teardown debug', await page.evaluate(() => window.__teardown.debug()));
   await page.locator('#tearNext').click(); // battery
   await clickSceneObject('Battery pack');
   await page.locator('#tearNext').click(); // board and cameras
