@@ -536,7 +536,7 @@
         g.position.y = 0.25 * (1 - e) + Math.sin(now / 1400) * 0.012 * e;
         if (k >= 1) intro = null;
       } else if (!window.__labPhysicsActive) g.position.y = Math.sin(now / 1400) * 0.012;
-      controls.autoRotate = autoRotate && !drag && !camTween && now - idleT > 6000 && !cur.os.isOn();
+      controls.autoRotate = autoRotate && !drag && !camTween && !window.__teardownActive && now - idleT > 6000 && !cur.os.isOn();
       cur.os.tick(now); cur.model.update(now);
       controls.update();
     } else if (mode === 'lineup') {
