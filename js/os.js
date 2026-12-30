@@ -497,8 +497,8 @@
     watchCrownRotate(delta) {
       if(!this.appleWatch||!delta)return;
       const mode=this.watchMode;
-      if(mode==='face'){this.watchMode=this.watchOSMajor()>=10?'smartstack':'timeTravel';this.watchScroll=0;}
-      else if(mode==='grid'||mode==='list'||mode==='dock')this.watchSelected=(this.watchSelected+delta+this.watchApps.length)%this.watchApps.length;
+      if(mode==='face'){const v=this.watchOSMajor();this.watchMode=v>=10?'smartstack':(v>=2&&v<=4?'timeTravel':'face');if(this.watchMode==='face')this.watchFace=(this.watchFace+1)%6;this.watchScroll=0;}
+      else if(mode==='grid'||mode==='list'||mode==='dock'){this.watchSelected=(this.watchSelected+delta+this.watchApps.length)%this.watchApps.length;this.watchScroll=Math.max(0,Math.floor(this.watchSelected/3)-2);}
       else if(mode==='app'||mode==='smartstack'||mode==='notifications'||mode==='control')this.watchScroll=Math.max(0,Math.min(8,this.watchScroll+delta));
       this.dirtyOff=true;this.lastDraw=-1;
     }
@@ -608,7 +608,7 @@
         if(major>=5){circle(W*.18,H*.2,3,'#ff9f0a');circle(W*.82,H*.2,3,'#30d158');}
       } else if(this.watchMode==='grid'){
         status();g.fillStyle='#05070a';g.fillRect(0,0,W,H);
-        const names=this.watchApps,cols=3,rows=Math.ceil(names.length/cols),cell=Math.min(W/(cols+0.45),H/(rows*.72+1.2)),rad=cell*.27;
+        const names=this.watchApps,cols=3,cellH=58,cellW=W/3,rad=18;
         const colors=['#ff375f','#ff9f0a','#30d158','#64d2ff','#bf5af2','#ffd60a','#0a84ff','#5e5ce6','#32ade6','#ff453a'];
         names.forEach((name,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=W*(col+.5)/cols,cy=top+26+row*cell-this.watchScroll*cell*.55;
           if(cy<top+10||cy>H-8)return;const c=colors[i%colors.length];circle(cx,cy,rad,c);text(['◉','♥','⌁','☀','◷','◴','♫','●','☎','▦','▧','➤','⌖','☾','◌','◖','▣','⚙','⇣','⌖'][i%20],cx,cy,rad*.92,'#fff',700);
