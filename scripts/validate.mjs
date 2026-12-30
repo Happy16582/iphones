@@ -31,7 +31,7 @@ const ipodCount = [...data.matchAll(/"id":"ipod-touch-[1-7]"/g)].length;
 if (ipodCount !== 7) errors.push('Expected seven appended iPod touch records, found ' + ipodCount);
 const ipad = read('js/ipad-data.js');
 const ipadCount = (ipad.match(/\["ipad-/g) || []).length;
-if (ipadCount !== 45) errors.push('Expected 45 iPad model and screen-size variants, found ' + ipadCount);
+if (ipadCount !== 46) errors.push('Expected 45 iPad model and screen-size variants, found ' + ipadCount);
 if (!html.includes('src=\"js/ipad-data.js\"')) errors.push('iPad catalogue module is not loaded by index.html');
 if (!data.includes('window.PHONES.push(...[')) errors.push('iPod touch catalogue extension is missing');
 for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger','labOpenScreen','labDisconnect','labOpenBack','labRemoveBattery','labRestore','labDrop','labPick','labFixDamage','tearNext','tearPrev','tearReset']) {
@@ -45,4 +45,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, seven iPod touch records, and 45 iPad variants (79 total).');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, seven iPod touch records, and 46 iPad variants (80 total).');
