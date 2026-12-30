@@ -25,7 +25,7 @@
     const g=new T.Group();g.position.set(x,y,z);const body=new T.Mesh(new T.CylinderGeometry(r,r,.8,24),mat('#9da3aa',.85,.25));body.rotation.x=Math.PI/2;g.add(body);
     const slot=new T.Mesh(new T.BoxGeometry(r*1.15,.18,.12),mat('#30343a',.6,.35));slot.position.z=.47;g.add(slot);
     // Invisible enlarged hit area makes tiny pentalobe fasteners reliably tappable on touch screens.
-    const hitTarget=new T.Mesh(new T.CylinderGeometry(r*2.6,r*2.6,.9,20),new T.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:T.DoubleSide}));
+    const hitTarget=new T.Mesh(new T.CylinderGeometry(r*3.5,r*3.5,.9,20),new T.MeshBasicMaterial({transparent:true,opacity:0,colorWrite:false,depthWrite:false,side:T.DoubleSide}));
     hitTarget.name='Screw touch target';hitTarget.rotation.x=Math.PI/2;hitTarget.position.z=.47;hitTarget.castShadow=false;hitTarget.receiveShadow=false;g.add(hitTarget);
     parent.add(g);return g;
   };
@@ -380,6 +380,7 @@
     }
     if(ev.button!==0||!current||current!==window.museum.current||!scene||!scene.visible||!window.__cam)return;
     const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
+    window.__cam.updateMatrixWorld(true);scene.updateMatrixWorld(true);
     ray.setFromCamera(pointer,window.__cam);
     if(step===1||step===5){
       const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
