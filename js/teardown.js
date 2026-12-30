@@ -16,7 +16,7 @@
   ];
   let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
   let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
-  let knifeGroup=null,knifeMode=false,cutMarks=[],cutHistory=[],burnHistory=[],lastScrewRay=null,lastComponentRay=null;
+  let knifeGroup=null,knifeMode=false,cutMarks=[],cutHistory=[],burnHistory=[],lastScrewRay=null,lastComponentRay=null,teardownDown=null;
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
