@@ -365,10 +365,19 @@ try {
     const safariOpened=c.os.state==='app'&&c.os.macActiveApp==='Safari';
     c.os.macKey('q',true);
     const commandQCloses=c.os.state==='home';
+    c.os.macOpenApp('MacWrite');c.os.macTextFocus=true;c.os.macKey('A');
+    const macWriteTyping=(c.os.macTextBuffer||'').endsWith('A');
+    c.os.macOpenApp('MacPaint');c.os.macAppTap(c.os.W*.5,c.os.H*.5);
+    const macPaintDraws=(c.os.macPaintPoints||[]).length>0;
+    c.os.firmwareFamily='macOS';c.os.firmwareVersion='System 1.0';c.os.state='boot';c.os.t=performance.now()/1000;c.os.t0=c.os.t-4;c.os.tick(performance.now());
+    const classicBootDirectToFinder=c.os.state==='home';
+    c.os.firmwareVersion='macOS 27';c.os.state='boot';c.os.t=performance.now()/1000;c.os.t0=c.os.t-4;c.os.tick(performance.now());
+    const modernMacShowsLogin=c.os.state==='lock';
+    c.os.firmwareFamily=null;c.os.firmwareVersion=null;
     c.os.macKey(' ',true);
     const spotlight=c.os.macSpotlight===true;
     c.os.macKey('Escape');
-    return {count:macs.length,uniqueIds:ids.size===macs.length,forms,invalid:invalid.length,screenExists:!!screen,liveTexture,visiblePixels,supportedEras:eras.every(Boolean),safariOpened,commandQCloses,spotlight};
+    return {count:macs.length,uniqueIds:ids.size===macs.length,forms,invalid:invalid.length,screenExists:!!screen,liveTexture,visiblePixels,supportedEras:eras.every(Boolean),safariOpened,commandQCloses,spotlight,macWriteTyping,macPaintDraws,classicBootDirectToFinder,modernMacShowsLogin};
   });
   assert.ok(macAcceptance.count>=100,'Mac catalogue should include the full museum generation set: '+JSON.stringify(macAcceptance));
   assert.equal(macAcceptance.uniqueIds,true,'Mac exhibit IDs must be unique');
@@ -381,6 +390,10 @@ try {
   assert.equal(macAcceptance.safariOpened,true,'Mac desktop dock must launch Safari');
   assert.equal(macAcceptance.commandQCloses,true,'Command-Q must close the active Mac app');
   assert.equal(macAcceptance.spotlight,true,'Command-Space must open Spotlight');
+  assert.equal(macAcceptance.macWriteTyping,true,'Classic Mac text editor must accept keyboard input');
+  assert.equal(macAcceptance.macPaintDraws,true,'MacPaint canvas must accept pointer drawing');
+  assert.equal(macAcceptance.classicBootDirectToFinder,true,'Classic Mac OS must boot straight to Finder without a modern login screen');
+  assert.equal(macAcceptance.modernMacShowsLogin,true,'Modern macOS must boot to its login screen');
   console.log('Mac acceptance passed: '+JSON.stringify(macAcceptance));
 
   // Complete all ten teardown stages using actual 3D raycast clicks.
