@@ -54,7 +54,7 @@
   const resolutions={'38':[272,340],'42':[312,390],'40':[324,394],'44':[368,448],'41':[352,430],'45':[396,484],'ultra-old':[410,502],'ultra-new':[422,514],'new-42':[374,446],'new-46':[416,496]};
   const screenPts=resolutions[sizeKey]||[320,390];
   const displayArea=sizeKey==='ultra-new'?1245:(sizeKey==='ultra-old'?1185:({'38':563,'42':740,'40':759,'44':977,'41':904,'45':1143,'new-42':989,'new-46':1220}[sizeKey]||800));
-  const watchOSMajor=Number((os.match(/(\\d+)/)||[])[1]||1);
+  const watchOSMajor=Number((os.match(/(\d+)/)||[])[1]||1);
   const bandType=ultra?'Ocean / Alpine / Trail':(year<2020?'Sport / Woven Nylon / Leather':'Sport Band / Solo Loop / Braided Solo Loop');
   return {
    id,family:'apple-watch',watch:true,name,year,date:year+'-09-01',tagline:'Apple Watch · '+os+' · '+materials,
