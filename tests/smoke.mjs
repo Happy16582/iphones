@@ -136,10 +136,11 @@ try {
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-air'), { noAnim: true }));
-  await page.waitForTimeout(120);
-  await page.evaluate(() => window.museum.select(25, { noAnim: true }));
-  await page.waitForTimeout(120);
-  assert.equal(await page.evaluate(() => window.__lab.battery), 68);
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone Air', { timeout: 5000 });
+  await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-18-pro'), { noAnim: true }));
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone 18 Pro', { timeout: 5000 });
+  const batteryPersistence = await page.evaluate(() => ({ battery: window.__lab.battery, device: window.museum.current.d.id, label: document.querySelector('#labBatteryText')?.textContent }));
+  assert.equal(batteryPersistence.battery, 68, 'Battery level should persist when returning to the same model: ' + JSON.stringify(batteryPersistence));
 
   // Complete all ten teardown stages using actual 3D raycast clicks.
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-15-pro'), { noAnim: true }));
