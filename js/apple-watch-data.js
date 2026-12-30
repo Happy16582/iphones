@@ -38,17 +38,28 @@
   ['watch-s12-46','Apple Watch Series 12 46mm',2026,46,39,9.7,'A3584','S12','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
   ['watch-ultra4-49','Apple Watch Ultra 4 49mm',2026,49,44,12,'A3579','S12','watchOS 27','钛金属',true,'广视角 LTPO3 OLED',3000]
  ];
- const palettes=[
-  {name:'午夜色铝金属',frame:'#202329',back:'#252a30',front:'black'},
-  {name:'星光色铝金属',frame:'#c9bda8',back:'#c9bda8',front:'black'},
-  {name:'银色',frame:'#c9cdd2',back:'#c9cdd2',front:'black'},
-  {name:'钛金属原色',frame:'#aaa9a4',back:'#aaa9a4',front:'black'},
-  {name:'橙色（Ultra）',frame:'#b8b0a3',back:'#b8b0a3',front:'black'}
- ];
+ const finish=(name,frame,material='aluminum')=>({name,frame,back:frame,front:'black',material});
+ const paletteFor=(id,year,ultra)=>{
+  if(ultra)return [finish('钛金属原色','#aaa9a4','titanium'),finish('黑色钛金属','#292c30','titanium')];
+  if(id.includes('s12'))return [finish('深空灰色铝金属','#44474b'),finish('黑色铝金属','#17191c'),finish('浅金色铝金属','#d3c4a5'),finish('暗铜色铝金属','#72564b')];
+  if(id.includes('s11'))return [finish('玫瑰金铝金属','#d5a99b'),finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('亮黑色铝金属','#17191c'),finish('原色钛金属','#aaa9a4','titanium'),finish('金色钛金属','#c9ad83','titanium'),finish('石板色钛金属','#55585c','titanium')];
+  if(id.includes('s10'))return [finish('亮黑色铝金属','#17191c'),finish('玫瑰金铝金属','#d5b0a4'),finish('银色铝金属','#c8ccd0'),finish('原色钛金属','#aaa9a4','titanium'),finish('金色钛金属','#c9ad83','titanium'),finish('石板色钛金属','#55585c','titanium')];
+  if(id.includes('s9'))return [finish('粉色铝金属','#e5b7bd'),finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb'),finish('银色铝金属','#c8ccd0'),finish('红色铝金属','#b9232e'),finish('石墨色不锈钢','#55585c','steel'),finish('银色不锈钢','#c8ccd0','steel'),finish('金色不锈钢','#c7a36d','steel')];
+  if(id.includes('s8'))return [finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb'),finish('银色铝金属','#c8ccd0'),finish('红色铝金属','#b9232e'),finish('石墨色不锈钢','#55585c','steel'),finish('银色不锈钢','#c8ccd0','steel'),finish('金色不锈钢','#c7a36d','steel')];
+  if(id.includes('s7'))return [finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb'),finish('绿色铝金属','#526d5d'),finish('蓝色铝金属','#426b9a'),finish('红色铝金属','#b9232e'),finish('银色不锈钢','#c8ccd0','steel'),finish('石墨色不锈钢','#55585c','steel'),finish('原色钛金属','#aaa9a4','titanium')];
+  if(id.includes('s6'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83'),finish('蓝色铝金属','#426b9a'),finish('红色铝金属','#b9232e'),finish('石墨色不锈钢','#55585c','steel'),finish('金色不锈钢','#c7a36d','steel'),finish('原色钛金属','#aaa9a4','titanium')];
+  if(id.includes('s5'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83'),finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel'),finish('原色钛金属','#aaa9a4','titanium'),finish('白色精密陶瓷','#f0efeb','ceramic')];
+  if(id.includes('s4'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83'),finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel'),finish('金色不锈钢','#c7a36d','steel')];
+  if(id.includes('s3'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83'),finish('红色铝金属','#b9232e'),finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel')];
+  if(id.includes('s2'))return [finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83'),finish('玫瑰金铝金属','#d5a99b'),finish('银色不锈钢','#c8ccd0','steel'),finish('黑色陶瓷','#292c30','ceramic')];
+  if(id.includes('s1'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
+  if(id.includes('se'))return year>=2025?[finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb'),finish('银色铝金属','#c8ccd0')]:[finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
+  return [finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel'),finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83')];
+ };
  const watches=rows.map((r,i)=>{
   const [id,name,year,h,w,th,model,chip,os,materials,aod,tech,nits]=r;
   const ultra=id.includes('ultra'),series=parseInt((id.match(/(?:s|se)(\d+)/)||[])[1]||'0');
-  const color=ultra?palettes[4]:(year>=2024?palettes[0]:palettes[2]);
+  const colors=paletteFor(id,year,ultra),color=colors[0];
   const screenInch=ultra?2.0:(h>=44?1.9:1.7);
   const sizeKey=id.includes('ultra')?((id.includes('ultra3')||id.includes('ultra4'))?'ultra-new':'ultra-old'):(id.includes('s10')||id.includes('s11')||id.includes('s12')?('new-'+h):String(Math.round(h)));
   const resolutions={'38':[272,340],'42':[312,390],'40':[324,394],'44':[368,448],'41':[352,430],'45':[396,484],'ultra-old':[410,502],'ultra-new':[422,514],'new-42':[374,446],'new-46':[416,496]};
@@ -64,8 +75,8 @@
    front:{home:null,ear:null,cam:null},rear:{lenses:[]},
    buttons:{power:'side',powerY:ultra?12:9,powerLen:ultra?12:10,mute:null,vol:null},
    port:'none',jack:'none',back:{style:'watch',logoY:.35,text:false},
-   frameMat:'aluminum',backMat:'glass',bezel:true,os,osv:year,
-   colors:[color],chip:'Apple '+chip+' SiP',ram:'封装式系统内存',storage:year>=2024?'64 GB':'8 / 16 / 32 GB',
+   frameMat:color.material,backMat:color.material==='ceramic'?'ceramic':'glass',bezel:true,os,osv:year,
+   colors,chip:'Apple '+chip+' SiP',ram:'封装式系统内存',storage:year>=2024?'64 GB':'8 / 16 / 32 GB',
    camera:'无',frontCamera:'无',material:materials,connector:'磁吸式 Apple Watch 充电器（无线感应充电）',
    network:'GPS / GPS + Cellular（依配置）',price:'停产或依在售配置',watchModel:model,watchChip:chip,watchOS:os,
    watchAOD:aod,watchNits:nits,watchUltra:ultra,watchBand:bandType,watchOSMajor,watchResolution:screenPts,watchDisplayArea:displayArea,watchCellular:year>=2017&&!id.includes('se')?'GPS / GPS + Cellular（依型号）':'GPS（无蜂窝版本）',watchForceTouch:watchOSMajor<8,watchCaseHeight:h,watchCaseWidth:w,watchVerified:!id.includes('s12')&&!id.includes('ultra4'),
