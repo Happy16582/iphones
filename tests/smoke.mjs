@@ -345,6 +345,18 @@ try {
   const batteryPersistence = await page.evaluate(() => ({ battery: window.__lab.battery, device: window.museum.current.d.id, label: document.querySelector('#labBatteryText')?.textContent }));
   assert.equal(batteryPersistence.battery, 68, 'Battery level should persist when returning to the same model: ' + JSON.stringify(batteryPersistence));
 
+  const appleTvAcceptance=await page.evaluate(()=>{
+    const devices=window.PHONES.filter(d=>d.family==='apple-tv');
+    const idx=window.PHONES.findIndex(d=>d.id==='appletv-4k-4-2026');window.museum.select(idx,{noAnim:true});
+    const e=window.museum.current;e.os.powerOn();e.os.go('home');e.os.tick(performance.now());
+    return {count:devices.length,screen:!!e.model.screen&&!!e.model.screen.material.map,texture:e.model.screen?.material?.map?.image===e.os.cv,renderer:e.os.isAppleTV,hasSetTopBox:e.model.root.children.length>4};
+  });
+  assert.equal(appleTvAcceptance.count,9,'All nine Apple TV generations must be catalogued');
+  assert.equal(appleTvAcceptance.screen,true,'Apple TV must have a real 3D television display');
+  assert.equal(appleTvAcceptance.texture,true,'tvOS canvas must drive the physical television display texture');
+  assert.equal(appleTvAcceptance.renderer,true,'Apple TV must use its dedicated tvOS renderer');
+  assert.equal(appleTvAcceptance.hasSetTopBox,true,'The exhibit must include separate set-top box, display and remote geometry');
+
   // Mac platform acceptance: real canvas texture on the 3D display, independent macOS renderer,
   // family catalogue integrity, and keyboard/mouse-driven desktop actions.
   const macAcceptance = await page.evaluate(() => {
