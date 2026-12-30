@@ -654,7 +654,7 @@
     }
     watchTouch(x,y,dx,dy,duration) {
       const W=this.W,H=this.H,mode=this.watchMode,major=this.watchOSMajor();
-      if(duration<.28&&this.watchSupportsDoubleTap()){
+      if(duration<.28&&mode!=='faceGallery'&&this.watchSupportsDoubleTap()){
         if(this.t-this.watchLastTap<.42){this.watchLastTap=-Infinity;this.watchDoubleTap();return;}
         this.watchLastTap=this.t;
       }
