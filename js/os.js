@@ -1221,17 +1221,18 @@
       return {raw,major,minor,classic,platinum,aqua,leopard,linen,mavericks,flat,modern,liquid:major>=26};
     }
     macAppCatalog() {
-      const v=this.macVersionInfo(),base=['Finder','Safari','邮件','日历','照片','音乐','系统设置'];
-      if(v.major>=10)base.push('信息','地图','FaceTime','预览');
-      if(v.major>=10&&v.minor>=5)base.push('终端');
-      if(v.major>=10&&v.minor>=7)base.push('提醒事项','备忘录');
-      if(v.major>=10&&v.minor>=12)base.push('Siri');
-      if(v.major>=10&&v.minor>=14)base.push('快捷指令');
-      if(v.major>=11)base.push('App Store');
-      return [...new Set(base)];
+      const v=this.macVersionInfo();
+      if(v.classic)return ['Finder','MacWrite','MacPaint','计算器','控制面板','剪贴簿','拼图'];
+      if(v.platinum)return ['Finder','SimpleText','AppleWorks','QuickTime Player','Internet Explorer','Outlook Express','控制面板'];
+      if(v.major===10&&v.minor<=2)return ['Finder','Internet Explorer','邮件','QuickTime Player','预览','系统设置','iTunes'];
+      if(v.major===10&&v.minor<=4)return ['Finder','Safari','邮件','iChat','iPhoto','iTunes','Dashboard','系统设置'];
+      if(v.major===10&&v.minor<=6)return ['Finder','Safari','邮件','iCal','iPhoto','iTunes','Time Machine','终端'];
+      if(v.major===10&&v.minor<=10)return ['Finder','Safari','邮件','日历','信息','iPhoto','iTunes','Mission Control','Launchpad','终端'];
+      if(v.major===10)return ['Finder','Safari','邮件','日历','照片','音乐','信息','地图','FaceTime','终端','系统设置'];
+      return ['Finder','Safari','邮件','日历','照片','音乐','信息','地图','FaceTime','预览','终端','提醒事项','备忘录','Siri','快捷指令','App Store','系统设置'];
     }
     macOpenApp(name) {
-      const map={'Finder':'finder','Safari':'safari','邮件':'mail','日历':'calendar','照片':'photos','音乐':'music','系统设置':'settings','终端':'terminal','信息':'messages','地图':'maps','FaceTime':'facetime','预览':'preview','提醒事项':'reminders','备忘录':'notes','Siri':'siri','App Store':'appstore'};
+      const map={'Finder':'finder','Safari':'safari','邮件':'mail','日历':'calendar','照片':'photos','音乐':'music','系统设置':'settings','终端':'terminal','信息':'messages','地图':'maps','FaceTime':'facetime','预览':'preview','提醒事项':'reminders','备忘录':'notes','Siri':'siri','App Store':'appstore','MacWrite':'textedit','MacPaint':'preview','计算器':'calc','控制面板':'settings','剪贴簿':'notes','拼图':'gamecenter','SimpleText':'textedit','AppleWorks':'textedit','QuickTime Player':'tv','Internet Explorer':'safari','Outlook Express':'mail','iChat':'messages','iPhoto':'photos','iTunes':'music','Dashboard':'widgets','Time Machine':'timemachine','Mission Control':'missioncontrol','Launchpad':'launchpad','iCal':'calendar'};
       this.macActiveApp=name;this.macWindowMinimized=false;this.macWindowMaximized=false;this.macSpotlight=false;this.macMenu=null;
       this.openApp(map[name]||'finder',null,'home');this.macWindowOpen=true;
     }
@@ -1287,7 +1288,7 @@
         return;
       }
       if(!v.classic&&y>=H-82&&y<=H-10){
-        const names=v.platinum?['Finder','Internet','邮件','系统设置']:['Finder','Safari','邮件','照片','音乐','系统设置'];
+        const names=this.macAppCatalog().slice(0,v.platinum?4:6);
         const dockW=Math.min(W*(v.platinum?.48:.68),680),dockX=(W-dockW)/2,slot=dockW/names.length;
         if(x>=dockX&&x<=dockX+dockW){this.macOpenApp(names[Math.max(0,Math.min(names.length-1,Math.floor((x-dockX)/slot)))]);return;}
       }
