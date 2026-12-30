@@ -308,11 +308,12 @@
     show(parts.batteryFlex,step>=4&&step<=6&&!removedComponents.has('batteryFlex'));
     show(parts.battery,step>=4&&!removedComponents.has('battery'));
     parts.battery.position.z=removedComponents.has('battery')?13:parts.battery.userData.baseZ;
-    show(parts.board,step>=4&&!removedComponents.has('board'));
+    show(parts.board,step===10||(step>=4&&!removedComponents.has('board')));
     if(parts.chips)parts.chips.visible=step===10||(step>=8&&!removedComponents.has('board'));
     if(parts.chipObjects)Object.entries(parts.chipObjects).forEach(([k,o])=>{o.visible=true;});
 
     parts.board.position.z=removedComponents.has('board')?14:parts.board.userData.baseZ;
+    if(parts.chips)parts.chips.position.z=removedComponents.has('board')?parts.board.userData.baseZ-parts.board.position.z:0;
     show(parts.camera,step>=4&&!removedComponents.has('camera'));
     parts.camera.position.z=removedComponents.has('camera')?14:parts.camera.userData.baseZ;
     ['speaker','taptic','port'].forEach(k=>{
