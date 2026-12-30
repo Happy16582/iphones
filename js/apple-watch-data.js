@@ -56,6 +56,26 @@
   if(id.includes('se'))return year>=2025?[finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb'),finish('银色铝金属','#c8ccd0')]:[finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
   return [finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel'),finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83')];
  };
+ const weightFor=(id,h,ultra,material)=>{
+  const big=h>=42,steel=material==='steel',titanium=material==='titanium',ceramic=material==='ceramic';
+  if(ultra)return id.includes('ultra4')?63:id.includes('ultra3')?61.6:id.includes('ultra2')?61.4:61.3;
+  if(id.startsWith('watch-1-'))return steel?(big?50:40):(big?30:25);
+  if(id.includes('-se1-'))return big?36.7:30.1;
+  if(id.includes('-se2-')||id.includes('-se3-'))return big?32.9:26.4;
+  if(id.includes('s12'))return big?39.5:32.2;
+  if(id.includes('s11'))return titanium?(big?42.1:34.6):(big?37.8:30.3);
+  if(id.includes('s10'))return titanium?(big?41.7:34.4):(big?36.4:30);
+  if(id.includes('s9'))return steel?(big?51.5:42.3):(big?38.7:31.9);
+  if(id.includes('s8'))return steel?(big?51.5:42.3):(big?38.8:32);
+  if(id.includes('s7'))return titanium?(big?45.1:37):(steel?(big?51.5:42.3):(big?38.8:32));
+  if(id.includes('s6'))return titanium?(big?41.3:34.6):(steel?(big?47.8:39.7):(big?36.5:30.5));
+  if(id.includes('s5'))return ceramic?(big?46.7:40.1):(titanium?(big?41.7:35.1):(steel?(big?47.8:40.6):(big?36.5:30.8)));
+  if(id.includes('s4'))return steel?(big?47.9:39.8):(big?36.7:30.1);
+  if(id.includes('s3'))return steel?(big?52.8:42.4):(ceramic?(big?45.6:40):(big?32.3:26.7));
+  if(id.includes('s2'))return steel?(big?52.4:41.9):(ceramic?(big?45.6:40):(big?34.2:28.2));
+  if(id.includes('s1'))return big?30:25;
+  return big?38:32;
+ };
  const sensorsFor=(id,year,ultra)=>{
   const a=['光学心率传感器','加速度计','陀螺仪','环境光传感器'];
   if(id.includes('watch-s2-')||year>=2017)a.push('GPS / GLONASS');
