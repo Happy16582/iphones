@@ -148,7 +148,9 @@ try {
   assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '1 / 10');
   assert.equal(await page.locator('#tearNext').isDisabled(), true, 'Bottom screws must be removed before proceeding');
   await clickSceneObject('Bottom pentalobe screw 1');
+  console.log('after screw 1', await page.evaluate(() => window.__teardown.debug()));
   await clickSceneObject('Bottom pentalobe screw 2');
+  console.log('after screw 2', await page.evaluate(() => window.__teardown.debug()));
   console.log('bottom screw status', await page.locator('#labRepairStatus').textContent());
   assert.equal(await page.locator('#tearNext').isDisabled(), false);
   await page.locator('#tearNext').click(); // lift display
