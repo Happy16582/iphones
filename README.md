@@ -1,6 +1,6 @@
 # 📱 Apple 设备博物馆
 
-一个纯前端的 **Apple 设备 3D 交互博物馆**：从 2007 年的初代 iPhone 到 2026 年的最新机型，共 **80 件展品（27 台 iPhone + 7 台 iPod touch + 46 台 iPad）**，全部在浏览器里**实时程序化建模**，按公开规格近似设备比例。你可以旋转每一台设备、按下它的电源键、滑动解锁，甚至用屏幕里的计算器算数、用相机拍照。
+一个纯前端的 **Apple 设备 3D 交互博物馆**：从 2007 年的初代 iPhone 到 2026 年的最新机型，共 **100 件展品（27 台 iPhone + 7 台 iPod touch + 20 台非 Touch iPod + 46 台 iPad）**，全部在浏览器里**实时程序化建模**，按公开规格近似设备比例。你可以旋转每一台设备、按下它的电源键、滑动解锁，甚至用屏幕里的计算器算数、用相机拍照。
 
 无需安装、无需构建、无需任何后端 —— 克隆下来直接用浏览器打开即可。
 
@@ -130,3 +130,8 @@ iphones/
 ## 🧪 自动检查
 
 仓库包含 GitHub Actions 静态检查：验证 JavaScript 语法、实验室控件 ID、脚本加载入口和 27 条 iPhone 基础记录与 7 条 iPod touch 扩展记录。它不等同于真实浏览器兼容性测试；首次运行仍需在 Chrome / Android 实体机上手动验证 WebGL、触控、CDN 和物理交互。
+
+
+## 非 Touch iPod 系列
+
+新增 20 件非 Touch iPod 展品，覆盖 iPod Classic（含早期全尺寸 iPod）、iPod mini、iPod nano 与 iPod shuffle。它们使用独立的 iPod 固件界面，不使用 iOS；shuffle 按无屏幕产品呈现，Classic / mini 展示 Click Wheel。各代外观和规格为程序化近似建模。
