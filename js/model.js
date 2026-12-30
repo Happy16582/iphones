@@ -501,36 +501,36 @@
           const meshMat=material('steel',col.frame||'#aeb3b8');
           for(let j=0;j<Math.floor(strapL/.9);j++){
             const wire=this.add(new T.Mesh(new T.BoxGeometry(strapW*.94,.10,.12),meshMat));
-            wire.position.set(0,bandY(.45+j*.9),topZ);
+            wire.position.set(0,bandY(.45+j*.9),topZ);wire.userData.part='watch-band-mesh-wire';
           }
           for(const x of [-strapW*.43,-strapW*.22,0,strapW*.22,strapW*.43]){
             const wire=this.add(new T.Mesh(new T.BoxGeometry(.10,strapL*.92,.12),meshMat));
-            wire.position.set(x,bandY(strapL*.46),topZ);
+            wire.position.set(x,bandY(strapL*.46),topZ);wire.userData.part='watch-band-mesh-wire';
           }
           this.disposables.push(meshMat);
         } else if(['woven','sport-loop','braided','trail','alpine'].includes(bandStyle)){
           const stitchMat=material('dark',bandStyle==='alpine'?'#777b80':'#15171a');
           for(const x of [-strapW*.39,strapW*.39]){
             const seam=this.add(new T.Mesh(new T.BoxGeometry(.28,strapL*.92,.16),stitchMat));
-            seam.position.set(x,bandY(strapL*.46),topZ);
+            seam.position.set(x,bandY(strapL*.46),topZ);seam.userData.part='watch-band-fabric-stitch';
           }
           for(let j=0;j<Math.floor(strapL/2.8);j++){
             const stitch=this.add(new T.Mesh(new T.BoxGeometry(strapW*.72,.18,.12),stitchMat));
-            stitch.position.set(0,bandY(1.2+j*2.8),topZ+.02);
+            stitch.position.set(0,bandY(1.2+j*2.8),topZ+.02);stitch.userData.part='watch-band-fabric-stitch';
           }
           this.disposables.push(stitchMat);
         } else if(['leather','classic'].includes(bandStyle)){
           const stitchMat=material('chrome','#d5b18a');
           for(const x of [-strapW*.39,strapW*.39]){
             const seam=this.add(new T.Mesh(new T.BoxGeometry(.22,strapL*.9,.12),stitchMat));
-            seam.position.set(x,bandY(strapL*.45),topZ);
+            seam.position.set(x,bandY(strapL*.45),topZ);seam.userData.part='watch-band-leather-stitch';
           }
           this.disposables.push(stitchMat);
         } else if(bandStyle==='ocean'){
           const ribMat=material('dark','#20252b');
           for(let j=0;j<Math.floor(strapL/2.6);j++){
             const rib=this.add(new T.Mesh(new T.BoxGeometry(strapW*.9,.55,.28),ribMat));
-            rib.position.set(0,bandY(1.1+j*2.6),topZ);
+            rib.position.set(0,bandY(1.1+j*2.6),topZ);rib.userData.part='watch-band-ocean-rib';
           }
           this.disposables.push(ribMat);
         }
