@@ -58,7 +58,7 @@
  };
  const sensorsFor=(id,year,ultra)=>{
   const a=['光学心率传感器','加速度计','陀螺仪','环境光传感器'];
-  if(year>=2016)a.push('GPS / GLONASS');
+  if(id.includes('watch-s2-')||year>=2017)a.push('GPS / GLONASS');
   if(year>=2017)a.push('气压高度计');
   if(year>=2018)a.push('电气心率传感器（ECG）');
   if(year>=2019)a.push('指南针');
@@ -75,6 +75,46 @@
   if(year>=2016)return [{id:'sport',name:'Sport Band'},{id:'woven',name:'Woven Nylon'},{id:'milanese',name:'Milanese Loop'},{id:'leather',name:'Leather'},{id:'link',name:'Link Bracelet'}];
   return [{id:'sport',name:'Sport Band'},{id:'milanese',name:'Milanese Loop'},{id:'link',name:'Link Bracelet'},{id:'leather',name:'Leather'},{id:'classic',name:'Classic Buckle'}];
  };
+ const weightFor=(id,h,ultra,color)=>{
+  const large=/(?:42|44|45|46)$/.test(id);
+  if(id.includes('ultra4'))return 63;
+  if(id.includes('ultra3'))return 61.6;
+  if(id.includes('ultra2'))return 61.4;
+  if(id.includes('ultra'))return 61.3;
+  let base=large?38:32;
+  if(id.startsWith('watch-1-')||id.startsWith('watch-s1-'))base=large?30:25;
+  else if(id.includes('watch-s2-'))base=large?34.2:28.2;
+  else if(id.includes('watch-s3-'))base=large?32.3:26.7;
+  else if(id.includes('watch-s4-'))base=large?36.7:30.1;
+  else if(id.includes('watch-s5-'))base=large?36.5:30.8;
+  else if(id.includes('watch-se1-'))base=large?36.2:30.49;
+  else if(id.includes('watch-s6-'))base=large?36.5:30.5;
+  else if(id.includes('watch-s7-')||id.includes('watch-s8-'))base=large?38.8:32;
+  else if(id.includes('watch-se2-'))base=large?32.9:26.4;
+  else if(id.includes('watch-s9-'))base=large?38.7:31.9;
+  else if(id.includes('watch-s10-'))base=large?36.4:30;
+  else if(id.includes('watch-s11-'))base=large?37.8:30.3;
+  else if(id.includes('watch-se3-'))base=large?32.9:26.3;
+  else if(id.includes('watch-s12-'))base=large?39.5:32.2;
+  const mat=color?.material||'aluminum';
+  let extra=0;
+  if(mat==='steel'){
+    if(id.startsWith('watch-1-'))extra=large?20:15;
+    else if(id.includes('watch-s2-'))extra=large?18.2:13.7;
+    else if(id.includes('watch-s3-'))extra=large?20.5:15.7;
+    else if(id.includes('watch-s4-'))extra=large?11.2:9.7;
+    else if(id.includes('watch-s5-'))extra=large?11.3:9.8;
+    else if(id.includes('watch-s6-'))extra=large?10.6:9.2;
+    else if(/watch-s[789]-/.test(id))extra=large?12.7:10.3;
+  } else if(mat==='titanium'){
+    extra=large?5.2:4.3;
+  } else if(mat==='ceramic'){
+    if(id.includes('watch-s2-'))extra=11.4;
+    else if(id.includes('watch-s3-'))extra=large?14.1:13.4;
+    else if(id.includes('watch-s5-'))extra=large?10.2:8.9;
+  }
+  return Math.round((base+extra)*10)/10;
+ };
  const watches=rows.map((r,i)=>{
   const [id,name,year,h,w,th,model,chip,os,materials,aod,tech,nits]=r;
   const ultra=id.includes('ultra'),series=parseInt((id.match(/(?:s|se)(\d+)/)||[])[1]||'0');
@@ -88,7 +128,7 @@
   const bandType=ultra?'Ocean / Alpine / Trail':(year<2020?'Sport / Woven Nylon / Leather':'Sport Band / Solo Loop / Braided Solo Loop');
   return {
    id,family:'apple-watch',watch:true,name,year,date:year+'-09-01',tagline:'Apple Watch · '+os+' · '+materials,
-   dims:[h,w,th],weight:id.includes('ultra4')?63:(id.includes('s12')?(h===42?32.2:39.5):(ultra?61:((h>=44)?38:32))),
+   dims:[h,w,th],weight:weightFor(id,h,ultra,color),watchWeightByFinish:colors.map(finish=>weightFor(id,h,ultra,finish)),
    display:{inch:screenInch,pts:screenPts,res:screenPts[0]+' × '+screenPts[1],area:displayArea,ppi:326,tech,r:Math.min(w*.16,5),y:0},
    corner:Math.min(w*.24,9),exp:3,profile:'round',round:{f:1.0,b:1.1,n:2.4,glassBack:false},
    front:{home:null,ear:null,cam:null},rear:{lenses:[]},
@@ -98,7 +138,7 @@
    colors,watchBands,watchBandStyle:watchBands[0]?.id||'sport',chip:'Apple '+chip+' SiP',ram:'封装式系统内存',storage:year>=2024?'64 GB':'8 / 16 / 32 GB',
    camera:'无',frontCamera:'无',material:materials,connector:'磁吸式 Apple Watch 充电器（无线感应充电）',
    network:'GPS / GPS + Cellular（依配置）',price:'停产或依在售配置',watchModel:model,watchChip:chip,watchOS:os,
-   watchAOD:aod,watchNits:nits,watchUltra:ultra,watchBand:bandType,watchOSMajor,watchResolution:screenPts,watchDisplayArea:displayArea,watchConnectivityOptions:ultra?['GPS + Cellular']:((year>=2017&&!id.startsWith('watch-s1-'))?['GPS','GPS + Cellular']:(id.includes('watch-s2')?['GPS']:['Bluetooth / Wi-Fi'])),watchConnectivity:ultra?'cellular':'gps',watchCellular:!!ultra,watchCellularOptions:id.includes('s12')?(h===42?'A3582 GPS + Cellular':'A3587 GPS + Cellular'):(ultra?'GPS + Cellular':'依型号配置'),watchModelCellular:id.includes('s12')?(h===42?'A3582':'A3587'):(ultra?'GPS + Cellular':'依地区型号'),watchForceTouch:watchOSMajor<8,watchCaseHeight:h,watchCaseWidth:w,watchVerified:true,watchBatteryHours:id.includes('ultra4')?50:(id.includes('ultra3')?42:(id.includes('s11')||id.includes('s12')?24:(ultra?36:18))),watchLowPowerHours:id.includes('ultra4')?84:(id.includes('ultra3')?72:(id.includes('s11')||id.includes('s12')?38:(ultra?60:36))),watchSensors,watchWaterResistance:ultra?100:(year>=2016?50:'防泼溅（IPX7）'),watchHasGPS:year>=2016&&!id.startsWith('watch-s1-'),watchFastCharge:year>=2021||id.includes('se3'),watchCharge0to80Minutes:id.includes('s12')||id.includes('s10')||id.includes('s11')?30:(id.includes('ultra3')||id.includes('ultra4')?45:(ultra?60:(year>=2021||id.includes('se3')?45:null))),watchModelChina:id.includes('s12')?(h===42?'A3583':'A3585'):(id.includes('ultra4')?'A3580':(id.includes('ultra3')?'A3282':null)),watchModelCellularChina:id.includes('s12')?(h===42?'A3586':'A3588'):(ultra?'A3580':null),
+   watchAOD:aod,watchNits:nits,watchUltra:ultra,watchBand:bandType,watchOSMajor,watchResolution:screenPts,watchDisplayArea:displayArea,watchConnectivityOptions:ultra?['GPS + Cellular']:((year>=2017&&!id.startsWith('watch-s1-'))?['GPS','GPS + Cellular']:(id.includes('watch-s2')?['GPS']:['Bluetooth / Wi-Fi'])),watchConnectivity:ultra?'cellular':'gps',watchCellular:!!ultra,watchCellularOptions:id.includes('s12')?(h===42?'A3582 GPS + Cellular':'A3587 GPS + Cellular'):(ultra?'GPS + Cellular':'依型号配置'),watchModelCellular:id.includes('s12')?(h===42?'A3582':'A3587'):(ultra?'GPS + Cellular':'依地区型号'),watchForceTouch:watchOSMajor<8,watchCaseHeight:h,watchCaseWidth:w,watchVerified:true,watchBatteryHours:id.includes('ultra4')?50:(id.includes('ultra3')?42:(id.includes('s11')||id.includes('s12')?24:(ultra?36:18))),watchLowPowerHours:id.includes('ultra4')?84:(id.includes('ultra3')?72:(id.includes('s11')||id.includes('s12')?38:(ultra?60:36))),watchSensors,watchWaterResistance:ultra?100:((year>=2016&&!id.startsWith('watch-s1-'))?50:'防泼溅（不具备游泳防水等级）'),watchHasGPS:year>=2016&&!id.startsWith('watch-s1-'),watchFastCharge:year>=2021||id.includes('se3'),watchCharge0to80Minutes:id.includes('s12')||id.includes('s10')||id.includes('s11')?30:(id.includes('ultra3')||id.includes('ultra4')?45:(ultra?60:(year>=2021||id.includes('se3')?45:null))),watchModelChina:id.includes('s12')?(h===42?'A3583':'A3585'):(id.includes('ultra4')?'A3580':(id.includes('ultra3')?'A3282':null)),watchModelCellularChina:id.includes('s12')?(h===42?'A3586':'A3588'):(ultra?'A3580':null),
    watchBandColor:ultra?'#30343a':'#25282d',watchCrown:ultra?'带橙色圈的 Digital Crown':'Digital Crown',
    intro:[name+' 为 Apple Watch '+(ultra?'Ultra 户外系列':'主线 / SE 系列')+'。尺寸、显示分辨率和功能按公开技术规格录入；三维外观仍为程序化重建，并非苹果原厂 CAD。','型号标识：'+model+'；芯片：'+chip+'；系统：'+os+'。','表壳材料：'+materials+'；显示技术：'+tech+'；峰值亮度资料值：'+nits+' nits。'],
    highlights:[ultra?'带橙色圈的 Digital Crown':'Digital Crown','watchOS '+os.split(' ').pop(),'心率与运动传感器（依代际）',aod?'全天候显示':'抬腕 / 轻点唤醒',ultra?'Action Button / 户外强化结构':'Digital Crown + 侧边按钮']
