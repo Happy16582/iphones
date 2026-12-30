@@ -92,7 +92,7 @@
     const boardW=era==='legacy'?W*.46:era==='classic'?W*.42:W*.38;
     const boardH=era==='legacy'?H*.38:era==='modern'?H*.43:H*.49;
     const boardX=era==='legacy'?W*.02:W*.19,boardY=era==='legacy'?H*.27:H*.13;
-    parts.board=new T.Group();parts.board.name='Logic board assembly';parts.board.position.set(boardX,boardY,2.65);parts.board.userData.component='board';parts.board.userData.baseZ=2.65;scene.add(parts.board);
+    parts.board=new T.Group();parts.board.name='Logic board assembly';parts.board.position.set(boardX,boardY,4.8);parts.board.userData.component='board';parts.board.userData.baseZ=4.8;scene.add(parts.board);
     makeBox(parts.board,'Logic board',boardW,boardH,1.1,0,0,0,pcb);
     makeBox(parts.board,'SoC package',W*.22,H*.19,.8,0,H*.07,.85,dark);
     makeBox(parts.board,'Memory package',W*.16,H*.11,.65,-W*.08,-H*.11,.82,steel);
@@ -127,7 +127,7 @@
       parts.chipObjects[c.key]=g;
     });
     // Camera blocks at top edge
-    parts.camera=new T.Group();parts.camera.name='Camera module';parts.camera.position.set(-W*.24,H*.37,2.5);parts.camera.userData.component='camera';parts.camera.userData.baseZ=2.5;scene.add(parts.camera);
+    parts.camera=new T.Group();parts.camera.name='Camera module';parts.camera.position.set(-W*.24,H*.37,4.6);parts.camera.userData.component='camera';parts.camera.userData.baseZ=4.6;scene.add(parts.camera);
     const lensCount=Math.max(1,d.rear?.lenses?.length||1);
     const lensPositions=lensCount>=4?[[0,4],[6,4],[0,-4],[6,-4]]:lensCount===3?[[0,4],[6,0],[0,-4]]:lensCount===2?[[0,0],[6,0]]:[[0,0]];
     for(let i=0;i<lensCount;i++){const [x,y]=lensPositions[i];const lens=new T.Mesh(new T.CylinderGeometry(3.2,3.2,2,32),mat('#11161d',.55,.22));lens.rotation.x=Math.PI/2;lens.position.set(x,y,0);parts.camera.add(lens);const glass=new T.Mesh(new T.CircleGeometry(2.4,32),mat('#273c55',.65,.12));glass.position.set(x,y,1.1);parts.camera.add(glass);}
