@@ -81,9 +81,11 @@ try {
   assert.equal(catalogue.ipads.length, 46, 'All 46 iPad models and screen-size variants should be present');
   assert.ok(catalogue.ipads.includes('ipad-1') && catalogue.ipads.includes('ipad-pro-13-m5') && catalogue.ipads.includes('ipad-mini-7') && catalogue.ipads.includes('ipad-mini-8'));
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'ipad-pro-13-m5'), { noAnim: true }));
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPad Pro 13 英寸（M5）');
   assert.equal(await page.locator('#labWireless').isDisabled(), true, 'iPad must not expose iPhone wireless charging');
   assert.match(await page.locator('#labChargerName').textContent(), /USB.?C/);
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'ipad-1'), { noAnim: true }));
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPad（第一代）');
   assert.match(await page.locator('#labChargerName').textContent(), /30 针/);
   assert.deepEqual(catalogue.ipods, ['ipod-touch-1','ipod-touch-2','ipod-touch-3','ipod-touch-4','ipod-touch-5','ipod-touch-6','ipod-touch-7']);
 
