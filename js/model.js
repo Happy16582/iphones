@@ -514,7 +514,7 @@
         const tooth=this.add(new T.Mesh(new T.BoxGeometry(.58,.52,1.45),crownMetal));
         tooth.position.set(crownX+Math.cos(a)*2.48,crownY+Math.sin(a)*2.48,crownZ);tooth.userData.part='watch-crown';
       }
-      const crownFace=this.add(new T.Mesh(new T.CircleGeometry(1.9,40),material('chrome',ultra?'#ff6a18':(d.watchCellular?'#d84b43':'#777b80'))));
+      const crownFace=this.add(new T.Mesh(new T.CircleGeometry(1.9,40),material('chrome',ultra?'#ff6a18':(d.watchCellular?(col.frame||'#777b80'):'#777b80'))));
       crownFace.position.set(W/2+2.18,crownY,crownZ);crownFace.rotation.y=Math.PI/2;crownFace.userData.part='watch-crown';
       // Side button below the crown. Newer Digital Crown orientation is retained.
       const side=this.add(new T.Mesh(new T.CapsuleGeometry(2.5,4.4,5,16),caseMat));
@@ -532,6 +532,10 @@
         for(let i=0;i<6;i++){const hole=this.add(new T.Mesh(new T.CylinderGeometry(.42,.42,1.2,12),darkMat));hole.rotation.z=Math.PI/2;hole.position.set(-W/2-.08,H*.18-i*1.75,D*.2);}
       } else {
         for(let i=0;i<2;i++){const mic=this.add(new T.Mesh(new T.CylinderGeometry(.38,.38,1.1,12),darkMat));mic.rotation.z=Math.PI/2;mic.position.set(-W/2-.04,H*.18-i*1.65,D*.18);}
+        for(let i=0;i<2;i++){
+          const speakerSlot=this.add(new T.Mesh(new T.BoxGeometry(1.0,5.2,1.0),darkMat));
+          speakerSlot.position.set(-W/2-.04,-H*.12-i*6,D*.18);
+        }
       }
       // Rear sensor assembly: ceramic/sapphire back, optical LEDs and electrical
       // sensor contacts differ by generation; all remain visible from the rear.
