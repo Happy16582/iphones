@@ -393,7 +393,7 @@
       if(!candidate)return;
       removed.add(candidate.idx);active[candidate.idx].visible=false;apply();return;
     }
-    const hits=ray.intersectObject(current.model.root,true);
+    const hits=ray.intersectObject(current.model.root,true).filter(h=>{let o=h.object;while(o&&o!==current.model.root){if(!o.visible)return false;o=o.parent;}return true;});
     const allowed={3:['screenFlex'],5:['shield'],6:['batteryFlex'],7:['battery'],8:['board','camera'],9:['speaker','taptic','port'],10:Object.keys(parts.chipObjects||{}).map(k=>'chip:'+k)}[step]||[];
     const keys=hits.map(h=>componentOf(h.object));
     const key=keys.find(k=>allowed.includes(k)&&!removedComponents.has(k));
