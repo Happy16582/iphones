@@ -130,6 +130,18 @@ try {
   });
   assert.equal(watchInteraction.earlyVersion,3,'Series 1 should identify its original watchOS generation');
   assert.equal(watchInteraction.modernVersion,27,'Series 12 should resolve watchOS 27 from its OS metadata');
+  const appAvailability = await page.evaluate(() => {
+    const apps = id => {window.museum.select(window.PHONES.findIndex(p=>p.id===id),{noAnim:true});return window.museum.current.os.watchApps;};
+    return {s3:apps('watch-s3-42'),s4:apps('watch-s4-40'),s6:apps('watch-s6-40'),se2:apps('watch-se2-40'),ultra:apps('watch-ultra-49'),se3:apps('watch-se3-40')};
+  });
+  assert.ok(!appAvailability.s3.includes('心电图'),'Series 3 has no ECG hardware');
+  assert.ok(appAvailability.s4.includes('心电图'),'Series 4 introduced ECG hardware');
+  assert.ok(!appAvailability.s4.includes('血氧'),'Series 4 has no blood oxygen sensor');
+  assert.ok(appAvailability.s6.includes('血氧'),'Series 6 introduced blood oxygen sensing');
+  assert.ok(appAvailability.se2.includes('指南针'),'SE 2 supports the Compass app');
+  assert.ok(appAvailability.ultra.includes('深度计'),'The original Ultra shipped with the Depth app on watchOS 9');
+  assert.ok(!appAvailability.se3.includes('心电图'),'SE models must not gain ECG from OS version alone');
+
   assert.equal(watchInteraction.crownRotateMode,'smartstack','watchOS 10+ crown rotation should open Smart Stack');
   assert.equal(watchInteraction.crownHoldMode,'siri','Holding Digital Crown should invoke Siri');
   assert.equal(watchInteraction.sideHoldMode,'emergency','Holding side button should open Emergency SOS');
