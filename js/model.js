@@ -1130,6 +1130,7 @@
     setFlash(){}
 
     setMute(){}
+    press(part){this.lastPressedPart=part||null;}
     viewDims(){this.group.updateMatrixWorld(true);const b=new T.Box3().setFromObject(this.group),s=b.getSize(new T.Vector3());return [Math.max(1,s.y*100),Math.max(1,s.x*100)];}
     update(){}
     stepPress(){}
