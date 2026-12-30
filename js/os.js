@@ -1281,7 +1281,7 @@
       const p=this.ptr,dx=x-p.x0,dy=y-p.y0,tap=Math.hypot(dx,dy)<10;this.ptr=null;this.macPointerDown=null;
       if(this.state==='lock'){if(tap)this.unlock();return;}
       if(!tap)return;
-      if(this.state==='app'&&(y<=30||this.macMenu))this.macDesktopTap(x,y);
+      if(this.state==='app'&&(y<=30||this.macMenu||this.macSpotlight))this.macDesktopTap(x,y);
       else if(this.state==='app')this.macAppTap(x,y);
       else if(this.state==='home')this.macDesktopTap(x,y);
       this.dirtyOff=true;this.lastDraw=-1;
@@ -1457,6 +1457,19 @@
         const files=['AirDrop','应用程序','桌面','文稿','下载','图片','音乐','影片'];files.forEach((s,i)=>{const cx=left+190+(i%4)*Math.max(70,(innerW-210)/4),cy=top+45+Math.floor(i/4)*105;g.fillStyle=['#78a9d9','#8d79bf','#73a78a','#d3a35b'][i%4];rr(g,cx-16,cy-16,32,32,7);g.fill();g.fillStyle='#343943';g.font=F(400,10);g.textAlign='center';g.fillText(s,cx,cy+27);});
       }else{
         g.fillStyle='#34343a';g.font=F(400,13);g.textAlign='center';g.fillText('文件   编辑   显示   前往',W/2,top+25);g.fillText(app+' · '+this.d.name,W/2,H*.5);g.fillStyle='#6d7784';g.font=F(400,11);g.fillText('此应用在博物馆虚拟 macOS 环境中运行',W/2,H*.57);
+      }
+      if(this.macMenu){
+        const items=this.macMenuItems||[],mw=190,mh=items.length*30+8,mx=4,my=30;
+        g.fillStyle='rgba(0,0,0,.3)';rr(g,mx+3,my+4,mw,mh,8);g.fill();
+        g.fillStyle='rgba(248,249,251,.98)';rr(g,mx,my,mw,mh,7);g.fill();
+        items.forEach((n,i)=>{g.fillStyle='#262a31';g.font=F(400,12);g.textAlign='left';g.fillText(n,mx+13,my+22+i*30);});
+      }
+      if(this.macSpotlight){
+        g.fillStyle='rgba(0,0,0,.36)';g.fillRect(0,0,W,H);const sw=Math.min(W*.56,520),sx=(W-sw)/2,sy=H*.2;
+        g.fillStyle='rgba(248,249,252,.97)';rr(g,sx,sy,sw,48,13);g.fill();g.fillStyle='#30343a';g.font=F(400,15);g.textAlign='left';g.fillText('⌕  '+(this.macSpotlightQuery||'搜索应用、文件…'),sx+18,sy+29);
+        const results=this.macAppCatalog().filter(a=>!this.macSpotlightQuery||a.toLowerCase().includes(this.macSpotlightQuery.toLowerCase())).slice(0,5);
+        results.forEach((n,i)=>{g.fillStyle='#f5f6f8';g.fillRect(sx,sy+52+i*34,sw,34);g.fillStyle='#343943';g.font=F(400,12);g.fillText(n,sx+18,sy+73+i*34);});
+        this.macSpotlightChoice=results[0]||'Finder';
       }
       if(this.macCursor)this.macDrawCursor(g);
     }
