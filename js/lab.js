@@ -34,10 +34,10 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     $('labBatteryText').textContent = Math.round(state.battery) + '%';
     $('labBattery').value = state.battery;
     $('labChargerName').textContent = chargerName(p.d);
-    $('labChargeState').textContent = state.batteryOut ? '电池已拆下 · 无法充电' : state.charging ? (state.chargeMode==='wireless'?'已连接 · Qi / MagSafe 无线充电':'已连接 · 正在有线充电') : '未连接 · 待机';
-    $('labWireless').disabled = p.d.family === 'ipad' || p.d.family === 'ipod-touch' || p.d.year < 2017;
+    $('labChargeState').textContent = state.batteryOut ? '电池已拆下 · 无法充电' : state.charging ? (state.chargeMode==='wireless'?(p.d.family==='apple-watch'?'已连接 · Apple Watch 磁吸无线充电':'已连接 · Qi / MagSafe 无线充电'):'已连接 · 正在有线充电') : '未连接 · 待机';
+    $('labWireless').disabled = p.d.family === 'ipad' || p.d.family === 'ipod-touch' || (p.d.family !== 'apple-watch' && p.d.year < 2017);
     $('labCharge').disabled = p.d.family === 'apple-watch';
-    $('labWireless').title = p.d.family === 'ipad' ? 'iPad 全系列仅支持有线充电' : p.d.family === 'ipod-touch' ? 'iPod touch 全系列仅支持有线充电' : (p.d.year < 2017 ? '此年代机型不支持 Qi 无线充电' : '开始 / 停止 Qi 无线充电');
+    $('labWireless').title = p.d.family === 'apple-watch' ? 'Apple Watch 使用专用磁吸无线充电器' : p.d.family === 'ipad' ? 'iPad 全系列仅支持有线充电' : p.d.family === 'ipod-touch' ? 'iPod touch 全系列仅支持有线充电' : (p.d.year < 2017 ? '此年代机型不支持 Qi 无线充电' : '开始 / 停止 Qi 无线充电');
     $('labCharger').classList.toggle('charging', state.charging);
     $('labPlug').textContent = state.charging ? '🔌' : '⚡';
   }
