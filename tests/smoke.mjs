@@ -47,7 +47,7 @@ page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.fa
 
 try {
   await page.goto('http://127.0.0.1:8080', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.museum && window.PHONES?.length === 100, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length === 137, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -71,12 +71,13 @@ try {
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 100);
+  assert.equal(modelCount, 137);
   const catalogue = await page.evaluate(() => ({
     nonTouchIpods: window.PHONES.filter(p => p.family?.startsWith('ipod-') && p.family !== 'ipod-touch'),
     iphones: window.PHONES.filter(p => !p.family).length,
     ipads: window.PHONES.filter(p => p.family === 'ipad').map(p => p.id),
-    ipods: window.PHONES.filter(p => p.family === 'ipod-touch').map(p => p.id)
+    ipods: window.PHONES.filter(p => p.family === 'ipod-touch').map(p => p.id),
+    watches: window.PHONES.filter(p => p.family === 'apple-watch')
   }));
   assert.equal(catalogue.nonTouchIpods.length,20,'All non-touch iPods should be catalogued');
   assert.ok(catalogue.nonTouchIpods.every(p => p.os.includes('iPod') && !/iOS|iPhone OS/.test(p.os)),'Non-touch iPods must not run iOS');
@@ -85,6 +86,9 @@ try {
   assert.equal(nano7.port, 'lightning');
   assert.equal(nano7.front.home, 'plain');
   assert.equal(nano7.ipodWheel, false, 'iPod nano 7 must not have a Click Wheel');
+  assert.equal(catalogue.watches.length,37,'All Apple Watch generations and size variants should be catalogued');
+  assert.ok(catalogue.watches.every(w=>w.watchOS && w.port==='none' && w.display.pts[1]>w.display.pts[0]),'Apple Watch should use watchOS, no wired port, and portrait display geometry');
+  assert.ok(catalogue.watches.some(w=>w.id==='watch-ultra4-49') && catalogue.watches.some(w=>w.id==='watch-s12-46') && catalogue.watches.some(w=>w.id==='watch-se3-44'));
   assert.equal(catalogue.iphones, 27, 'The iPhone catalogue should retain all 27 entries');
   assert.equal(catalogue.ipads.length, 46, 'All 46 iPad models and screen-size variants should be present');
   assert.ok(catalogue.ipads.includes('ipad-1') && catalogue.ipads.includes('ipad-pro-13-m5') && catalogue.ipads.includes('ipad-mini-7') && catalogue.ipads.includes('ipad-mini-8'));
