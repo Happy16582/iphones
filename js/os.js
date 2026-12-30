@@ -205,7 +205,12 @@
     }
 
     ipodMenuItems() {
-      if (this.d.ipodType === 'classic') return this.ipodApp === 'Music' ? ['播放列表','艺人','专辑','歌曲','流派','作曲者','搜索','Cover Flow'] : ['音乐','视频','照片','播客','附加功能','设置','随机播放','正在播放'];
+      if (this.d.ipodType === 'classic') {
+        if(this.ipodApp==='Music')return ['播放列表','艺人','专辑','歌曲','流派','作曲者','搜索',...(this.d.generation>=6?['Cover Flow']:['随机播放'])];
+        if(this.ipodApp==='Cover Flow')return ['CITY','NIGHT','LIVE'];
+        if(this.ipodApp==='Album')return ['歌曲 1','歌曲 2','歌曲 3','全部播放'];
+        return ['音乐','视频','照片','播客','附加功能','设置','随机播放','正在播放'];
+      }
       return ['音乐','照片','视频','附加功能','设置'];
     }
     ipodSelect() {
@@ -216,7 +221,7 @@
         if(this.ipodApp==='Now Playing')this.ipodNowPlaying=true;
         this.ipodSelected=0;
       } else if (this.ipodApp === 'Music') {
-        const items=['Playlists','Artists','Albums','Songs','Genres','Composers','Search','Cover Flow'];
+        const items=['Playlists','Artists','Albums','Songs','Genres','Composers','Search',...(this.d.generation>=6?['Cover Flow']:['Shuffle Songs'])];
         this.ipodApp=items[this.ipodSelected]||'Playlists';this.ipodSelected=0;
       } else if (this.ipodApp === 'Cover Flow') this.ipodApp='Album';
       else if (this.ipodApp === 'Album') this.ipodApp='Now Playing';
@@ -225,7 +230,9 @@
     }
     ipodBack() {
       if(this.d.ipodType!=='classic'){this.ipodApp=null;this.ipodNowPlaying=false;return;}
-      if(this.ipodApp==='Now Playing'||this.ipodApp==='Album'||this.ipodApp==='Cover Flow')this.ipodApp='Music';
+      if(this.ipodApp==='Now Playing')this.ipodApp='Album';
+      else if(this.ipodApp==='Album')this.ipodApp='Cover Flow';
+      else if(this.ipodApp==='Cover Flow')this.ipodApp='Music';
       else if(this.ipodApp&&this.ipodApp!=='Music')this.ipodApp='Music';
       else this.ipodApp=null;
       this.ipodSelected=0;
@@ -579,8 +586,11 @@
         g.fillStyle='#101114';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=F(700,Math.max(10,H*.075));g.textAlign='left';g.fillText('Cover Flow',8,16);
         const artW=W*.46,artH=H*.56,cy=H*.52;
         const covers=[['#b54b36','#e9b56d','CITY'],['#244c76','#7ca4c7','NIGHT'],['#6d416d','#d58ba5','LIVE']];
-        covers.forEach((a,i)=>{const x=W/2+(i-1)*W*.48-artW/2,grad=g.createLinearGradient(x,cy-artH/2,x+artW,cy+artH/2);grad.addColorStop(0,a[0]);grad.addColorStop(1,a[1]);g.fillStyle=grad;rr(g,x,cy-artH/2,artW,artH,3);g.fill();g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x,cy+artH*.18,artW,artH*.32);g.fillStyle='#fff';g.font=F(700,Math.max(8,artW*.13));g.textAlign='center';g.fillText(a[2],x+artW/2,cy+artH*.34);});
+        covers.forEach((_,i)=>{const a=covers[(this.ipodSelected+i+2)%covers.length],x=W/2+(i-1)*W*.48-artW/2,grad=g.createLinearGradient(x,cy-artH/2,x+artW,cy+artH/2);grad.addColorStop(0,a[0]);grad.addColorStop(1,a[1]);g.fillStyle=grad;rr(g,x,cy-artH/2,artW,artH,3);g.fill();g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x,cy+artH*.18,artW,artH*.32);g.fillStyle='#fff';g.font=F(700,Math.max(8,artW*.13));g.textAlign='center';g.fillText(a[2],x+artW/2,cy+artH*.34);});
         g.fillStyle='#fff';g.textAlign='center';g.font=F(600,Math.max(9,H*.045));g.fillText('选择专辑 · 按下中央按钮',W/2,H*.91);g.restore();return;
+      }
+      if(classic&&this.ipodApp==='Album'){
+        g.fillStyle='#f5f5f5';g.fillRect(0,0,W,H);g.fillStyle='#222';g.font=F(700,Math.max(10,H*.07));g.textAlign='left';g.fillText('专辑',8,18);['歌曲 1','歌曲 2','歌曲 3','全部播放'].forEach((v,i)=>{const y=H*.24+i*H*.17;if(i===this.ipodSelected){g.fillStyle='#2867a5';g.fillRect(0,y-12,W,H*.15);}g.fillStyle=i===this.ipodSelected?'#fff':'#222';g.font=F(500,Math.max(9,H*.05));g.fillText(v,10,y);});g.restore();return;
       }
       if(classic&&this.ipodApp==='Now Playing'){
         g.fillStyle='#111';g.fillRect(0,0,W,H);const art=Math.min(W*.48,H*.38),x=(W-art)/2,y=H*.18;const grad=g.createLinearGradient(x,y,x+art,y+art);grad.addColorStop(0,'#e4a35b');grad.addColorStop(.55,'#b65355');grad.addColorStop(1,'#303c67');rr(g,x,y,art,art,3);g.fillStyle=grad;g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=F(700,art*.22);g.fillText('♫',W/2,y+art*.58);g.font=F(600,Math.max(9,H*.045));g.fillText('歌曲名称',W/2,y+art+22);g.font=F(400,Math.max(8,H*.035));g.fillText('艺术家 · 专辑',W/2,y+art+39);g.fillText(this.playing?'▶ 正在播放':'Ⅱ 已暂停',W/2,H*.91);g.restore();return;
