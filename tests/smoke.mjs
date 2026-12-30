@@ -117,6 +117,7 @@ try {
     const early = select('watch-s1-38');
     const earlyVersion = early.watchOSMajor();
     const modern = select('watch-s12-46');
+    modern.state='home'; // Hardware gesture assertions require an awake, unlocked watch.
     const modernVersion = modern.watchOSMajor();
     modern.watchMode='face'; modern.watchCrownRotate(1); const crownRotateMode=modern.watchMode;
     modern.watchMode='face'; modern.watchCrownPress(.8); const crownHoldMode=modern.watchMode;
