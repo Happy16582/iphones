@@ -32,7 +32,9 @@ async function clickSceneObject(name) {
       let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
       if(!belongs)continue;
       const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
-      return {clicked:true,hit:hit.name||hit.type,x,y};
+      const domTarget=document.elementFromPoint(x,y);
+      if(domTarget!==canvas&&!canvas.contains(domTarget))continue;
+      return {clicked:true,hit:hit.name||hit.type,x,y,domTarget:domTarget?.tagName};
     }
     return {clicked:false,meshCount:meshes.length,candidateCount:candidates.length};
   },name);
