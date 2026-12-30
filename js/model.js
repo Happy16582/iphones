@@ -1016,7 +1016,8 @@
         const geo=new T.PlaneGeometry(sw,sh),mesh=new T.Mesh(geo,screenMat);mesh.position.set(0,screenY,screenZ+4);this.root.add(mesh);this.disposables.push(geo);this.screen=mesh;this.parts.push(mesh);
         const hinge=this.box(W*.82,4,8,0,baseH+2,-baseDepth*.45,aluminum,2);hinge.rotation.x=.12;
         if(form==='laptop-notch'){const notch=this.mat('#050506',.1,.12);this.box(W*.16,5,1,0,screenY+sh/2-1,screenZ+4.8,notch,2);}
-        this.root.position.y=-H*.18;
+        // root is already scaled by 0.01; translate in scene metres, not model millimetres.
+        this.root.position.y=-screenY*.01;
       }else if(form==='imac'||form==='imac-slim'){
         const sw=W*.91,sh=sw*(d.display.pts[1]/d.display.pts[0]),bezel=form==='imac-slim'?10:22;
         this.box(W,sh+bezel*2,D,0,H*.16,0,aluminum,form==='imac-slim'?9:5);
@@ -1037,22 +1038,22 @@
         this.box(W,H,D,0,H/2,0,aluminum,form==='mini'?13:18);
         const port=this.mat('#22252a',.3,.5);for(let i=0;i<4;i++)this.box(3,5,2,-W*.3+i*W*.2,H*.45,D/2+1,port,1);
         const logo=this.mat('#e5e6e8',.7,.25);this.box(W*.3,1,1,0,H*.5,D*.2,logo,2);
-        const mw=470,mh=265,my=H+160,mz=-35;this.box(mw+18,mh+18,12,0,my,mz,aluminum,8);
-        const mg=new T.PlaneGeometry(mw,mh),mm=new T.Mesh(mg,screenMat);mm.position.set(0,my,mz+7);this.root.add(mm);this.disposables.push(mg);this.screen=mm;
-        this.box(12,95,12,0,my-mh/2-50,mz,aluminum,4);this.box(130,8,70,0,my-mh/2-100,mz+15,aluminum,5);
+        const mw=470,mh=265,mx=W*.5+mw*.5+35,my=H+mh/2+60,mz=-35;this.box(mw+18,mh+18,12,mx,my,mz,aluminum,8);
+        const mg=new T.PlaneGeometry(mw,mh),mm=new T.Mesh(mg,screenMat);mm.position.set(mx,my,mz+7);this.root.add(mm);this.disposables.push(mg);this.screen=mm;
+        this.box(12,95,12,mx,my-mh/2-50,mz,aluminum,4);this.box(130,8,70,mx,my-mh/2-100,mz+15,aluminum,5);
       }else{
         this.box(W,H,D,0,H/2,0,aluminum,form==='tower'?12:8);
         const face=this.mat('#34373b',.65,.38);this.box(W*.86,H*.9,2,0,H/2,D/2+1,face,5);
         for(let i=0;i<6;i++)this.box(W*.7,1,1,0,H*.25+i*H*.09,D/2+3,dark,0);
         this.box(W*.12,H*.12,3,0,H*.84,D/2+3,silver,4);
-        const mw=470,mh=265,my=H+220,mz=-D*.35;this.box(mw+18,mh+18,12,0,my,mz,aluminum,8);
-        const mg=new T.PlaneGeometry(mw,mh),mm=new T.Mesh(mg,screenMat);mm.position.set(0,my,mz+7);this.root.add(mm);this.disposables.push(mg);this.screen=mm;
-        this.box(12,95,12,0,my-mh/2-50,mz,aluminum,4);this.box(130,8,70,0,my-mh/2-100,mz+15,aluminum,5);
+        const mw=470,mh=265,mx=W*.5+mw*.5+35,my=H*.84,mz=-D*.35;this.box(mw+18,mh+18,12,mx,my,mz,aluminum,8);
+        const mg=new T.PlaneGeometry(mw,mh),mm=new T.Mesh(mg,screenMat);mm.position.set(mx,my,mz+7);this.root.add(mm);this.disposables.push(mg);this.screen=mm;
+        this.box(12,95,12,mx,my-mh/2-50,mz,aluminum,4);this.box(130,8,70,mx,my-mh/2-100,mz+15,aluminum,5);
       }
       this.group.userData.macForm=form;
     }
     setFlash(){}
-    viewDims(){const f=this.data.macForm;return ['mini','studio','tower'].includes(f)?[this.H+430,Math.max(this.W,500)]:[this.H,this.W];}
+    viewDims(){this.group.updateMatrixWorld(true);const b=new T.Box3().setFromObject(this.group),s=b.getSize(new T.Vector3());return [Math.max(1,s.y*100),Math.max(1,s.x*100)];}
     update(){}
     stepPress(){}
     dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
