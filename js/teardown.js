@@ -134,7 +134,7 @@
     // Bottom acoustic / haptic / charging flex assemblies
     parts.speaker=makeBox(scene,'Loudspeaker module',W*.32,9,3,-W*.29,-H*.43,4.8,dark);parts.speaker.userData.baseZ=4.8;parts.speaker.userData.component='speaker';
     parts.taptic=makeBox(scene,'Taptic Engine',W*.22,12,4,W*.25,-H*.34,2.8,mat('#555b63',.8,.3));parts.taptic.userData.baseZ=2.8;parts.taptic.userData.component='taptic';
-    parts.port=makeBox(scene,'Charging port flex',W*.42,4,1.1,0,-H*.48,3.2,flex);parts.port.userData.baseZ=3.2;parts.port.userData.component='port';
+    parts.port=makeBox(scene,'Charging port flex',W*.3,7,2,0,-H*.45,4.8,flex);parts.port.userData.baseZ=4.8;parts.port.userData.component='port';
     makeBox(parts.port,'Connector tongue',d.port==='usbc'?9:7,2,.5,0,-1,1,gold);
     // Antenna and flex ribbons
     flexes.push(curveTube(scene,[[-W*.1,H*.36,3.5],[-W*.02,H*.24,3.8],[W*.18,H*.18,3.8]],.55,flex));
