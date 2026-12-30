@@ -108,6 +108,7 @@ try {
   assert.equal(nano7.ipodWheel, false, 'iPod nano 7 must not have a Click Wheel');
   assert.equal(catalogue.watches.length,36,'All Apple Watch generations and size variants should be catalogued');
   assert.ok(catalogue.watches.every(w=>w.watchOS && w.port==='none' && w.display.pts[1]>w.display.pts[0]),'Apple Watch should use watchOS, no wired port, and portrait display geometry');
+  assert.ok(catalogue.watches.every(w=>Array.isArray(w.watchBands)&&w.watchBands.length>=3),'Every Apple Watch model should expose period-appropriate strap options');
   assert.ok(catalogue.watches.some(w=>w.id==='watch-ultra4-49') && catalogue.watches.some(w=>w.id==='watch-s12-46') && catalogue.watches.some(w=>w.id==='watch-se3-44'));
 
   // Apple Watch must resolve the watchOS version from the catalogue's OS field
