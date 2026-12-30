@@ -509,17 +509,19 @@
       for(let i=0;i<28;i++){
         const a=i*Math.PI*2/28;
         const tooth=this.add(new T.Mesh(new T.BoxGeometry(.58,.52,1.45),crownMetal));
-        tooth.position.set(crownX+Math.cos(a)*2.48,crownY+Math.sin(a)*2.48,crownZ);
+        tooth.position.set(crownX+Math.cos(a)*2.48,crownY+Math.sin(a)*2.48,crownZ);tooth.userData.part='watch-crown';
       }
       const crownFace=this.add(new T.Mesh(new T.CircleGeometry(1.9,40),material('chrome',ultra?'#ff6a18':(d.watchCellular?'#d84b43':'#777b80'))));
-      crownFace.position.set(W/2+2.18,crownY,crownZ);crownFace.rotation.y=Math.PI/2;
+      crownFace.position.set(W/2+2.18,crownY,crownZ);crownFace.rotation.y=Math.PI/2;crownFace.userData.part='watch-crown';
       // Side button below the crown. Newer Digital Crown orientation is retained.
       const side=this.add(new T.Mesh(new T.CapsuleGeometry(2.5,4.4,5,16),caseMat));
       side.rotation.z=Math.PI/2;side.position.set(W/2+.65,-H*.12,D*.1);
       side.userData.part='watch-side';side.userData.press={axis:new T.Vector3(1,0,0),depth:.45};this.add(side);this.parts.push(side);
       if(ultra){
-        const guard=this.add(new T.Mesh(new T.BoxGeometry(3.0,13.5,D*.8),caseMat));
-        guard.position.set(W/2+.25,-H*.12,0);
+        for(const gy of [-H*.12-5.1,-H*.12+5.1]){
+          const guard=this.add(new T.Mesh(new T.BoxGeometry(3.0,2.4,D*.8),caseMat));
+          guard.position.set(W/2+.25,gy,0);
+        }
         const action=this.add(new T.Mesh(new T.CapsuleGeometry(2.3,7.5,5,16),new T.MeshStandardMaterial({color:'#ff6a00',metalness:.35,roughness:.35})));
         action.rotation.z=Math.PI/2;action.position.set(-W/2-.8,-H*.1,D*.1);
         action.userData.part='watch-action';action.userData.press={axis:new T.Vector3(-1,0,0),depth:.45};this.add(action);this.parts.push(action);
