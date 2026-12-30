@@ -21,8 +21,8 @@
  ["mac-powerbook2400c","PowerBook 2400c/240","2400c/240",1998,"1998-04-07","laptop","48,267,213",10.4,"Mac OS 8.0","PowerPC 603e 240 MHz","16 MB","2 GB IDE HDD","10.4-inch active-matrix LCD","800 × 600","black","#17191d"],
  ["mac-powerbook5300","PowerBook 5300/100","5300/100",1995,"1995-08-28","laptop","51,292,216",9.5,"System 7.5.2","PowerPC 603e 100 MHz","8 MB","500 MB IDE HDD","9.5-inch grayscale passive-matrix LCD","640 × 480","black","#292b30"],
  ["mac-imac-2019-21","iMac 21.5-inch Retina 4K (2019)","iMac 21.5 4K 2019",2019,"2019-03-19","imac-slim","450,528,175",21.5,"macOS Mojave 10.14","Intel Core i5","8 GB","1 TB Fusion Drive","21.5-inch Retina 4K IPS","4096 × 2304","silver","#c5c8cc"],
- ["macbookpro-13-2019","MacBook Pro 13-inch (2019)","MacBook Pro 13 2019",2019,"2019-05-21","laptop-notch","15,304,212",13.3,"macOS Mojave 10.14.5","Intel Core i5","8 GB","256 GB SSD","13.3-inch Retina IPS","2560 × 1600","space gray","#55585e"],
- ["macbookpro-16-2019","MacBook Pro 16-inch (2019)","MacBook Pro 16 2019",2019,"2019-11-13","laptop-notch","16.2,358,246",16,"macOS Catalina 10.15","Intel Core i7","16 GB","512 GB SSD","16-inch Retina IPS","3072 × 1920","space gray","#55585e"]
+ ["macbookpro-13-2019","MacBook Pro 13-inch (2019)","MacBook Pro 13 2019",2019,"2019-05-21","laptop","15,304,212",13.3,"macOS Mojave 10.14.5","Intel Core i5","8 GB","256 GB SSD","13.3-inch Retina IPS","2560 × 1600","space gray","#55585e"],
+ ["macbookpro-16-2019","MacBook Pro 16-inch (2019)","MacBook Pro 16 2019",2019,"2019-11-13","laptop","16.2,358,246",16,"macOS Catalina 10.15","Intel Core i7","16 GB","512 GB SSD","16-inch Retina IPS","3072 × 1920","space gray","#55585e"]
  ];
  const C=(name,frame,back,front='black')=>({name,frame,back,front});
  const weights={};
