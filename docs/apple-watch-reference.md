@@ -50,3 +50,25 @@
 4. Apple Watch 使用磁吸式无线充电，不设置USB/Lightning有线充电端口。
 5. watchOS 的 Dock/控制中心位置、Smart Stack、表盘与App清单按系统时代区分。
 6. 没有官方资料支持的尺寸、型号或动画参数标记为近似/待核对，不伪装成精确官方规格。
+
+## 拆解、内部结构与维修资料（iFixit）
+
+这些资料用于内部布局、显示屏开启方式、密封胶、排线、SiP、传感器组件与电池结构；它们不是 Apple 官方维修手册。
+
+- 第一代 X-ray / S1 SiP 结构：https://www.ifixit.com/News/7184/apple-watch-x-ray-teardown
+- Series 1 拆解与原始代结构对比：https://www.ifixit.com/News/8439/apple-watch-series-1
+- Series 2 拆解（GPS、防水、S2 SiP布局）：https://www.ifixit.com/Teardown/Apple%2BWatch%2BSeries%2B2%2BTeardown/67385
+- Series 3 拆解：https://www.ifixit.com/Teardown/Apple%2BWatch%2BSeries%2B3%2BTeardown/97521
+- Series 4 拆解（显示、电池、主板、传感器总成）：https://www.ifixit.com/Teardown/Apple%2BWatch%2BSeries%2B4%2BTeardown/113044
+- Series 5 拆解（常亮显示、S5 SiP、指南针）：https://www.ifixit.com/Teardown/Apple%2BWatch%2BSeries%2B5%2BTeardown/126205
+- Series 6 拆解（S6 SiP、Taptic Engine、结构变化）：https://documents.cdn.ifixit.com/pdf/ifixit/guide_136694_en.pdf
+- Series 7 拆解：https://www.ifixit.com/Teardown/Apple%2BWatch%2BSeries%2B7%2BTeardown/145524
+- Series 9 / Ultra 2 拆解：https://www.ifixit.com/News/83225/apple-watch-series-9-and-ultra-2-teardowns
+- Series 12 / Ultra 4 2026 拆解：https://www.ifixit.com/News/119658/apple-watch-series-12-and-ultra-4-teardown-reveals-a-gap-in-right-to-repair-coverage
+
+### 已核对的拆机差异
+- Apple Watch Series 12 与 Ultra 4 都从屏幕侧开启；后背四颗五角螺丝只会进入传感器组件，不是整机开盖入口。
+- Series 12 有电池拉伸释放胶条，显示排线改为压接连接器并由支架固定。
+- Ultra 4 的传感器 LED 布局相较 Ultra 3 有变化；电池容量约 2.444 Wh，Ultra 3 约 2.313 Wh。
+- Ultra 4 的电池及主板仍需先拆显示屏、移除支架并断开电池；拆屏时必须避开脆弱的显示排线。
+- 这些内部细节只应用于对应代际，不应将 iPhone 的“底部两颗螺丝开屏”流程套用到 Apple Watch。
