@@ -382,7 +382,7 @@
         else if (d === 'pmTap') { const c = this.pmCancelRect(); if (tap && y >= c.y && y <= c.y + c.h && x >= c.x && x <= c.x + c.w) this.go(this.prev); }
         else if (d === 'homeBar') { if (this.state === 'app' && dy < -40) this.closeApp(); this.appPull = 0; }
         else if (d === 'assistantTap' && tap) this.closeAssistant();
-        else if (d === 'homeTap' && tap) { if(this.isMac)this.macDesktopTap(x,y);else this.homeTap(x,y); }
+        else if (d === 'homeTap' && tap) { if(this.isAppleTV)this.appleTVTap(x,y);else if(this.isMac)this.macDesktopTap(x,y);else this.homeTap(x,y); }
         else if (d === 'appTap' && tap) { if(this.isMac&&x<this.W*.2&&y<48)this.closeAppNow();else this.appTap(x,y); }
       }
     }
@@ -519,6 +519,14 @@
       return true;
     }
 
+    appleTVTap(x,y){
+      if(this.state==='off'||this.state==='sleep'){this.powerOn();return;}
+      if(this.tvPlaying){this.tvPlaying=false;this.go('home');return;}
+      const col=Math.max(0,Math.min(2,Math.floor((x-54)/(this.W*.29)))),row=y<260?0:1;
+      this.tvSelected=row*3+col;
+      if(y<260&&x>54&&x<this.W*.9){this.tvPlaying=true;this.tvPlayingTitle=['Apple TV+ 原创内容','电影','电视节目','音乐','照片','App Store'][this.tvSelected];}
+      this.dirtyOff=true;this.lastDraw=-1;
+    }
     drawAppleTV(g){
       const W=this.W,H=this.H;g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#070b14';g.fillRect(0,0,W,H);
       if(this.state==='off'||this.state==='sleep'){g.restore();return;}
