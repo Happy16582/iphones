@@ -228,6 +228,18 @@ try {
   assert.equal(await page.evaluate(() => window.museum.current.d.watchCellular), true, 'Selecting GPS + Cellular should activate cellular hardware details');
   await page.locator('#info [data-connectivity="gps"]').click();
   assert.equal(await page.evaluate(() => window.museum.current.d.watchCellular), false, 'Selecting GPS should remove the cellular crown ring');
+  const strapIndices = await page.evaluate(() => {
+    window.museum.select(window.PHONES.findIndex(p=>p.id==='watch-s11-46'),{noAnim:true});
+    const bands=window.museum.current.d.watchBands;
+    return {link:bands.findIndex(x=>x.id==='link'),milanese:bands.findIndex(x=>x.id==='milanese')};
+  });
+  await page.locator(`#info [data-band="${strapIndices.link}"]`).click();
+  const linkSegments=await page.evaluate(()=>{let n=0;window.museum.current.model.group.traverse(o=>{if(o.userData.part==='watch-band-link')n++;});return n;});
+  assert.ok(linkSegments>=10,'Link Bracelet should render individual metal links');
+  await page.locator(`#info [data-band="${strapIndices.milanese}"]`).click();
+  const meshWires=await page.evaluate(()=>{let n=0;window.museum.current.model.group.traverse(o=>{if(o.userData.part==='watch-band-mesh-wire')n++;});return n;});
+  assert.ok(meshWires>=20,'Milanese Loop should render a woven metal mesh surface');
+
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'watch-ultra4-49'), { noAnim: true }));
   await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent.includes('Apple Watch Ultra 4'));
   assert.match(await page.locator('#labChargerName').textContent(), /磁吸式无线充电器/);
