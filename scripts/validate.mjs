@@ -45,4 +45,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, seven iPod touch records, and 46 iPad variants (137 total, including 20 non-touch iPods and 37 Apple Watch models).');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, seven iPod touch records, and 46 iPad variants (136 total, including 20 non-touch iPods and 36 Apple Watch models).');
