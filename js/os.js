@@ -97,6 +97,39 @@
       if (this.state === 'home') this.homeIntro = this.t;
     }
 
+    // Install a virtual firmware family into the live screen OS runtime.
+    // Hardware geometry remains owned by the exhibit; only the simulated system personality changes.
+    installFirmware(kind, version) {
+      const match = String(version || '').match(/(\\d+)(?:\\.(\\d+))?/);
+      const major = match ? Number(match[1]) : 1;
+      const minor = match ? Number(match[2] || 0) : 0;
+      this.systemFamily = kind;
+      this.osv = major + minor / 10;
+      this.appleWatch = kind === 'watchOS';
+      this.nonTouchIpod = kind === 'iPod';
+      this.skeuo = kind === 'iOS' && this.osv < 7;
+      this.modern = !this.skeuo;
+      this.lockStyle = this.skeuo ? 'slider' : (this.osv < 10 ? 'swipe' : (this.hasHome ? 'press' : 'faceid'));
+      this.watchApp = false; this.watchMode = 'face'; this.watchFaceEdit = false;
+      this.watchApps = this.watchAppCatalog();
+      this.apps = appLists(this.osv, this.modern);
+      if (kind === 'iPadOS' || this.d.family === 'ipad') {
+        this.apps.grid = this.apps.grid.filter(k => k !== 'phone');
+        this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
+      }
+      if (kind === 'iPod') {
+        this.ipodSelected = 0; this.ipodNowPlaying = false; this.ipodPage = 0;
+        this.ipodApp = null; this.ipodListSelected = 0;
+      }
+      this.museumInstalled = []; this.photos = []; this.dial = '';
+      this.hud = null; this.drag = null; this.knob = 0;
+      this.wallLock = null; this.appAnim = null;
+      this.state = 'off'; this.t0 = this.t; this.dirtyOff = true; this.lastDraw = -1;
+      this.layout();
+      this.emit();
+      return { family: kind, major, minor };
+    }
+
     // ---------- 公共接口 ----------
     isOn() { return !['off', 'sleep', 'shutdown'].includes(this.state); }
     brightness() {
