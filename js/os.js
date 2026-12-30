@@ -518,7 +518,7 @@
       } else if(['grid','list','dock','appSwitcher'].includes(mode)){
         const count=mode==='appSwitcher'?Math.max(1,this.watchRecentApps().length):this.watchApps.length;
         this.watchSelected=(this.watchSelected+(delta>0?1:count-1))%count;
-        this.watchScroll=Math.max(0,Math.floor(this.watchSelected/(mode==='grid'?3:1))-2);
+        this.watchScroll=Math.max(0,Math.floor(this.watchSelected/(mode==='grid'?5:1))-2);
       } else if(['app','smartstack','notifications','control','timeTravel','settings'].includes(mode))this.watchScroll=Math.max(0,Math.min(12,this.watchScroll+(delta>0?1:-1)));
       this.dirtyOff=true;this.lastDraw=-1;
     }
@@ -560,7 +560,7 @@
         } else if(mode==='notifications'||mode==='control'||mode==='smartstack'||mode==='timeTravel'){
           if(dy>20)this.watchMode='face';else if(dx>20)this.watchMode='face';else this.watchScroll=Math.max(0,this.watchScroll+(dy<0?1:-1));
         } else if(mode==='appSwitcher'){if(dy>18)this.watchSelected=Math.min(this.watchRecentApps().length-1,this.watchSelected+1);else if(dy< -18)this.watchSelected=Math.max(0,this.watchSelected-1);}
-        else if(mode==='grid'||mode==='list'||mode==='dock')this.watchSelected=(this.watchSelected+(dy<0?3:-3)+this.watchApps.length)%this.watchApps.length;
+        else if(mode==='grid'||mode==='list'||mode==='dock')this.watchSelected=(this.watchSelected+(dy<0?5:-5)+this.watchApps.length)%this.watchApps.length;
         else if(mode==='app'){if(dx>20||dy>30)this.watchMode='grid';else this.watchScroll=Math.max(0,this.watchScroll+(dy<0?1:-1));}
       } else if(mode==='face'){
         if(duration>.55){this.watchMode='faceGallery';this.watchSelected=this.watchFace;}
@@ -571,7 +571,7 @@
       } else if(mode==='faceGallery'){
         this.watchFace=this.watchSelected%this.watchFaceCount();this.watchMode='face';
       } else if(mode==='grid'||mode==='list'||mode==='dock'){
-        const cols=mode==='grid'?3:1,cellW=W/cols,cellH=mode==='grid'?H/5:H/Math.max(5,this.watchApps.length);
+        const cols=mode==='grid'?5:1,cellW=W/cols,cellH=mode==='grid'?42:H/Math.max(5,this.watchApps.length);
         const row=Math.max(0,Math.round((y-H/2+this.watchScroll*42)/42+2));const col=Math.max(0,Math.min(4,Math.round((x-W/2-(row%2?23:0))/46+2)));const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,row*5+col)):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
         this.watchSelected=idx;this.watchAppName=this.watchApps[idx];this.watchMode='app';this.watchAnimT=this.t;
       } else if(mode==='appSwitcher'){const app=this.watchRecentApps()[this.watchSelected];if(app){this.watchAppName=app;this.watchMode='app';}}
