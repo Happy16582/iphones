@@ -437,7 +437,7 @@
     $('#stateDot').classList.toggle('on', os.state !== 'off');
     $('#bPowerLabel').textContent = d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮';
     const hb = $('#bHome'), assistant = assistantKind(); hb.querySelector('b').textContent = os.hasHome ? '◯' : '⌃'; hb.querySelector('span').textContent = assistant === 'siri-home' ? '主屏幕 / 长按 Siri' : (os.hasHome ? '主屏幕' : '上滑回主屏');
-    const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : '音量 +');
+    const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : (assistant === 'firmware-home' ? '音量 + / 长按模拟 Home' : '音量 +'));
     volUpBtn.title = assistant === 'siri-volume' ? '短按：音量增加；长按：Siri' : (assistant === 'apple-ai' ? '短按：音量增加；长按：Apple AI' : '音量增加');
     volUpBtn.hidden = !d.buttons.vol; $('#bVolDown').hidden = !d.buttons.vol;
     const isAction = d.buttons.mute === 'action';
