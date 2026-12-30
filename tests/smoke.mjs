@@ -80,6 +80,11 @@ try {
   }));
   assert.equal(catalogue.nonTouchIpods.length,20,'All non-touch iPods should be catalogued');
   assert.ok(catalogue.nonTouchIpods.every(p => p.os.includes('iPod') && !/iOS|iPhone OS/.test(p.os)),'Non-touch iPods must not run iOS');
+  const nano7 = catalogue.nonTouchIpods.find(p => p.id === 'ipod-nano-7');
+  assert.deepEqual(nano7.display.pts, [240,432], 'iPod nano 7 screen must use portrait 240×432 geometry');
+  assert.equal(nano7.port, 'lightning');
+  assert.equal(nano7.front.home, 'plain');
+  assert.equal(nano7.ipodWheel, false, 'iPod nano 7 must not have a Click Wheel');
   assert.equal(catalogue.iphones, 27, 'The iPhone catalogue should retain all 27 entries');
   assert.equal(catalogue.ipads.length, 46, 'All 46 iPad models and screen-size variants should be present');
   assert.ok(catalogue.ipads.includes('ipad-1') && catalogue.ipads.includes('ipad-pro-13-m5') && catalogue.ipads.includes('ipad-mini-7') && catalogue.ipads.includes('ipad-mini-8'));
