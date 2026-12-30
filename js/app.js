@@ -332,6 +332,7 @@
     }
     const hit = ray.intersectObject(cur.model.group, true)[0];
     const p = hit && partOf(hit.object), part = p && p.userData.part;
+    if(cur.d.mac&&part==='screen'&&cur.os.isOn()&&cur.model.isActiveScreen(p)){const pt=screenPt(cur.model,ray.ray);if(pt)cur.os.pointer('move',pt.x,pt.y);}
     const show = part && part !== 'body' && (part !== 'screen' || (cur.os.isOn() && cur.model.isActiveScreen(p)));
     cvs.style.cursor = show ? 'pointer' : 'grab';
     if (show) {
