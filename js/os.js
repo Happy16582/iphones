@@ -204,6 +204,33 @@
       [this.isl.tw, this.isl.th] = sizes[mode] || [iw, ih];
     }
 
+    ipodMenuItems() {
+      if (this.d.ipodType === 'classic') return this.ipodApp === 'Music' ? ['播放列表','艺人','专辑','歌曲','流派','作曲者','搜索','Cover Flow'] : ['音乐','视频','照片','播客','附加功能','设置','随机播放','正在播放'];
+      return ['音乐','照片','视频','附加功能','设置'];
+    }
+    ipodSelect() {
+      if (this.d.ipodType !== 'classic') { this.ipodNowPlaying = !this.ipodNowPlaying; return; }
+      if (!this.ipodApp) {
+        const items=['Music','Videos','Photos','Podcasts','Extras','Settings','Shuffle Songs','Now Playing'];
+        this.ipodApp=items[this.ipodSelected]||'Music';
+        if(this.ipodApp==='Now Playing')this.ipodNowPlaying=true;
+        this.ipodSelected=0;
+      } else if (this.ipodApp === 'Music') {
+        const items=['Playlists','Artists','Albums','Songs','Genres','Composers','Search','Cover Flow'];
+        this.ipodApp=items[this.ipodSelected]||'Playlists';this.ipodSelected=0;
+      } else if (this.ipodApp === 'Cover Flow') this.ipodApp='Album';
+      else if (this.ipodApp === 'Album') this.ipodApp='Now Playing';
+      else if (this.ipodApp === 'Now Playing') this.playing=!this.playing;
+      else { this.ipodApp='Music';this.ipodSelected=0; }
+    }
+    ipodBack() {
+      if(this.d.ipodType!=='classic'){this.ipodApp=null;this.ipodNowPlaying=false;return;}
+      if(this.ipodApp==='Now Playing'||this.ipodApp==='Album'||this.ipodApp==='Cover Flow')this.ipodApp='Music';
+      else if(this.ipodApp&&this.ipodApp!=='Music')this.ipodApp='Music';
+      else this.ipodApp=null;
+      this.ipodSelected=0;
+    }
+
     // ---------- 指针 ----------
     pointer(type, x, y) {
       const W = this.W, H = this.H;
@@ -546,11 +573,21 @@
         apps.forEach((v,i)=>{const col=i%3,row=Math.floor(i/3),cx=W*(col+.5),cy=H*(row+.5),r=Math.min(W,H)*.19;g.fillStyle=['#e9a33d','#54a5d8','#8e9298','#dc5277','#8d65ca','#4ab58b'][i];g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=F(700,r);g.fillText(v,cx,cy);});
         g.restore();return;
       }
-      const mono=d.ipodType==='classic'&&d.generation<=2;
-      const bg=mono?'#d7dfc5':'#f5f5f5',fg=mono?'#25301c':'#202020',blue='#2867a5';
+      const classic=d.ipodType==='classic',mono=classic&&d.generation<=2;
+      const bg=mono?'#d7dfc5':'#f5f5f5',fg=mono?'#25301c':'#202020',blue=mono?'#657b4f':'#2867a5';
+      if(classic&&this.ipodApp==='Cover Flow'){
+        g.fillStyle='#101114';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=F(700,Math.max(10,H*.075));g.textAlign='left';g.fillText('Cover Flow',8,16);
+        const artW=W*.46,artH=H*.56,cy=H*.52;
+        const covers=[['#b54b36','#e9b56d','CITY'],['#244c76','#7ca4c7','NIGHT'],['#6d416d','#d58ba5','LIVE']];
+        covers.forEach((a,i)=>{const x=W/2+(i-1)*W*.48-artW/2,grad=g.createLinearGradient(x,cy-artH/2,x+artW,cy+artH/2);grad.addColorStop(0,a[0]);grad.addColorStop(1,a[1]);g.fillStyle=grad;rr(g,x,cy-artH/2,artW,artH,3);g.fill();g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x,cy+artH*.18,artW,artH*.32);g.fillStyle='#fff';g.font=F(700,Math.max(8,artW*.13));g.textAlign='center';g.fillText(a[2],x+artW/2,cy+artH*.34);});
+        g.fillStyle='#fff';g.textAlign='center';g.font=F(600,Math.max(9,H*.045));g.fillText('选择专辑 · 按下中央按钮',W/2,H*.91);g.restore();return;
+      }
+      if(classic&&this.ipodApp==='Now Playing'){
+        g.fillStyle='#111';g.fillRect(0,0,W,H);const art=Math.min(W*.48,H*.38),x=(W-art)/2,y=H*.18;const grad=g.createLinearGradient(x,y,x+art,y+art);grad.addColorStop(0,'#e4a35b');grad.addColorStop(.55,'#b65355');grad.addColorStop(1,'#303c67');rr(g,x,y,art,art,3);g.fillStyle=grad;g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=F(700,art*.22);g.fillText('♫',W/2,y+art*.58);g.font=F(600,Math.max(9,H*.045));g.fillText('歌曲名称',W/2,y+art+22);g.font=F(400,Math.max(8,H*.035));g.fillText('艺术家 · 专辑',W/2,y+art+39);g.fillText(this.playing?'▶ 正在播放':'Ⅱ 已暂停',W/2,H*.91);g.restore();return;
+      }
       g.fillStyle=bg;g.fillRect(0,0,W,H);
-      const bar=Math.max(16,H*.15);g.fillStyle=mono?'#87966e':'#d9e2ed';g.fillRect(0,0,W,bar);g.fillStyle=fg;g.font=F(700,Math.max(10,bar*.52));g.textAlign='left';g.textBaseline='middle';g.fillText(d.ipodType==='classic'?'iPod':d.ipodType==='mini'?'iPod mini':'iPod nano',6,bar/2);
-      const rows=['音乐','照片','视频','附加功能','设置'];
+      const bar=Math.max(16,H*.15);g.fillStyle=mono?'#87966e':'#d9e2ed';g.fillRect(0,0,W,bar);g.fillStyle=fg;g.font=F(700,Math.max(10,bar*.52));g.textAlign='left';g.textBaseline='middle';g.fillText(classic?(this.ipodApp==='Music'?'音乐':'iPod'):d.ipodType==='mini'?'iPod mini':'iPod nano',6,bar/2);
+      const rows=classic?this.ipodMenuItems():(this.ipodApp==='Now Playing'?['正在播放','返回菜单']:['音乐','照片','视频','附加功能','设置']);
       const rh=(H-bar)/rows.length;rows.forEach((name,i)=>{const y=bar+i*rh;if(i===this.ipodSelected){g.fillStyle=blue;g.fillRect(0,y,W,rh);}g.fillStyle=i===this.ipodSelected?'#fff':fg;g.font=F(i===this.ipodSelected?700:500,Math.max(9,rh*.42));g.textAlign='left';g.fillText(name,7,y+rh*.56);g.textAlign='right';g.fillText('›',W-7,y+rh*.56);});
       g.restore();
     }
