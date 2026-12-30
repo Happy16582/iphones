@@ -32,18 +32,18 @@ const items=specs.map(([id,type,generation,year,modelNumber,name,h,w,th,inch,pw,
  return {id:'ipod-'+id,family:'ipod-'+type.toLowerCase(),ipodType:type.toLowerCase(),generation,modelNumber,name,year,date:String(year)+'-09-01',
  tagline:shuffle?'小巧、轻便，专注音乐播放。':'经典 iPod Click Wheel 音乐体验。',
  dims:[h,w,th],weight:shuffle?15:(classic?140: (nano?40:102)),
- display:{inch,pts:screenPts,res:screen?pw+' × '+ph:'无屏幕',ppi:screen?Math.round(Math.sqrt(pw*pw+ph*ph)/(inch*25.4))||120:0,tech:screen?'单色 / 彩色 LCD':'无显示屏',r:screen?2:0,y:0},
+ display:{inch,pts:screenPts,y:(classic||type==='mini'||(nano&&generation<=5))?h*.22:0,res:screen?pw+' × '+ph:'无屏幕',ppi:screen?Math.round(Math.sqrt(pw*pw+ph*ph)/(inch*25.4))||120:0,tech:screen?'单色 / 彩色 LCD':'无显示屏',r:screen?2:0,y:0},
  noScreen:!screen,corner:shuffle?5:7,exp:2,profile:'flat4',
  front:{home:null,ear:null,cam:null},rear:{lenses:[],flash:[]},
  buttons:{power:'top',powerX:Math.max(5,w*.18),powerLen:Math.min(9,w*.22),mute:null,vol:null},
- port:connector==='Lightning'?'lightning':(connector==='30 针'?'30pin':null),jack:shuffle?'bottom':'bottom',
+ port:shuffle?'none':(connector==='Lightning'?'lightning':'30pin'),jack:shuffle?'bottom':'bottom',
  back:{style:'ipod-touch',logoY:.35,text:true},frameMat:'aluminum',backMat:'aluminum',bezel:true,
  os:shuffle?'iPod shuffle 固件':(classic?'iPod classic 固件':(type==='mini'?'iPod mini 固件':'iPod nano 固件')),osv:generation,
  colors:[{name:c.name,frame:c.frame,back:c.back,front:c.front}],
  chip:'Apple iPod 专用播放器芯片',ram:'专用播放器内存',storage, camera:shuffle?'无':'无',frontCamera:'无',
  material:'铝合金机身',connector,network:'无蜂窝网络 / 无 Wi-Fi',
  price:'停产产品',intro:[name+' 属于非 Touch iPod 产品线，使用专用 iPod 固件与实体音乐控制逻辑，不运行 iOS。','主要交互：'+control+'。'],
- highlights:[control,storage,connector,'非 iOS 固件'],ipodControl:control,ipodWheel:!shuffle&&!nano?true:false,ipodMenu:!shuffle
+ highlights:[control,storage,connector,'非 iOS 固件'],ipodControl:control,ipodWheel:!shuffle&&!(nano&&generation>=6),ipodMenu:!shuffle
  };
 });
 window.PHONES.push(...items);
