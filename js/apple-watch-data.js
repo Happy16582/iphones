@@ -96,51 +96,6 @@
   if(year>=2016)return [{id:'sport',name:'Sport Band'},{id:'woven',name:'Woven Nylon'},{id:'milanese',name:'Milanese Loop'},{id:'leather',name:'Leather'},{id:'link',name:'Link Bracelet'}];
   return [{id:'sport',name:'Sport Band'},{id:'milanese',name:'Milanese Loop'},{id:'link',name:'Link Bracelet'},{id:'leather',name:'Leather'},{id:'classic',name:'Classic Buckle'}];
  };
- const weightFor=(id,h,ultra,color)=>{
-  const large=/(?:42|44|45|46)$/.test(id);
-  if(id.includes('ultra4'))return 63;
-  if(id.includes('ultra3'))return 61.6;
-  if(id.includes('ultra2'))return 61.4;
-  if(id.includes('ultra'))return 61.3;
-  let base=large?38:32;
-  if(id.startsWith('watch-1-')||id.startsWith('watch-s1-'))base=large?30:25;
-  else if(id.includes('watch-s2-'))base=large?34.2:28.2;
-  else if(id.includes('watch-s3-'))base=large?32.3:26.7;
-  else if(id.includes('watch-s4-'))base=large?36.7:30.1;
-  else if(id.includes('watch-s5-'))base=large?36.5:30.8;
-  else if(id.includes('watch-se1-'))base=large?36.2:30.49;
-  else if(id.includes('watch-s6-'))base=large?36.5:30.5;
-  else if(id.includes('watch-s7-')||id.includes('watch-s8-'))base=large?38.8:32;
-  else if(id.includes('watch-se2-'))base=large?32.9:26.4;
-  else if(id.includes('watch-s9-'))base=large?38.7:31.9;
-  else if(id.includes('watch-s10-'))base=large?36.4:30;
-  else if(id.includes('watch-s11-'))base=large?37.8:30.3;
-  else if(id.includes('watch-se3-'))base=large?32.9:26.3;
-  else if(id.includes('watch-s12-'))base=large?39.5:32.2;
-  const mat=color?.material||'aluminum';
-  let extra=0;
-  if(mat==='steel'){
-    if(id.startsWith('watch-1-'))extra=large?20:15;
-    else if(id.includes('watch-s2-'))extra=large?18.2:13.7;
-    else if(id.includes('watch-s3-'))extra=large?20.5:15.7;
-    else if(id.includes('watch-s4-'))extra=large?11.2:9.7;
-    else if(id.includes('watch-s5-'))extra=large?11.3:9.8;
-    else if(id.includes('watch-s6-'))extra=large?10.6:9.2;
-    else if(/watch-s[789]-/.test(id))extra=large?12.7:10.3;
-  } else if(mat==='titanium'){
-    if(id.includes('watch-s6-'))extra=large?4.8:4.1;
-    else if(id.includes('watch-s5-'))extra=large?5.2:4.3;
-    else if(id.includes('watch-s10-'))extra=large?5.3:4.4;
-    else if(id.includes('watch-s11-'))extra=large?5.3:4.3;
-    else if(/watch-s[789]-/.test(id))extra=large?6.2:5;
-    else extra=large?5.5:4.5;
-  } else if(mat==='ceramic'){
-    if(id.includes('watch-s2-'))extra=11.4;
-    else if(id.includes('watch-s3-'))extra=large?14.1:13.4;
-    else if(id.includes('watch-s5-'))extra=large?10.2:8.9;
-  }
-  return Math.round((base+extra)*10)/10;
- };
  const watches=rows.map((r,i)=>{
   const [id,name,year,h,w,th,model,chip,os,materials,aod,tech,nits]=r;
   const ultra=id.includes('ultra'),series=parseInt((id.match(/(?:s|se)(\d+)/)||[])[1]||'0');
@@ -154,7 +109,7 @@
   const bandType=ultra?'Ocean / Alpine / Trail':(year<2020?'Sport / Woven Nylon / Leather':'Sport Band / Solo Loop / Braided Solo Loop');
   return {
    id,family:'apple-watch',watch:true,name,year,date:year+'-09-01',tagline:'Apple Watch · '+os+' · '+materials,
-   dims:[h,w,th],weight:weightFor(id,h,ultra,color),watchWeightByFinish:colors.map(finish=>weightFor(id,h,ultra,finish)),
+   dims:[h,w,th],weight:weightFor(id,h,ultra,color.material),watchWeightByFinish:colors.map(finish=>weightFor(id,h,ultra,finish.material)),
    display:{inch:screenInch,pts:screenPts,res:screenPts[0]+' × '+screenPts[1],area:displayArea,ppi:326,tech,r:Math.min(w*.16,5),y:0},
    corner:Math.min(w*.24,9),exp:3,profile:'round',round:{f:1.0,b:1.1,n:2.4,glassBack:false},
    front:{home:null,ear:null,cam:null},rear:{lenses:[]},
