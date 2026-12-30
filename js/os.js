@@ -33,6 +33,9 @@
       this.appleWatch = d.family === 'apple-watch';
       this.watchApp = false;
       this.watchFace = 0;
+      this.watchMode = 'face'; this.watchAppName = '活动'; this.watchSelected = 0; this.watchFaceEdit = false;
+      this.watchNotificationCount = 2; this.watchDock = 0; this.watchScroll = 0; this.watchAnimT = 0; this.watchWorkout = false;
+      this.watchApps = ['活动','心率','训练','天气','计时器','秒表','音乐','信息','电话','日历','照片','地图','指南针','睡眠','正念','噪声','钱包','设置','深度计','指南针'];
       this.ipodSelected = 0;
       this.ipodNowPlaying = false;
       this.ipodPage = 0;
@@ -242,8 +245,13 @@
     pointer(type, x, y) {
       const W = this.W, H = this.H;
       if (this.appleWatch) {
-        if(type==='down'){this.ptr={x0:x,y0:y};return;}
-        if(type==='up'&&this.ptr){const dx=x-this.ptr.x0,dy=y-this.ptr.y0;this.ptr=null;if(Math.abs(dx)>18||Math.abs(dy)>18){this.watchFace=(this.watchFace+1)%4;}else this.watchApp=!this.watchApp;this.dirtyOff=true;this.lastDraw=-1;return;}
+        if(type==='down'){this.ptr={x0:x,y0:y,x1:x,y1:y,t0:this.t};return;}
+        if(type==='move'&&this.ptr){this.ptr.x1=x;this.ptr.y1=y;return;}
+        if(type==='up'&&this.ptr){
+          const p=this.ptr,dx=x-p.x0,dy=y-p.y0;this.ptr=null;
+          this.watchTouch(p.x0,p.y0,dx,dy,this.t-p.t0);
+          this.dirtyOff=true;this.lastDraw=-1;return;
+        }
         return;
       }
       if (this.nonTouchIpod) {
@@ -485,37 +493,155 @@
       g.restore();
     }
 
+    watchOSMajor() { const m=String(this.d.watchOS||'').match(/(\\d+)/);return m?Number(m[1]):1; }
+    watchCrownRotate(delta) {
+      if(!this.appleWatch||!delta)return;
+      const mode=this.watchMode;
+      if(mode==='face'){this.watchMode=this.watchOSMajor()>=10?'smartstack':'timeTravel';this.watchScroll=0;}
+      else if(mode==='grid'||mode==='list'||mode==='dock')this.watchSelected=(this.watchSelected+delta+this.watchApps.length)%this.watchApps.length;
+      else if(mode==='app'||mode==='smartstack'||mode==='notifications'||mode==='control')this.watchScroll=Math.max(0,Math.min(8,this.watchScroll+delta));
+      this.dirtyOff=true;this.lastDraw=-1;
+    }
+    watchCrownPress() {
+      if(this.state==='off'){this.go('boot');return;}
+      if(this.state==='boot')return;
+      if(this.watchMode==='face'||this.watchMode==='smartstack'||this.watchMode==='notifications'||this.watchMode==='control'||this.watchMode==='timeTravel'){
+        this.watchMode='grid';this.watchSelected=0;
+      } else if(this.watchMode==='grid'||this.watchMode==='list'||this.watchMode==='dock') this.watchMode='face';
+      else if(this.watchMode==='app') this.watchMode='grid';
+      this.dirtyOff=true;this.lastDraw=-1;
+    }
+    watchSidePress() {
+      if(this.state==='off'){this.go('boot');return;}
+      if(this.watchOSMajor()>=10)this.watchMode=this.watchMode==='control'?'face':'control';
+      else this.watchMode=this.watchMode==='dock'?'face':'dock';
+      this.watchScroll=0;this.dirtyOff=true;this.lastDraw=-1;
+    }
+    watchActionPress() {
+      this.watchAppName='训练';this.watchMode='app';this.watchWorkout=!this.watchWorkout;
+      this.watchAnimT=this.t;this.dirtyOff=true;this.lastDraw=-1;
+    }
+    watchTouch(x,y,dx,dy,duration) {
+      const W=this.W,H=this.H,mode=this.watchMode,major=this.watchOSMajor();
+      if(Math.abs(dx)>22||Math.abs(dy)>22){
+        if(mode==='face'){
+          if(Math.abs(dx)>Math.abs(dy)){this.watchFace=(this.watchFace+(dx<0?1:5))%6;}
+          else if(dy>0)this.watchMode='notifications';
+          else this.watchMode=major>=10?'smartstack':'control';
+        } else if(mode==='notifications'||mode==='control'||mode==='smartstack'||mode==='timeTravel'){
+          if(dy>20)this.watchMode='face';else if(dx>20)this.watchMode='face';else this.watchScroll=Math.max(0,this.watchScroll+(dy<0?1:-1));
+        } else if(mode==='grid'||mode==='list'||mode==='dock')this.watchSelected=(this.watchSelected+(dy<0?3:-3)+this.watchApps.length)%this.watchApps.length;
+        else if(mode==='app'){if(dx>20||dy>30)this.watchMode='grid';else this.watchScroll=Math.max(0,this.watchScroll+(dy<0?1:-1));}
+      } else if(mode==='face'){
+        if(duration>.55){this.watchMode='faceGallery';this.watchSelected=this.watchFace;}
+        else if(y>H*.65){this.watchAppName='活动';this.watchMode='app';}
+        else if(x<W*.32&&y<H*.35){this.watchAppName='天气';this.watchMode='app';}
+        else if(x>W*.68&&y<H*.35){this.watchAppName='日历';this.watchMode='app';}
+        else if(y>H*.4&&y<H*.68){this.watchAppName='心率';this.watchMode='app';}
+      } else if(mode==='faceGallery'){
+        this.watchFace=this.watchSelected%6;this.watchMode='face';
+      } else if(mode==='grid'||mode==='list'||mode==='dock'){
+        const cols=mode==='grid'?3:1,cellW=W/cols,cellH=mode==='grid'?H/5:H/Math.max(5,this.watchApps.length);
+        const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)*cols+Math.floor(x/cellW))):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
+        this.watchSelected=idx;this.watchAppName=this.watchApps[idx];this.watchMode='app';this.watchAnimT=this.t;
+      } else if(mode==='app'){
+        if(y<H*.18&&x<W*.38)this.watchMode='grid';
+        else if(this.watchAppName==='训练'&&y>H*.72)this.watchWorkout=!this.watchWorkout;
+        else if(this.watchAppName==='计时器'||this.watchAppName==='秒表')this.watchScroll++;
+        else if(this.watchAppName==='音乐')this.watchScroll++;
+        else if(this.watchAppName==='设置')this.watchScroll++;
+        else if(this.watchAppName==='心率')this.watchScroll++;
+      } else if(mode==='notifications'||mode==='control'||mode==='smartstack'||mode==='timeTravel'){
+        if(y<H*.18)this.watchMode='face';
+        else this.watchScroll++;
+      }
+      this.dirtyOff=true;this.lastDraw=-1;
+    }
     drawAppleWatch(g) {
-      const W=this.W,H=this.H,d=this.d;
-      g.save();g.setTransform(S,0,0,S,0,0);
-      if(this.state==='off'||this.state==='sleep'){g.fillStyle='#000';g.fillRect(0,0,W,H);g.restore();return;}
-      if(this.state==='boot'){g.fillStyle='#000';g.fillRect(0,0,W,H);window.drawApple(g,W/2,H/2,Math.min(W,H)*.2,'#fff');g.restore();return;}
-      g.fillStyle='#05070b';g.fillRect(0,0,W,H);
-      if(this.watchApp){
-        const apps=[['活动','#ef4d65','◉'],['心率','#e84c59','♥'],['训练','#53b77a','⌁'],['天气','#58a9e8','☀'],['计时器','#e7a84d','◷'],['设置','#9299a3','⚙']];
-        g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.font=F(600,Math.max(13,H*.07));g.fillText('应用',W/2,H*.12);
-        apps.forEach((a,i)=>{const col=i%3,row=Math.floor(i/3),cx=W*(col+.5),cy=H*(row+.5)+H*.04,r=Math.min(W*.13,H*.1);g.fillStyle=a[1];g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle='#fff';g.font=F(700,r*1.1);g.fillText(a[2],cx,cy);g.font=F(500,Math.max(8,H*.035));g.fillText(a[0],cx,cy+r+H*.05);});
-      } else {
-        const now=new Date(),time=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:false});
-        const face=this.watchFace;
-        if(face===0){
-          const cx=W/2,cy=H*.46,r=Math.min(W,H)*.34;
-          g.strokeStyle='#f4f4f4';g.lineWidth=2;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();
-          for(let i=0;i<12;i++){const a=i*Math.PI/6-Math.PI/2;g.fillStyle='#fff';g.beginPath();g.arc(cx+Math.cos(a)*r*.88,cy+Math.sin(a)*r*.88,1.5,0,7);g.fill();}
-          const sec=now.getSeconds()*Math.PI/30-Math.PI/2,min=now.getMinutes()*Math.PI/30+now.getSeconds()*Math.PI/1800-Math.PI/2,hr=(now.getHours()%12)*Math.PI/6+now.getMinutes()*Math.PI/360-Math.PI/2;
-          [[hr,r*.48,3.5],[min,r*.72,2.2],[sec,r*.82,1,'#f04b4b']].forEach(([a,len,lw,c])=>{g.strokeStyle=c||'#fff';g.lineWidth=lw;g.lineCap='round';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*len,cy+Math.sin(a)*len);g.stroke();});
-          g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,3,0,7);g.fill();
-        } else if(face===1){
-          const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#173b68');grad.addColorStop(.5,'#5b3e85');grad.addColorStop(1,'#c65e70');g.fillStyle=grad;g.fillRect(0,0,W,H);
-          g.fillStyle='#fff';g.font=F(700,H*.2);g.textAlign='center';g.fillText(time,W/2,H*.43);g.font=F(500,H*.055);g.fillText('星期 · 日期',W/2,H*.55);
-        } else if(face===2){
-          g.fillStyle='#fff';g.font=F(700,H*.24);g.textAlign='center';g.fillText(time,W/2,H*.48);g.font=F(500,H*.06);g.fillText('星期 · 日期',W/2,H*.6);
+      const W=this.W,H=this.H,d=this.d,major=this.watchOSMajor(),now=new Date();
+      const text=(str,x,y,size=13,color='#fff',weight=600,align='center')=>{g.fillStyle=color;g.font=F(weight,size);g.textAlign=align;g.textBaseline='middle';g.fillText(str,x,y);};
+      const round=(x,y,w,h,r,c)=>{g.fillStyle=c;rr(g,x,y,w,h,r);g.fill();};
+      const circle=(x,y,r,c)=>{g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();};
+      const card=(x,y,w,h,c='#20242a')=>round(x,y,w,h,12,c);
+      g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+      if(this.state==='off'||this.state==='sleep'){g.restore();return;}
+      if(this.state==='boot'){
+        const p=.85+.15*Math.sin(this.t*2.8);g.globalAlpha=Math.max(.25,Math.min(1,(this.t-this.t0)/1.1));
+        window.drawApple(g,W/2,H/2,Math.min(W,H)*.24*p,'#f7f7f7');g.restore();return;
+      }
+      const top=major>=10?22:18;
+      const status=()=>{text(now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),W*.15,top*.55,10,'#fff',600,'left');circle(W*.84,top*.55,2,'#fff');round(W*.88,top*.34,18,8,2,'rgba(255,255,255,.8)');round(W*.89,top*.48,Math.max(2,14*(this.d.watchBattery||.82)),4,1,'#fff');};
+      const header=(title,sub='')=>{status();text(title,W/2,H*.14,Math.max(15,H*.052),'#fff',700);if(sub)text(sub,W/2,H*.205,10,'#aeb4bd',500);};
+      const drawRings=(cx,cy,r,scale=1)=>{
+        const rings=[['#ff375f',.92],['#30d158',.72],['#00c7ff',.52]];
+        rings.forEach(([c,k],i)=>{g.strokeStyle='#292d33';g.lineWidth=Math.max(5,r*.12);g.beginPath();g.arc(cx,cy,r*k,-Math.PI/2,Math.PI*1.5);g.stroke();g.strokeStyle=c;g.lineCap='round';g.beginPath();g.arc(cx,cy,r*k,-Math.PI/2,-Math.PI/2+Math.PI*2*[.76,.61,.88][i]);g.stroke();});
+      };
+      if(this.watchMode==='face'){
+        const f=this.watchFace%6,cx=W/2,cy=H*.49,r=Math.min(W,H)*.35;
+        if(f===0||f===4){
+          const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,f===4?'#132d43':'#090d14');bg.addColorStop(1,f===4?'#386c85':'#252b36');g.fillStyle=bg;g.fillRect(0,0,W,H);
+          if(f===4){for(let i=0;i<8;i++){g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;g.beginPath();g.arc(cx,cy,r*(.3+i*.1),0,Math.PI*2);g.stroke();}}
+          status();text(now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false}),cx,cy-8,H*.19,'#fff',300);
+          text(now.toLocaleDateString('zh-CN',{month:'short',day:'numeric',weekday:'short'}),cx,cy+H*.105,12,'#fff',500);
+          if(f===4){text('海拔  126 m',cx,cy+H*.23,10,'#c8d8e5',500);}
+          else {text('星期 '+['日','一','二','三','四','五','六'][now.getDay()],cx,cy+H*.23,10,'#dce1e8',500);}
+        } else if(f===1){
+          const bg=g.createRadialGradient(cx,cy,4,cx,cy,r*1.5);bg.addColorStop(0,'#edb46e');bg.addColorStop(.55,'#9d5264');bg.addColorStop(1,'#17243b');g.fillStyle=bg;g.fillRect(0,0,W,H);status();
+          text(now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:false}),cx,cy-3,H*.17,'#fff',300);
+          text(now.toLocaleDateString('zh-CN',{month:'long',day:'numeric'}),cx,cy+H*.11,11,'#fff',500);
+        } else if(f===2){
+          g.fillStyle='#050608';g.fillRect(0,0,W,H);status();drawRings(cx,cy,r*.84);
+          text(now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false}),cx,cy,Math.max(20,H*.16),'#fff',600);
+          text('活动记录',cx,cy+r*.95,10,'#aeb4bd',500);
+        } else if(f===3){
+          g.fillStyle='#000';g.fillRect(0,0,W,H);status();
+          const hr=(now.getHours()%12+now.getMinutes()/60)*Math.PI/6-Math.PI/2,min=(now.getMinutes()+now.getSeconds()/60)*Math.PI/30-Math.PI/2,sec=now.getSeconds()*Math.PI/30-Math.PI/2;
+          g.strokeStyle='#fff';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(hr)*r*.45,cy+Math.sin(hr)*r*.45);g.stroke();
+          g.lineWidth=2;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(min)*r*.7,cy+Math.sin(min)*r*.7);g.stroke();
+          g.strokeStyle='#ff453a';g.lineWidth=1;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(sec)*r*.82,cy+Math.sin(sec)*r*.82);g.stroke();circle(cx,cy,3,'#fff');
+          for(let i=0;i<60;i++){const a=i*Math.PI/30-Math.PI/2;circle(cx+Math.cos(a)*r*.9,cy+Math.sin(a)*r*.9,i%5===0?1.6:.7,i%5===0?'#fff':'#777');}
         } else {
-          const rings=[['#f04c61',.78],['#51c879',.63],['#54a8e8',.48]];
-          rings.forEach(([c,k])=>{g.strokeStyle=c;g.lineWidth=Math.max(5,W*.035);g.beginPath();g.arc(W/2,H*.48,Math.min(W,H)*k*.38,-Math.PI/2,Math.PI*1.35);g.stroke();});
-          g.fillStyle='#fff';g.textAlign='center';g.font=F(700,H*.16);g.fillText(time,W/2,H*.47);
+          g.fillStyle='#06080c';g.fillRect(0,0,W,H);status();text(now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false}),cx,cy-25,H*.18,'#fff',300);
+          drawRings(cx,cy+H*.13,r*.44);text('活动 · 心率 · 天气',cx,H*.87,9,'#b9c0ca',500);
         }
-        g.fillStyle='rgba(255,255,255,.85)';g.textAlign='center';g.font=F(500,H*.045);g.fillText(d.watchUltra?'海拔 · 指南针':'活动 · 心率',W/2,H*.88);
+        // complications and subtle always-on edge glow
+        if(major>=5){circle(W*.18,H*.2,3,'#ff9f0a');circle(W*.82,H*.2,3,'#30d158');}
+      } else if(this.watchMode==='grid'){
+        status();g.fillStyle='#05070a';g.fillRect(0,0,W,H);
+        const names=this.watchApps,cols=3,rows=Math.ceil(names.length/cols),cell=Math.min(W/(cols+0.45),H/(rows*.72+1.2)),rad=cell*.27;
+        const colors=['#ff375f','#ff9f0a','#30d158','#64d2ff','#bf5af2','#ffd60a','#0a84ff','#5e5ce6','#32ade6','#ff453a'];
+        names.forEach((name,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=W*(col+.5)/cols,cy=top+26+row*cell-this.watchScroll*cell*.55;
+          if(cy<top+10||cy>H-8)return;const c=colors[i%colors.length];circle(cx,cy,rad,c);text(['◉','♥','⌁','☀','◷','◴','♫','●','☎','▦','▧','➤','⌖','☾','◌','◖','▣','⚙','⇣','⌖'][i%20],cx,cy,rad*.92,'#fff',700);
+        });
+        text('应用',W/2,H*.91,10,'#d0d4da',500);
+      } else if(this.watchMode==='app'){
+        g.fillStyle='#05070a';g.fillRect(0,0,W,H);status();
+        const app=this.watchAppName;header(app);
+        const accent=app==='活动'?'#ff375f':app==='心率'?'#ff453a':app==='训练'?'#30d158':'#0a84ff';
+        if(app==='活动'){drawRings(W/2,H*.49,Math.min(W,H)*.28);text('活动圆环',W/2,H*.78,12,'#fff',600);text('移动  428/500 千卡',W/2,H*.84,9,'#aeb4bd',500);}
+        else if(app==='心率'){text('♥',W/2,H*.39,H*.2,'#ff453a',700);text('72',W/2,H*.57,H*.18,'#fff',300);text('次/分钟',W/2,H*.66,11,'#aeb4bd',500);g.strokeStyle='#ff453a';g.lineWidth=2;g.beginPath();for(let i=0;i<W;i+=2){const yy=H*.78+Math.sin(i*.08)*Math.sin(i*.019)*8; if(i===0)g.moveTo(i,yy);else g.lineTo(i,yy);}g.stroke();}
+        else if(app==='训练'){text(this.watchWorkout?'户外跑步':'选择体能训练',W/2,H*.34,14);text(this.watchWorkout?'00:12:48':'户外跑步',W/2,H*.52,23,'#fff',300);text(this.watchWorkout?'1.24 公里':'室内步行',W/2,H*.62,12,'#aeb4bd',500);card(W*.18,H*.76,W*.64,36,accent);text(this.watchWorkout?'结束训练':'开始',W/2,H*.76+18,13);}
+        else if(app==='天气'){text('☀',W/2,H*.39,H*.19,'#ffd60a',700);text('24°',W/2,H*.58,H*.18,'#fff',300);text('晴朗 · 最高 27°',W/2,H*.69,11,'#aeb4bd',500);}
+        else if(app==='计时器'||app==='秒表'){text('00:05:00',W/2,H*.48,H*.14,'#fff',300);card(W*.13,H*.69,W*.32,40,'#30d158');card(W*.55,H*.69,W*.32,40,'#ff453a');text('开始',W*.29,H*.69+20,12);text('重置',W*.71,H*.69+20,12);}
+        else if(app==='音乐'){text('♫',W/2,H*.38,H*.22,'#fa9f42',700);text('正在播放',W/2,H*.59,14);text('歌曲 · 艺术家',W/2,H*.67,10,'#aeb4bd',500);text('◀       ▶       ▶',W/2,H*.81,16);}
+        else if(app==='信息'||app==='电话'){text(app==='信息'?'最近对话':'个人收藏',W/2,H*.38,14);for(let i=0;i<3;i++){card(W*.08,H*(.48+i*.13),W*.84,38);circle(W*.19,H*(.48+i*.13)+19,11,['#30d158','#0a84ff','#ff9f0a'][i]);text(['家人','朋友','工作'][i],W*.31,H*(.48+i*.13)+19,11,'#fff',500,'left');}}
+        else if(app==='日历'){text(now.toLocaleDateString('zh-CN',{month:'long'}),W/2,H*.36,14);text(now.getDate(),W/2,H*.56,H*.22,'#fff',300);text(now.toLocaleDateString('zh-CN',{weekday:'long'}),W/2,H*.69,11,'#aeb4bd',500);}
+        else if(app==='指南针'||app==='深度计'){circle(W/2,H*.52,Math.min(W,H)*.28,'#101d2a');g.strokeStyle='#d8e3ed';g.lineWidth=1.5;g.beginPath();g.arc(W/2,H*.52,Math.min(W,H)*.24,0,Math.PI*2);g.stroke();text(app==='指南针'?'N':'0.0 m',W/2,H*.52,24,'#fff',300);text(app==='指南针'?'北 · 0°':'当前深度',W/2,H*.72,10,'#aeb4bd',500);}
+        else {const lines=app==='设置'?['蓝牙','Wi‑Fi','显示与亮度','声音与触感','密码','通用']:app==='睡眠'?['睡眠计划','睡眠阶段','闹钟']:app==='正念'?['反思','呼吸','状态']:['最近项目','全部项目','设置'];lines.forEach((v,i)=>{card(W*.08,H*(.32+i*.105),W*.84,32);text(v,W*.17,H*(.32+i*.105)+16,11,'#fff',500,'left');});}
+        text('‹',W*.12,H*.14,23,'#0a84ff',500);
+      } else if(this.watchMode==='control'){
+        header('控制中心');const tiles=[['◉','Wi‑Fi'],['◌','蜂窝'],['⌁','查找 iPhone'],['☾','专注模式'],['◖','静音'],['◷','手电筒'],['ϟ','电量'],['水','排水锁']];
+        tiles.forEach((a,i)=>{const x=W*(.25+(i%2)*.5),y=H*(.32+Math.floor(i/2)*.14);circle(x,y,17,i===6?'#30d158':'#343a43');text(a[0],x,y,15,'#fff',700);text(a[1],x,y+25,8,'#d6d9de',500);});
+      } else if(this.watchMode==='notifications'){
+        header('通知中心');for(let i=0;i<3;i++){card(W*.07,H*(.27+i*.2),W*.86,H*.16);text(['信息','活动','日历'][i],W*.16,H*(.3+i*.2),10,'#aeb4bd',600,'left');text(['收到一条新消息','今天的活动进度','下一个日程即将开始'][i],W*.16,H*(.36+i*.2),11,'#fff',500,'left');}
+      } else if(this.watchMode==='smartstack'||this.watchMode==='timeTravel'){
+        header(major>=10?'智能叠放':'时间旅行');const cards=[['天气','24° · 晴朗','#ff9f0a'],['日历','下一项：会议','#0a84ff'],['活动','移动目标 85%','#ff375f'],['音乐','正在播放','#30d158']];
+        cards.forEach((a,i)=>{const yy=H*(.27+i*.17)-this.watchScroll*8;card(W*.08,yy,W*.84,H*.14);text(a[0],W*.17,yy+H*.045,10,a[2],700,'left');text(a[1],W*.17,yy+H*.09,12,'#fff',600,'left');});
+      } else if(this.watchMode==='dock'||this.watchMode==='list'){
+        header('最近使用');this.watchApps.slice(0,5).forEach((a,i)=>{card(W*.08,H*(.28+i*.13),W*.84,38);text(a,W*.2,H*(.28+i*.13)+19,12,'#fff',500,'left');});
+      } else if(this.watchMode==='faceGallery'){
+        header('表盘图库');for(let i=0;i<6;i++){const x=W*(.2+(i%2)*.6),y=H*(.31+Math.floor(i/2)*.19);card(x-34,y-24,68,48,['#111','#26445d','#552d47','#17191c','#142f3e','#23202e'][i]);text(['数字','照片','活动','模拟','指南针','模块'][i],x,y+31,9,'#fff',500);}
+        text('轻点选择表盘',W/2,H*.91,10,'#b9c0ca',500);
       }
       g.restore();
     }
