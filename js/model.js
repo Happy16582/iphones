@@ -1083,11 +1083,19 @@
           this.box(W*.055,H*.035,1.2,0,-H*.39,D/2+4,logo,2);
           const camera=this.mat('#08090c',.05,.1);this.box(5,5,1,0,H*.16+sh/2-8,D/2+4, camera,2);
         }
-      }else if(form==='mini'||form==='studio'){
-        this.box(W,H,D,0,H/2,0,aluminum,form==='mini'?13:18);
-        const port=this.mat('#22252a',.3,.5);for(let i=0;i<4;i++)this.box(3,5,2,-W*.3+i*W*.2,H*.45,D/2+1,port,1);
-        const logo=this.mat('#e5e6e8',.7,.25);this.box(W*.3,1,1,0,H*.5,D*.2,logo,2);
-        const mw=470,mh=265,mx=W*.5+mw*.5+35,my=H+mh/2+60,mz=-35;this.box(mw+18,mh+18,12,mx,my,mz,aluminum,8);
+      }else if(form==='mini'||form==='studio'||form==='desktop'){
+        const lowProfile=form==='desktop';
+        this.box(W,H,D,0,H/2,0,aluminum,lowProfile?6:form==='mini'?13:18);
+        const port=this.mat('#22252a',.3,.5);
+        if(lowProfile){
+          this.box(W*.48,3,2,0,H*.58,D/2+1,port,1);
+          this.box(W*.12,H*.12,2,W*.36,H*.5,D/2+1,black,2);
+          for(let i=0;i<6;i++)this.box(2,4,2,-W*.35+i*W*.12,H*.2,D/2+1,port,1);
+        }else{
+          for(let i=0;i<4;i++)this.box(3,5,2,-W*.3+i*W*.2,H*.45,D/2+1,port,1);
+          const logo=this.mat('#e5e6e8',.7,.25);this.box(W*.3,1,1,0,H*.5,D*.2,logo,2);
+        }
+        const mw=470,mh=265,mx=W*.5+mw*.5+35,my=H+mh/2+(lowProfile?32:60),mz=-35;this.box(mw+18,mh+18,12,mx,my,mz,aluminum,8);
         const mg=new T.PlaneGeometry(mw,mh),mm=new T.Mesh(mg,screenMat);mm.position.set(mx,my,mz+7);this.root.add(mm);this.disposables.push(mg);this.screen=mm;
         this.box(12,95,12,mx,my-mh/2-50,mz,aluminum,4);this.box(130,8,70,mx,my-mh/2-100,mz+15,aluminum,5);
       }else{
