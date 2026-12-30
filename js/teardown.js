@@ -382,7 +382,7 @@
     const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
     window.__cam.updateMatrixWorld(true);scene.updateMatrixWorld(true);
     ray.setFromCamera(pointer,window.__cam);
-    if(step===1||step===5){
+    if(step===1||(step===5&&removedShield.size<4)){
       const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
       // Exclude already removed screw groups from raycasting; Three.js can still
       // intersect descendants of an invisible group, which otherwise masks the next screw.
