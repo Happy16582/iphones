@@ -1248,7 +1248,7 @@
       const p=this.ptr,dx=x-p.x0,dy=y-p.y0,tap=Math.hypot(dx,dy)<10;this.ptr=null;this.macPointerDown=null;
       if(this.state==='lock'){if(tap)this.unlock();return;}
       if(!tap)return;
-      if(this.state==='app'&&y<=30)this.macDesktopTap(x,y);
+      if(this.state==='app'&&(y<=30||this.macMenu))this.macDesktopTap(x,y);
       else if(this.state==='app')this.macAppTap(x,y);
       else if(this.state==='home')this.macDesktopTap(x,y);
       this.dirtyOff=true;this.lastDraw=-1;
@@ -1270,7 +1270,7 @@
     }
     macDesktopTap(x,y) {
       const W=this.W,H=this.H,v=this.macVersionInfo(),menuH=v.classic||v.platinum?24:26;
-      if(this.macSpotlight){if(y>H*.4){this.macOpenApp(this.macSpotlightChoice||'Finder');}else{this.macSpotlight=false;}return;}
+      if(this.macSpotlight){const sy=H*.2;if(y>=sy+52&&y<=sy+52+5*34)this.macOpenApp(this.macSpotlightChoice||'Finder');else this.macSpotlight=false;return;}
       if(this.macMenu){
         const idx=Math.floor((y-menuH-4)/30);
         const action=this.macMenuItems?.[idx];
