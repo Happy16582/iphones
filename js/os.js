@@ -513,29 +513,43 @@
     }
 
     draw() {
-      const g = this.g, W = this.W, H = this.H, t = this.t;
-      if (this.appleWatch) { this.drawAppleWatch(g); return; }
-      if (this.nonTouchIpod) { this.drawIpodFirmware(g); return; }
-      g.save(); g.setTransform(S, 0, 0, S, 0, 0);
-      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-      const st = this.state;
-      if (st === 'boot') this.drawBoot(g);
-      else if (st === 'shutdown') this.drawShutdown(g);
-      else if(this.d.family==='mac'&&st==='lock')this.drawMacLock(g);
-      else if (st === 'assistant') this.drawAssistant(g);
-      else if (st === 'sleep') { this.drawLock(g, true); }
-      else {
-        const base = st === 'powermenu' ? this.prev : st;
-        if (base === 'lock') this.drawLock(g);
-        if (base === 'home' || base === 'app') {
-          if (base === 'app' && this.appBack === 'lock') this.drawLock(g); else this.drawHome(g);
-        }
-        if (base === 'app') { if(this.isMac)this.drawMacApp(g); else this.drawAppLayer(g); }
-        if (this.hud) this.drawHUD(g);
-        if (st === 'powermenu') this.drawPowerMenu(g);
+      const g=this.g,W=this.W,H=this.H,st=this.state;
+      if(this.appleWatch){this.drawAppleWatch(g);return;}
+      if(this.nonTouchIpod){this.drawIpodFirmware(g);return;}
+      if(this.isMac){
+        g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+        if(st==='off'||st==='sleep'){}
+        else if(st==='boot')this.drawMacBoot(g);
+        else if(st==='shutdown')this.drawMacShutdown(g);
+        else if(st==='lock')this.drawMacLock(g);
+        else if(st==='home')this.drawMacDesktop(g);
+        else if(st==='app'){this.drawMacDesktop(g);this.drawMacApp(g);}
+        else if(st==='powermenu'){this.drawMacDesktop(g);this.drawMacPowerMenu(g);}
+        else this.drawMacDesktop(g);
+        g.restore();return;
       }
-      if (st !== 'boot' && st !== 'shutdown') this.drawCutout(g);
+      g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+      if(st==='boot')this.drawBoot(g);
+      else if(st==='shutdown')this.drawShutdown(g);
+      else if(st==='assistant')this.drawAssistant(g);
+      else if(st==='sleep')this.drawLock(g,true);
+      else {
+        const base=st==='powermenu'?this.prev:st;
+        if(base==='lock')this.drawLock(g);
+        if(base==='home'||base==='app'){if(base==='app'&&this.appBack==='lock')this.drawLock(g);else this.drawHome(g);}
+        if(base==='app')this.drawAppLayer(g);
+        if(this.hud)this.drawHUD(g);
+        if(st==='powermenu')this.drawPowerMenu(g);
+      }
+      if(st!=='boot'&&st!=='shutdown')this.drawCutout(g);
       g.restore();
+    }
+    drawMacPowerMenu(g) {
+      const W=this.W,H=this.H;g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,W,H);
+      const w=Math.min(W*.58,440),h=170,x=(W-w)/2,y=(H-h)/2;
+      g.fillStyle='rgba(245,246,249,.97)';rr(g,x,y,w,h,12);g.fill();
+      g.fillStyle='#252830';g.textAlign='center';g.font=F(600,16);g.fillText('',W/2,y+32);
+      ['重新启动…','关机…','取消'].forEach((s,i)=>{g.fillStyle='#343943';g.font=F(400,13);g.fillText(s,W/2,y+68+i*32);});
     }
 
     watchAppCatalog() {
@@ -1276,6 +1290,25 @@
       else if(app==='音乐'){g.fillStyle='#d85b68';g.font=F(700,54);g.textAlign='center';g.fillText('♫',W/2,H*.43);g.fillStyle='#34343a';g.font=F(600,16);g.fillText('音乐资料库',W/2,H*.54);}
       else if(app==='系统设置'){['外观','网络','声音','显示器','键盘','触控板','隐私与安全性'].forEach((s,i)=>{g.fillStyle='#e8ebef';rr(g,x+24,y+52+i*40,w-48,32,7);g.fill();g.fillStyle='#30343a';g.font=F(400,12);g.textAlign='left';g.fillText(s,x+38,y+72+i*40);});}
       else {g.fillStyle='#34343a';g.font=F(400,13);g.textAlign='center';g.fillText('文件   编辑   显示   前往',W/2,y+65);g.fillText('此 Mac 的文件与应用',W/2,H*.5);}
+    }
+    drawMacBoot(g) {
+      const W=this.W,H=this.H,os=String(this.d.os||'System 1.0');
+      const classic=/System [1-6]/i.test(os);
+      g.fillStyle=classic?'#bdbdbd':'#11151d';g.fillRect(0,0,W,H);
+      g.textAlign='center';g.textBaseline='middle';
+      g.fillStyle=classic?'#111':'#f5f5f7';g.font=F(700,Math.max(24,W*.045));
+      g.fillText('',W/2,H*.36);
+      g.font=F(500,Math.max(13,W*.018));g.fillText(os,W/2,H*.48);
+      const bw=Math.min(W*.42,340),bh=classic?7:5,bx=(W-bw)/2,by=H*.59;
+      g.fillStyle=classic?'#777':'rgba(255,255,255,.25)';rr(g,bx,by,bw,bh,3);g.fill();
+      g.fillStyle=classic?'#222':'#e8edf5';rr(g,bx,by,bw*.72,bh,3);g.fill();
+      g.font=F(400,Math.max(10,W*.012));g.fillStyle=classic?'#333':'#cbd2dc';
+      g.fillText(classic?'正在启动 Macintosh…':'正在启动 macOS…',W/2,by+28);
+    }
+    drawMacShutdown(g) {
+      const W=this.W,H=this.H;g.fillStyle='#080a0e';g.fillRect(0,0,W,H);
+      g.fillStyle='#e8eaf0';g.textAlign='center';g.textBaseline='middle';g.font=F(500,Math.max(13,W*.018));
+      g.fillText('正在关闭 Mac…',W/2,H*.52);
     }
     drawMacLock(g) {
       const W=this.W,H=this.H,grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#203653');grad.addColorStop(1,'#a47a91');g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle='rgba(15,18,26,.68)';rr(g,W*.31,H*.23,W*.38,H*.5,18);g.fill();g.fillStyle='#fff';g.font=F(300,42);g.textAlign='center';g.fillText('',W/2,H*.39);g.font=F(500,18);g.fillText('Mac',W/2,H*.49);g.font=F(400,12);g.fillText('点按触控板或屏幕以登录',W/2,H*.57);g.font=F(400,11);g.fillText(this.d.name+' · '+(this.d.os||'macOS'),W/2,H*.66);
