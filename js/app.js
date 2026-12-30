@@ -193,7 +193,7 @@
     const u = (p.x + model.sw / 2) / model.sw, v = (p.y + model.sh / 2) / model.sh;
     return { x: u * model.os.W, y: (1 - v) * model.os.H };
   }
-  const NAMES = { power: '电源键（单击开机/锁屏，长按关机）', home: '主屏幕按钮', volUp: '音量 +', volDown: '音量 −', mute: '响铃/静音拨片', action: '操作按钮', camCtrl: '相机控制', screen: '屏幕', 'ipod-wheel': 'iPod Click Wheel', 'ipod-select': '选择 / 播放' };
+  const NAMES = { 'watch-crown': 'Digital Crown（旋转表盘 / 按压）', 'watch-side': '侧边按钮', 'watch-action': 'Ultra 操作按钮', power: '电源键（单击开机/锁屏，长按关机）', home: '主屏幕按钮', volUp: '音量 +', volDown: '音量 −', mute: '响铃/静音拨片', action: '操作按钮', camCtrl: '相机控制', screen: '屏幕', 'ipod-wheel': 'iPod Click Wheel', 'ipod-select': '选择 / 播放' };
   let drag = null, powerTimer = null, longFired = false, idleT = performance.now(), downPos = null;
   let heldActionTimer = null, heldActionPart = null, heldActionFired = false;
 
@@ -218,6 +218,16 @@
       return;
     }
     controls.enabled = false; cvs.setPointerCapture(ev.pointerId);
+    if (cur.os.appleWatch && part === 'watch-crown') {
+      cur.os.watchFace=(cur.os.watchFace+1)%4;cur.os.dirtyOff=true;cur.os.lastDraw=-1;
+      drag={type:'button',part};return;
+    }
+    if (cur.os.appleWatch && part === 'watch-side') {
+      drag={type:'button',part};powerDown();return;
+    }
+    if (cur.os.appleWatch && part === 'watch-action') {
+      cur.os.watchApp=true;cur.os.dirtyOff=true;cur.os.lastDraw=-1;drag={type:'button',part};return;
+    }
     if (cur.os.nonTouchIpod && (part === 'ipod-wheel' || part === 'ipod-select')) {
       const local=cur.model.root.worldToLocal(hit.point.clone());
       if (part === 'ipod-select') cur.os.ipodNowPlaying=!cur.os.ipodNowPlaying;
@@ -247,7 +257,7 @@
     if (!drag) return;
     const d = drag; drag = null;
     if (d.type === 'screen' && d.last) cur.os.pointer('up', d.last.x, d.last.y);
-    if (d.type === 'button' && d.part === 'power') powerUp();
+    if (d.type === 'button' && (d.part === 'power' || d.part === 'watch-side')) powerUp();
     else if (d.type === 'button' && (d.part === 'home' || d.part === 'volUp')) endHeldAction(d.part);
     if (d.type === 'lineup') {
       if (downPos && Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y) < 5) {
