@@ -520,7 +520,9 @@
     watchCrownRotate(delta) {
       if(!this.appleWatch||!delta)return;
       const mode=this.watchMode,major=this.watchOSMajor();this.watchHapticPulse=this.t;this.watchLastInteraction=this.t;
-      if(mode==='face'){
+      if(mode==='appViewMenu'){this.watchSelected=(this.watchSelected+(delta>0?1:1))%2;}
+      else if(mode==='forceTouch'){this.watchScroll=Math.max(0,Math.min(2,this.watchScroll+(delta>0?1:-1)));}
+      else if(mode==='face'){
         if(major>=10){this.watchMode='smartstack';this.watchScroll=Math.max(0,Math.min(3,this.watchScroll+(delta>0?1:-1)));}
         else if(major>=2&&major<=4){this.watchMode='timeTravel';this.watchScroll=Math.max(0,Math.min(12,this.watchScroll+(delta>0?1:-1)));}
         else this.watchFace=(this.watchFace+(delta>0?1:this.watchFaceCount()-1))%this.watchFaceCount();
@@ -559,7 +561,8 @@
       else if(this.t-this.watchLastCrownTap<.42){this.watchMode='appSwitcher';this.watchSelected=0;this.watchScroll=0;this.watchLastCrownTap=-Infinity;}
       else {
         this.watchLastCrownTap=this.t;
-        if(['face','smartstack','notifications','control','timeTravel','appViewMenu'].includes(this.watchMode)){this.watchMode='grid';this.watchSelected=0;this.watchScroll=0;}
+        if(this.watchMode==='appViewMenu'){this.watchMode=this.watchSelected?'list':'grid';this.watchSelected=0;this.watchScroll=0;}
+        else if(['face','smartstack','notifications','control','timeTravel'].includes(this.watchMode)){this.watchMode='grid';this.watchSelected=0;this.watchScroll=0;}
         else if(['grid','list','dock'].includes(this.watchMode))this.watchMode='face';
         else if(this.watchMode==='app'){this.watchRecent=[this.watchAppName,...this.watchRecentApps().filter(x=>x!==this.watchAppName)].slice(0,5);this.watchMode='face';}
         else if(this.watchMode==='forceTouch')this.watchMode='app';
