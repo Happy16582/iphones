@@ -103,6 +103,21 @@ try {
   assert.equal(catalogue.watches.length,36,'All Apple Watch generations and size variants should be catalogued');
   assert.ok(catalogue.watches.every(w=>w.watchOS && w.port==='none' && w.display.pts[1]>w.display.pts[0]),'Apple Watch should use watchOS, no wired port, and portrait display geometry');
   assert.ok(catalogue.watches.some(w=>w.id==='watch-ultra4-49') && catalogue.watches.some(w=>w.id==='watch-s12-46') && catalogue.watches.some(w=>w.id==='watch-se3-44'));
+
+  // Render the distinct firmware surfaces, not just the 3D device shells.
+  const firmwareScreens = await page.evaluate(() => {
+    const paint = (id, setup) => {
+      window.museum.select(window.PHONES.findIndex(p => p.id === id), { noAnim: true });
+      const os = window.museum.current.os; os.go('home'); setup(os); os.tick(performance.now());
+      return { id, state: os.state };
+    };
+    return [
+      paint('ipod-classic-7', os => { os.ipodApp='Cover Flow'; os.ipodSelected=1; }),
+      paint('ipod-nano-7', os => { os.ipodPage=0; os.ipodApp=null; }),
+      paint('watch-s12-46', os => { os.watchApp=true; })
+    ];
+  });
+  assert.deepEqual(firmwareScreens.map(x=>x.id),['ipod-classic-7','ipod-nano-7','watch-s12-46']);
   assert.equal(catalogue.iphones, 27, 'The iPhone catalogue should retain all 27 entries');
   assert.equal(catalogue.ipads.length, 46, 'All 46 iPad models and screen-size variants should be present');
   assert.ok(catalogue.ipads.includes('ipad-1') && catalogue.ipads.includes('ipad-pro-13-m5') && catalogue.ipads.includes('ipad-mini-7') && catalogue.ipads.includes('ipad-mini-8'));
