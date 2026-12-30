@@ -164,6 +164,7 @@
       case 'aluminumMatte': return m({ metalness: 0.75, roughness: 0.45 });
       case 'aluminumUni': return m({ metalness: 0.8, roughness: 0.42 });
       case 'steel': return m({ metalness: 1, roughness: 0.12 });
+      case 'ceramic': return m({ metalness: 0.08, roughness: 0.16, clearcoat: 0.85, clearcoatRoughness: 0.06 });
       case 'titanium': return m({ metalness: 0.95, roughness: 0.42 });
       case 'titaniumPolish': return m({ metalness: 1, roughness: 0.1 });
       case 'chrome': return m({ metalness: 1, roughness: 0.05 });
@@ -448,10 +449,10 @@
       // Ultra has a raised titanium guard and a flat sapphire crystal.
       const ultra=!!d.watchUltra, gen=Number((d.id.match(/(?:s|se)(\\d+)/)||[])[1]||0);
       const old=gen===0 || /watch-[123]-/.test(d.id);
-      const caseMat=material(ultra?'titanium':(d.material&&d.material.includes('不锈钢')?'steel':'aluminum'),col.frame);
+      const caseMat=material(col.material||(ultra?'titanium':'aluminum'),col.frame);
       const glassMat=material('frontGlass','#08090b');
       const darkMat=material('dark','#090b0e');
-      const backMat=material('glassMatte','#171a1e');
+      const backMat=material(col.material==='ceramic'?'ceramic':'glassMatte',col.material==='ceramic'?col.frame:'#171a1e');
       const bandColor=d.watchBandColor||'#25282d';
       const bandMat=new T.MeshPhysicalMaterial({color:bandColor,roughness:ultra?.68:.82,metalness:0,clearcoat:ultra?.12:.04});
       const edgeR=Math.min(W*.22,H*.19);
