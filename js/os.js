@@ -1247,7 +1247,9 @@
       const p=this.ptr,dx=x-p.x0,dy=y-p.y0,tap=Math.hypot(dx,dy)<10;this.ptr=null;this.macPointerDown=null;
       if(this.state==='lock'){if(tap)this.unlock();return;}
       if(!tap)return;
-      if(this.state==='app')this.macAppTap(x,y);else if(this.state==='home')this.macDesktopTap(x,y);
+      if(this.state==='app'&&y<=30)this.macDesktopTap(x,y);
+      else if(this.state==='app')this.macAppTap(x,y);
+      else if(this.state==='home')this.macDesktopTap(x,y);
       this.dirtyOff=true;this.lastDraw=-1;
     }
     macAppTap(x,y) {
