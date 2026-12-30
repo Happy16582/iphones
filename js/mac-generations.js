@@ -12,7 +12,18 @@
   ["imac-m6-2026","iMac 24-inch M6","iMac M6",2026,"2026-10-27","imac-slim","461,547,147",24,"macOS 27","Apple M6","16 GB","512 GB SSD","24-inch 4.5K Retina","4480 × 2520","silver","#c5c8cc"],
   ["macbookpro-m6-14-2026","MacBook Pro 14-inch M6","MacBook Pro M6 14",2026,"2026-10-27","laptop-notch","15.5,312,221",14.2,"macOS 27","Apple M6","16 GB","512 GB SSD","14.2-inch Liquid Retina XDR","3024 × 1964","space black","#292c32"],
   ["macbookpro-touch-xdr-14-2026","MacBook Pro 14-inch PROLED XDR Touch","MacBook Pro Touch XDR 14",2026,"2026-10-28","laptop-notch","15.5,312,221",14.2,"macOS 27","Apple M5 Pro / M5 Max","24 GB","1 TB SSD","14.2-inch PROLED XDR Touch","3024 × 1964","space black","#292c32"],
-  ["macbookpro-touch-xdr-16-2026","MacBook Pro 16-inch PROLED XDR Touch","MacBook Pro Touch XDR 16",2026,"2026-10-28","laptop-notch","16.8,356,248",16.2,"macOS 27","Apple M5 Pro / M5 Max","36 GB","1 TB SSD","16.2-inch PROLED XDR Touch","3456 × 2234","space black","#292c32"]];
+  ["macbookpro-touch-xdr-16-2026","MacBook Pro 16-inch PROLED XDR Touch","MacBook Pro Touch XDR 16",2026,"2026-10-28","laptop-notch","16.8,356,248",16.2,"macOS 27","Apple M5 Pro / M5 Max","36 GB","1 TB SSD","16.2-inch PROLED XDR Touch","3456 × 2234","space black","#292c32"],
+ ["mac-iix","Macintosh IIx","IIx",1988,"1988-09-19","tower","140,475,366",0,"System 6.0.1","68030 16 MHz","1 MB","40 MB SCSI HDD","外接 CRT 显示器","640 × 480","beige","#c8b99b"],
+ ["mac-iicx","Macintosh IIcx","IIcx",1989,"1989-03-07","tower","140,302,366",0,"System 6.0.3","68030 16 MHz","1 MB","40 MB SCSI HDD","外接 CRT 显示器","640 × 480","beige","#c8b99b"],
+ ["mac-quadra840av","Macintosh Quadra 840AV","840AV",1993,"1993-07-29","tower","356,196,400",0,"System 7.1.2","68040 40 MHz","8 MB","230 MB SCSI HDD","外接 CRT 显示器","1024 × 768","platinum","#c8c6b9"],
+ ["mac-lc475","Macintosh LC 475","LC 475",1993,"1993-10-21","desktop","74,310,389",0,"System 7.1","68LC040 25 MHz","4 MB","80 MB SCSI HDD","外接 CRT 显示器","640 × 480","platinum","#c8c6b9"],
+ ["mac-powermac9600","Power Macintosh 9600/200","9600/200",1997,"1997-02-17","tower","439,246,439",0,"Mac OS 8.0","PowerPC 604e 200 MHz","32 MB","4 GB SCSI HDD","外接 CRT 显示器","1024 × 768","platinum","#c8c6b9"],
+ ["mac-powerbook2400c","PowerBook 2400c/240","2400c/240",1998,"1998-04-07","laptop","48,267,213",10.4,"Mac OS 8.0","PowerPC 603e 240 MHz","16 MB","2 GB IDE HDD","10.4-inch active-matrix LCD","800 × 600","black","#17191d"],
+ ["mac-powerbook5300","PowerBook 5300/100","5300/100",1995,"1995-08-28","laptop","51,292,216",9.5,"System 7.5.2","PowerPC 603e 100 MHz","8 MB","500 MB IDE HDD","9.5-inch grayscale passive-matrix LCD","640 × 480","black","#292b30"],
+ ["mac-imac-2019-21","iMac 21.5-inch Retina 4K (2019)","iMac 21.5 4K 2019",2019,"2019-03-19","imac-slim","450,528,175",21.5,"macOS Mojave 10.14","Intel Core i5","8 GB","1 TB Fusion Drive","21.5-inch Retina 4K IPS","4096 × 2304","silver","#c5c8cc"],
+ ["macbookpro-13-2019","MacBook Pro 13-inch (2019)","MacBook Pro 13 2019",2019,"2019-05-21","laptop-notch","15,304,212",13.3,"macOS Mojave 10.14.5","Intel Core i5","8 GB","256 GB SSD","13.3-inch Retina IPS","2560 × 1600","space gray","#55585e"],
+ ["macbookpro-16-2019","MacBook Pro 16-inch (2019)","MacBook Pro 16 2019",2019,"2019-11-13","laptop-notch","16.2,358,246",16,"macOS Catalina 10.15","Intel Core i7","16 GB","512 GB SSD","16-inch Retina IPS","3072 × 1920","space gray","#55585e"]
+ ];
  const C=(name,frame,back,front='black')=>({name,frame,back,front});
  const weights={};
  const added=[];
