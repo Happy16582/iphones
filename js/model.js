@@ -455,7 +455,8 @@
       const backMat=material(col.material==='ceramic'?'ceramic':'glassMatte',col.material==='ceramic'?col.frame:'#171a1e');
       const bandColor=d.watchBandColor||'#25282d';
       const bandStyle=d.watchBandStyle||'sport';
-      const metalBand=['milanese','link'].includes(bandStyle);\n      const bandMat=metalBand?material('steel',bandStyle==='milanese'?'#9fa4aa':'#b7bbc0'):new T.MeshPhysicalMaterial({color:bandStyle==='leather'?'#5b3828':bandColor,roughness:bandStyle==='leather'?.72:.82,metalness:0,clearcoat:ultra?.12:.04});
+      const metalBand=['milanese','link'].includes(bandStyle);
+      const bandMat=metalBand?material('steel',bandStyle==='milanese'?'#9fa4aa':'#b7bbc0'):new T.MeshPhysicalMaterial({color:bandStyle==='leather'?'#5b3828':bandColor,roughness:bandStyle==='leather'?.72:.82,metalness:0,clearcoat:ultra?.12:.04});
       const edgeR=Math.min(W*.22,H*.19);
       // Raised perimeter and the front crystal lip.
       const ringShape=(outerW,outerH,outerR,innerW,innerH,innerR)=>{
