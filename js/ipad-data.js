@@ -30,7 +30,7 @@
     return {
       id, family:'ipad', series, generation, modelNumber:modelText, name, year,
       date: year + '-09-01', tagline: series === 'ipad-pro' ? '为专业而设计。' : series === 'ipad-air' ? '轻盈，强大。' : series === 'ipad-mini' ? '小尺寸，大作为。' : '多才多艺，随手可用。',
-      dims:[width,height,thickness],
+      dims:[height,width,thickness],
       display:{inch,pts:[pw,ph],res,ppi,tech:year >= 2017 ? 'Retina IPS LCD' : 'LED 背光 Multi-Touch IPS LCD',r:0,y:0},
       corner:year >= 2018 && isModern ? 11 : 8.5, exp:2, profile:year <= 2012 ? 'pillow' : 'flat',
       pillow:year <= 2012 ? {back:Math.max(3,thickness*.34),z:1.5} : undefined,
