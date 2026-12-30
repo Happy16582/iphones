@@ -91,6 +91,8 @@ try {
   }));
   assert.equal(catalogue.nonTouchIpods.length,20,'All non-touch iPods should be catalogued');
   assert.ok(catalogue.nonTouchIpods.every(p => p.os.includes('iPod') && !/iOS|iPhone OS/.test(p.os)),'Non-touch iPods must not run iOS');
+  const shufflePorts = Object.fromEntries(catalogue.nonTouchIpods.filter(p=>p.ipodType==='shuffle').map(p=>[p.generation,p.port]));
+  assert.deepEqual(shufflePorts,{1:'usb-a-male',2:'shuffle-dock',3:'shuffle-audio',4:'shuffle-dock'},'Each iPod shuffle generation needs its correct charging interface');
   const nano7 = catalogue.nonTouchIpods.find(p => p.id === 'ipod-nano-7');
   assert.deepEqual(nano7.display.pts, [240,432], 'iPod nano 7 screen must use portrait 240×432 geometry');
   assert.equal(nano7.port, 'lightning');
