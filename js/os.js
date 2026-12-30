@@ -32,6 +32,9 @@
       this.nonTouchIpod = !!(d.family && d.family.startsWith('ipod-') && d.family !== 'ipod-touch');
       this.ipodSelected = 0;
       this.ipodNowPlaying = false;
+      this.ipodPage = 0;
+      this.ipodApp = null;
+      this.ipodListSelected = 0;
       this.skeuo = d.osv < 7;
       this.hasHome = !!(d.front && d.front.home);
       this.touchID = !!d.touchID;
@@ -206,8 +209,27 @@
         if (type === 'up' && this.ptr) {
           const dx=x-this.ptr.x0, dy=y-this.ptr.y0; this.ptr=null;
           if (this.d.noScreen) return;
-          if (Math.abs(dy)>12) this.ipodSelected=(this.ipodSelected+(dy<0?1:-1)+5)%5;
-          else if (Math.abs(dx)<12 && Math.abs(dy)<12) this.ipodNowPlaying=!this.ipodNowPlaying;
+          if (this.d.ipodType==='nano' && this.d.generation===7) {
+            if (Math.abs(dx)>22 || Math.abs(dy)>22) {
+              if (this.ipodApp && dx>22) this.ipodApp=null;
+              else if (!this.ipodApp && dx < -22) this.ipodPage=1;
+              else if (!this.ipodApp && dx > 22) this.ipodPage=0;
+              else if (this.ipodApp && Math.abs(dy)>22) this.ipodListSelected=(this.ipodListSelected+(dy<0?1:-1)+8)%8;
+            } else if (this.ipodApp) {
+              if (this.ipodApp==='Music') this.ipodNowPlaying=true;
+              else if (this.ipodApp==='Now Playing') this.ipodNowPlaying=false;
+              else this.ipodListSelected=(this.ipodListSelected+1)%8;
+            } else {
+              const col=Math.max(0,Math.min(1,Math.floor(x/(W/2))));
+              const row=Math.max(0,Math.min(2,Math.floor(y/(H/3))));
+              const idx=row*2+col;
+              const pages=[['Music','Videos','Fitness','Podcasts','Photos','Radio'],['Clock','Settings','Audiobooks']];
+              this.ipodApp=pages[this.ipodPage][idx]||'Music';
+            }
+          } else {
+            if (Math.abs(dy)>12) this.ipodSelected=(this.ipodSelected+(dy<0?1:-1)+5)%5;
+            else if (Math.abs(dx)<12 && Math.abs(dy)<12) this.ipodNowPlaying=!this.ipodNowPlaying;
+          }
           this.dirtyOff=true; this.lastDraw=-1; return;
         }
         return;
@@ -423,14 +445,67 @@
     drawIpodFirmware(g) {
       const W=this.W,H=this.H,d=this.d;
       g.save(); g.setTransform(S,0,0,S,0,0);
-      const dark=d.ipodType==='shuffle'||(d.ipodType==='nano'&&d.generation>=6);
-      g.fillStyle=dark?'#111820':'#e8edf2'; g.fillRect(0,0,W,H);
+      const nano7=d.ipodType==='nano'&&d.generation===7;
+      const nano6=d.ipodType==='nano'&&d.generation===6;
+      const color=d.colors?.[0]?.back||'#aab3bd';
+      const dark=nano6||nano7;
       if(this.state==='off'||this.state==='sleep'){g.fillStyle='#050608';g.fillRect(0,0,W,H);g.restore();return;}
-      if(this.state==='boot'){g.fillStyle='#111';g.fillRect(0,0,W,H);window.drawApple(g,W/2,H/2,Math.min(W,H)*.28,'#f5f5f5');g.restore();return;}
-      if(d.noScreen){g.fillStyle='#101216';g.fillRect(0,0,W,H);g.fillStyle='#d8dce2';g.font=F(600,Math.max(9,H*.09));g.textAlign='center';g.fillText('iPod shuffle',W/2,H*.48);g.fillText('VoiceOver · Music',W/2,H*.62);g.restore();return;}
-      const bar=Math.max(18,H*.15);g.fillStyle='#315f91';g.fillRect(0,0,W,bar);g.fillStyle='#fff';g.font=F(700,Math.max(10,bar*.52));g.textAlign='left';g.textBaseline='middle';g.fillText(d.ipodType==='classic'?'iPod':d.ipodType==='mini'?'iPod mini':'iPod nano',8,bar/2);
-      if(this.ipodNowPlaying){g.fillStyle=dark?'#111820':'#f5f7fa';g.fillRect(0,bar,W,H-bar);g.fillStyle=dark?'#fff':'#1b2632';g.textAlign='center';g.font=F(700,Math.max(11,H*.1));g.fillText('正在播放',W/2,bar+H*.18);g.fillStyle='#6b8eaf';g.fillRect(W*.16,bar+H*.32,W*.68,Math.max(4,H*.04));g.font=F(500,Math.max(9,H*.07));g.fillText('未连接音乐资料库',W/2,bar+H*.6);}
-      else {const rows=['音乐','播放列表','艺术家','专辑','歌曲'];const rh=(H-bar)/rows.length;rows.forEach((name,i)=>{const y=bar+i*rh;if(i===this.ipodSelected){g.fillStyle='#2878bd';g.fillRect(0,y,W,rh);}g.fillStyle=i===this.ipodSelected?'#fff':(dark?'#e7edf3':'#17212b');g.font=F(i===this.ipodSelected?700:500,Math.max(9,rh*.42));g.textAlign='left';g.textBaseline='middle';g.fillText(name,8,y+rh/2);g.textAlign='right';g.fillText('›',W-8,y+rh/2);});}
+      if(this.state==='boot'){g.fillStyle=nano7?color:'#111';g.fillRect(0,0,W,H);window.drawApple(g,W/2,H/2,Math.min(W,H)*.28,nano7?'#fff':'#f5f5f5');g.restore();return;}
+      if(d.noScreen){g.fillStyle='#101216';g.fillRect(0,0,W,H);g.restore();return;}
+      if(nano7){
+        const pages=[['Music','Videos','Fitness','Podcasts','Photos','Radio'],['Clock','Settings','Audiobooks']];
+        const icons={'Music':['♫','#f4a640'],'Videos':['▶','#d94b4b'],'Fitness':['♥','#eb4775'],'Podcasts':['◉','#8d65cf'],'Photos':['✿','#54a9dc'],'Radio':['◖','#54b982'],'Clock':['◷','#4d9bd6'],'Settings':['⚙','#8b929b'],'Audiobooks':['▤','#c58d52']};
+        const labels={'Music':'音乐','Videos':'视频','Fitness':'健身','Podcasts':'播客','Photos':'照片','Radio':'收音机','Clock':'时钟','Settings':'设置','Audiobooks':'有声读物'};
+        const rounded=(x,y,w,h,r,fill)=>{g.fillStyle=fill;rr(g,x,y,w,h,r);g.fill();};
+        const top=20;
+        if(!this.ipodApp){
+          g.fillStyle=color;g.fillRect(0,0,W,H);
+          const items=pages[this.ipodPage];
+          items.forEach((name,i)=>{
+            const col=i%2,row=Math.floor(i/2),cx=W*(col+.5),cy=H*.17+row*H*.29,r=Math.min(W*.19,H*.075);
+            g.save();g.shadowColor='rgba(0,0,0,.22)';g.shadowBlur=4;g.fillStyle=icons[name][1];g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();g.restore();
+            g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=F(700,Math.max(18,r*.95));g.fillText(icons[name][0],cx,cy+1);
+            g.fillStyle='#fff';g.font=F(500,Math.max(10,H*.035));g.fillText(labels[name],cx,cy+r+H*.045);
+          });
+          g.fillStyle='rgba(255,255,255,.72)';g.beginPath();g.arc(W/2-5,H-12,2.2,0,7);g.fill();g.beginPath();g.arc(W/2+5,H-12,2.2,0,7);g.fill();
+          g.fillStyle='#fff';g.beginPath();g.arc(W/2+(this.ipodPage?5:-5),H-12,2.2,0,7);g.fill();
+        } else {
+          g.fillStyle='#f7f7f7';g.fillRect(0,0,W,H);
+          g.fillStyle='#222';g.font=F(600,Math.max(12,H*.038));g.textAlign='left';g.textBaseline='middle';
+          g.fillText(this.ipodApp,12,top+14);
+          g.strokeStyle='#d7d7d7';g.beginPath();g.moveTo(0,top+30);g.lineTo(W,top+30);g.stroke();
+          if(this.ipodApp==='Music' || this.ipodApp==='Now Playing'){
+            if(this.ipodNowPlaying || this.ipodApp==='Now Playing'){
+              const art=Math.min(W*.66,H*.32),ax=(W-art)/2,ay=H*.18;
+              const grad=g.createLinearGradient(ax,ay,ax+art,ay+art);grad.addColorStop(0,'#f2a35c');grad.addColorStop(.5,'#db5d58');grad.addColorStop(1,'#543f70');
+              rounded(ax,ay,art,art,5,grad);g.fillStyle='rgba(255,255,255,.75)';g.font=F(700,art*.22);g.textAlign='center';g.fillText('♫',W/2,ay+art*.56);
+              g.fillStyle='#222';g.font=F(600,Math.max(12,H*.045));g.fillText('歌曲名称',W/2,ay+art+28);
+              g.fillStyle='#777';g.font=F(400,Math.max(10,H*.033));g.fillText('艺术家 · 专辑',W/2,ay+art+48);
+              g.fillStyle='#aaa';rounded(W*.12,H*.82,W*.76,3,2,'#ddd');rounded(W*.12,H*.82,W*.34,3,2,'#777');
+              g.fillStyle='#555';g.font=F(500,Math.max(10,H*.035));g.fillText('◀      ❚❚      ▶',W/2,H*.91);
+            } else {
+              const rows=['播放列表','艺术家','专辑','歌曲','流派','作曲者'];
+              rows.forEach((v,i)=>{const y=top+34+i*H*.115;g.fillStyle='#222';g.font=F(500,Math.max(11,H*.04));g.textAlign='left';g.fillText(v,12,y+H*.055);g.fillStyle='#aaa';g.textAlign='right';g.fillText('›',W-12,y+H*.055);g.strokeStyle='#ddd';g.beginPath();g.moveTo(10,y+H*.09);g.lineTo(W-10,y+H*.09);g.stroke();});
+            }
+          } else {
+            const content= this.ipodApp==='Videos'?['电影','音乐视频','电视节目']:this.ipodApp==='Fitness'?['步数','距离','时间','卡路里']:this.ipodApp==='Radio'?['FM 收音机','电台列表','最近收听']:this.ipodApp==='Photos'?['照片图库','相簿']:this.ipodApp==='Podcasts'?['所有播客','未播放']:this.ipodApp==='Clock'?['表盘','秒表','计时器']:this.ipodApp==='Settings'?['通用','音乐','亮度','墙纸','日期与时间']:['有声读物'];
+            content.forEach((v,i)=>{const y=top+36+i*H*.105;g.fillStyle='#222';g.font=F(500,Math.max(11,H*.04));g.textAlign='left';g.fillText(v,12,y+H*.05);g.fillStyle='#aaa';g.textAlign='right';g.fillText('›',W-12,y+H*.05);g.strokeStyle='#ddd';g.beginPath();g.moveTo(10,y+H*.085);g.lineTo(W-10,y+H*.085);g.stroke();});
+          }
+        }
+        g.restore();return;
+      }
+      if(nano6){
+        g.fillStyle='#17191d';g.fillRect(0,0,W,H);
+        const apps=['♫','◷','⚙','♥','◉','▣'];
+        apps.forEach((v,i)=>{const col=i%3,row=Math.floor(i/3),cx=W*(col+.5),cy=H*(row+.5),r=Math.min(W,H)*.19;g.fillStyle=['#e9a33d','#54a5d8','#8e9298','#dc5277','#8d65ca','#4ab58b'][i];g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=F(700,r);g.fillText(v,cx,cy);});
+        g.restore();return;
+      }
+      const mono=d.ipodType==='classic'&&d.generation<=2;
+      const bg=mono?'#d7dfc5':'#f5f5f5',fg=mono?'#25301c':'#202020',blue='#2867a5';
+      g.fillStyle=bg;g.fillRect(0,0,W,H);
+      const bar=Math.max(16,H*.15);g.fillStyle=mono?'#87966e':'#d9e2ed';g.fillRect(0,0,W,bar);g.fillStyle=fg;g.font=F(700,Math.max(10,bar*.52));g.textAlign='left';g.textBaseline='middle';g.fillText(d.ipodType==='classic'?'iPod':d.ipodType==='mini'?'iPod mini':'iPod nano',6,bar/2);
+      const rows=['音乐','照片','视频','附加功能','设置'];
+      const rh=(H-bar)/rows.length;rows.forEach((name,i)=>{const y=bar+i*rh;if(i===this.ipodSelected){g.fillStyle=blue;g.fillRect(0,y,W,rh);}g.fillStyle=i===this.ipodSelected?'#fff':fg;g.font=F(i===this.ipodSelected?700:500,Math.max(9,rh*.42));g.textAlign='left';g.fillText(name,7,y+rh*.56);g.textAlign='right';g.fillText('›',W-7,y+rh*.56);});
       g.restore();
     }
     // ---------- 组件 ----------
