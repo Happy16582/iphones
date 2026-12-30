@@ -83,7 +83,7 @@
    buttons:{power:'side',powerY:ultra?12:9,powerLen:ultra?12:10,mute:null,vol:null},
    port:'none',jack:'none',back:{style:'watch',logoY:.35,text:false},
    frameMat:color.material,backMat:color.material==='ceramic'?'ceramic':'glass',bezel:true,os,osv:year,
-   colors,chip:'Apple '+chip+' SiP',ram:'封装式系统内存',storage:year>=2024?'64 GB':'8 / 16 / 32 GB',
+   colors,watchBands,watchBandStyle:watchBands[0]?.id||'sport',chip:'Apple '+chip+' SiP',ram:'封装式系统内存',storage:year>=2024?'64 GB':'8 / 16 / 32 GB',
    camera:'无',frontCamera:'无',material:materials,connector:'磁吸式 Apple Watch 充电器（无线感应充电）',
    network:'GPS / GPS + Cellular（依配置）',price:'停产或依在售配置',watchModel:model,watchChip:chip,watchOS:os,
    watchAOD:aod,watchNits:nits,watchUltra:ultra,watchBand:bandType,watchOSMajor,watchResolution:screenPts,watchDisplayArea:displayArea,watchCellular:year>=2017&&!id.includes('se')?'GPS / GPS + Cellular（依型号）':'GPS（无蜂窝版本）',watchForceTouch:watchOSMajor<8,watchCaseHeight:h,watchCaseWidth:w,watchVerified:!id.includes('s12')&&!id.includes('ultra4'),
