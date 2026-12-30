@@ -1050,9 +1050,28 @@
         const mg=new T.PlaneGeometry(mw,mh),mm=new T.Mesh(mg,screenMat);mm.position.set(mx,my,mz+7);this.root.add(mm);this.disposables.push(mg);this.screen=mm;
         this.box(12,95,12,mx,my-mh/2-50,mz,aluminum,4);this.box(130,8,70,mx,my-mh/2-100,mz+15,aluminum,5);
       }
+      if(this.screen){
+        this.sw=this.screen.geometry.parameters.width;
+        this.sh=this.screen.geometry.parameters.height;
+        this.screen.userData.part='screen';
+        this.screen.userData.macDisplay=true;
+        this.screen.renderOrder=3;
+        this.screen.material=screenMat;
+      }
+      // Real, separately clickable Mac power control. On notebooks it is the upper-right key;
+      // on compact/desktop cases it is a physical front-panel switch.
+      let power;
+      if(form==='laptop'||form==='laptop-notch'){
+        power=this.box(Math.max(8,W*.034),1.5,Math.max(8,D*.11),W*.43, (d.macBodyThickness||13)+1.8, -D*.31,silver,2);
+      }else{
+        power=this.box(Math.max(9,W*.055),Math.max(9,H*.055),3,W*.34,H*.84,D/2+3,silver,3);
+      }
+      power.userData.part='power';
       this.group.userData.macForm=form;
     }
+    isActiveScreen(obj){return !!this.screen&&obj===this.screen;}
     setFlash(){}
+
     setMute(){}
     viewDims(){this.group.updateMatrixWorld(true);const b=new T.Box3().setFromObject(this.group),s=b.getSize(new T.Vector3());return [Math.max(1,s.y*100),Math.max(1,s.x*100)];}
     update(){}
