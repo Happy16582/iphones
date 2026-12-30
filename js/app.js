@@ -146,7 +146,7 @@
     controls.enabled = false;
     labelsEl.innerHTML = '';
     let x = 0; lineupItems = [];
-    PH.map((d, i) => ({ d, i })).sort((a, b) => a.d.year - b.d.year || a.i - b.i).forEach(({ d, i }) => {
+    PH.flatMap((d, i) => d ? [{ d, i }] : []).sort((a, b) => a.d.year - b.d.year || a.i - b.i).forEach(({ d, i }) => {
       const e = entry(i), w = e.model.viewDims()[1] * 0.01;
       x += w / 2;
       lineupRoot.add(e.model.group);
