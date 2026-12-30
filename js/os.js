@@ -1209,7 +1209,7 @@
       if(x>W*.14&&x<W*.75&&y>H*.14&&y<H*.78){this.macActiveApp='Finder';this.openApp('finder',{x:W*.35,y:H*.25,w:60,h:60},'home');}
     }
     drawMacDesktop(g) {
-      const W=this.W,H=this.H,os=String(this.d.os||''),ver=os.match(/(?:Mac OS X|macOS|OS X)\\s*(\\d+)(?:\\.(\\d+))?/i);
+      const W=this.W,H=this.H,os=String(this.d.os||''),ver=os.match(/(?:Mac OS X|macOS|OS X)\s*(\d+)(?:\.(\d+))?/i);
       const major=ver?Number(ver[1]):Math.floor(this.osv),minor=ver?Number(ver[2]||0):Math.round((this.osv-major)*10);
       const classic=this.osv<7,platinum=this.osv>=7&&this.osv<10,aqua=major===10&&minor<=4,leopard=major===10&&minor>=5,modern=major>=11;
       let grad=g.createLinearGradient(0,0,W,H);
