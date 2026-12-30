@@ -425,6 +425,10 @@
         }
       }
 
+      if (d.family === 'apple-watch') {
+        this.buildAppleWatch(d, col, M, W, H, D, d2);
+        return;
+      }
       this.buildButtons(d, col, M, W, H, D, zBtn);
       this.buildPorts(d, M, W, H, D, zBtn);
       this.buildRear(d, col, M, W, H, D);
@@ -436,6 +440,41 @@
           gb.position.set(vert ? (edge === 'left' ? -W / 2 : W / 2) : at, vert ? at : (edge === 'top' ? H / 2 : -H / 2), 0);
         }
       }
+    }
+
+    buildAppleWatch(d,col,M,W,H,D,d2) {
+      const bandMat=material('rubber',d.watchBandColor||'#25282d');
+      const bandWidth=W*.76, bandLength=Math.max(22,H*.68);
+      for(const sign of [-1,1]){
+        const strap=this.add(new T.Mesh(new T.BoxGeometry(bandWidth,bandLength,2.25),bandMat));
+        strap.position.set(0,sign*(H/2+bandLength/2-1.8),0);
+        const end=this.add(new T.Mesh(new T.CylinderGeometry(bandWidth/2,bandWidth/2,2.25,40),bandMat));
+        end.rotation.x=Math.PI/2;end.position.set(0,sign*(H/2+bandLength-2),0);
+        const slot=this.add(new T.Mesh(new T.BoxGeometry(W*.82,1.0,D*.52),M.dark));
+        slot.position.set(0,sign*(H/2-1.1),0);
+      }
+      const axis=new T.Vector3(1,0,0);
+      const crownMat=material('steel',d.watchUltra?'#b7b2a8':col.frame);
+      const crown=new T.Mesh(new T.CylinderGeometry(2.25,2.25,2.1,36),crownMat);
+      crown.rotation.z=Math.PI/2;crown.position.set(W/2+.45,H*.12,d2*.18);crown.userData.part='watch-crown';crown.userData.press={axis,depth:.5};this.add(crown);this.parts.push(crown);
+      const crownFace=new T.Mesh(new T.CircleGeometry(1.85,36),material('chrome',d.watchUltra?'#ff6a18':'#777b80'));
+      crownFace.position.set(W/2+1.52,H*.12,d2*.18);crownFace.rotation.y=Math.PI/2;this.add(crownFace);
+      const side=new T.Mesh(new T.BoxGeometry(1.6,6.8,2.0),M.btn);
+      side.position.set(W/2+.5,-H*.08,d2*.1);side.userData.part='watch-side';side.userData.press={axis,depth:.4};this.add(side);this.parts.push(side);
+      if(d.watchUltra){
+        const action=new T.Mesh(new T.BoxGeometry(1.8,8.5,2.2),material('orange','#ff6a00'));
+        action.position.set(-W/2-.4,-H*.1,d2*.1);action.userData.part='watch-action';this.add(action);
+      }
+      const sensorBase=new T.Mesh(new T.CylinderGeometry(W*.28,W*.28,.8,64),material('dark','#101214'));
+      sensorBase.rotation.x=Math.PI/2;sensorBase.position.set(0,0,-d2-.18);this.add(sensorBase);
+      const sensorRing=new T.Mesh(new T.TorusGeometry(W*.2,.45,10,64),material('chrome','#6d7479'));
+      sensorRing.position.set(0,0,-d2-.62);this.add(sensorRing);
+      for(let i=0;i<4;i++){
+        const a=i*Math.PI/2,rr=W*.13;
+        const led=new T.Mesh(new T.CircleGeometry(1.05,24),new T.MeshBasicMaterial({color:i%2?'#2d8f77':'#8ac7bb'}));
+        led.position.set(Math.cos(a)*rr,Math.sin(a)*rr,-d2-.64);this.add(led);
+      }
+      this.disposables.push(bandMat,crownMat);
     }
 
     buildButtons(d, col, M, W, H, D, z) {
