@@ -129,9 +129,9 @@
     intro = { t0: performance.now(), from: opts.noAnim ? 0 : -Math.PI * 0.9 };
     renderTimeline(); renderInfo(); updateControls();
     if (!opts.keepView) fitView('three', !opts.noAnim);
-    const loc = e.d.buttons.power === 'top' ? '顶部右侧的睡眠/唤醒键' : '右侧的侧边按钮';
+    const loc = e.d.mac ? 'Mac 电源键' : (e.d.buttons.power === 'top' ? '顶部右侧的睡眠/唤醒键' : '右侧的侧边按钮');
     if (e.d.fold) toast('点「展开 / 合上」开合 iPhone Duo，点侧边按钮开机');
-    else if (!e.os.isOn()) toast(`点击机身${loc}，或下方「电源键」开机`);
+    else if (!e.os.isOn()) toast(e.d.mac ? '点击 Mac 机身电源键，或下方「Mac 电源键」开机' : `点击机身${loc}，或下方「电源键」开机`);
   }
 
   // ---------- 视角 ----------
