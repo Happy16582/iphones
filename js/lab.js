@@ -30,6 +30,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   function rememberOS(p) { if (state.osBeforeRepair === null) state.osBeforeRepair = p.os.state; }
   function updatePower() {
     const p = phone(); if (!p) return;
+    if ((p.d.family === 'ipad' || p.d.family === 'ipod-touch') && state.chargeMode === 'wireless') { state.charging = false; state.chargeMode = 'wired'; removeWireless(); }
     $('labBatteryText').textContent = Math.round(state.battery) + '%';
     $('labBattery').value = state.battery;
     $('labChargerName').textContent = chargerName(p.d);
