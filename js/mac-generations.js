@@ -27,6 +27,7 @@
  }
  // Use each model's native panel ratio rather than the phone-era placeholder ratio.
  for(const d of window.PHONES.filter(x=>x.mac)){const m=(d.display.res||'').match(/^\s*([0-9,]+)\s*[×x]\s*([0-9,]+)\s*$/);if(m)d.display.pts=m.slice(1).map(v=>Number(v.replace(/,/g,'')));}
+ const neo=window.PHONES.find(x=>x.id==='macbookneo-2026');if(neo){neo.chip='Apple A18 Pro';neo.colors=[C('Silver','#c5c8cc','#c5c8cc'),C('Blush','#d7a4a7','#d7a4a7'),C('Citrus','#d8ca52','#d8ca52'),C('Indigo','#626c91','#626c91')];}
  window.MAC_MODELS=(window.MAC_MODELS||[]).concat(added);
  window.MAC_GENERATION_COUNT=added.length;
 })();
