@@ -1736,5 +1736,36 @@
     return museumOriginalAppTap.call(this,x,y);
   };
 
+
+  // Isolated Android launcher used by the museum jailbreak packages.
+  const museumNativeDraw = PhoneOS.prototype.draw;
+  PhoneOS.prototype.setAndroidMode = function(version) {
+    this.androidMode = version || null;
+    this.androidBootAt = this.t;
+    this.app = null;
+    this.state = 'home';
+    this.lastDraw = -1; this.dirtyOff = true;
+    this.emit();
+  };
+  PhoneOS.prototype.draw = function() {
+    if (!this.androidMode) return museumNativeDraw.call(this);
+    const g=this.g,W=this.W,H=this.H,SCALE=S;
+    g.save(); g.setTransform(SCALE,0,0,SCALE,0,0);
+    const v=this.androidMode;
+    if(this.state==='off'||this.state==='sleep'){g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.restore();return;}
+    if(this.state==='boot'){
+      g.fillStyle='#101820';g.fillRect(0,0,W,H);g.fillStyle='#3ddc84';g.font=F(700,Math.min(48,W*.14));g.textAlign='center';g.textBaseline='middle';g.fillText('android',W/2,H*.43);g.fillStyle='#dce3e8';g.font=F(400,13);g.fillText('正在启动 Android '+v,W/2,H*.53);g.restore();return;
+    }
+    const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#153b62');grad.addColorStop(.55,'#147d83');grad.addColorStop(1,'#101b3c');g.fillStyle=grad;g.fillRect(0,0,W,H);
+    g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,W,25);
+    g.fillStyle='#fff';g.font=F(500,12);g.textAlign='left';g.textBaseline='middle';g.fillText('19:47',12,13);
+    g.textAlign='right';g.fillText('4G  ▮▮▮  ▰',W-12,13);
+    const icons=[['电话','#39b86b','☎'],['短信','#4c9de8','✉'],['浏览器','#e9f2f5','◉'],['相机','#56616b','◉'],['设置','#8c969e','⚙'],['图库','#d35e67','▣'],['音乐','#e9a23b','♫'],['应用','#7b69c7','▦']];
+    const cols=4,sz=Math.min(48,(W-50)/4),gap=(W-cols*sz)/(cols+1),top=H*.27;
+    icons.forEach((it,i)=>{const x=gap+(i%cols)*(sz+gap),y=top+Math.floor(i/cols)*(sz+40);g.fillStyle=it[1];rr(g,x,y,sz,sz,12);g.fill();g.fillStyle='#fff';g.font=F(700,sz*.48);g.textAlign='center';g.fillText(it[2],x+sz/2,y+sz*.55);g.font=F(400,10);g.fillText(it[0],x+sz/2,y+sz+15);});
+    g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,H-38,W,38);g.fillStyle='#fff';g.font=F(400,20);g.textAlign='center';g.fillText('◁          ○          ▢',W/2,H-17);
+    g.restore();
+  };
+
   window.PhoneOS = PhoneOS;
 })();
