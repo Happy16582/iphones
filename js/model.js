@@ -356,14 +356,16 @@
       const { sw, sh, mmPerPt } = displaySize(d);
       this.sw = sw; this.sh = sh; this.mmPerPt = mmPerPt;
       const sr = Math.max(0.01, d.display.r * mmPerPt);
-      const sGeo = new T.ShapeGeometry(rrShape(sw, sh, sr), 12);
-      planarUV(sGeo, sw, sh);
-      this.screenMat = new T.MeshStandardMaterial({ color: '#000000', emissive: '#ffffff', emissiveMap: null, roughness: 0.06, metalness: 0, toneMapped: false, envMapIntensity: 0.4 });
-      this.screenMat.emissiveIntensity = 0;
-      const screen = this.add(new T.Mesh(sGeo, this.screenMat));
-      screen.position.set(0, d.display.y, d2 + 0.03);
-      screen.userData.part = 'screen';
-      this.screen = screen; this.parts.push(screen);
+      if (!d.noScreen) {
+        const sGeo = new T.ShapeGeometry(rrShape(sw, sh, sr), 12);
+        planarUV(sGeo, sw, sh);
+        this.screenMat = new T.MeshStandardMaterial({ color: '#000000', emissive: '#ffffff', emissiveMap: null, roughness: 0.06, metalness: 0, toneMapped: false, envMapIntensity: 0.4 });
+        this.screenMat.emissiveIntensity = 0;
+        const screen = this.add(new T.Mesh(sGeo, this.screenMat));
+        screen.position.set(0, d.display.y, d2 + 0.03);
+        screen.userData.part = 'screen';
+        this.screen = screen; this.parts.push(screen);
+      }
       this.disposables.push(this.screenMat);
 
       const sTop = d.display.y + sh / 2, sBot = d.display.y - sh / 2;
@@ -610,11 +612,12 @@
       });
       if (this.muteNub && this.muteNub.userData.target !== undefined) this.muteNub.position.z += (this.muteNub.userData.target - this.muteNub.position.z) * 0.25;
       // 屏幕亮度
-      const target = this.teardownDisconnected ? 0 : this.os.brightness();
-      this.screenMat.emissiveIntensity += (target - this.screenMat.emissiveIntensity) * 0.2;
-      // 熄屏时卸下贴图，节省显存
-      const want = !this.teardownDisconnected && (target > 0 || this.screenMat.emissiveIntensity > 0.005) ? this.os.texture : null;
-      if (this.screenMat.emissiveMap !== want) { this.screenMat.emissiveMap = want; this.screenMat.needsUpdate = true; }
+      if (this.screenMat) {
+        const target = this.teardownDisconnected ? 0 : this.os.brightness();
+        this.screenMat.emissiveIntensity += (target - this.screenMat.emissiveIntensity) * 0.2;
+        const want = !this.teardownDisconnected && (target > 0 || this.screenMat.emissiveIntensity > 0.005) ? this.os.texture : null;
+        if (this.screenMat.emissiveMap !== want) { this.screenMat.emissiveMap = want; this.screenMat.needsUpdate = true; }
+      }
       if (this.clipMesh) {
         // 初代：底部黑色塑料（世界坐标裁剪平面跟随机身）
         const pl = this.clipMesh.material.clippingPlanes[0];
