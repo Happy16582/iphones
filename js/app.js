@@ -78,6 +78,15 @@
     if(parent)parent.add(e.model.group);
   }
 
+  function setConnectivity(e, value) {
+    if(!e.d.watchConnectivityOptions?.length)return;
+    const parent=e.model.group.parent,pos=e.model.group.position.clone(),rot=e.model.group.rotation.clone(),onFold=e.model.onFoldDone;
+    e.d.watchConnectivity=value;e.d.watchCellular=value==='cellular';
+    e.model.dispose();e.model=createPhoneModel(e.d,e.colorIdx,e.os);e.model.onFoldDone=onFold;
+    e.model.setFlash(e.os.flashlight);e.model.group.position.copy(pos);e.model.group.rotation.copy(rot);
+    if(parent)parent.add(e.model.group);
+  }
+
   function setColor(e, ci) {
     const parent = e.model.group.parent, pos = e.model.group.position.clone(), rot = e.model.group.rotation.clone();
     e.model.dispose();
@@ -466,7 +475,7 @@
     const rows = [
       ['上市日期', d.date.replace(/-/g, ' / ')], ['首发系统', d.os], ['屏幕', `${d.display.inch} 英寸 ${d.display.tech}`], ['分辨率', `${d.display.res} 像素，${d.display.ppi} ppi`],
       ['芯片', d.chip], ['运行内存', d.ram], ['存储容量', d.storage], ['后置相机', d.camera], ['前置相机', d.frontCamera],
-      ['尺寸', `${h} × ${w} × ${dp} mm`], ['重量', `${d.weight} g`], ['材质', d.material], ['接口', d.connector], ['网络', d.network], ['首发价格', d.price]
+      ['尺寸', `${h} × ${w} × ${dp} mm`], ['重量', `${d.weight} g`], ['材质', d.material], ['接口', d.connector], ['网络', d.watch?(d.watchHasGPS?(d.watchConnectivity==='cellular'?'GPS + Cellular':'GPS'):'蓝牙 / Wi‑Fi（依赖 iPhone）'):d.network], ['首发价格', d.price]
     ];
     if(d.watch){
       rows.push(
@@ -495,6 +504,7 @@
       <div class="colors">${d.colors.map((c, i) => `<button class="sw ${i === ci ? 'on' : ''}" data-ci="${i}" title="${c.name}" style="background:linear-gradient(135deg, ${c.back} 55%, ${c.frame} 56%)"></button>`).join('')}</div>
       <div class="cname">${d.colors[ci].name}${d.colors.length > 1 ? ` · 共 ${d.colors.length} 种配色` : ''}</div>
       ${d.watchBands ? `<div class="band-choices"><span>表带</span><div class="bands">${d.watchBands.map((band,i)=>`<button class="band ${i===(cur.bandIdx||0)?'on':''}" data-band="${i}">${band.name}</button>`).join('')}</div></div>` : ''}
+      ${d.watchConnectivityOptions?.length>1 ? `<div class="band-choices"><span>网络版本</span><div class="bands">${d.watchConnectivityOptions.map((value)=>`<button class="band ${d.watchConnectivity=== (value==='GPS + Cellular'?'cellular':'gps')?'on':''}" data-connectivity="${value==='GPS + Cellular'?'cellular':'gps'}">${value}</button>`).join('')}</div></div>` : ''}
       <div class="intro">${d.intro.map(p => `<p>${p}</p>`).join('')}</div>
       <ul class="hl">${d.highlights.map(x => `<li>${x}</li>`).join('')}</ul>
       <div class="sec">技术规格</div>
@@ -510,6 +520,8 @@
     el.scrollTop = 0;
   }
   $('#info').addEventListener('click', ev => {
+    const connectivity=ev.target.closest('[data-connectivity]');
+    if(connectivity){setConnectivity(cur,connectivity.dataset.connectivity);renderInfo();return;}
     const band=ev.target.closest('.band');
     if(band){const bi=+band.dataset.band;if(bi!==cur.bandIdx){setBand(cur,bi);document.querySelectorAll('.band').forEach(b=>b.classList.toggle('on',+b.dataset.band===bi));}return;}
     const sw = ev.target.closest('.sw');
