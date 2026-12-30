@@ -45,8 +45,8 @@ window.MUSEUM_SOFTWARE_BY_ID=Object.fromEntries(ALL.map(x=>[x.id,x]));
 const $=id=>document.getElementById(id);
 let active=null,lastId=null,progressTimer=null;
 const installedByDevice=new Map(),jailbrokenByDevice=new Map();
-function device(){return window.museum?.current||null;}
-function catalogFor(d){return ALL.filter(x=>d.d.year>=x.from&&d.d.year<=x.to&&x.year<=d.d.year);}
+function device(){const current=window.museum?.current;return current?.d?current:null;}
+function catalogFor(d){if(!d?.d)return [];return ALL.filter(x=>d.d.year>=x.from&&d.d.year<=x.to&&x.year<=d.d.year);}
 function isInstalled(d,id){return (installedByDevice.get(d.d.id)||[]).includes(id);}
 function draw(){
  const d=device(),root=$('softwareLab');if(!root)return;
