@@ -31,4 +31,19 @@ The three community assets above are reference leads only; they are not bundled 
 - Apple Mac Newsroom archive for late-2026 releases: https://www.apple.com/newsroom/archive/mac/
 
 ## Catalogue scope after the December 2026 update
-The museum catalogue now includes 109 unique Mac exhibit records across classic compact Macintosh, Macintosh II/LC/Quadra, Macintosh Portable and PowerBook, Power Macintosh, iMac, eMac, MacBook, MacBook Air, MacBook Pro, Mac mini, Mac Studio, Mac Pro and Xserve. These are representative product-generation records, not every CTO processor/RAM/SSD permutation or every regional part number. Individual dimensions and specifications remain subject to model-number verification before being described as exact.
+The museum catalogue now includes 106 unique Mac exhibit records across classic compact Macintosh, Macintosh II/LC/Quadra, Macintosh Portable and PowerBook, Power Macintosh, iMac, eMac, MacBook, MacBook Air, MacBook Pro, Mac mini, Mac Studio, Mac Pro and Xserve. These are representative product-generation records, not every CTO processor/RAM/SSD permutation or every regional part number. Individual dimensions and specifications remain subject to model-number verification before being described as exact.
+
+## December 30, 2026 implementation and verification notes
+
+- Apple official MacBook Neo technical specifications: https://support.apple.com/en-us/126322
+- Apple MacBook Neo launch announcement: https://www.apple.com/newsroom/2026/03/say-hello-to-macbook-neo/
+- Apple 2026 Mac mini M6 / Mac Studio M5 Max and M5 Ultra announcement: https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/
+- Apple 2026 14-inch MacBook Pro M6 technical specifications: https://support.apple.com/en-us/148300
+- Apple macOS version history and current maintenance releases: https://support.apple.com/en-us/109033
+- EveryMac complete Mac archive by introduction year (1984-current): https://everymac.com/systems/by_year/index-macs-mac-clones-by-year.html
+
+The 2026 entries for the unannounced iMac M6 and hypothetical touch-enabled PROLED XDR MacBook Pro were removed from the catalogue. Only models supported by Apple announcements or the historical Mac archive should be added as real products.
+
+The Mac runtime now has its own Canvas-based desktop renderer, Mac login/boot/shutdown states, era-specific desktop styling, historical app catalogues, Dock/menu interactions, a visible pointer, Spotlight search, Safari address-field typing, Terminal command input, and Command-Q / Command-Space shortcuts. The 3D display mesh uses the live macOS canvas texture. The firmware selector exposes a separate Mac OS/macOS release list from System 1 through macOS 27, including major historical point releases.
+
+The current 106 entries are still a museum-level generation catalogue, not every CTO SKU, regional keyboard, memory/storage configuration, or serial-number-specific hardware revision. Geometry is procedural and generation-family-aware; it is not a collection of manufacturer CAD scans. The browser implementation is a visual and interaction simulation, not Apple's proprietary operating-system binary or a hardware-accurate emulator. No Apple ROM or copyrighted OS installer image is bundled.
