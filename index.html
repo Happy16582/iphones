@@ -22,6 +22,20 @@
     </nav>
   </header>
 
+  <section class="device-explorer" aria-label="设备搜索与分类">
+    <div class="device-search-wrap"><span aria-hidden="true">⌕</span><input id="deviceSearch" type="search" placeholder="搜索设备名称、型号或年份…" autocomplete="off"><button id="clearDeviceSearch" type="button" aria-label="清空搜索">×</button></div>
+    <div class="device-category-row" id="deviceCategories">
+      <button type="button" data-family="all" class="active">全部设备</button>
+      <button type="button" data-family="iphone">iPhone</button>
+      <button type="button" data-family="ipod">iPod</button>
+      <button type="button" data-family="ipod-touch">iPod touch</button>
+      <button type="button" data-family="ipad">iPad</button>
+      <button type="button" data-family="mac">Mac</button>
+      <button type="button" data-family="apple-watch">Apple Watch</button>
+    </div>
+    <section class="device-browser" id="deviceBrowser" hidden aria-live="polite"></section>
+  </section>
+
   <div class="layout">
     <aside class="timeline" id="timeline"></aside>
 
