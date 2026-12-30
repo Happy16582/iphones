@@ -76,7 +76,7 @@
   const bandType=ultra?'Ocean / Alpine / Trail':(year<2020?'Sport / Woven Nylon / Leather':'Sport Band / Solo Loop / Braided Solo Loop');
   return {
    id,family:'apple-watch',watch:true,name,year,date:year+'-09-01',tagline:'Apple Watch · '+os+' · '+materials,
-   dims:[h,w,th],weight:ultra?61:((h>=44)?38:32),
+   dims:[h,w,th],weight:id.includes('ultra4')?63:(id.includes('s12')?(h===42?32.2:39.5):(ultra?61:((h>=44)?38:32))),
    display:{inch:screenInch,pts:screenPts,res:screenPts[0]+' × '+screenPts[1],area:displayArea,ppi:326,tech,r:Math.min(w*.16,5),y:0},
    corner:Math.min(w*.24,9),exp:3,profile:'round',round:{f:1.0,b:1.1,n:2.4,glassBack:false},
    front:{home:null,ear:null,cam:null},rear:{lenses:[]},
