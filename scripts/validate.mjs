@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/lab.js', 'js/teardown.js']) {
+for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/lab.js', 'js/teardown.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -29,6 +29,10 @@ const phoneCount = [...data.matchAll(/\bid:\s*'([^']+)'/g)].length;
 if (phoneCount !== 27) errors.push('Expected 27 base iPhone records, found ' + phoneCount);
 const ipodCount = [...data.matchAll(/"id":"ipod-touch-[1-7]"/g)].length;
 if (ipodCount !== 7) errors.push('Expected seven appended iPod touch records, found ' + ipodCount);
+const ipad = read('js/ipad-data.js');
+const ipadCount = (ipad.match(/\\[\\\"ipad-/g) || []).length;
+if (ipadCount !== 45) errors.push('Expected 45 iPad model and screen-size variants, found ' + ipadCount);
+if (!html.includes('src=\"js/ipad-data.js\"')) errors.push('iPad catalogue module is not loaded by index.html');
 if (!data.includes('window.PHONES.push(...[')) errors.push('iPod touch catalogue extension is missing');
 for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger','labOpenScreen','labDisconnect','labOpenBack','labRemoveBattery','labRestore','labDrop','labPick','labFixDamage','tearNext','tearPrev','tearReset']) {
   if (!ids.has(id)) errors.push('Missing required control #' + id);
@@ -41,4 +45,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, and seven iPod touch records (34 total).');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, seven iPod touch records, and 45 iPad variants (79 total).');
