@@ -495,7 +495,7 @@
       if (d.port === '30pin') {
         const s = this.add(new T.Mesh(new T.BoxGeometry(21, 0.5, Math.min(2.6, D * 0.25)), M.dark)); s.position.set(0, y0 + 0.1, z);
         if (d.profile === 'pillow') for (let i = 0; i < 7; i++) { hole(-17 + i * 0.9, 0.35); hole(12 + i * 0.9, 0.35); }
-      } else {
+      } else if (d.port !== 'none') {
         const t = d.port === 'usbc' ? [8.9, Math.min(3.1, D * 0.4)] : [7.8, Math.min(1.9, D * 0.27)];
         const g = new T.CapsuleGeometry(t[1] / 2, t[0] - t[1], 4, 20); g.rotateZ(Math.PI / 2); g.scale(1, 0.6 / t[1], 1);
         const m = this.add(new T.Mesh(g, M.dark)); m.position.set(0, y0 + 0.08, z);
