@@ -36,6 +36,20 @@
   const d={id,name,nick,year,date,tagline:name+' · Apple Mac 电脑展品',family:'mac',mac:true,buttons:{power:'side',vol:null,mute:null,camCtrl:false},macForm:form,macBodyThickness:laptop?dims[0]:null,dims:actualDims,weight:weights[id]||1500,macDimensionsText:laptop?(dims[1]+' × '+dims[2]+' × '+dims[0]+' mm'):(dims[0]+' × '+dims[1]+' × '+dims[2]+' mm'),display:{inch,pts:pts.length===2?pts:[1920,1080],res,ppi:form==='compact'?72:form==='crt'?90:form==='imac'?110:220,tech:screen,y:0,notch:form==='laptop-notch'?[190,34]:null},corner:form==='compact'?8:5,exp:2,frameMat:'aluminum',backMat:'aluminum',os,osv:parseFloat((os.match(/(\d+(?:\.\d+)?)/)||[])[1])||1,colors:[C(color,frame,frame)],chip,ram,storage,camera:'—',frontCamera:'—',material:form==='compact'?'塑料一体式机壳':laptop?'金属笔记本机身':form==='imac'?'一体式显示器机身':'桌面 Mac 机箱',connector:'依具体配置',network:'依型号',price:'依首发配置',macModelYear:year,source:'Apple / EveryMac 历史型号资料交叉整理'};
   window.PHONES.push(d);added.push(d);
  }
+ // Ensure every Mac exhibit has complete museum description arrays required by the shared exhibit detail panel.
+ for(const d of window.PHONES.filter(x=>x.family==='mac')){
+  if(!Array.isArray(d.intro)||!d.intro.length)d.intro=[
+   d.name+' 是 Apple 于 '+d.date+' 推出的 Mac 电脑展品。',
+   '本馆根据公开技术规格整理其 '+d.display.tech+' 显示配置与 '+d.chip+' 平台资料。'
+  ];
+  if(!Array.isArray(d.highlights)||!d.highlights.length)d.highlights=[
+   '机身形态：'+d.macForm,
+   '显示规格：'+d.display.res,
+   '处理器：'+d.chip,
+   '内存：'+d.ram,
+   '存储：'+d.storage
+  ];
+ }
  // Use each model's native panel ratio rather than the phone-era placeholder ratio.
  for(const d of window.PHONES.filter(x=>x.mac)){const m=(d.display.res||'').match(/^\s*([0-9,]+)\s*[×x]\s*([0-9,]+)\s*$/);if(m)d.display.pts=m.slice(1).map(v=>Number(v.replace(/,/g,'')));}
  const neo=window.PHONES.find(x=>x.id==='macbookneo-2026');if(neo){neo.chip='Apple A18 Pro';neo.colors=[C('Silver','#c5c8cc','#c5c8cc'),C('Blush','#d7a4a7','#d7a4a7'),C('Citrus','#d8ca52','#d8ca52'),C('Indigo','#626c91','#626c91')];}
