@@ -58,7 +58,8 @@
     let e = cache[d.id];
     if (!e) {
       const os = new PhoneOS(d);
-      if(d.watchBands?.length)d.watchBandStyle=d.watchBands[0].id;\n      e = cache[d.id] = { d, i, os, colorIdx: 0, bandIdx: 0, model: null };
+      if(d.watchBands?.length)d.watchBandStyle=d.watchBands[0].id;
+      e = cache[d.id] = { d, i, os, colorIdx: 0, bandIdx: 0, model: null };
       os.colorFrontWhite = d.colors[0].front === 'white';
       os.onFlash = on => e.model && e.model.setFlash(on);
       os.onMute = m => { e.model && e.model.setMute(m); if (e === cur) updateControls(); };
@@ -474,7 +475,8 @@
       <h2>${d.nick || d.name}</h2>
       <p class="tagline">${d.tagline}</p>
       <div class="colors">${d.colors.map((c, i) => `<button class="sw ${i === ci ? 'on' : ''}" data-ci="${i}" title="${c.name}" style="background:linear-gradient(135deg, ${c.back} 55%, ${c.frame} 56%)"></button>`).join('')}</div>
-      <div class="cname">${d.colors[ci].name}${d.colors.length > 1 ? ` · 共 ${d.colors.length} 种配色` : ''}</div>\n      ${d.watchBands ? `<div class="band-choices"><span>表带</span><div class="bands">${d.watchBands.map((band,i)=>`<button class="band ${i===(cur.bandIdx||0)?'on':''}" data-band="${i}">${band.name}</button>`).join('')}</div></div>` : ''}
+      <div class="cname">${d.colors[ci].name}${d.colors.length > 1 ? ` · 共 ${d.colors.length} 种配色` : ''}</div>
+      ${d.watchBands ? `<div class="band-choices"><span>表带</span><div class="bands">${d.watchBands.map((band,i)=>`<button class="band ${i===(cur.bandIdx||0)?'on':''}" data-band="${i}">${band.name}</button>`).join('')}</div></div>` : ''}
       <div class="intro">${d.intro.map(p => `<p>${p}</p>`).join('')}</div>
       <ul class="hl">${d.highlights.map(x => `<li>${x}</li>`).join('')}</ul>
       <div class="sec">技术规格</div>
@@ -490,7 +492,9 @@
     el.scrollTop = 0;
   }
   $('#info').addEventListener('click', ev => {
-    const band=ev.target.closest('.band');\n    if(band){const bi=+band.dataset.band;if(bi!==cur.bandIdx){setBand(cur,bi);document.querySelectorAll('.band').forEach(b=>b.classList.toggle('on',+b.dataset.band===bi));}return;}\n    const sw = ev.target.closest('.sw');
+    const band=ev.target.closest('.band');
+    if(band){const bi=+band.dataset.band;if(bi!==cur.bandIdx){setBand(cur,bi);document.querySelectorAll('.band').forEach(b=>b.classList.toggle('on',+b.dataset.band===bi));}return;}
+    const sw = ev.target.closest('.sw');
     if (sw) {
       const ci = +sw.dataset.ci; if (ci === cur.colorIdx) return;
       setColor(cur, ci);
