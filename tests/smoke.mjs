@@ -114,6 +114,26 @@ try {
   assert.equal(catalogue.watches.find(w=>w.id==='watch-s1-38').watchHasGPS,false,'Series 1 must not claim built-in GPS');
   assert.equal(catalogue.watches.find(w=>w.id==='watch-s2-38').watchHasGPS,true,'Series 2 introduced built-in GPS');
   assert.ok(catalogue.watches.every(w=>Array.isArray(w.watchBands)&&w.watchBands.length>=3),'Every Apple Watch model should expose period-appropriate strap options');
+  const hardwareSpecs = await page.evaluate(() => {
+    const get=id=>window.PHONES.find(p=>p.id===id);
+    return {
+      s1:{gps:get('watch-s1-38').watchHasGPS,water:get('watch-s1-38').watchWaterResistance,weight:get('watch-s1-38').weight},
+      s2:{gps:get('watch-s2-38').watchHasGPS,water:get('watch-s2-38').watchWaterResistance,weight:get('watch-s2-38').weight},
+      s6:{weight:get('watch-s6-40').weight,titanium:get('watch-s6-40').watchWeightByFinish.find((w,i)=>get('watch-s6-40').colors[i].material==='titanium')},
+      s12:{gps:get('watch-s12-46').watchHasGPS,options:get('watch-s12-46').watchConnectivityOptions}
+    };
+  });
+  assert.equal(hardwareSpecs.s1.gps,false,'Series 1 does not have built-in GPS');
+  assert.match(String(hardwareSpecs.s1.water),/防泼溅/,'Series 1 is splash resistant, not 50m swim rated');
+  assert.equal(hardwareSpecs.s1.weight,25,'Series 1 38mm aluminum case weight should match Apple specifications');
+  assert.equal(hardwareSpecs.s2.gps,true,'Series 2 introduced built-in GPS');
+  assert.equal(hardwareSpecs.s2.water,50,'Series 2 introduced 50m water resistance');
+  assert.equal(hardwareSpecs.s2.weight,28.2,'Series 2 38mm aluminum case weight should match Apple specifications');
+  assert.equal(hardwareSpecs.s6.weight,30.5,'Series 6 40mm aluminum case weight should match Apple specifications');
+  assert.equal(hardwareSpecs.s6.titanium,34.6,'Series 6 titanium case weight should match Apple specifications');
+  assert.equal(hardwareSpecs.s12.gps,true,'Series 12 must retain built-in GPS');
+  assert.ok(hardwareSpecs.s12.options.includes('GPS + Cellular'),'Series 12 should expose the cellular configuration');
+
   assert.ok(catalogue.watches.some(w=>w.id==='watch-ultra4-49') && catalogue.watches.some(w=>w.id==='watch-s12-46') && catalogue.watches.some(w=>w.id==='watch-se3-44'));
 
   // Apple Watch must resolve the watchOS version from the catalogue's OS field
