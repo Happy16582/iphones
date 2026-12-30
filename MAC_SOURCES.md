@@ -22,3 +22,13 @@ The catalogue is a museum-oriented selection of representative hardware revision
 - MacBook Pro 2021 model, CC Attribution-NonCommercial: https://sketchfab.com/3d-models/macbook-pro-2021-37763335f74b497e91906986b170b5d1
 
 The three community assets above are reference leads only; they are not bundled in the site yet. Their individual license terms, attribution requirements, download permissions, and redistribution rights must be checked before importing them into the repository.
+
+## 2026 product updates checked against Apple Newsroom
+- MacBook Neo, MacBook Air M5, MacBook Pro M5 Pro/M5 Max availability (March 11, 2026): https://www.apple.com/newsroom/2026/03/macbook-neo-iphone-17e-ipad-air-with-m4-and-more-are-now-available/
+- Mac mini M6 / M5 Pro and Mac Studio M5 Max / M5 Ultra (September 22, 2026): https://www.apple.com/newsroom/2026/09/the-new-mac-mini-and-mac-studio-are-available-today/
+- M6 chip and M5 Ultra announcement (August 25, 2026): https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/
+- 14-inch MacBook Pro with M6 (October 27, 2026): https://www.apple.com/newsroom/2026/10/apple-introduces-the-new-14-inch-macbook-pro-with-m6/
+- Apple Mac Newsroom archive for late-2026 releases: https://www.apple.com/newsroom/archive/mac/
+
+## Catalogue scope after the December 2026 update
+The museum catalogue now includes 109 unique Mac exhibit records across classic compact Macintosh, Macintosh II/LC/Quadra, Macintosh Portable and PowerBook, Power Macintosh, iMac, eMac, MacBook, MacBook Air, MacBook Pro, Mac mini, Mac Studio, Mac Pro and Xserve. These are representative product-generation records, not every CTO processor/RAM/SSD permutation or every regional part number. Individual dimensions and specifications remain subject to model-number verification before being described as exact.
