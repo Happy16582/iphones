@@ -35,7 +35,7 @@
       this.watchFace = 0;
       this.watchMode = 'face'; this.watchAppName = '活动'; this.watchSelected = 0; this.watchFaceEdit = false;
       this.watchNotificationCount = 2; this.watchDock = 0; this.watchScroll = 0; this.watchAnimT = 0; this.watchWorkout = false; this.watchLastInteraction=this.t;
-      this.watchLastCrownTap = -Infinity; this.watchLastSideTap = -Infinity; this.watchSiriUntil = 0; this.watchHapticPulse = 0;
+      this.watchLastCrownTap = -Infinity; this.watchLastSideTap = -Infinity; this.watchLastTap = -Infinity; this.watchDoubleTapCount = 0; this.watchSiriUntil = 0; this.watchHapticPulse = 0;
       this.watchApps = this.watchAppCatalog();
       this.ipodSelected = 0;
       this.ipodNowPlaying = false;
@@ -533,10 +533,28 @@
       this.dirtyOff=true;this.lastDraw=-1;
     }
     watchFaceCount(){return this.watchOSMajor()>=10?8:(this.watchOSMajor()>=5?7:6);}
+    watchSupportsDoubleTap(){
+      const id=String(this.d.id||'');
+      return id.includes('watch-s9-')||id.includes('watch-s10-')||id.includes('watch-s11-')||id.includes('watch-s12-')||id.includes('watch-ultra2-')||id.includes('watch-ultra3-')||id.includes('watch-ultra4-')||id.includes('watch-se3-');
+    }
+    watchDoubleTap(){
+      if(!this.watchSupportsDoubleTap())return false;
+      this.watchDoubleTapCount++;this.watchHapticPulse=this.t;
+      if(this.watchMode==='face'){this.watchMode='smartstack';this.watchScroll=0;}
+      else if(this.watchMode==='smartstack')this.watchMode='face';
+      else if(this.watchMode==='app'){
+        if(['音乐','播客'].includes(this.watchAppName))this.playing=!this.playing;
+        else if(['训练','计时器','秒表'].includes(this.watchAppName))this.watchWorkout=!this.watchWorkout;
+        else if(this.watchAppName==='电话')this.watchTapAction='answer';
+        else this.watchTapAction=this.watchAppName;
+      }
+      this.dirtyOff=true;this.lastDraw=-1;return true;
+    }
+
     watchRecentApps(){return this.watchRecent||['训练','音乐','心率'];}
     watchCrownPress(duration=0) {
       if(this.state==='off'){this.go('boot');return;} if(this.state==='boot')return;
-      this.watchLastInteraction=this.t;
+      this.watchLastInteraction=this.t;this.watchHapticPulse=this.t;
       if(duration>.65){this.watchMode='siri';this.watchSiriUntil=this.t+30;this.watchAnimT=this.t;}
       else if(this.t-this.watchLastCrownTap<.42){this.watchMode='appSwitcher';this.watchSelected=0;this.watchScroll=0;this.watchLastCrownTap=-Infinity;}
       else {
@@ -550,19 +568,24 @@
       this.dirtyOff=true;this.lastDraw=-1;
     }
     watchSidePress(duration=0) {
-      if(this.state==='off'){this.go('boot');return;}
+      if(this.state==='off'){this.go('boot');return;}this.watchHapticPulse=this.t;
       if(duration>.7)this.watchMode='emergency';
       else if(this.t-this.watchLastSideTap<.42){this.watchMode='applePay';this.watchLastSideTap=-Infinity;}
       else {this.watchLastSideTap=this.t;this.watchMode=this.watchOSMajor()>=10?(this.watchMode==='control'?'face':'control'):(this.watchMode==='dock'?'face':'dock');}
       this.watchScroll=0;this.dirtyOff=true;this.lastDraw=-1;
     }
     watchActionPress(duration=0) {
+      this.watchHapticPulse=this.t;
       if(duration>.65){this.watchMode='siren';this.watchAnimT=this.t;}
       else {this.watchAppName='训练';this.watchMode='app';this.watchWorkout=!this.watchWorkout;this.watchAnimT=this.t;}
       this.dirtyOff=true;this.lastDraw=-1;
     }
     watchTouch(x,y,dx,dy,duration) {
       const W=this.W,H=this.H,mode=this.watchMode,major=this.watchOSMajor();
+      if(duration<.28&&this.watchSupportsDoubleTap()){
+        if(this.t-this.watchLastTap<.42){this.watchLastTap=-Infinity;this.watchDoubleTap();return;}
+        this.watchLastTap=this.t;
+      }
       if(Math.abs(dx)>22||Math.abs(dy)>22){
         if(mode==='face'){
           if(Math.abs(dx)>Math.abs(dy)){this.watchFace=(this.watchFace+(dx<0?1:this.watchFaceCount()-1))%this.watchFaceCount();}
@@ -696,7 +719,7 @@
         else if(app==='训练'){text(this.watchWorkout?'户外跑步':'选择体能训练',W/2,H*.34,14);text(this.watchWorkout?'00:12:48':'户外跑步',W/2,H*.52,23,'#fff',300);text(this.watchWorkout?'1.24 公里':'室内步行',W/2,H*.62,12,'#aeb4bd',500);card(W*.18,H*.76,W*.64,36,accent);text(this.watchWorkout?'结束训练':'开始',W/2,H*.76+18,13);}
         else if(app==='天气'){text('☀',W/2,H*.39,H*.19,'#ffd60a',700);text('24°',W/2,H*.58,H*.18,'#fff',300);text('晴朗 · 最高 27°',W/2,H*.69,11,'#aeb4bd',500);}
         else if(app==='计时器'||app==='秒表'){text('00:05:00',W/2,H*.48,H*.14,'#fff',300);card(W*.13,H*.69,W*.32,40,'#30d158');card(W*.55,H*.69,W*.32,40,'#ff453a');text('开始',W*.29,H*.69+20,12);text('重置',W*.71,H*.69+20,12);}
-        else if(app==='音乐'){text('♫',W/2,H*.38,H*.22,'#fa9f42',700);text('正在播放',W/2,H*.59,14);text('歌曲 · 艺术家',W/2,H*.67,10,'#aeb4bd',500);text('◀       ▶       ▶',W/2,H*.81,16);}
+        else if(app==='音乐'){text('♫',W/2,H*.38,H*.22,'#fa9f42',700);text(this.playing?'正在播放':'已暂停',W/2,H*.59,14);text('歌曲 · 艺术家',W/2,H*.67,10,'#aeb4bd',500);text('◀       ▶       ▶',W/2,H*.81,16);}
         else if(app==='信息'||app==='电话'){text(app==='信息'?'最近对话':'个人收藏',W/2,H*.38,14);for(let i=0;i<3;i++){card(W*.08,H*(.48+i*.13),W*.84,38);circle(W*.19,H*(.48+i*.13)+19,11,['#30d158','#0a84ff','#ff9f0a'][i]);text(['家人','朋友','工作'][i],W*.31,H*(.48+i*.13)+19,11,'#fff',500,'left');}}
         else if(app==='日历'){text(now.toLocaleDateString('zh-CN',{month:'long'}),W/2,H*.36,14);text(now.getDate(),W/2,H*.56,H*.22,'#fff',300);text(now.toLocaleDateString('zh-CN',{weekday:'long'}),W/2,H*.69,11,'#aeb4bd',500);}
         else if(app==='生命体征'||app==='睡眠评分'||app==='健康准备度'){text(app==='生命体征'?'生命体征摘要':app,W/2,H*.35,13,'#fff',600);const vals=app==='生命体征'?['心率 72','呼吸 15','腕温 +0.1°']:app==='睡眠评分'?['睡眠 7小时 42分','评分 86','规律性 良好']:['准备度 82','恢复 良好','建议 轻松训练'];vals.forEach((v,i)=>{card(W*.1,H*(.46+i*.12),W*.8,34);text(v,W*.5,H*(.46+i*.12)+17,11,i===0?'#30d158':'#fff',550);});}
@@ -793,6 +816,10 @@
       } else if(this.watchMode==='faceGallery'){
         header('表盘图库');for(let i=0;i<this.watchFaceCount();i++){const x=W*(.2+(i%2)*.6),y=H*(.27+Math.floor(i/2)*.16);card(x-34,y-22,68,44,['#111','#26445d','#552d47','#17191c','#142f3e','#23202e','#111b21','#08121d'][i]);text(['模块','照片','活动','模拟','太阳','模块化',this.d.watchUltra?'航点':'都市','世界时钟'][i],x,y+28,9,'#fff',500);if(i===this.watchFace){g.strokeStyle='#fff';g.lineWidth=1.5;rr(g,x-37,y-25,74,50,10);g.stroke();}}
         text('轻点选择表盘',W/2,H*.94,10,'#b9c0ca',500);
+      }
+      if(this.watchHapticPulse>0&&this.t-this.watchHapticPulse<.24){
+        const k=clamp(1-(this.t-this.watchHapticPulse)/.24,0,1);
+        g.strokeStyle='rgba(255,255,255,'+(.38*k)+')';g.lineWidth=1.4;g.beginPath();g.arc(W/2,H*.52,Math.min(W,H)*(.12+.22*(1-k)),0,Math.PI*2);g.stroke();
       }
       if(asleep){this.watchMode=savedWatchMode;g.fillStyle='rgba(0,0,0,.76)';g.fillRect(0,0,W,H);}
       g.restore();
