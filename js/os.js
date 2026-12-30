@@ -655,11 +655,15 @@
         if(major>=5){circle(W*.18,H*.2,3,'#ff9f0a');circle(W*.82,H*.2,3,'#30d158');}
       } else if(this.watchMode==='grid'){
         status();g.fillStyle='#05070a';g.fillRect(0,0,W,H);
-        const names=this.watchApps,cols=5,cellH=42,cellW=46,rad=16;
-        const colors=['#ff375f','#ff9f0a','#30d158','#64d2ff','#bf5af2','#ffd60a','#0a84ff','#5e5ce6','#32ade6','#ff453a'];
+        const names=this.watchApps,cols=5,cellH=42,cellW=46,rad=15;
+        const styles={'活动':['#ff375f','◉'],'训练':['#30d158','⌁'],'心率':['#ff453a','♥'],'信息':['#30d158','●'],'电话':['#30d158','☎'],'邮件':['#0a84ff','✉'],'日历':['#fff',String(now.getDate())],'天气':['#64d2ff','☀'],'地图':['#34c759','➤'],'照片':['#fff','✿'],'音乐':['#fa9f42','♫'],'相机遥控器':['#555b64','◎'],'遥控器':['#5e5ce6','⌁'],'股票':['#30d158','⌁'],'钱包':['#30343b','▰'],'闹钟':['#5e5ce6','◷'],'世界时钟':['#0a84ff','◷'],'计时器':['#0a84ff','◴'],'秒表':['#0a84ff','◷'],'设置':['#8e8e93','⚙'],'家庭':['#ff9f0a','⌂'],'呼吸':['#5e5ce6','◉'],'播客':['#bf5af2','◉'],'对讲机':['#30d158','▣'],'心电图':['#ff453a','⌁'],'噪声':['#64d2ff','◖'],'App Store':['#0a84ff','A'],'计算器':['#8e8e93','＋'],'语音备忘录':['#ff453a','▥'],'睡眠':['#5e5ce6','☾'],'Memoji':['#ff9f0a','☺'],'手洗':['#64d2ff','✋'],'快捷指令':['#5e5ce6','⌘'],'血氧':['#ff453a','♥'],'正念':['#30d158','◎'],'联系人':['#0a84ff','●'],'查找设备':['#30d158','⌖'],'药物':['#ff9f0a','✚'],'指南针':['#ff453a','➤'],'深度计':['#64d2ff','↓'],'翻译':['#0a84ff','文'],'潮汐':['#64d2ff','≋'],'生命体征':['#ff375f','♥'],'睡眠评分':['#5e5ce6','Z'],'健康准备度':['#30d158','✓'],'卫星通信':['#0a84ff','✳']};
         names.forEach((name,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=W/2+(col-2)*cellW+(row%2?23:0),cy=H/2+(row-2)*cellH-this.watchScroll*cellH;
-          if(cx<8||cx>W-8||cy<top+8||cy>H-8)return;const c=colors[i%colors.length],r=i===this.watchSelected?rad*1.28:rad;if(i===this.watchSelected){g.shadowColor='rgba(255,255,255,.6)';g.shadowBlur=9;}circle(cx,cy,r,c);g.shadowBlur=0;text(['◉','♥','⌁','☀','◷','◴','♫','●','☎','▦','▧','➤','⌖','☾','◌','◖','▣','⚙','⇣','⌖'][i%20],cx,cy,r*.92,'#fff',700);
+          if(cx<8||cx>W-8||cy<top+8||cy>H-8)return;
+          const [color,glyph]=styles[name]||['#5e5ce6','●'],distance=Math.hypot(cx-W/2,cy-H/2),r=rad*(i===this.watchSelected?1.3:Math.max(.78,1-distance/Math.max(W,H)*.22));
+          if(i===this.watchSelected){g.shadowColor='rgba(255,255,255,.65)';g.shadowBlur=9;}
+          circle(cx,cy,r,color);g.shadowBlur=0;text(glyph,cx,cy,r*.88,name==='日历'?9:r*.92,name==='日历'?'#ff3b30':'#fff',700);
         });
+        const selected=names[this.watchSelected];if(selected)text(selected,W/2,H*.91,10,'#d0d4da',600);
         text('应用',W/2,H*.91,10,'#d0d4da',500);
       } else if(this.watchMode==='app'){
         const intro=ease((this.t-this.watchAnimT)/.24);g.save();g.globalAlpha=intro;g.translate(W/2*(1-intro),H/2*(1-intro));g.translate(-W/2,-H/2);g.scale(.88+.12*intro,.88+.12*intro);
