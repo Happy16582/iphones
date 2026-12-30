@@ -6,7 +6,17 @@ const installed=new Map();
 function loadRecord(id){try{const raw=localStorage.getItem('museum-firmware:'+id);return raw?JSON.parse(raw):null}catch(_){return null}}
 function saveRecord(id,value){installed.set(id,value);try{localStorage.setItem('museum-firmware:'+id,JSON.stringify(value))}catch(_){}}
 // Firmware sources are the actual default systems assigned to every exhibit in this museum.
-function firmwareCatalog(){return (window.PHONES||[]).filter(d=>d&&d.id&&d.os).map(d=>({id:d.id,name:d.name,os:d.os,osv:d.osv,family:d.family||'iphone',generation:d.generation}));}
+const MAC_SYSTEM_RELEASES=[
+ ['System 1.0','System 1.0',1],['System 1.1','System 1.1',1.1],['System 2.0','System 2.0',2],['System 3.0','System 3.0',3],['System 3.1','System 3.1',3.1],['System 4.0','System 4.0',4],['System 4.1','System 4.1',4.1],['System 5.0','System 5.0',5],['System 5.1','System 5.1',5.1],['System 6.0','System 6.0',6],['System 6.0.8','System 6.0.8',6],['System 7.0','System 7.0',7],['System 7.1','System 7.1',7.1],['System 7.5.5','System 7.5.5',7.5],
+ ['Mac OS 8.0','Mac OS 8.0',8],['Mac OS 8.1','Mac OS 8.1',8.1],['Mac OS 8.5','Mac OS 8.5',8.5],['Mac OS 8.6','Mac OS 8.6',8.6],['Mac OS 9.0','Mac OS 9.0',9],['Mac OS 9.1','Mac OS 9.1',9.1],['Mac OS 9.2.2','Mac OS 9.2.2',9.2],
+ ['Mac OS X Public Beta','Mac OS X Public Beta',10],['Mac OS X 10.0 Cheetah','Mac OS X 10.0',10],['Mac OS X 10.1 Puma','Mac OS X 10.1',10.1],['Mac OS X 10.2 Jaguar','Mac OS X 10.2',10.2],['Mac OS X 10.3 Panther','Mac OS X 10.3',10.3],['Mac OS X 10.4 Tiger','Mac OS X 10.4',10.4],['Mac OS X 10.5 Leopard','Mac OS X 10.5',10.5],['Mac OS X 10.6 Snow Leopard','Mac OS X 10.6',10.6],['Mac OS X 10.7 Lion','Mac OS X 10.7',10.7],['OS X 10.8 Mountain Lion','OS X 10.8',10.8],['OS X 10.9 Mavericks','OS X 10.9',10.9],['OS X 10.10 Yosemite','OS X 10.10',10.1],['OS X 10.11 El Capitan','OS X 10.11',10.11],['macOS 10.12 Sierra','macOS 10.12',10.12],['macOS 10.13 High Sierra','macOS 10.13',10.13],['macOS 10.14 Mojave','macOS 10.14',10.14],['macOS 10.15 Catalina','macOS 10.15',10.15],
+ ['macOS 11 Big Sur','macOS 11',11],['macOS 12 Monterey','macOS 12',12],['macOS 13 Ventura','macOS 13',13],['macOS 14 Sonoma','macOS 14',14],['macOS 15 Sequoia','macOS 15',15],['macOS 26 Tahoe','macOS 26',26],['macOS 27 Golden Gate','macOS 27',27]
+];
+function firmwareCatalog(){
+ const devices=(window.PHONES||[]).filter(d=>d&&d.id&&d.os).map(d=>({id:d.id,name:d.name,os:d.os,osv:d.osv,family:d.family||'iphone',generation:d.generation}));
+ const releases=MAC_SYSTEM_RELEASES.map(([id,name,osv])=>({id:'macos-release-'+id.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:'Apple Mac OS · '+name,os:name,osv,family:'mac',generation:0}));
+ return [...devices,...releases];
+}
 function firmwareKind(source){
  const f=String(source.family||'');
  if(f==='apple-watch')return 'watchOS';
@@ -57,8 +67,8 @@ function setOptions(d){
  });
  const match=catalog.find(x=>x.id===previous)||catalog.find(x=>x.id===d.id)||catalog[0];
  if(match)sel.value=match.id;
- const count=catalog.length;
- $('fwCompatibility').textContent='共收录 '+count+' 台博物馆展品的默认系统。系统来源：'+(match?match.name+'（'+match.os+'）':'暂无系统资料')+'。可跨设备刷入，目标设备以虚拟兼容模式运行。';
+ const count=catalog.length,macVersions=catalog.filter(x=>x.family==='mac'&&x.id.startsWith('macos-release-')).length;
+ $('fwCompatibility').textContent='共收录 '+count+' 个博物馆系统来源，其中包含 '+macVersions+' 个 Mac 历史系统版本（System 1 至 macOS 27）。可跨设备刷入，目标设备以虚拟兼容模式运行。';
 }
 function selectedSource(){return firmwareCatalog().find(x=>x.id===$('fwSource').value)||null;}
 function status(s){$('fwLog').textContent=s}
