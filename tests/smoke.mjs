@@ -47,7 +47,7 @@ page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.fa
 
 try {
   await page.goto('http://127.0.0.1:8080', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.museum && window.PHONES?.length === 79, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length === 80, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -71,15 +71,15 @@ try {
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 79);
+  assert.equal(modelCount, 80);
   const catalogue = await page.evaluate(() => ({
     iphones: window.PHONES.filter(p => !p.family).length,
     ipads: window.PHONES.filter(p => p.family === 'ipad').map(p => p.id),
     ipods: window.PHONES.filter(p => p.family === 'ipod-touch').map(p => p.id)
   }));
   assert.equal(catalogue.iphones, 27, 'The iPhone catalogue should retain all 27 entries');
-  assert.equal(catalogue.ipads.length, 45, 'All 45 iPad models and screen-size variants should be present');
-  assert.ok(catalogue.ipads.includes('ipad-1') && catalogue.ipads.includes('ipad-pro-13-m5') && catalogue.ipads.includes('ipad-mini-7'));
+  assert.equal(catalogue.ipads.length, 46, 'All 46 iPad models and screen-size variants should be present');
+  assert.ok(catalogue.ipads.includes('ipad-1') && catalogue.ipads.includes('ipad-pro-13-m5') && catalogue.ipads.includes('ipad-mini-7') && catalogue.ipads.includes('ipad-mini-8'));
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'ipad-pro-13-m5'), { noAnim: true }));
   assert.equal(await page.locator('#labWireless').isDisabled(), true, 'iPad must not expose iPhone wireless charging');
   assert.match(await page.locator('#labChargerName').textContent(), /USB.?C/);
