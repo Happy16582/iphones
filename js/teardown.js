@@ -143,7 +143,7 @@
     parts.screenFlex=curveTube(scene,[[W*.25,H*.36,4],[W*.42,H*.3,6],[W*.38,H*.12,5],[W*.22,H*.1,3.8]],.72,flex);
     parts.screenFlex.name='Display flex cable';parts.screenFlex.userData.component='screenFlex';
     // Battery connector and adhesive pull tabs
-    parts.batteryFlex=curveTube(scene,[[0,-H*.23,5.7],[W*.18,-H*.18,5.95],[W*.25,-H*.12,5.95]],.9,gold);parts.batteryFlex.name='Battery connector flex';parts.batteryFlex.userData.component='batteryFlex';
+    parts.batteryFlex=curveTube(scene,[[0,-H*.23,2.6],[W*.18,-H*.18,2.85],[W*.25,-H*.12,2.85]],.9,gold);parts.batteryFlex.name='Battery connector flex';parts.batteryFlex.userData.component='batteryFlex';
     for(let i=0;i<2;i++){const tab=makeBox(parts.battery,'Stretch-release adhesive tab',2,H*.22,.25,-W*.25+i*W*.5,-H*.34,1.3,mat('#e0c9a0',.05,.7));tab.rotation.z=(i?1:-1)*.16;}
     // Shield plate is an actual removable mesh with visible fasteners.
     parts.shield=makeBox(scene,'Connector shield plate',W*.34,H*.2,.8,W*.19,H*.1,7.4,shield);parts.shield.userData.component='shield';parts.shield.userData.baseZ=7.4;
