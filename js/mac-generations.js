@@ -16,7 +16,7 @@
  const C=(name,frame,back,front='black')=>({name,frame,back,front});
  const weights={};
  const added=[];
- for(const r of rows){
+ for(const r of rows.filter(r=>!['imac-m6-2026','macbookpro-touch-xdr-14-2026','macbookpro-touch-xdr-16-2026'].includes(r[0]))){
   const [id,name,nick,year,date,form,dimText,inch,os,chip,ram,storage,screen,res,color,frame]=r;
   if(window.PHONES.some(x=>x.id===id))continue;
   const dims=dimText.split(',').map(Number),laptop=form==='laptop'||form==='laptop-notch',external=inch===0;
