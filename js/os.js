@@ -498,7 +498,7 @@
       if(!this.appleWatch||!delta)return;
       const mode=this.watchMode;
       if(mode==='face'){const v=this.watchOSMajor();this.watchMode=v>=10?'smartstack':(v>=2&&v<=4?'timeTravel':'face');if(this.watchMode==='face')this.watchFace=(this.watchFace+1)%6;this.watchScroll=0;}
-      else if(mode==='grid'||mode==='list'||mode==='dock'){this.watchSelected=(this.watchSelected+delta+this.watchApps.length)%this.watchApps.length;this.watchScroll=Math.max(0,Math.floor(this.watchSelected/3)-2);}
+      else if(mode==='grid'||mode==='list'||mode==='dock'){this.watchSelected=(this.watchSelected+delta+this.watchApps.length)%this.watchApps.length;this.watchScroll=Math.min(2,Math.max(0,Math.floor(this.watchSelected/3)-2));}
       else if(mode==='app'||mode==='smartstack'||mode==='notifications'||mode==='control')this.watchScroll=Math.max(0,Math.min(8,this.watchScroll+delta));
       this.dirtyOff=true;this.lastDraw=-1;
     }
@@ -542,7 +542,7 @@
         this.watchFace=this.watchSelected%6;this.watchMode='face';
       } else if(mode==='grid'||mode==='list'||mode==='dock'){
         const cols=mode==='grid'?3:1,cellW=W/cols,cellH=mode==='grid'?H/5:H/Math.max(5,this.watchApps.length);
-        const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)*cols+Math.floor(x/cellW))):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
+        const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y-(this.W*.0+22+30))/58+this.watchScroll)*cols+Math.floor(x/(W/3)))):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
         this.watchSelected=idx;this.watchAppName=this.watchApps[idx];this.watchMode='app';this.watchAnimT=this.t;
       } else if(mode==='app'){
         if(y<H*.18&&x<W*.38)this.watchMode='grid';
