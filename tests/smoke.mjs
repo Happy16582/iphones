@@ -17,7 +17,7 @@ async function clickSceneObject(name) {
     const meshes=[];target.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.position)meshes.push(o);});
     if(target.isMesh)meshes.unshift(target);
     const canvas=document.querySelector('#stage canvas'),rect=canvas.getBoundingClientRect();
-    const candidates=[];
+    const candidates=[],blocked=[];
     const bounds=new THREE.Box3().setFromObject(target);
     if(!bounds.isEmpty())candidates.push(bounds.getCenter(new THREE.Vector3()));
     for(const mesh of meshes){
@@ -33,10 +33,10 @@ async function clickSceneObject(name) {
       if(!belongs)continue;
       const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
       const domTarget=document.elementFromPoint(x,y);
-      if(domTarget!==canvas&&!canvas.contains(domTarget))continue;
+      if(domTarget!==canvas&&!canvas.contains(domTarget)){if(blocked.length<12)blocked.push({x:Math.round(x),y:Math.round(y),tag:domTarget?.tagName,id:domTarget?.id,className:typeof domTarget?.className==='string'?domTarget.className.slice(0,80):''});continue;}
       return {clicked:true,hit:hit.name||hit.type,x,y,domTarget:domTarget?.tagName};
     }
-    return {clicked:false,meshCount:meshes.length,candidateCount:candidates.length};
+    return {clicked:false,meshCount:meshes.length,candidateCount:candidates.length,blocked};
   },name);
   if(!result.clicked)throw new Error('Could not find a visible raycast point for '+name+' '+JSON.stringify(result));
   console.log('3D click',name,'hit=',result.hit,'at=',Math.round(result.x),Math.round(result.y));
