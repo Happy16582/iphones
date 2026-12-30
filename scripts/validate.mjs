@@ -38,7 +38,7 @@ new Function('window',read('js/mac-data.js'))(macWindow);
 new Function('window',read('js/mac-generations.js'))(macWindow);
 const macs=macWindow.PHONES.filter(d=>d.family==='mac');
 const macIds=new Set(macs.map(d=>d.id));
-if(macs.length<116)errors.push('Expected at least 116 Mac exhibit records, found '+macs.length);
+if(macs.length<118)errors.push('Expected at least 116 Mac exhibit records, found '+macs.length);
 if(macIds.size!==macs.length)errors.push('Mac exhibit IDs are not unique');
 for(const d of macs){
   if(!d.dims?.every(n=>Number.isFinite(n)&&n>0))errors.push('Invalid Mac dimensions: '+d.id);
