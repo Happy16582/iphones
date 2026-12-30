@@ -35,7 +35,7 @@
       this.watchFace = 0;
       this.watchMode = 'face'; this.watchAppName = '活动'; this.watchSelected = 0; this.watchFaceEdit = false;
       this.watchNotificationCount = 2; this.watchDock = 0; this.watchScroll = 0; this.watchAnimT = 0; this.watchWorkout = false;
-      this.watchApps = ['活动','心率','训练','天气','计时器','秒表','音乐','信息','电话','日历','照片','地图','指南针','睡眠','正念','噪声','钱包','设置','深度计','指南针'];
+      this.watchApps = this.watchAppCatalog();
       this.ipodSelected = 0;
       this.ipodNowPlaying = false;
       this.ipodPage = 0;
@@ -493,6 +493,19 @@
       g.restore();
     }
 
+    watchAppCatalog() {
+      const v=this.watchOSMajor();
+      const apps=['活动','训练','心率','信息','电话','邮件','日历','天气','地图','照片','音乐','相机遥控器','遥控器','股票','钱包','闹钟','世界时钟','计时器','秒表','设置'];
+      if(v>=3)apps.push('呼吸');
+      if(v>=5)apps.push('心电图');
+      if(v>=6)apps.push('噪声','App Store');
+      if(v>=7)apps.push('睡眠','Memoji');
+      if(v>=8)apps.push('正念');
+      if(v>=9)apps.push('药物','指南针');
+      if(v>=10)apps.push('深度计','快捷指令');
+      if(v>=11)apps.push('翻译');
+      return apps;
+    }
     watchOSMajor() { const m=String(this.d.watchOS||'').match(/(\\d+)/);return m?Number(m[1]):1; }
     watchCrownRotate(delta) {
       if(!this.appleWatch||!delta)return;
