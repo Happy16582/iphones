@@ -61,7 +61,7 @@ iphones/
 ├── index.html
 ├── css/style.css
 ├── js/data.js       # 27 台 iPhone + 7 台 iPod touch
-├── js/ipad-data.js  # 45 台 iPad（四大产品线与屏幕尺寸变体）
+├── js/ipad-data.js  # 46 台 iPad（四大产品线与屏幕尺寸变体）
 ├── js/model.js      # 机身、屏幕与按键建模
 ├── js/os.js         # iOS 界面与交互模拟
 ├── js/app.js        # 场景、展品选择和输入
@@ -78,6 +78,7 @@ iphones/
 ├── index.html
 ├── css/style.css
 ├── js/data.js       # 27 台 iPhone + 7 台 iPod touch
+├── js/ipad-data.js  # 46 台 iPad（标准 / mini / Air / Pro）
 ├── js/model.js      # 机身、屏幕与按键建模
 ├── js/os.js         # iOS 界面与交互模拟
 ├── js/app.js        # 场景、展品选择和输入
@@ -95,6 +96,10 @@ iphones/
 4. 在「摔落实验」中选择高度后释放手机，落地后点击「捡起手机」，再点击「维修外观」。
 
 **建模准确性说明：** 机身外观尺寸沿用展品数据；拆机实验室的内部电池、主板、摄像头与连接器按机型尺寸、年代、接口类型和摄像头数量生成示意布局，并非每一台设备的原厂 CAD、真实拆机测绘或零件级维修手册。摔落碰撞为浏览器中的刚体近似模拟，裂纹为实验性视觉效果，不代表真实材料破坏预测。
+
+## 🖥️ iPad 全系列展品
+
+本馆收录标准 iPad 第一代至第十一代（A16）、iPad mini 第一代至第八代（A20 Pro，2026）、iPad Air 第一代至第八代（含 11 / 13 英寸尺寸），以及 iPad Pro 各代 9.7、10.5、11、12.9、13 英寸机型。Wi‑Fi 与 Cellular 版本作为同一外观机型的网络配置，不重复建模；不同尺寸分别作为独立展品。各代屏幕分辨率、机身比例、接口、芯片与按键按公开规格记录。iPad 默认以横屏比例展示，老款保留 Home 键，全面屏机型按代际显示 Face ID / 顶部 Touch ID 设计。
 
 ## 🎵 iPod touch 展品
 
