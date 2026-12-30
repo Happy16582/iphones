@@ -92,7 +92,7 @@
  };
  const connectivityForFinish=(id,year,ultra,finish)=>{
   if(ultra)return ['GPS + Cellular'];
-  if(year<2016)return ['Bluetooth / Wi-Fi'];
+  if(year<2016||id.startsWith('watch-s1-'))return ['Bluetooth / Wi-Fi'];
   if(id.includes('watch-s2-'))return ['GPS'];
   if(year<2017)return ['GPS'];
   if(finish.material!=='aluminum')return ['GPS + Cellular'];
