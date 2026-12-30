@@ -239,7 +239,7 @@
       }
     }
     if (b.style === 'unibody') {
-      const [top, bot] = b.cutout, m = 4.2;
+      const [top, bot] = b.cutout || [0, 0], m = 4.2;
       g.fillStyle = col.glass; rr(g, m, top, W - 2 * m, H - top - bot, 5); g.fill();
       if (!b.matched) { g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 0.15; g.stroke(); }
       logoFill = '#' + shade(col.glass, light ? -0.12 : 0.16).getHexString();
