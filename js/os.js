@@ -330,7 +330,8 @@
         this.ptr = { x0: x, y0: y, x, y, t0: this.t };
         const st = this.state;
         if (st === 'lock') {
-          if (this.lockStyle === 'slider') {
+          if(this.isMac)this.drag='macUnlock';
+          else if (this.lockStyle === 'slider') {
             const k = this.knobRect();
             this.drag = (x >= k.x - 6 && x <= k.x + k.w + 6 && y >= k.y - 10 && y <= k.y + k.h + 10) ? 'knob' : null;
           } else if (this.lockStyle === 'swipe') this.drag = 'swipeR';
@@ -361,7 +362,8 @@
       if (type === 'up') {
         const tap = Math.hypot(dx, dy) < 9;
         const d = this.drag; this.drag = null; this.ptr = null;
-        if (d === 'knob') { if (this.knob > 0.92) this.unlock(); else this.knobBack = this.t; }
+        if (d === 'macUnlock') { if(tap)this.unlock(); }
+        else if (d === 'knob') { if (this.knob > 0.92) this.unlock(); else this.knobBack = this.t; }
         else if (d === 'swipeR') { if (this.lockDX > W * 0.35) this.unlock(); else this.lockDX = 0; if (tap) this.hint = this.t; }
         else if (d === 'swipeUp') {
           if (this.lockDY < -H * 0.12) return this.unlock();
