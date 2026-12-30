@@ -16,7 +16,7 @@
   ];
   let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
   let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
-  let knifeGroup=null,knifeMode=false,cutMarks=[],cutHistory=[],burnHistory=[];
+  let knifeGroup=null,knifeMode=false,cutMarks=[],cutHistory=[],burnHistory=[],lastScrewRay=null;
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -389,6 +389,7 @@
       const available=active.filter((obj,i)=>!removed.has(i)&&obj.visible);
       const hits=ray.intersectObjects(available,true);
       const candidate=hits.map(h=>{let owner=h.object;while(owner&&!available.includes(owner))owner=owner.parent;return {object:h.object,idx:active.indexOf(owner)};}).find(x=>x.idx>=0&&!removed.has(x.idx));
+      lastScrewRay={button:ev.button,step,sceneVisible:scene.visible,available:available.length,hitCount:hits.length,hitNames:hits.slice(0,5).map(h=>h.object.name||h.object.type),candidate:candidate?.idx??null,client:[ev.clientX,ev.clientY]};
       if(!candidate)return;
       removed.add(candidate.idx);active[candidate.idx].visible=false;apply();return;
     }
@@ -495,5 +496,5 @@
   // Build the service assembly only when the repair tab is opened.
   document.querySelector('[data-lab-tab=repair]').addEventListener('click',()=>{if(!current||current!==window.museum.current){clear();build(window.museum.current);apply();}});
   let last=null;function watch(){const e=window.museum.current;if(e!==last){if(current)clear();last=e;}requestAnimationFrame(watch);}requestAnimationFrame(watch);
-  window.__teardown={reset:clear,debug:()=>({step,removedBottom:[...removedBottom],removedShield:[...removedShield],screws:screws.map((s,i)=>({i,visible:s.visible,position:s.position.toArray()}))})};
+  window.__teardown={reset:clear,debug:()=>({step,lastScrewRay,removedBottom:[...removedBottom],removedShield:[...removedShield],screws:screws.map((s,i)=>({i,visible:s.visible,position:s.position.toArray()}))})};
 })();
