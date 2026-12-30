@@ -19,7 +19,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     batteryMesh: null, cableLine: null, wirelessMesh: null, chargeMode: 'wired', osBeforeRepair: null, maxImpact: 0
   };
   const phone = () => window.museum.current;
-  const portName = d => d.family === 'apple-watch' ? 'Apple Watch 磁吸充电器' : d.port === '30pin' ? '30 针 Dock 连接器' : d.port === 'usbc' ? 'USB‑C' : d.port === 'none' ? '无有线接口' : 'Lightning';
+  const portName = d => d.family === 'apple-watch' ? 'Apple Watch 磁吸充电器' : d.port === '30pin' ? '30 针 Dock 连接器' : d.port === 'usbc' ? 'USB‑C' : d.port === 'usb-a-male' ? '内置 USB‑A 插头' : d.port === 'shuffle-dock' ? 'iPod shuffle USB Dock' : d.port === 'shuffle-audio' ? '3.5mm USB 耳机适配器' : d.port === 'none' ? '无有线接口' : 'Lightning';
   const chargerName = d => d.family === 'apple-watch' ? 'Apple Watch 磁吸式无线充电器' : portName(d) + (d.family === 'ipad' || d.family === 'ipod-touch' ? '' : (d.year >= 2020 ? ' / MagSafe' : d.year >= 2017 ? ' / Qi 无线充电' : ''));
   function toast(s) {
     const el = $('toast');
