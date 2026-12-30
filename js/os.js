@@ -1223,7 +1223,7 @@
       if(x>W*.14&&x<W*.75&&y>H*.14&&y<H*.78){this.macActiveApp='Finder';this.openApp('finder',{x:W*.35,y:H*.25,w:60,h:60},'home');}
     }
     drawMacDesktop(g) {
-      const W=this.W,H=this.H,os=String(this.d.os||''),ver=os.match(/(?:Mac OS X|macOS|OS X)\s*(\d+)(?:\.(\d+))?/i);
+      const W=this.W,H=this.H,os=String(this.firmwareFamily==='macOS'?this.firmwareVersion:this.d.os||''),ver=os.match(/(?:Mac OS X|macOS|OS X)\s*(\d+)(?:\.(\d+))?/i);
       const major=ver?Number(ver[1]):Math.floor(this.osv),minor=ver?Number(ver[2]||0):Math.round((this.osv-major)*10);
       const classic=this.osv<7,platinum=this.osv>=7&&this.osv<10,aqua=major===10&&minor<=4,leopard=major===10&&minor>=5,modern=major>=11;
       let grad=g.createLinearGradient(0,0,W,H);
@@ -1292,7 +1292,7 @@
       else {g.fillStyle='#34343a';g.font=F(400,13);g.textAlign='center';g.fillText('文件   编辑   显示   前往',W/2,y+65);g.fillText('此 Mac 的文件与应用',W/2,H*.5);}
     }
     drawMacBoot(g) {
-      const W=this.W,H=this.H,os=String(this.d.os||'System 1.0');
+      const W=this.W,H=this.H,os=String(this.firmwareFamily==='macOS'?this.firmwareVersion:this.d.os||'System 1.0');
       const classic=/System [1-6]/i.test(os);
       g.fillStyle=classic?'#bdbdbd':'#11151d';g.fillRect(0,0,W,H);
       g.textAlign='center';g.textBaseline='middle';
