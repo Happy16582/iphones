@@ -1233,7 +1233,7 @@
       };
       const colors=palettes[key]||palettes[String(v.major)]||['#203a63','#8d6e9b','#dca783'];
       const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,colors[0]);grad.addColorStop(.52,colors[1]);grad.addColorStop(1,colors[2]);g.fillStyle=grad;g.fillRect(0,0,W,H);
-      if(v.aqua){
+      if(v.aqua&&key!=='10.4'){
         g.fillStyle='rgba(255,255,255,.09)';for(let y=0;y<H;y+=3)g.fillRect(0,y,W,1);
         const glow=g.createRadialGradient(W*.55,H*.4,8,W*.55,H*.4,W*.65);glow.addColorStop(0,'rgba(255,255,255,.28)');glow.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=glow;g.fillRect(0,0,W,H);
       }else if(v.leopard||key==='10.4'){
