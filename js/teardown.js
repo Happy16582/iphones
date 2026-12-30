@@ -313,7 +313,7 @@
     if(parts.chipObjects)Object.entries(parts.chipObjects).forEach(([k,o])=>{o.visible=true;});
 
     parts.board.position.z=removedComponents.has('board')?14:parts.board.userData.baseZ;
-    if(parts.chips)parts.chips.position.z=removedComponents.has('board')?parts.board.userData.baseZ-parts.board.position.z:0;
+    if(parts.chips)parts.chips.position.z=removedComponents.has('board')?2.0-parts.board.position.z:0;
     show(parts.camera,step>=4&&!removedComponents.has('camera'));
     parts.camera.position.z=removedComponents.has('camera')?14:parts.camera.userData.baseZ;
     ['speaker','taptic','port'].forEach(k=>{
