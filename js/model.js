@@ -451,21 +451,23 @@
       const caseMat=material(ultra?'titanium':(d.material&&d.material.includes('不锈钢')?'steel':'aluminum'),col.frame);
       const glassMat=material('frontGlass','#08090b');
       const darkMat=material('dark','#090b0e');
-      const backMat=material('ceramic','#171a1e');
+      const backMat=material('glassMatte','#171a1e');
       const bandColor=d.watchBandColor||'#25282d';
       const bandMat=new T.MeshPhysicalMaterial({color:bandColor,roughness:ultra?.68:.82,metalness:0,clearcoat:ultra?.12:.04});
       const edgeR=Math.min(W*.22,H*.19);
       // Raised perimeter and the front crystal lip.
-      const lip=this.add(new T.Mesh(new T.BoxGeometry(W+1.0,H+1.0,D*.78),caseMat));
-      lip.position.z=0;
-      const crystal=this.add(new T.Mesh(new T.ShapeGeometry(rrShape(W-.5,H-.5,edgeR)),glassMat));
-      crystal.position.z=d2+.035;
-      const rim=this.add(new T.Mesh(new T.ShapeGeometry(rrShape(W+0.12,H+0.12,edgeR+.08)),material('steel',ultra?'#777b7e':shade(col.frame,-.16).getStyle())));
-      rim.position.z=d2+.012;
-      // Screen glass covers nearly all of the front; the display itself is the
-      // separate interactive canvas mesh, inset only by the real black border.
-      const bezel=this.add(new T.Mesh(new T.ShapeGeometry(rrShape(W-1.05,H-1.05,edgeR*.94)),darkMat));
-      bezel.position.z=d2+.045;
+      const ringShape=(outerW,outerH,outerR,innerW,innerH,innerR)=>{
+        const sh=rrShape(outerW,outerH,outerR);
+        const hole=rrShape(innerW,innerH,innerR);
+        sh.holes.push(hole);
+        return new T.ShapeGeometry(sh,12);
+      };
+      // Only the narrow perimeter lip is modeled here: the live screen canvas
+      // remains unobstructed and is not painted over by a solid crystal mesh.
+      const rim=this.add(new T.Mesh(ringShape(W+.18,H+.18,edgeR+.12,W-.35,H-.35,edgeR-.12),caseMat));
+      rim.position.z=d2+.042;
+      const crystalEdge=this.add(new T.Mesh(ringShape(W-.15,H-.15,edgeR-.05,W-1.15,H-1.15,edgeR*.9),glassMat));
+      crystalEdge.position.z=d2+.047;
       // Strap channels and release buttons on the case back.
       const slotMat=material('dark','#08090b');
       for(const sign of [-1,1]){
@@ -518,7 +520,7 @@
       if(ultra){
         const guard=this.add(new T.Mesh(new T.BoxGeometry(3.0,13.5,D*.8),caseMat));
         guard.position.set(W/2+.25,-H*.12,0);
-        const action=this.add(new T.Mesh(new T.CapsuleGeometry(2.3,7.5,5,16),material('orange','#ff6a00')));
+        const action=this.add(new T.Mesh(new T.CapsuleGeometry(2.3,7.5,5,16),new T.MeshStandardMaterial({color:'#ff6a00',metalness:.35,roughness:.35})));
         action.rotation.z=Math.PI/2;action.position.set(-W/2-.8,-H*.1,D*.1);
         action.userData.part='watch-action';action.userData.press={axis:new T.Vector3(-1,0,0),depth:.45};this.add(action);this.parts.push(action);
         // Ultra speaker apertures and microphone openings.
