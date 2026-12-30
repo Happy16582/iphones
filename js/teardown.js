@@ -498,5 +498,5 @@
   // Build the service assembly only when the repair tab is opened.
   document.querySelector('[data-lab-tab=repair]').addEventListener('click',()=>{if(!current||current!==window.museum.current){clear();build(window.museum.current);apply();}});
   let last=null;function watch(){const e=window.museum.current;if(e!==last){if(current)clear();last=e;}requestAnimationFrame(watch);}requestAnimationFrame(watch);
-  window.__teardown={reset:clear,debug:()=>({step,lastScrewRay,lastComponentRay,removedBottom:[...removedBottom],removedShield:[...removedShield],screws:screws.map((s,i)=>({i,visible:s.visible,position:s.position.toArray()}))})};
+  window.__teardown={reset:clear,debug:()=>({step,lastScrewRay,lastComponentRay,removedComponents:[...removedComponents],nextDisabled:$('tearNext')?.disabled,removedBottom:[...removedBottom],removedShield:[...removedShield],screws:screws.map((s,i)=>({i,visible:s.visible,position:s.position.toArray()}))})};
 })();
