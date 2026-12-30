@@ -1746,8 +1746,10 @@
     };
     this.androidMode = version || null;
     this.androidBootAt = this.t;
+    this.androidKernel = version && window.AndroidKernel ? new window.AndroidKernel(version, this.d.id) : null;
+    if (this.androidKernel) { this.androidKernel.boot(); this.state = 'boot'; }
+    else this.state = 'home';
     this.app = null;
-    this.state = 'home';
     this.lastDraw = -1; this.dirtyOff = true;
     this.emit();
   };
@@ -1756,6 +1758,8 @@
     // A real virtual power-cycle returns to the original museum firmware.
     if (state === 'boot' && this.androidMode && this.androidOriginal) {
       const original = this.androidOriginal;
+      if (this.androidKernel) this.androidKernel.shutdown();
+      this.androidKernel = null;
       this.androidMode = null;
       this.androidOriginal = null;
       this.installFirmware(original.family, original.version);
@@ -1768,8 +1772,20 @@
     g.save(); g.setTransform(SCALE,0,0,SCALE,0,0);
     const v=this.androidMode;
     if(this.state==='off'||this.state==='sleep'){g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.restore();return;}
-    if(this.state==='boot'){
-      g.fillStyle='#101820';g.fillRect(0,0,W,H);g.fillStyle='#3ddc84';g.font=F(700,Math.min(48,W*.14));g.textAlign='center';g.textBaseline='middle';g.fillText('android',W/2,H*.43);g.fillStyle='#dce3e8';g.font=F(400,13);g.fillText('正在启动 Android '+v,W/2,H*.53);g.restore();return;
+    const kernel=this.androidKernel;
+    if(kernel){
+      kernel.tick(16);
+      if(kernel.state==='booting'){
+        const st=kernel.stats();
+        g.fillStyle='#101820';g.fillRect(0,0,W,H);g.fillStyle='#3ddc84';g.font=F(700,Math.min(48,W*.14));g.textAlign='center';g.textBaseline='middle';g.fillText('android',W/2,H*.38);
+        g.fillStyle='#dce3e8';g.font=F(400,12);g.fillText('Linux '+kernel.profile.linux,W/2,H*.47);
+        g.fillText('启动阶段：'+st.bootStage,W/2,H*.53);
+        g.fillStyle='rgba(255,255,255,.16)';rr(g,W*.18,H*.59,W*.64,7,4);g.fill();
+        g.fillStyle='#3ddc84';rr(g,W*.18,H*.59,W*.64*st.bootProgress/100,7,4);g.fill();
+        g.font=F(500,11);g.fillText('正在初始化内核与 Android 系统服务 '+st.bootProgress+'%',W/2,H*.64);
+        g.restore();return;
+      }
+      if(kernel.state==='running'&&this.state==='boot')this.state='home';
     }
     const oldFroyo=v==='2.2';
     const grad=g.createLinearGradient(0,0,W,H);
