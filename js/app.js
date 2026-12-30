@@ -193,7 +193,7 @@
     const u = (p.x + model.sw / 2) / model.sw, v = (p.y + model.sh / 2) / model.sh;
     return { x: u * model.os.W, y: (1 - v) * model.os.H };
   }
-  const NAMES = { power: '电源键（单击开机/锁屏，长按关机）', home: '主屏幕按钮', volUp: '音量 +', volDown: '音量 −', mute: '响铃/静音拨片', action: '操作按钮', camCtrl: '相机控制', screen: '屏幕' };
+  const NAMES = { power: '电源键（单击开机/锁屏，长按关机）', home: '主屏幕按钮', volUp: '音量 +', volDown: '音量 −', mute: '响铃/静音拨片', action: '操作按钮', camCtrl: '相机控制', screen: '屏幕', 'ipod-wheel': 'iPod Click Wheel', 'ipod-select': '选择 / 播放' };
   let drag = null, powerTimer = null, longFired = false, idleT = performance.now(), downPos = null;
   let heldActionTimer = null, heldActionPart = null, heldActionFired = false;
 
@@ -218,6 +218,16 @@
       return;
     }
     controls.enabled = false; cvs.setPointerCapture(ev.pointerId);
+    if (cur.os.nonTouchIpod && (part === 'ipod-wheel' || part === 'ipod-select')) {
+      const local=cur.model.root.worldToLocal(hit.point.clone());
+      if (part === 'ipod-select') cur.os.ipodNowPlaying=!cur.os.ipodNowPlaying;
+      else {
+        const cy=-cur.model.H*.22, angle=Math.atan2(local.x,local.y-cy);
+        cur.os.ipodSelected=(cur.os.ipodSelected+(angle>0?1:4))%5;
+      }
+      cur.os.dirtyOff=true;cur.os.lastDraw=-1;
+      drag={type:'button',part};return;
+    }
     drag = { type: 'button', part };
     if (part === 'power') powerDown(); else if (!beginHeldAction(part)) pressPart(part);
   }, { capture: true });
