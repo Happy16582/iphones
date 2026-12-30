@@ -39,7 +39,7 @@
       corner:year >= 2018 && isModern ? 11 : 8.5, exp:2, profile:year <= 2012 ? 'pillow' : 'flat',
       pillow:year <= 2012 ? {back:Math.max(3,thickness*.34),z:1.5} : undefined,
       front:{home:home?'plain':null,homeD:10.5,ear:null,cam:year>=2011?{x:0,y:0}:null},
-      rear:{lenses:cam? (series === 'ipad-pro' && year >= 2020 ? [{x:width*.075,y:width*.075,d:8,flush:true},{x:width*.13,y:width*.075,d:7.2,flush:true}] : [{x:width*.075,y:width*.075,d:year>=2020?8:6,flush:true}]):[],flash:year>=2020?[{x:width*.13,y:width*.075,d:3.5}]:[]},
+      rear:{lenses:cam? (series === 'ipad-pro' && year >= 2020 ? [{x:width*.075,y:width*.075,d:8,flush:true},{x:width*.13,y:width*.075,d:7.2,flush:true}] : [{x:width*.075,y:width*.075,d:year>=2020?8:6,flush:true}]):[],flash:(series === 'ipad-pro' && year >= 2020) || (series === 'ipad-mini' && year >= 2021) ? [{x:width*.13,y:width*.075,d:3.5}] : []},
       buttons:{power:'top',powerX:width*.12,powerLen:10,mute:year<2020?'switch':null,muteY:width*.16,vol:'round',volY:[width*.25,width*.31]},
       port,jack:null,back:{style:'ipad',logoY:.43,text:true},frameMat:year<=2012?'aluminum':'aluminum',backMat:year<=2012?'aluminum':'aluminum',
       bezel:home, touchID:home&&year>=2013, sideTouchID:!home&&series!=='ipad-pro'&&year>=2020, colors:colors(series,year),
