@@ -10,7 +10,7 @@
 - **可交互的模拟系统**：开机动画、锁屏、主屏幕、App 全都有 —— 计算器能计算、相机能拍照、电话能拨号、音乐能暂停。
 - **还原各代解锁方式**：iOS 1–6 拖动滑块、iOS 7–9 向右滑、iPhone 7/8 按主屏幕按钮（Touch ID）、全面屏机型底部上滑（Face ID）。
 - **实体按键全部可用**：电源键、主屏幕按钮、音量键、静音拨片（真的会拨动）、操作按钮、相机控制。
-- **全家福 · 尺寸对比模式**：80 台设备一字排开，滚轮/拖动浏览，直观对比历代尺寸变化。
+- **全家福 · 尺寸对比模式**：136 台设备一字排开，滚轮/拖动浏览，直观对比历代尺寸变化。
 - **多视角观察**：正面 / 背面 / 侧面 / 斜视 / 底部，空闲时自动旋转。
 - **折叠屏 iPhone Duo**：支持展开/合上，界面在 5.4 英寸外屏与 7.6 英寸内屏之间自动切换。
 - **维修与物理实验室**：按机型分别保存电量（浏览器本地存储）；展示 30 针、Lightning、USB‑C 充电接口，支持有线 / Qi 无线充电、耗电与手动调整电量。
@@ -62,8 +62,11 @@ iphones/
 ├── css/style.css
 ├── js/data.js       # 27 台 iPhone + 7 台 iPod touch
 ├── js/ipad-data.js  # 46 台 iPad（四大产品线与屏幕尺寸变体）
+├── js/ipod-data.js  # 20 台非 Touch iPod（Classic / mini / nano / shuffle）
+├── js/apple-watch-data.js # 36 台 Apple Watch（Series / SE / Ultra 与尺寸）
+├── js/software.js   # 各年代软件与游戏资料
 ├── js/model.js      # 机身、屏幕与按键建模
-├── js/os.js         # iOS 界面与交互模拟
+├── js/os.js         # iOS / iPod 固件 / watchOS 界面与交互模拟
 ├── js/app.js        # 场景、展品选择和输入
 ├── js/lab.js        # 电量、充电、快速维修、摔落物理
 ├── js/teardown.js   # 分步拆机、部件点选与回装
@@ -79,6 +82,9 @@ iphones/
 ├── css/style.css
 ├── js/data.js       # 27 台 iPhone + 7 台 iPod touch
 ├── js/ipad-data.js  # 46 台 iPad（标准 / mini / Air / Pro）
+├── js/ipod-data.js  # 20 台非 Touch iPod
+├── js/apple-watch-data.js # 36 台 Apple Watch
+├── js/software.js   # 软件与游戏资料
 ├── js/model.js      # 机身、屏幕与按键建模
 ├── js/os.js         # iOS 界面与交互模拟
 ├── js/app.js        # 场景、展品选择和输入
@@ -133,7 +139,7 @@ iphones/
 
 ## 🧪 自动检查
 
-仓库包含 GitHub Actions 静态检查：验证 JavaScript 语法、实验室控件 ID、脚本加载入口和 27 条 iPhone 基础记录与 7 条 iPod touch 扩展记录。它不等同于真实浏览器兼容性测试；首次运行仍需在 Chrome / Android 实体机上手动验证 WebGL、触控、CDN 和物理交互。
+仓库包含 GitHub Actions 静态检查：验证 JavaScript 语法、实验室控件 ID、脚本加载入口，以及 27 台 iPhone、7 台 iPod touch、20 台非 Touch iPod、46 台 iPad 和 36 台 Apple Watch 的目录完整性；Playwright 浏览器测试会遍历设备模型并检查充电、拆机、摔落等主要流程。它仍不等同于 Android 实体机兼容性测试，触控、WebGL 性能与 CDN 访问还需在实体设备上确认。
 
 
 ## 非 Touch iPod 系列
