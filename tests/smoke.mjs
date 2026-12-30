@@ -125,6 +125,7 @@ try {
     };
   });
   assert.equal(hardwareSpecs.s1.gps,false,'Series 1 does not have built-in GPS');
+  assert.equal((await page.evaluate(()=>window.PHONES.find(p=>p.id==='watch-s1-38').watchConnectivityOptions[0])),'Bluetooth / Wi-Fi','Series 1 has no GPS or cellular modem');
   assert.match(String(hardwareSpecs.s1.water),/防泼溅/,'Series 1 is splash resistant, not 50m swim rated');
   assert.equal(hardwareSpecs.s1.weight,25,'Series 1 38mm aluminum case weight should match Apple specifications');
   assert.equal(hardwareSpecs.s2.gps,true,'Series 2 introduced built-in GPS');
@@ -252,6 +253,14 @@ try {
   assert.equal(await page.evaluate(()=>window.museum.current.d.weight),52.9,'Selecting Night Blue ceramic should apply its real case weight');
   await page.locator('#info [data-ci="0"]').click();
   assert.deepEqual(await page.evaluate(()=>window.museum.current.d.dims),[46,40,9.7],'Returning to aluminum should restore aluminum case dimensions');
+  const titaniumIndex=await page.evaluate(()=>window.museum.current.d.colors.findIndex(x=>x.material==='titanium'));
+  await page.locator(`#info [data-ci="${titaniumIndex}"]`).click();
+  assert.equal(await page.evaluate(()=>window.museum.current.d.watchConnectivity),'cellular','Titanium Series 12 is a GPS + Cellular-only configuration');
+  assert.equal(await page.evaluate(()=>window.museum.current.d.weight),44.9,'Titanium Series 12 weight should be material-specific');
+  assert.equal(await page.locator('#info [data-connectivity="gps"]').count(),0,'Titanium model must not offer GPS-only configuration');
+  await page.locator('#info [data-ci="0"]').click();
+  assert.equal(await page.evaluate(()=>window.museum.current.d.watchConnectivity),'gps','Returning to aluminum should restore GPS-only as the default');
+
   const strapIndices = await page.evaluate(() => {
     window.museum.select(window.PHONES.findIndex(p=>p.id==='watch-s11-46'),{noAnim:true});
     const bands=window.museum.current.d.watchBands;
