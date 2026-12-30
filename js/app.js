@@ -371,6 +371,7 @@
   }
 
   function assistantKind() {
+    if (window.__firmwareHomeFallback) return 'firmware-home';
     const ids = PH.map(d => d.id);
     const ranges = [
       { first: 'iphone-4s', last: 'iphone-8', kind: 'siri-home' },
@@ -385,14 +386,14 @@
   }
   function beginHeldAction(part) {
     const kind = assistantKind();
-    if ((part === 'home' && kind !== 'siri-home') || (part === 'volUp' && kind !== 'siri-volume' && kind !== 'apple-ai')) return false;
+    if ((part === 'home' && kind !== 'siri-home') || (part === 'volUp' && kind !== 'siri-volume' && kind !== 'apple-ai' && kind !== 'firmware-home')) return false;
     if (part !== 'home' && part !== 'volUp') return false;
     clearTimeout(heldActionTimer);
     heldActionPart = part; heldActionFired = false;
     cur.model.press(part);
     heldActionTimer = setTimeout(() => {
-      heldActionFired = !!cur.os.openAssistant(kind);
-      if (heldActionFired) toast(kind === 'apple-ai' ? 'Apple AI 已启动' : 'Siri 已启动');
+      heldActionFired = kind === 'firmware-home' ? (cur.os.goHome(), true) : !!cur.os.openAssistant(kind);
+      if (heldActionFired) toast(kind === 'firmware-home' ? '模拟 Home 键：已返回主屏幕' : (kind === 'apple-ai' ? 'Apple AI 已启动' : 'Siri 已启动'));
     }, 650);
     return true;
   }
