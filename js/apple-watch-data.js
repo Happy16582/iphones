@@ -56,10 +56,17 @@
   if(id.includes('se'))return year>=2025?[finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb'),finish('银色铝金属','#c8ccd0')]:[finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
   return [finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel'),finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83')];
  };
+ const bandsFor=(id,year,ultra)=>{
+  if(ultra)return [{id:'ocean',name:'Ocean Band'},{id:'alpine',name:'Alpine Loop'},{id:'trail',name:'Trail Loop'}];
+  if(year>=2021)return [{id:'sport',name:'Sport Band'},{id:'sport-loop',name:'Sport Loop'},{id:'solo',name:'Solo Loop'},{id:'braided',name:'Braided Solo Loop'},{id:'milanese',name:'Milanese Loop'},{id:'link',name:'Link Bracelet'}];
+  if(year>=2018)return [{id:'sport',name:'Sport Band'},{id:'sport-loop',name:'Sport Loop'},{id:'milanese',name:'Milanese Loop'},{id:'leather',name:'Leather'},{id:'link',name:'Link Bracelet'}];
+  if(year>=2016)return [{id:'sport',name:'Sport Band'},{id:'woven',name:'Woven Nylon'},{id:'milanese',name:'Milanese Loop'},{id:'leather',name:'Leather'},{id:'link',name:'Link Bracelet'}];
+  return [{id:'sport',name:'Sport Band'},{id:'milanese',name:'Milanese Loop'},{id:'link',name:'Link Bracelet'},{id:'leather',name:'Leather'},{id:'classic',name:'Classic Buckle'}];
+ };
  const watches=rows.map((r,i)=>{
   const [id,name,year,h,w,th,model,chip,os,materials,aod,tech,nits]=r;
   const ultra=id.includes('ultra'),series=parseInt((id.match(/(?:s|se)(\d+)/)||[])[1]||'0');
-  const colors=paletteFor(id,year,ultra),color=colors[0];
+  const colors=paletteFor(id,year,ultra),color=colors[0],watchBands=bandsFor(id,year,ultra);
   const screenInch=ultra?2.0:(h>=44?1.9:1.7);
   const sizeKey=id.includes('ultra')?((id.includes('ultra3')||id.includes('ultra4'))?'ultra-new':'ultra-old'):(id.includes('s10')||id.includes('s11')||id.includes('s12')?('new-'+h):String(Math.round(h)));
   const resolutions={'38':[272,340],'42':[312,390],'40':[324,394],'44':[368,448],'41':[352,430],'45':[396,484],'ultra-old':[410,502],'ultra-new':[422,514],'new-42':[374,446],'new-46':[416,496]};
