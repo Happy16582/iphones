@@ -608,6 +608,7 @@
 
   window.addEventListener('keydown', ev => {
     if (ev.target.tagName === 'INPUT') return;
+    if (mode === 'focus' && cur?.d?.mac && cur.os.macKey(ev.key, !!(ev.metaKey || ev.ctrlKey), !!ev.shiftKey)) { ev.preventDefault(); return; }
     if (mode === 'lineup') {
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { lineupTarget = T.MathUtils.clamp(lineupTarget + (ev.key === 'ArrowRight' ? 0.9 : -0.9), lineupMin, lineupMax); syncRange(); }
       return;
