@@ -536,7 +536,8 @@
     watchRecentApps(){return this.watchRecent||['训练','音乐','心率'];}
     watchCrownPress(duration=0) {
       if(this.state==='off'){this.go('boot');return;} if(this.state==='boot')return;
-      this.watchLastInteraction=this.t;\n      if(duration>.65){this.watchMode='siri';this.watchSiriUntil=this.t+30;this.watchAnimT=this.t;}
+      this.watchLastInteraction=this.t;
+      if(duration>.65){this.watchMode='siri';this.watchSiriUntil=this.t+30;this.watchAnimT=this.t;}
       else if(this.t-this.watchLastCrownTap<.42){this.watchMode='appSwitcher';this.watchSelected=0;this.watchScroll=0;this.watchLastCrownTap=-Infinity;}
       else {
         this.watchLastCrownTap=this.t;
@@ -613,7 +614,8 @@
         const p=.85+.15*Math.sin(this.t*2.8);g.globalAlpha=Math.max(.25,Math.min(1,(this.t-this.t0)/1.1));
         window.drawApple(g,W/2,H/2,Math.min(W,H)*.24*p,'#f7f7f7');g.restore();return;
       }
-      if(d.watchAOD&&this.watchMode==='face'&&this.t-this.watchLastInteraction>8)g.globalAlpha=.34;\n      if(['grid','app','control','notifications','smartstack','timeTravel','dock','faceGallery'].includes(this.watchMode)){
+      if(d.watchAOD&&this.watchMode==='face'&&this.t-this.watchLastInteraction>8)g.globalAlpha=.34;
+      if(['grid','app','control','notifications','smartstack','timeTravel','dock','faceGallery'].includes(this.watchMode)){
         const k=Math.max(0,Math.min(1,(this.t-this.watchAnimT)/.24));
         g.globalAlpha=.72+.28*k;g.translate(W/2,H/2);g.scale(.94+.06*k,.94+.06*k);g.translate(-W/2,-H/2);
       }
