@@ -91,6 +91,7 @@
     const parent = e.model.group.parent, pos = e.model.group.position.clone(), rot = e.model.group.rotation.clone();
     e.model.dispose();
     e.colorIdx = ci;
+    if(e.d.watch&&e.d.watchWeightByFinish)e.d.weight=e.d.watchWeightByFinish[ci]||e.d.weight;
     e.os.colorFrontWhite = e.d.colors[ci].front === 'white';
     e.os.setAccent(e.d.colors[ci].back);
     const onFold = e.model.onFoldDone;
@@ -531,6 +532,7 @@
       document.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', +b.dataset.ci === ci));
       document.querySelector('.cname').textContent = cur.d.colors[ci].name + (cur.d.colors.length > 1 ? ` · 共 ${cur.d.colors.length} 种配色` : '');
       document.querySelector('.sizecmp svg').outerHTML = sizeSVG(cur.d);
+      renderInfo();
       return;
     }
     const go = ev.target.closest('[data-go]'); if (go && !go.disabled) select(+go.dataset.go);
