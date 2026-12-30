@@ -26,8 +26,8 @@
   };
   const connectorLabel = port => port === '30pin' ? '30 针 Dock 接口' : port === 'lightning' ? 'Lightning 接口' : 'USB-C 接口';
   const records = rows.map(([id,name,series,generation,year,modelNumber,chip,inch,pw,ph,res,ppi,thickness,port,home,cam,os]) => {
-    const width = series === 'ipad-mini' ? (year >= 2026 ? 132.6 : year >= 2021 ? 134.8 : 134.7) : inch >= 13 ? 214.9 : inch >= 12 ? 214.9 : inch >= 11 ? 178.5 : inch >= 10 ? 174.1 : 169.5;
-    const height = series === 'ipad-mini' ? (year >= 2026 ? 195.3 : year >= 2021 ? 195.4 : 200) : inch >= 13 ? 280.6 : inch >= 12 ? 280.6 : inch >= 11 ? 247.6 : inch >= 10 ? 250.6 : 240;
+    const width = series === 'ipad-mini' ? (year >= 2026 ? 132.6 : year >= 2021 ? 134.8 : 134.7) : series === 'ipad' && year <= 2012 ? (year === 2010 ? 189.7 : 185.7) : series === 'ipad' && year >= 2022 ? 179.5 : series === 'ipad' && year >= 2019 ? 174.1 : series === 'ipad-pro' && inch === 11 && year >= 2024 ? 177.5 : inch >= 13 ? 214.9 : inch >= 12 ? 214.9 : inch >= 11 ? 178.5 : inch >= 10 ? 174.1 : 169.5;
+    const height = series === 'ipad-mini' ? (year >= 2026 ? 195.3 : year >= 2021 ? 195.4 : 200) : series === 'ipad' && year <= 2012 ? (year === 2010 ? 242.8 : 241.2) : series === 'ipad' && year >= 2022 ? 248.6 : series === 'ipad' && year >= 2019 ? 250.6 : series === 'ipad-pro' && inch === 11 && year >= 2024 ? 249.7 : inch >= 13 ? 280.6 : inch >= 12 ? 280.6 : inch >= 11 ? 247.6 : inch >= 10 ? 250.6 : 240;
     const isModern = !home;
     const backStyle = year <= 2012 ? 'plastic' : 'unibody';
     const modelText = modelNumber;
