@@ -1499,13 +1499,16 @@
       if(this.macCursor)this.macDrawCursor(g);
     }
     drawMacBoot(g) {
-      const W=this.W,H=this.H,os=String(this.firmwareFamily==='macOS'?this.firmwareVersion:this.d.os||'System 1.0');
-      const classic=/System [1-6]/i.test(os);
+      const W=this.W,H=this.H,v=this.macVersionInfo(),os=v.raw,classic=v.classic||v.platinum;
       g.fillStyle=classic?'#bdbdbd':'#11151d';g.fillRect(0,0,W,H);
       g.textAlign='center';g.textBaseline='middle';
-      g.fillStyle=classic?'#111':'#f5f5f7';g.font=F(700,Math.max(24,W*.045));
-      g.fillText('',W/2,H*.36);
-      g.font=F(500,Math.max(13,W*.018));g.fillText(os,W/2,H*.48);
+      if(classic){
+        g.fillStyle='#171717';g.font=F(700,Math.max(30,W*.06));g.fillText('☺',W/2,H*.35);
+        g.font=F(600,Math.max(13,W*.022));g.fillText('Welcome to Macintosh',W/2,H*.47);
+      }else{
+        g.fillStyle='#f5f5f7';g.font=F(700,Math.max(24,W*.045));g.fillText('',W/2,H*.36);
+        g.font=F(500,Math.max(13,W*.018));g.fillText(os,W/2,H*.48);
+      }
       const bw=Math.min(W*.42,340),bh=classic?7:5,bx=(W-bw)/2,by=H*.59;
       g.fillStyle=classic?'#777':'rgba(255,255,255,.25)';rr(g,bx,by,bw,bh,3);g.fill();
       g.fillStyle=classic?'#222':'#e8edf5';rr(g,bx,by,bw*.72,bh,3);g.fill();
