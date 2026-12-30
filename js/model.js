@@ -447,7 +447,7 @@
       // Case construction is generation-aware: the original/Series 1-3 use the
       // earlier, thicker case silhouette; Series 4+ have the larger curved display;
       // Ultra has a raised titanium guard and a flat sapphire crystal.
-      const ultra=!!d.watchUltra, gen=Number((d.id.match(/(?:s|se)(\\d+)/)||[])[1]||0);
+      const ultra=!!d.watchUltra, gen=Number((d.id.match(/(?:s|se)(\d+)/)||[])[1]||0);
       const old=gen===0 || /watch-[123]-/.test(d.id);
       const caseMat=material(col.material||(ultra?'titanium':'aluminum'),col.frame);
       const glassMat=material('frontGlass','#08090b');
