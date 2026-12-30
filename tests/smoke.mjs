@@ -108,6 +108,9 @@ try {
   assert.equal(nano7.ipodWheel, false, 'iPod nano 7 must not have a Click Wheel');
   assert.equal(catalogue.watches.length,36,'All Apple Watch generations and size variants should be catalogued');
   assert.ok(catalogue.watches.every(w=>w.watchOS && w.port==='none' && w.display.pts[1]>w.display.pts[0]),'Apple Watch should use watchOS, no wired port, and portrait display geometry');
+  assert.equal(catalogue.watches.find(w=>w.id==='watch-s12-46').watchChip,'S11','Series 12 uses the documented S11 SiP');
+  assert.equal(catalogue.watches.find(w=>w.id==='watch-s12-46').weight,39.5,'Series 12 46mm weight must match Apple technical specs');
+  assert.equal(catalogue.watches.find(w=>w.id==='watch-ultra4-49').weight,63,'Ultra 4 weight must match Apple technical specs');
   assert.ok(catalogue.watches.every(w=>Array.isArray(w.watchBands)&&w.watchBands.length>=3),'Every Apple Watch model should expose period-appropriate strap options');
   assert.ok(catalogue.watches.some(w=>w.id==='watch-ultra4-49') && catalogue.watches.some(w=>w.id==='watch-s12-46') && catalogue.watches.some(w=>w.id==='watch-se3-44'));
 
@@ -126,7 +129,9 @@ try {
     modern.watchMode='face'; modern.watchSidePress(0); modern.watchSidePress(0); const sideDoubleMode=modern.watchMode;
     modern.watchActionPress(.8); const actionHoldMode=modern.watchMode;
     modern.watchMode='grid'; modern.draw(); // Exercise the actual grid renderer for latent ReferenceErrors.
-    return {earlyVersion,modernVersion,crownRotateMode,crownHoldMode,sideHoldMode,sideDoubleMode,actionHoldMode};
+    modern.watchMode='faceGallery';modern.watchSelected=0;modern.watchCrownRotate(1);const crownGallerySelection=modern.watchSelected;
+    modern.watchTouch(260,110,0,0,0);const selectedFace=modern.watchFace;
+    return {earlyVersion,modernVersion,crownRotateMode,crownHoldMode,sideHoldMode,sideDoubleMode,actionHoldMode,crownGallerySelection,selectedFace,faceCount:modern.watchFaceCount()};
   });
   assert.equal(watchInteraction.earlyVersion,3,'Series 1 should identify its original watchOS generation');
   assert.equal(watchInteraction.modernVersion,27,'Series 12 should resolve watchOS 27 from its OS metadata');
@@ -154,6 +159,9 @@ try {
 
 
   assert.equal(watchInteraction.crownRotateMode,'smartstack','watchOS 10+ crown rotation should open Smart Stack');
+  assert.equal(watchInteraction.crownGallerySelection,1,'Digital Crown should browse face gallery choices');
+  assert.equal(watchInteraction.selectedFace,1,'Touching a face gallery card should select that face');
+  assert.equal(watchInteraction.faceCount,8,'watchOS 27 should expose the current face gallery set');
   assert.equal(watchInteraction.crownHoldMode,'siri','Holding Digital Crown should invoke Siri');
   assert.equal(watchInteraction.sideHoldMode,'emergency','Holding side button should open Emergency SOS');
   assert.equal(watchInteraction.sideDoubleMode,'applePay','Double-clicking side button should open Wallet / Apple Pay');
