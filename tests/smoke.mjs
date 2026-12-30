@@ -344,6 +344,45 @@ try {
   const batteryPersistence = await page.evaluate(() => ({ battery: window.__lab.battery, device: window.museum.current.d.id, label: document.querySelector('#labBatteryText')?.textContent }));
   assert.equal(batteryPersistence.battery, 68, 'Battery level should persist when returning to the same model: ' + JSON.stringify(batteryPersistence));
 
+  // Mac platform acceptance: real canvas texture on the 3D display, independent macOS renderer,
+  // family catalogue integrity, and keyboard/mouse-driven desktop actions.
+  const macAcceptance = await page.evaluate(() => {
+    const macs=window.PHONES.filter(d=>d.family==='mac');
+    const ids=new Set(macs.map(d=>d.id));
+    const forms=[...new Set(macs.map(d=>d.macForm))];
+    const invalid=macs.filter(d=>!d.display?.pts?.every(n=>Number.isFinite(n)&&n>0)||!d.dims?.every(n=>Number.isFinite(n)&&n>0)||!d.os);
+    const idx=window.PHONES.findIndex(d=>d.id==='macbookneo-2026');
+    window.museum.select(idx,{noAnim:true});
+    const c=window.museum.current;
+    c.os.go('home');c.os.tick(performance.now());
+    const screen=c.model.screen,texture=screen?.material?.map;
+    const liveTexture=!!texture&&texture.image===c.os.cv&&c.os.cv.width>2&&c.os.cv.height>2;
+    const visiblePixels=liveTexture?c.os.g.getImageData(Math.floor(c.os.W*.5),Math.floor(c.os.H*.5),1,1).data.some((v,i)=>i<3&&v>0):false;
+    const versions=['System 1.0','System 7.5.5','Mac OS 9.2.2','Mac OS X 10.0','Mac OS X 10.4','Mac OS X 10.5','macOS 10.15','macOS 11','macOS 15','macOS 26','macOS 27'];
+    const eras=versions.map(v=>{c.os.firmwareFamily='macOS';c.os.firmwareVersion=v;return c.os.macVersionInfo().raw===v;});
+    c.os.firmwareFamily=null;c.os.firmwareVersion=null;
+    c.os.macOpenApp('Safari');
+    const safariOpened=c.os.state==='app'&&c.os.macActiveApp==='Safari';
+    c.os.macKey('q',true);
+    const commandQCloses=c.os.state==='home';
+    c.os.macKey(' ',true);
+    const spotlight=c.os.macSpotlight===true;
+    c.os.macKey('Escape');
+    return {count:macs.length,uniqueIds:ids.size===macs.length,forms,invalid:invalid.length,screenExists:!!screen,liveTexture,visiblePixels,supportedEras:eras.every(Boolean),safariOpened,commandQCloses,spotlight};
+  });
+  assert.ok(macAcceptance.count>=100,'Mac catalogue should include the full museum generation set: '+JSON.stringify(macAcceptance));
+  assert.equal(macAcceptance.uniqueIds,true,'Mac exhibit IDs must be unique');
+  assert.ok(macAcceptance.forms.length>=8,'Mac case families should cover the major form factors');
+  assert.equal(macAcceptance.invalid,0,'Mac exhibit records must have valid dimensions, OS and display metadata');
+  assert.equal(macAcceptance.screenExists,true,'MacBook Neo must have a 3D display mesh');
+  assert.equal(macAcceptance.liveTexture,true,'Mac display mesh must use the live macOS canvas texture');
+  assert.equal(macAcceptance.visiblePixels,true,'macOS desktop must actually draw pixels into its screen canvas');
+  assert.equal(macAcceptance.supportedEras,true,'Mac OS release names must resolve through the era selector');
+  assert.equal(macAcceptance.safariOpened,true,'Mac desktop dock must launch Safari');
+  assert.equal(macAcceptance.commandQCloses,true,'Command-Q must close the active Mac app');
+  assert.equal(macAcceptance.spotlight,true,'Command-Space must open Spotlight');
+  console.log('Mac acceptance passed: '+JSON.stringify(macAcceptance));
+
   // Complete all ten teardown stages using actual 3D raycast clicks.
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-15-pro'), { noAnim: true }));
   await page.locator('[data-lab-tab="repair"]').click();
