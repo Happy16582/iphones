@@ -1018,7 +1018,7 @@
           }
         });
         const trackpad=this.mat('#aeb4bc',.18,.2);
-        const vintagePointer=/powerbook|portable|duo/i.test(d.id);
+        const vintagePointer=/powerbook(100|140|170|duo|520)|portable/i.test(d.id);
         if(vintagePointer){
           const ball=this.mat('#c9cbd0',.55,.22),ring=this.mat('#4b4e53',.7,.3);
           const radius=Math.max(7,baseDepth*.07),cy=baseH+1.8,cz=baseDepth*.31;
@@ -1029,7 +1029,7 @@
           const padEdge=this.mat('#737a84',.45,.35);
           this.box(W*.342,.35,baseDepth*.237,0,baseH+1.25,baseDepth*.29,padEdge,4);
         }
-        if(d.id.includes('touchbar')){
+        if(/touchbar|macbookpro-13-2019|macbookpro-16-2019/i.test(d.id)){
           const touch=this.mat('#090a0d',.12,.12),tw=W*.72,td=baseDepth*.075;
           this.box(tw,1.1,td,0,baseH+1.7,-baseDepth*.015,touch,2);
         }
