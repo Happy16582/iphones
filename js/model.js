@@ -542,10 +542,16 @@
     buildPorts(d, M, W, H, D, z) {
       const y0 = -H / 2;
       const hole = (x, r) => { const g = new T.CylinderGeometry(r, r, 0.6, 16); const m = this.add(new T.Mesh(g, M.dark)); m.position.set(x, y0 + 0.12, z); return m; };
-      if (d.port === '30pin') {
+      if (d.port === 'usb-a-male') {
+        const shell=this.add(new T.Mesh(new T.BoxGeometry(Math.min(W*.52,13),10,Math.min(D*.72,5.5)),M.ringPolish));shell.position.set(0,H/2+4.5,z);
+        const tongue=this.add(new T.Mesh(new T.BoxGeometry(Math.min(W*.34,8.5),7.2,.35),M.dark));tongue.position.set(0,H/2+4.5,z+Math.min(D*.72,5.5)/2+.18);
+        for(let n=0;n<4;n++){const pin=this.add(new T.Mesh(new T.BoxGeometry(.65,1.6,.25),M.ringPolish));pin.position.set(-2.4+n*1.6,H/2+4.5,z+Math.min(D*.72,5.5)/2+.4);}
+      } else if (d.port === 'shuffle-dock') {
+        for(let n=0;n<4;n++){const pad=this.add(new T.Mesh(new T.BoxGeometry(1.4,.35,.8),M.ringPolish));pad.position.set(-3.6+n*2.4,y0+.12,z);}
+      } else if (d.port === '30pin') {
         const s = this.add(new T.Mesh(new T.BoxGeometry(21, 0.5, Math.min(2.6, D * 0.25)), M.dark)); s.position.set(0, y0 + 0.1, z);
         if (d.profile === 'pillow') for (let i = 0; i < 7; i++) { hole(-17 + i * 0.9, 0.35); hole(12 + i * 0.9, 0.35); }
-      } else if (d.port !== 'none') {
+      } else if (d.port !== 'none' && d.port !== 'shuffle-audio') {
         const t = d.port === 'usbc' ? [8.9, Math.min(3.1, D * 0.4)] : [7.8, Math.min(1.9, D * 0.27)];
         const g = new T.CapsuleGeometry(t[1] / 2, t[0] - t[1], 4, 20); g.rotateZ(Math.PI / 2); g.scale(1, 0.6 / t[1], 1);
         const m = this.add(new T.Mesh(g, M.dark)); m.position.set(0, y0 + 0.08, z);
