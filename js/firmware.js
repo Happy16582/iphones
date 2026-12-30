@@ -3,6 +3,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const installed=new Map();
+function loadRecord(id){try{const raw=localStorage.getItem('museum-firmware:'+id);return raw?JSON.parse(raw):null}catch(_){return null}}
+function saveRecord(id,value){installed.set(id,value);try{localStorage.setItem('museum-firmware:'+id,JSON.stringify(value))}catch(_){}}
 // Firmware sources are the actual default systems assigned to every exhibit in this museum.
 function firmwareCatalog(){return (window.PHONES||[]).filter(d=>d&&d.id&&d.os).map(d=>({id:d.id,name:d.name,os:d.os,osv:d.osv,family:d.family||'iphone',generation:d.generation}));}
 function firmwareKind(source){
@@ -38,6 +40,7 @@ root.innerHTML=`<h4>系统刷机中心</h4>
 const boot=document.createElement('div');boot.id='firmwareBoot';boot.hidden=true;boot.innerHTML='<div class="fw-boot-inner"><div class="fw-apple"></div><div class="fw-boot-log" id="fwBootLog"></div></div>';$('stage').appendChild(boot);
 let busy=false,bootTimer=null;
 function current(){return window.museum?.current||null}
+function osFor(d){const c=current();return c&&c.d&&c.d.id===d.id?c.os:null}
 function typeOf(d){if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
 function touch(d){return d.family==='ipod-touch'}
 function defaultVersion(d){const s=String(d.os||'');const m=s.match(/(\d+(?:\.\d+)?)/);return m?m[1]:(d.family==='ipad'?'18.0':d.family==='apple-watch'?'11.0':'18.0')}
@@ -58,19 +61,41 @@ function setOptions(d){
 }
 function selectedSource(){return firmwareCatalog().find(x=>x.id===$('fwSource').value)||null;}
 function status(s){$('fwLog').textContent=s}
-function record(d){return installed.get(d.id)||{packages:[],bricked:false,jailbroken:false,version:d.os||'未知'}}
+function record(d){return installed.get(d.id)||loadRecord(d.id)||{packages:[],bricked:false,jailbroken:false,version:d.os||'未知'}}
 function render(){const c=current(),d=c?.d,os=c?.os;if(!d)return;const s=record(d);$('fwDevice').textContent=d.name+' · '+typeOf(d)+' · 当前系统：'+(s.version||d.os||'未知');setOptions(d);drawPackages(d);window.__firmwareHomeFallback=!!(s.jailbroken&&os&&!os.hasHome&&s.systemFamily==='iOS'&&Number(os.osv)<10);const vol=$('bVolUp');if(vol&&window.__firmwareHomeFallback){vol.querySelector('span').textContent='长按：模拟 Home 键';vol.title='长按音量加：模拟主屏幕键'} }
-function drawPackages(d){const r=$('fwPackages'),s=record(d),v=s.version||d.os||'';const ios=(s.systemFamily||typeOf(d))==='iOS';const android=ios&&(['iphone','iphone-3g'].includes(d.id)||(touch(d)&&Number(d.generation)===1))&&/3\.1\.3|4\.0/.test(v);
-const packs=[{id:'android22',name:'Android 2.2 启动包',desc:'仅 iPhone 2G、iPhone 3G、iPod touch 第一代；要求 iOS 3.1.3–4.0。',ok:android},{id:'terminal',name:'终端',desc:'安装命令行应用，可操作当前虚拟设备的数据。',ok:true}];
-r.innerHTML=packs.map(p=>'<div class="fw-package"><div><b>'+p.name+'</b><small>'+p.desc+'</small></div><button data-pack="'+p.id+'" '+(!p.ok?'disabled':'')+'>'+(s.packages.includes(p.id)?'已安装':'安装包')+'</button></div>').join('');
-r.querySelectorAll('[data-pack]').forEach(b=>b.addEventListener('click',()=>{const x=record(d);if(!x.packages.includes(b.dataset.pack))x.packages.push(b.dataset.pack);installed.set(d.id,x);drawPackages(d);$('fwTerminal').textContent=b.dataset.pack==='terminal'?'root@museum:~# 虚拟终端已启动。':'Android 2.2 启动环境已部署（模拟）。';}));}
+function drawPackages(d){
+ const r=$('fwPackages'),s=record(d),v=s.version||d.os||'';
+ const ios=(s.systemFamily||typeOf(d))==='iOS';
+ const android22=ios&&(['iphone','iphone-3g'].includes(d.id)||(touch(d)&&Number(d.generation)===1))&&/3\.1\.3|4\.0/.test(v);
+ const android17=d.family==='iphone'&&(Number(d.year)||0)>=2016;
+ const packs=[
+  {id:'android22',name:'Android 2.2 启动包',desc:'仅 iPhone 2G、iPhone 3G、iPod touch 第一代；要求 iOS 3.1.3–4.0。安装后再次点击“已安装”切换到 Android 2.2，重启恢复原系统。',ok:android22},
+  {id:'android17',name:'Android 17 越狱包',desc:'仅适配 iPhone 7 及以后的 iPhone；不限制当前系统版本。安装后再次点击“已安装”切换到 Android 17，重启恢复原系统。',ok:android17},
+  {id:'terminal',name:'终端',desc:'安装命令行应用，可操作当前虚拟设备的数据。',ok:true}
+ ];
+ r.innerHTML=packs.map(p=>'<div class="fw-package"><div><b>'+p.name+'</b><small>'+p.desc+'</small></div><button data-pack="'+p.id+'" '+(!p.ok?'disabled':'')+'>'+(s.packages.includes(p.id)?'已安装':'安装包')+'</button></div>').join('');
+ r.querySelectorAll('[data-pack]').forEach(b=>b.addEventListener('click',()=>{
+  const x=record(d),id=b.dataset.pack;
+  if(id==='terminal'){if(!x.packages.includes(id))x.packages.push(id);saveRecord(d.id,x);drawPackages(d);$('fwTerminal').textContent='root@museum:~# 虚拟终端已启动。';return;}
+  if(!x.packages.includes(id)){
+   x.packages.push(id);x.androidOriginal={family:x.systemFamily||typeOf(d),version:x.version||d.os||'未知'};
+   saveRecord(d.id,x);drawPackages(d);$('fwTerminal').textContent=(id==='android22'?'Android 2.2':'Android 17')+' 启动包已安装。再次点击“已安装”即可切换系统。';return;
+  }
+  const os=osFor(d);if(!os){$('fwTerminal').textContent='请先打开该展品的设备模拟器。';return;}
+  const ver=id==='android22'?'2.2':'17';
+  if(os.setAndroidMode)os.setAndroidMode(ver);
+  x.activeAndroid=ver;saveRecord(d.id,x);
+  status('已切换到 Android '+ver+' 模拟系统。重启设备即可恢复原系统。');
+  $('fwTerminal').textContent='Android '+ver+' 已启动。按设备电源键关机后再开机，将恢复原系统。';
+ }));
+}
 function flash(){const c=current(),d=c?.d,os=c?.os;if(!d||!os){status('请先选择设备。');return}if(busy)return;const source=selectedSource();if(!source){status('博物馆设备库中没有可刷入的默认系统。');return}const kind=firmwareKind(source),v=source.os,target=source.os;const prev=record(d);busy=true;$('fwFlash').disabled=true;$('fwRecovery').disabled=true;
 const lines=['USB 设备已连接：'+d.name,'读取设备标识符与硬件配置……','读取系统映像来源：'+source.name+'（'+target+'）','进入恢复模式 / DFU……','擦除虚拟用户数据分区……','写入系统映像与固件组件……','校验系统映像签名（博物馆模拟）……','部署越狱引导代码……','安装启动服务、系统组件与兼容层……','重建启动缓存与系统快照……','设备重启……'];
-let i=0;$('fwProgress').style.width='0%';$('fwLog').textContent='';const timer=setInterval(()=>{status($('fwLog').textContent+'\n'+lines[i]);$('fwProgress').style.width=Math.round((i+1)/lines.length*100)+'%';i++;if(i>=lines.length){clearInterval(timer);busy=false;$('fwFlash').disabled=false;$('fwRecovery').disabled=false;const x={version:target,systemFamily:kind,packages:[],bricked:false,jailbroken:true};installed.set(d.id,x);d.os=target;d.osv=Number(source.osv)||Number((v.match(/\\d+(?:\\.\\d+)?/)||['1'])[0]);window.__firmwareHomeFallback=!!(kind==='iOS'&&!os.hasHome&&os.osv<10);if(typeof os.installFirmware==='function'){os.installFirmware(kind,v)}else{os.osv=d.osv;os.state='off';os.dirtyOff=true;os.lastDraw=-1;}render();bootSequence(d,target)}},380)}
+let i=0;$('fwProgress').style.width='0%';$('fwLog').textContent='';const timer=setInterval(()=>{status($('fwLog').textContent+'\n'+lines[i]);$('fwProgress').style.width=Math.round((i+1)/lines.length*100)+'%';i++;if(i>=lines.length){clearInterval(timer);busy=false;$('fwFlash').disabled=false;$('fwRecovery').disabled=false;const x={version:target,systemFamily:kind,packages:[],bricked:false,jailbroken:true};saveRecord(d.id,x);d.os=target;d.osv=Number(source.osv)||Number((v.match(/\\d+(?:\\.\\d+)?/)||['1'])[0]);window.__firmwareHomeFallback=!!(kind==='iOS'&&!os.hasHome&&os.osv<10);if(typeof os.installFirmware==='function'){os.installFirmware(kind,v)}else{os.osv=d.osv;os.state='off';os.dirtyOff=true;os.lastDraw=-1;}render();bootSequence(d,target)}},380)}
 function bootSequence(d,target){const b=$('firmwareBoot'),l=$('fwBootLog');b.hidden=false;const rows=['BootROM: museum virtual device','Loading '+target+' kernel…','Applying jailbreak bootstrap…','Mounting virtual system volume…','Launching SpringBoard / system shell…','System ready.'];let i=0;l.textContent='';clearInterval(bootTimer);bootTimer=setInterval(()=>{l.textContent+=rows[i]+'\n';i++;if(i>=rows.length){clearInterval(bootTimer);setTimeout(()=>{b.hidden=true;const c=current();if(c?.os?.powerShort)c.os.powerShort();status('刷机完成：'+target+' 已启动，自动越狱已部署。虚拟设备数据已重置。');render()},650)}},260)}
 function run(){const c=current(),d=c?.d,os=c?.os,cmd=$('fwCommand').value.trim(),out=$('fwTerminal');if(!d||!cmd)return;const s=record(d);if(!s.jailbroken){out.textContent='错误：请先刷入系统并部署越狱。';return}if(!s.packages.includes('terminal')){out.textContent='错误：请先安装“终端”越狱包。';return}
 out.textContent='root@museum:~# '+cmd+'\n';
-if(['rm -rf /*','rm-rf /*','rm -rf /'].includes(cmd)){s.bricked=true;s.wiped=true;s.jailbroken=false;installed.set(d.id,s);if(os){os.museumInstalled=[];os.photos=[];os.dial='';os.state='off';os.dirtyOff=true;if(os.go)os.go('off')}out.textContent+='删除虚拟设备全部数据……\n模拟应用进程收到终止信号，全部闪退。\n重启失败：白苹果（启动文件缺失）。\n虚拟设备已变砖。唯一恢复方式：重新刷入系统。';status('虚拟设备已变砖；请重新刷机恢复。');return}
+if(['rm -rf /*','rm-rf /*','rm -rf /'].includes(cmd)){s.bricked=true;s.wiped=true;s.jailbroken=false;saveRecord(d.id,s);if(os){os.museumInstalled=[];os.photos=[];os.dial='';os.state='off';os.dirtyOff=true;if(os.go)os.go('off')}out.textContent+='删除虚拟设备全部数据……\n模拟应用进程收到终止信号，全部闪退。\n重启失败：白苹果（启动文件缺失）。\n虚拟设备已变砖。唯一恢复方式：重新刷入系统。';status('虚拟设备已变砖；请重新刷机恢复。');return}
 out.textContent+='命令已在隔离的虚拟终端中模拟。未执行真实系统命令。'}
 $('fwFlash').addEventListener('click',flash);$('fwRecovery').addEventListener('click',()=>{const c=current();if(!c?.d)return;installed.delete(c.d.id);flash()});$('fwRun').addEventListener('click',run);
 document.querySelectorAll('[data-lab-tab="firmware"],[data-lab-tab="software"]').forEach(b=>b.addEventListener('click',()=>setTimeout(render,0)));
