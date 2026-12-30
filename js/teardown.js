@@ -132,7 +132,7 @@
     const lensPositions=lensCount>=4?[[0,4],[6,4],[0,-4],[6,-4]]:lensCount===3?[[0,4],[6,0],[0,-4]]:lensCount===2?[[0,0],[6,0]]:[[0,0]];
     for(let i=0;i<lensCount;i++){const [x,y]=lensPositions[i];const lens=new T.Mesh(new T.CylinderGeometry(3.2,3.2,2,32),mat('#11161d',.55,.22));lens.rotation.x=Math.PI/2;lens.position.set(x,y,0);parts.camera.add(lens);const glass=new T.Mesh(new T.CircleGeometry(2.4,32),mat('#273c55',.65,.12));glass.position.set(x,y,1.1);parts.camera.add(glass);}
     // Bottom acoustic / haptic / charging flex assemblies
-    parts.speaker=makeBox(scene,'Loudspeaker module',W*.32,9,3,-W*.29,-H*.43,2.5,dark);parts.speaker.userData.baseZ=2.5;parts.speaker.userData.component='speaker';
+    parts.speaker=makeBox(scene,'Loudspeaker module',W*.32,9,3,-W*.29,-H*.43,4.8,dark);parts.speaker.userData.baseZ=4.8;parts.speaker.userData.component='speaker';
     parts.taptic=makeBox(scene,'Taptic Engine',W*.22,12,4,W*.25,-H*.34,2.8,mat('#555b63',.8,.3));parts.taptic.userData.baseZ=2.8;parts.taptic.userData.component='taptic';
     parts.port=makeBox(scene,'Charging port flex',W*.42,4,1.1,0,-H*.48,3.2,flex);parts.port.userData.baseZ=3.2;parts.port.userData.component='port';
     makeBox(parts.port,'Connector tongue',d.port==='usbc'?9:7,2,.5,0,-1,1,gold);
