@@ -187,12 +187,14 @@
       const e = entry(i), w = e.model.viewDims()[1] * 0.01;
       x += w / 2;
       lineupRoot.add(e.model.group);
-      e.model.group.position.set(x, d.dims[0] * 0.01 / 2, 0);
+      let baseY=d.dims[0]*0.01/2,labelY=d.dims[0]*0.01+0.12;
+      if(d.mac){e.model.group.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(e.model.group);baseY=-bounds.min.y;labelY=baseY+bounds.max.y+0.12;}
+      e.model.group.position.set(x, baseY, 0);
       e.model.group.rotation.set(0, lineupFlip ? Math.PI : 0, 0);
       const el = document.createElement('div'); el.className = 'lbl';
-      el.innerHTML = `<b>${d.name}</b><span>${d.year} · ${d.dims[0]} mm</span>`;
+      el.innerHTML = `<b>${d.name}</b><span>${d.year} · ${d.mac?(d.macDimensionsText||'Mac'):d.dims[0]+' mm'}</span>`;
       labelsEl.appendChild(el);
-      lineupItems.push({ e, x, el });
+      lineupItems.push({ e, x, el, labelY });
       x += w / 2 + 0.24;
     });
     lineupMin = lineupItems[0].x; lineupMax = lineupItems[lineupItems.length - 1].x;
@@ -621,7 +623,7 @@
         const target = lineupFlip ? Math.PI : 0;
         g.rotation.y += (target - g.rotation.y) * 0.1;
         it.e.os.tick(now); it.e.model.update(now);
-        tmpV.set(it.x, it.e.d.dims[0] * 0.01 + 0.02, 0).project(camera);
+        tmpV.set(it.x, it.labelY ?? (it.e.d.dims[0] * 0.01 + 0.02), 0).project(camera);
         const vis = tmpV.x > -1.2 && tmpV.x < 1.2;
         it.el.style.display = vis ? '' : 'none';
         if (vis) { it.el.style.left = ((tmpV.x + 1) / 2 * r.width) + 'px'; it.el.style.top = ((1 - tmpV.y) / 2 * r.height) + 'px'; }
