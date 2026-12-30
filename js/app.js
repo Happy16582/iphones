@@ -455,6 +455,39 @@
     $('#bMute').hidden = !d.buttons.mute;
   }
 
+  // ---------- 设备搜索与家族分类 ----------
+  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch'};
+  function deviceFamily(d) {
+    if(d.family==='mac'||d.mac)return 'mac';
+    if(d.family==='ipad')return 'ipad';
+    if(d.family==='apple-watch')return 'apple-watch';
+    if(d.family==='ipod-touch')return 'ipod-touch';
+    if(String(d.family||'').startsWith('ipod-'))return 'ipod';
+    return 'iphone';
+  }
+  function openDeviceBrowser(family, query='') {
+    const panel=$('#deviceBrowser');
+    const q=String(query||'').trim().toLocaleLowerCase();
+    const list=PH.map((d,i)=>({d,i})).filter(({d})=>(family==='all'||deviceFamily(d)===family)&&(!q||[d.name,d.id,d.model,d.year,d.date,FAMILY_LABELS[deviceFamily(d)]].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>a.d.year-b.d.year||a.d.name.localeCompare(b.d.name,'zh'));
+    const title=q?'搜索结果':(FAMILY_LABELS[family]||'设备');
+    let lastYear=null,items='';
+    for(const {d,i} of list){
+      if(d.year!==lastYear){items+=`<div class="device-browser-year">${d.year}</div>`;lastYear=d.year;}
+      items+=`<button type="button" class="device-result" data-device-index="${i}"><span class="device-result-icon">${deviceFamily(d)==='mac'?'▰':deviceFamily(d)==='apple-watch'?'◫':deviceFamily(d)==='ipad'?'▯':deviceFamily(d)==='ipod'?'◉':'▯'}</span><span><b>${d.name}</b><small>${d.date||d.year} · ${FAMILY_LABELS[deviceFamily(d)]}</small></span><span class="device-result-arrow">›</span></button>`;
+    }
+    panel.innerHTML=`<div class="device-browser-head"><div><b>${title}</b><small>${list.length} 款设备 · 按发布时间排列</small></div><button type="button" id="closeDeviceBrowser" aria-label="关闭">×</button></div><div class="device-browser-list">${items||'<p class="device-empty">没有找到匹配的设备，请尝试其他名称。</p>'}</div>`;
+    panel.hidden=false;
+    panel.querySelector('#closeDeviceBrowser').addEventListener('click',()=>{panel.hidden=true;});
+    panel.querySelectorAll('[data-device-index]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.deviceIndex);panel.hidden=true;$('#deviceSearch').blur();if(mode==='lineup')exitLineup(i);else select(i);}));
+  }
+  function setupDeviceExplorer() {
+    const input=$('#deviceSearch'),clear=$('#clearDeviceSearch'),panel=$('#deviceBrowser');
+    $('#deviceCategories').addEventListener('click',ev=>{const b=ev.target.closest('[data-family]');if(!b)return;$('#deviceCategories').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));input.value='';openDeviceBrowser(b.dataset.family);});
+    input.addEventListener('input',()=>{clear.hidden=!input.value;$('#deviceCategories').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.family==='all'));openDeviceBrowser('all',input.value);if(!input.value)panel.hidden=true;});
+    clear.addEventListener('click',()=>{input.value='';clear.hidden=true;panel.hidden=true;input.focus();});
+    document.addEventListener('click',ev=>{if(!ev.target.closest('.device-explorer'))panel.hidden=true;});
+  }
+
   // ---------- 界面 ----------
   function renderTimeline() {
     const el = $('#timeline');
@@ -586,6 +619,8 @@
     if (ev.key === 'h' || ev.key === 'H') { if (cur.os.hasHome) pressPart('home'); else cur.os.goHome(); }
   });
   window.addEventListener('keyup', ev => { if (mode === 'focus' && (ev.key === 'p' || ev.key === 'P')) powerUp(); });
+
+  setupDeviceExplorer();
 
   // ---------- 尺寸与循环 ----------
   function resize() {
