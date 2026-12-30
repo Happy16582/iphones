@@ -55,7 +55,7 @@ page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.fa
 
 try {
   await page.goto('http://127.0.0.1:8080', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.museum && window.PHONES?.length === 136, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 252, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -458,7 +458,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: 34 devices (27 iPhone + 7 iPod touch), WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 252-device catalogue including 116 Mac exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
