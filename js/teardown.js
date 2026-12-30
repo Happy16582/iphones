@@ -380,7 +380,7 @@
     }
     if(ev.button!==0||!current||current!==window.museum.current||!scene||!scene.visible||!window.__cam)return;
     const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
-    window.__cam.updateMatrixWorld(true);scene.updateMatrixWorld(true);
+    window.__cam.updateMatrixWorld(true);current.model.root.updateMatrixWorld(true);
     ray.setFromCamera(pointer,window.__cam);
     if(step===1||(step===5&&removedShield.size<4)){
       const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
@@ -393,7 +393,7 @@
       if(!candidate)return;
       removed.add(candidate.idx);active[candidate.idx].visible=false;apply();return;
     }
-    const hits=ray.intersectObject(scene,true);
+    const hits=ray.intersectObject(current.model.root,true);
     const allowed={3:['screenFlex'],5:['shield'],6:['batteryFlex'],7:['battery'],8:['board','camera'],9:['speaker','taptic','port'],10:Object.keys(parts.chipObjects||{}).map(k=>'chip:'+k)}[step]||[];
     const keys=hits.map(h=>componentOf(h.object));
     const key=keys.find(k=>allowed.includes(k)&&!removedComponents.has(k));
