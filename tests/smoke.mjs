@@ -31,7 +31,7 @@ async function clickSceneObject(name) {
         ndc.copy(point).project(window.__cam);
         if(ndc.z < -1 || ndc.z > 1 || Math.abs(ndc.x)>.96 || Math.abs(ndc.y)>.96)continue;
         ray.setFromCamera(ndc,window.__cam);
-        const hit=ray.intersectObject(root,true)[0]?.object;
+        const hit=ray.intersectObject(root,true).filter(h=>{let o=h.object;while(o&&o!==root){if(!o.visible)return false;o=o.parent;}return true;})[0]?.object;
         let node=hit,belongs=false;while(node){if(node===target){belongs=true;break;}node=node.parent;}
         if(!belongs)continue;
         const x=rect.left+(ndc.x+1)*rect.width/2,y=rect.top+(1-ndc.y)*rect.height/2;
