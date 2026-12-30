@@ -1208,8 +1208,16 @@
         g.fillStyle = dg; g.beginPath(); g.moveTo(14, y); g.lineTo(W - 14, y); g.lineTo(W, H - 20); g.lineTo(0, H - 20); g.closePath(); g.fill();
         g.fillStyle = 'rgba(255,255,255,0.8)'; g.fillRect(14, y, W - 28, 1);
         g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(0, H - 20, W, 20);
+      } else if (this.hasHome && this.iosEra === 'flat') {
+        const dg = g.createLinearGradient(0, L.dockTop, 0, H);
+        dg.addColorStop(0, 'rgba(255,255,255,0.18)'); dg.addColorStop(1, 'rgba(255,255,255,0.34)');
+        g.fillStyle = dg; g.fillRect(0, L.dockTop, W, L.dockH + 2);
+        g.fillStyle = 'rgba(255,255,255,0.24)'; g.fillRect(0, L.dockTop, W, 1);
+      } else if (this.hasHome && this.iosEra === 'modern') {
+        g.fillStyle = 'rgba(245,245,250,0.38)'; rr(g, 8, L.dockTop + 2, W - 16, L.dockH - 4, 18); g.fill();
       } else if (this.hasHome) {
-        g.fillStyle = 'rgba(255,255,255,0.28)'; g.fillRect(0, L.dockTop, W, L.dockH + 2);
+        g.fillStyle = this.glass ? 'rgba(255,255,255,0.24)' : 'rgba(255,255,255,0.28)';
+        rr(g, 8, L.dockTop + 2, W - 16, L.dockH - 4, this.glass ? 28 : 20); g.fill();
       } else {
         const x = L.dockX, y = L.dockTop, w = L.dockW, h = L.dockH;
         g.fillStyle = this.glass ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.26)'; rr(g, x, y, w, h, this.glass ? 36 : 30); g.fill();
@@ -1219,10 +1227,17 @@
       // 页面指示 / 搜索
       if (!this.skeuo) {
         const y = L.dockTop - 18;
-        if (this.osv >= 16) {
-          g.fillStyle = 'rgba(255,255,255,0.25)'; rr(g, W / 2 - 36, y - 11, 72, 24, 12); g.fill();
-          g.fillStyle = '#fff'; g.font = F(500, 12); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🔍 搜索', W / 2, y + 1);
-        } else for (let i = 0; i < 3; i++) { g.fillStyle = i === 0 ? '#fff' : 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(W / 2 - 9 + i * 9, y, 3, 0, 7); g.fill(); }
+        if (this.iosEra === 'glass') {
+          g.fillStyle = 'rgba(255,255,255,0.32)'; rr(g, W / 2 - 42, y - 12, 84, 26, 13); g.fill();
+          g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1; g.stroke();
+          g.fillStyle = '#fff'; g.font = F(600, 12); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('⌕ 搜索', W / 2, y + 1);
+        } else if (this.iosEra === 'widget') {
+          g.fillStyle = 'rgba(255,255,255,0.24)'; rr(g, W / 2 - 30, y - 10, 60, 21, 10); g.fill();
+          g.fillStyle = '#fff'; g.font = F(500, 11); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('搜索', W / 2, y + 1);
+        } else for (let i = 0; i < (this.iosEra === 'flat' ? 4 : 3); i++) {
+          g.fillStyle = i === 0 ? '#fff' : 'rgba(255,255,255,0.4)'; g.beginPath();
+          g.arc(W / 2 - (this.iosEra === 'flat' ? 13.5 : 9) + i * 9, y, this.iosEra === 'flat' ? 2.5 : 3, 0, 7); g.fill();
+        }
       } else {
         g.fillStyle = '#fff'; g.beginPath(); g.arc(W / 2 - 4, L.dockTop - 8, 3, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,0.4)'; g.beginPath(); g.arc(W / 2 + 6, L.dockTop - 8, 3, 0, 7); g.fill();
       }
