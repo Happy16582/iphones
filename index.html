@@ -62,7 +62,7 @@
       </div>
       <section class="lab-panel" id="labPanel" aria-label="维修与物理实验室">
         <div class="lab-head"><div><b>真实维修实验室</b><small id="labPhoneName">当前展品</small></div><div class="lab-head-tools"><span class="lab-pill">实验模式</span><button id="labMinimize" class="lab-minimize" type="button" aria-label="最小化维修实验室" title="最小化">−</button></div></div>
-        <div class="lab-tabs"><button class="active" data-lab-tab="power">电源 / 充电</button><button data-lab-tab="repair">拆机 / 维修</button><button data-lab-tab="drop">摔落实验</button><button data-lab-tab="software">游戏 / 搞机</button></div>
+        <div class="lab-tabs"><button class="active" data-lab-tab="power">电源 / 充电</button><button data-lab-tab="repair">拆机 / 维修</button><button data-lab-tab="drop">摔落实验</button><button data-lab-tab="software">游戏 / 搞机</button><button data-lab-tab="firmware">刷机</button></div>
         <section class="lab-page active" data-lab-page="power">
           <div class="lab-stat"><span>电池电量</span><strong id="labBatteryText">100%</strong></div>
           <input id="labBattery" type="range" min="0" max="100" value="100">
@@ -98,6 +98,7 @@
           <p class="lab-note">屏幕抬起时由柔性排线连接并继续显示；执行断开排线步骤后才熄屏。内部组件按当前机身尺寸生成。</p>
         </section>
         <section class="lab-page" data-lab-page="software" hidden><div id="softwareLab"><div class="lab-status">正在读取当前设备的软件时代……</div></div></section>
+        <section class="lab-page" data-lab-page="firmware" hidden><div id="firmwareLab"><div class="lab-status">正在识别当前设备与可刷入固件……</div></div></section>
         <section class="lab-page" data-lab-page="drop" hidden>
           <div class="lab-stat"><span>摔落高度</span><strong id="labHeightText">1.0 m</strong></div>
           <input id="labHeight" type="range" min="0.2" max="1000" step="0.1" value="1">
@@ -145,5 +146,6 @@
   <script src="js/app.js"></script>
   <script type="module" src="js/lab.js"></script>
   <script type="module" src="js/teardown.js"></script>
+  <script type="module" src="js/firmware.js"></script>
 </body>
 </html>
