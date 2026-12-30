@@ -53,7 +53,7 @@
   if(id.includes('s3'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83'),finish('红色铝金属','#b9232e'),finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel')];
   if(id.includes('s2'))return [finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83'),finish('玫瑰金铝金属','#d5a99b'),finish('银色不锈钢','#c8ccd0','steel'),finish('黑色陶瓷','#292c30','ceramic')];
   if(id.includes('s1'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
-  if(id.includes('se'))return year>=2025?[finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb'),finish('银色铝金属','#c8ccd0')]:[finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
+  if(id.includes('se'))return year>=2025?[finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb)]:[finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
   return [finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel'),finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83')];
  };
  const weightFor=(id,h,ultra,material,finishName='',connectivity='gps')=>{
@@ -62,7 +62,8 @@
   if(ultra)return id.includes('ultra4')?(finishName.includes('黑色')?63.1:63):id.includes('ultra3')?61.6:id.includes('ultra2')?61.4:61.3;
   if(id.startsWith('watch-1-'))return steel?(big?50:40):(big?30:25);
   if(id.includes('-se1-'))return big?36.7:30.1;
-  if(id.includes('-se2-')||id.includes('-se3-'))return big?32.9:26.4;
+  if(id.includes('-se3-'))return connectivity==='cellular'?(big?33:26.4):(big?32.9:26.3);
+  if(id.includes('-se2-'))return big?32.9:26.4;
   if(id.includes('s12')){if(material==='titanium')return big?44.9:36.5;if(material==='ceramic')return finishName.includes('暗夜蓝')?(big?52.9:42.8):(big?51.3:41.7);return connectivity==='cellular'?(big?38.6:31.5):(big?39.5:32.2);}
   if(id.includes('s11'))return titanium?(big?43.1:34.6):(connectivity==='cellular'?(big?36.9:29.7):(big?37.8:30.3));
   if(id.includes('s10'))return titanium?(big?41.7:34.4):(big?36.4:30);
@@ -85,7 +86,7 @@
   if(year>=2019)a.push('指南针');
   if(year>=2020&&!id.includes('-se'))a.push('血氧传感器');
   if(year>=2022)a.push('高 g 值加速感应器（车祸检测）');
-  if(year>=2022&&!id.includes('-se'))a.push('温度传感器');
+  if((year>=2022&&!id.includes('-se'))||id.includes('-se3-'))a.push('温度传感器');
   if(ultra)a.push('深度计','水温传感器','双频 GPS');
   if(id.includes('s12'))a.push('第二代电气心率传感器','全天候光学心率传感器','血氧传感器','温度传感器','深度计','水温传感器');
   return [...new Set(a)];
