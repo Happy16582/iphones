@@ -19,10 +19,10 @@ const specs=[
 ['nano-5','nano',5,2009,'A1320','iPod nano（第五代）',90.7,38.7,6.2,2.2,240,376,'8 / 16 GB','摄像头 + Click Wheel','30 针','蓝色'],
 ['nano-6','nano',6,2010,'A1366','iPod nano（第六代）',37.5,40.9,8.8,1.54,240,240,'8 / 16 GB','多点触控方屏','30 针','银色'],
 ['nano-7','nano',7,2012,'A1446','iPod nano（第七代）',76.5,39.6,5.4,2.5,240,432,'16 GB','多点触控 + Home 键','Lightning','蓝色'],
-['shuffle-1','shuffle',1,2005,'A1112','iPod shuffle（第一代）',84,25,8.4,0,0,0,'512 MB / 1 GB','实体播放控制 + USB 接头','USB-A','白色'],
-['shuffle-2','shuffle',2,2006,'A1204','iPod shuffle（第二代）',41.2,27.3,10.5,0,0,0,'1 / 2 GB','夹扣式机身 + 实体控制','USB-A','银色'],
-['shuffle-3','shuffle',3,2009,'A1271','iPod shuffle（第三代）',45.2,17.5,7.8,0,0,0,'2 / 4 GB','机身按键 + VoiceOver','3.5mm 耳机控制','银色'],
-['shuffle-4','shuffle',4,2010,'A1373','iPod shuffle（第四代）',29,31.6,8.7,0,0,0,'2 GB','圆形方向控制 + VoiceOver','USB-A','蓝色']
+['shuffle-1','shuffle',1,2005,'A1112','iPod shuffle（第一代）',84,25,8.4,0,0,0,'512 MB / 1 GB','实体播放控制 + 可拆卸 USB-A 插头','USB-A 插头','白色'],
+['shuffle-2','shuffle',2,2006,'A1204','iPod shuffle（第二代）',41.2,27.3,10.5,0,0,0,'1 / 2 GB','夹扣式机身 + 实体控制','USB Dock','银色'],
+['shuffle-3','shuffle',3,2009,'A1271','iPod shuffle（第三代）',45.2,17.5,7.8,0,0,0,'2 / 4 GB','机身按键 + VoiceOver','3.5mm USB 耳机适配器','银色'],
+['shuffle-4','shuffle',4,2010,'A1373','iPod shuffle（第四代）',29,31.6,8.7,0,0,0,'2 GB','圆形方向控制 + VoiceOver','USB Dock','蓝色']
 ];
 const items=specs.map(([id,type,generation,year,modelNumber,name,h,w,th,inch,pw,ph,storage,control,connector,color])=>{
  const shuffle=type==='shuffle', nano=type==='nano', classic=type==='Classic';
@@ -37,7 +37,7 @@ const items=specs.map(([id,type,generation,year,modelNumber,name,h,w,th,inch,pw,
  noScreen:!screen,corner:shuffle?5:7,exp:2,profile:(shuffle&&generation===1)?'plastic':'round',round:{f:0.9,b:1.2,n:2.4,glassBack:false},
  front:{home:(type==='nano'&&generation===7)?'plain':null,homeD:7,ear:null,cam:null},rear:{lenses:[],flash:[]},
  buttons:{power:'top',powerX:Math.max(5,w*.18),powerLen:Math.min(9,w*.22),mute:null,vol:(nano&&generation===7)?'pill':null,volY:(nano&&generation===7)?[22,31]:null,volLen:(nano&&generation===7)?7:null},
- port:shuffle?'none':(connector==='Lightning'?'lightning':'30pin'),jack:shuffle?'bottom':'bottom',
+ port:shuffle?(generation===1?'usb-a-male':generation===3?'shuffle-audio':'shuffle-dock'):(connector==='Lightning'?'lightning':'30pin'),jack:shuffle?'bottom':'bottom',
  back:{style:'ipod-classic',logoY:.35,text:true},frameMat:(shuffle&&generation===1)?'plasticGloss':'aluminum',backMat:(shuffle&&generation===1)?'plasticGloss':'aluminum',bezel:true,
  os:shuffle?'iPod shuffle 固件':(classic?'iPod classic 固件':(type==='mini'?'iPod mini 固件':'iPod nano 固件')),osv:generation,
  colors:palette.map(v=>({name:v.name,frame:v.frame,back:v.back,front:v.front})),
