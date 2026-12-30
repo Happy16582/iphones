@@ -101,7 +101,7 @@
     for(let i=0;i<10;i++)makeBox(parts.board,'Board connector',1.5,2.3,.45,-W*.17+i*W*.035,-H*.22,1.0,gold);
     // Individually removable IC packages. Package families are selected from each
     // device's own published SoC / memory / radio / connector generation.
-    parts.chips=new T.Group();parts.chips.name='Logic board IC packages';parts.board.add(parts.chips);
+    parts.chips=new T.Group();parts.chips.name='Logic board IC packages';parts.chips.position.set(boardX,boardY,parts.board.userData.baseZ);scene.add(parts.chips);
     const chipDefs=[
       {key:'soc',label:d.chip||'Apple application processor',kind:'应用处理器 / SoC',x:0,y:H*.065,w:W*.17,h:H*.105,z:1.55,c:'#20252c'},
       {key:'ram',label:'系统内存 '+(d.ram||'型号资料未注明'),kind:'RAM 内存',x:-W*.105,y:-H*.055,w:W*.115,h:H*.075,z:1.5,c:'#303943'},
@@ -308,12 +308,11 @@
     show(parts.batteryFlex,step>=4&&step<=6&&!removedComponents.has('batteryFlex'));
     show(parts.battery,step>=4&&!removedComponents.has('battery'));
     parts.battery.position.z=removedComponents.has('battery')?13:parts.battery.userData.baseZ;
-    show(parts.board,step===10||(step>=4&&!removedComponents.has('board')));
+    show(parts.board,step>=4&&!removedComponents.has('board'));
     if(parts.chips)parts.chips.visible=step===10||(step>=8&&!removedComponents.has('board'));
     if(parts.chipObjects)Object.entries(parts.chipObjects).forEach(([k,o])=>{o.visible=true;});
 
     parts.board.position.z=removedComponents.has('board')?14:parts.board.userData.baseZ;
-    if(parts.chips)parts.chips.position.z=removedComponents.has('board')?2.0-parts.board.position.z:0;
     show(parts.camera,step>=4&&!removedComponents.has('camera'));
     parts.camera.position.z=removedComponents.has('camera')?14:parts.camera.userData.baseZ;
     ['speaker','taptic','port'].forEach(k=>{
