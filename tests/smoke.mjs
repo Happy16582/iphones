@@ -92,6 +92,10 @@ try {
   assert.equal(catalogue.iphones, 27, 'The iPhone catalogue should retain all 27 entries');
   assert.equal(catalogue.ipads.length, 46, 'All 46 iPad models and screen-size variants should be present');
   assert.ok(catalogue.ipads.includes('ipad-1') && catalogue.ipads.includes('ipad-pro-13-m5') && catalogue.ipads.includes('ipad-mini-7') && catalogue.ipads.includes('ipad-mini-8'));
+  await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'watch-ultra4-49'), { noAnim: true }));
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent.includes('Apple Watch Ultra 4'));
+  assert.match(await page.locator('#labChargerName').textContent(), /磁吸式无线充电器/);
+  assert.equal(await page.locator('#labCharge').isDisabled(), true, 'Apple Watch must use magnetic wireless charging');
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'ipad-pro-13-m5'), { noAnim: true }));
   await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPad Pro 13 英寸（M5）');
   assert.equal(await page.locator('#labWireless').isDisabled(), true, 'iPad must not expose iPhone wireless charging');
