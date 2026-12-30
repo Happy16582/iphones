@@ -51,6 +51,8 @@
       this.sideTouchID = !!d.sideTouchID;
       this.disp = 'outer';
       this.applyDisplay(d.fold ? d.fold.outer : d.display);
+      // Keep high-resolution Mac canvases memory-safe on mobile GPUs while preserving native panel aspect ratios.
+      this.renderScale = this.isMac ? Math.min(S, 2048 / Math.max(this.W, this.H)) : S;
       this.modern = !this.hasHome;
       this.lockStyle = this.skeuo ? 'slider' : (this.osv < 10 ? 'swipe' : (this.hasHome ? 'press' : 'faceid'));
       this.cv = document.createElement('canvas');
@@ -148,7 +150,8 @@
     setAccent(hex) { this.accent = hex; this.wallLock = null; }
     ensure() {
       // 首次点亮时才分配画布与壁纸，节省内存
-      if (this.cv.width !== this.W * S) { this.cv.width = this.W * S; this.cv.height = this.H * S; this.texture.dispose(); }
+      const pixelW=Math.round(this.W*this.renderScale),pixelH=Math.round(this.H*this.renderScale);
+      if (this.cv.width !== pixelW || this.cv.height !== pixelH) { this.cv.width = pixelW; this.cv.height = pixelH; this.texture.dispose(); }
       if (!this.wallLock) this.makeWallpaper();
     }
     emit() { this.onChange && this.onChange(this.state); }
@@ -518,7 +521,7 @@
       if(this.appleWatch){this.drawAppleWatch(g);return;}
       if(this.nonTouchIpod){this.drawIpodFirmware(g);return;}
       if(this.isMac){
-        g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
+        const scale=this.renderScale||S;g.save();g.setTransform(scale,0,0,scale,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
         if(st==='off'||st==='sleep'){}
         else if(st==='boot')this.drawMacBoot(g);
         else if(st==='shutdown')this.drawMacShutdown(g);
