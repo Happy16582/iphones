@@ -679,6 +679,67 @@
         else if(app==='信息'||app==='电话'){text(app==='信息'?'最近对话':'个人收藏',W/2,H*.38,14);for(let i=0;i<3;i++){card(W*.08,H*(.48+i*.13),W*.84,38);circle(W*.19,H*(.48+i*.13)+19,11,['#30d158','#0a84ff','#ff9f0a'][i]);text(['家人','朋友','工作'][i],W*.31,H*(.48+i*.13)+19,11,'#fff',500,'left');}}
         else if(app==='日历'){text(now.toLocaleDateString('zh-CN',{month:'long'}),W/2,H*.36,14);text(now.getDate(),W/2,H*.56,H*.22,'#fff',300);text(now.toLocaleDateString('zh-CN',{weekday:'long'}),W/2,H*.69,11,'#aeb4bd',500);}
         else if(app==='生命体征'||app==='睡眠评分'||app==='健康准备度'){text(app==='生命体征'?'生命体征摘要':app,W/2,H*.35,13,'#fff',600);const vals=app==='生命体征'?['心率 72','呼吸 15','腕温 +0.1°']:app==='睡眠评分'?['睡眠 7小时 42分','评分 86','规律性 良好']:['准备度 82','恢复 良好','建议 轻松训练'];vals.forEach((v,i)=>{card(W*.1,H*(.46+i*.12),W*.8,34);text(v,W*.5,H*(.46+i*.12)+17,11,i===0?'#30d158':'#fff',550);});}\n        else if(app==='卫星通信'){text('卫星',W/2,H*.4,28,'#64d2ff',700);text('连接演示',W/2,H*.55,12,'#fff',600);text('此模拟不会发送真实消息',W/2,H*.68,9,'#aeb4bd',500);}
+        else if(app==='心电图'||app==='血氧'){
+          text(app==='心电图'?'心电图':'血氧',W/2,H*.34,13,'#fff',600);
+          text(app==='心电图'?'窦性心律':'98%',W/2,H*.51,app==='心电图'?18:28,app==='心电图'?'#30d158':'#fff',500);
+          text(app==='心电图'?'最新记录 · 现在':'血氧饱和度',W/2,H*.63,9,'#aeb4bd',500);
+          g.strokeStyle=app==='心电图'?'#30d158':'#64d2ff';g.lineWidth=2;g.beginPath();
+          for(let x=6;x<W-6;x+=2){const wave=Math.sin(x*.09+this.t*2)*2+(Math.sin(x*.21+this.t)*((x%44)<5?10:1));const y=H*.78+wave;if(x===6)g.moveTo(x,y);else g.lineTo(x,y);}g.stroke();
+        }
+        else if(app==='噪声'){
+          const db=58+Math.round(Math.sin(this.t*1.2)*5),r=Math.min(W,H)*.28;
+          g.strokeStyle='#333943';g.lineWidth=9;g.beginPath();g.arc(W/2,H*.52,r,Math.PI*.78,Math.PI*2.22);g.stroke();
+          g.strokeStyle=db>75?'#ff453a':'#30d158';g.beginPath();g.arc(W/2,H*.52,r,Math.PI*.78,Math.PI*(.78+1.44*(db/100)));g.stroke();
+          text(String(db),W/2,H*.51,27,'#fff',300);text('分贝 dB',W/2,H*.64,10,'#aeb4bd',500);
+        }
+        else if(app==='正念'||app==='呼吸'){
+          const phase=.5+.5*Math.sin(this.t*1.15),r=Math.min(W,H)*(.13+.13*phase);
+          const glow=g.createRadialGradient(W/2,H*.52,2,W/2,H*.52,r*1.8);glow.addColorStop(0,'rgba(100,210,255,.55)');glow.addColorStop(1,'rgba(94,92,230,0)');
+          g.fillStyle=glow;g.beginPath();g.arc(W/2,H*.52,r*1.8,0,Math.PI*2);g.fill();circle(W/2,H*.52,r,'#5e5ce6');
+          text(phase>.5?'吸气':'呼气',W/2,H*.52,13,'#fff',600);text('保持平静',W/2,H*.78,10,'#aeb4bd',500);
+        }
+        else if(app==='睡眠'){
+          text('☾',W/2,H*.39,38,'#b6a5ff',600);text('睡眠计划',W/2,H*.55,13,'#fff',600);text('目标 8 小时',W/2,H*.66,11,'#aeb4bd',500);
+          card(W*.12,H*.76,W*.76,8, '#30343b');round(W*.12,H*.76,W*.76*.78,8,4,'#8b7cf6');
+        }
+        else if(app==='计算器'){
+          text(this.watchCalc||'0',W*.88,H*.32,27,'#fff',300,'right');
+          const keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+'];
+          keys.forEach((k,i)=>{const x=W*(.19+(i%4)*.21),y=H*(.48+Math.floor(i/4)*.105);circle(x,y,Math.min(W,H)*.075,['÷','×','−','+','='].includes(k)?'#ff9f0a':'#333943');text(k,x,y,12,'#fff',600);});
+        }
+        else if(app==='语音备忘录'){
+          circle(W/2,H*.43,23,'#ff453a');text('●',W/2,H*.43,18,'#fff',700);
+          g.strokeStyle='#ff6b72';g.lineWidth=2;g.beginPath();for(let x=6;x<W-6;x+=3){const y=H*.68+Math.sin(x*.17+this.t*4)*Math.abs(Math.sin(x*.04))*13;if(x===6)g.moveTo(x,y);else g.lineTo(x,y);}g.stroke();
+          text('录音',W/2,H*.83,10,'#aeb4bd',500);
+        }
+        else if(app==='播客'){
+          circle(W/2,H*.43,Math.min(W,H)*.18,'#bf5af2');text('◉',W/2,H*.43,31,'#fff',700);text('正在收听',W/2,H*.67,12,'#fff',600);text('节目 · 最新一集',W/2,H*.76,9,'#aeb4bd',500);
+        }
+        else if(app==='App Store'){
+          text('A',W/2,H*.42,40,'#64d2ff',700);text('探索 Apple Watch App',W/2,H*.59,11,'#fff',600);card(W*.12,H*.7,W*.76,38,'#202c40');text('精选 · 分类 · 搜索',W/2,H*.7+19,10,'#fff',500);
+        }
+        else if(app==='家庭'){
+          text('⌂',W/2,H*.4,34,'#ff9f0a',700);['客厅灯','卧室','空调'].forEach((v,i)=>{card(W*.1,H*(.55+i*.1),W*.8,30);text(v,W*.2,H*(.55+i*.1)+15,10,'#fff',500,'left');});
+        }
+        else if(app==='查找设备'){
+          circle(W/2,H*.45,Math.min(W,H)*.22,'#123d2c');text('⌖',W/2,H*.45,30,'#30d158',700);text('设备在附近',W/2,H*.7,11,'#fff',600);
+        }
+        else if(app==='药物'){
+          text('药物记录',W/2,H*.35,13,'#fff',600);card(W*.1,H*.47,W*.8,42,'#293342');text('维生素 · 已记录',W*.5,H*.47+21,10,'#fff',500);card(W*.1,H*.63,W*.8,42,'#293342');text('下一次 · 20:00',W*.5,H*.63+21,10,'#aeb4bd',500);
+        }
+        else if(app==='翻译'){
+          text('你好',W/2,H*.4,24,'#fff',500);text('Hello',W/2,H*.56,20,'#64d2ff',500);text('普通话  →  English',W/2,H*.72,9,'#aeb4bd',500);
+        }
+        else if(app==='潮汐'){
+          const waveY=H*.58+Math.sin(this.t*1.6)*5;g.fillStyle='#0a84ff';g.beginPath();g.moveTo(0,waveY);for(let x=0;x<=W;x+=3)g.lineTo(x,waveY+Math.sin(x*.055+this.t*1.5)*8);g.lineTo(W,H);g.lineTo(0,H);g.closePath();g.fill();text('涨潮',W/2,H*.35,16,'#fff',600);text('水位 1.2 m',W/2,H*.79,10,'#fff',500);
+        }
+        else if(app==='联系人'||app==='邮件'){
+          const rows=app==='邮件'?['来自家人','会议提醒','订单通知']:['家人','朋友','工作联系人'];
+          rows.forEach((v,i)=>{card(W*.08,H*(.35+i*.14),W*.84,42);circle(W*.2,H*(.35+i*.14)+21,12,['#30d158','#0a84ff','#ff9f0a'][i]);text(v,W*.34,H*(.35+i*.14)+21,10,'#fff',500,'left');});
+        }
+        else if(app==='对讲机'){
+          circle(W/2,H*.48,Math.min(W,H)*.2,'#30d158');text('◖',W/2,H*.48,28,'#fff',700);text('按住以通话',W/2,H*.75,11,'#fff',500);
+        }
         else if(app==='指南针'||app==='深度计'){circle(W/2,H*.52,Math.min(W,H)*.28,'#101d2a');g.strokeStyle='#d8e3ed';g.lineWidth=1.5;g.beginPath();g.arc(W/2,H*.52,Math.min(W,H)*.24,0,Math.PI*2);g.stroke();text(app==='指南针'?'N':'0.0 m',W/2,H*.52,24,'#fff',300);text(app==='指南针'?'北 · 0°':'当前深度',W/2,H*.72,10,'#aeb4bd',500);}
         else {const lines=app==='设置'?['蓝牙','Wi‑Fi','显示与亮度','声音与触感','密码','通用']:app==='睡眠'?['睡眠计划','睡眠阶段','闹钟']:app==='正念'?['反思','呼吸','状态']:['最近项目','全部项目','设置'];lines.forEach((v,i)=>{card(W*.08,H*(.32+i*.105),W*.84,32);text(v,W*.17,H*(.32+i*.105)+16,11,'#fff',500,'left');});}
         text('‹',W*.12,H*.14,23,'#0a84ff',500);g.restore();
