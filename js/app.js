@@ -201,7 +201,7 @@
     idleT = performance.now(); downPos = { x: ev.clientX, y: ev.clientY };
     if (mode !== 'focus') { drag = { type: 'lineup', x: ev.clientX, start: lineupTarget }; cvs.setPointerCapture(ev.pointerId); return; }
     setRay(ev);
-    if (window.__teardownActive) { controls.enabled = false; cvs.setPointerCapture(ev.pointerId); drag = { type: 'teardown' }; return; }
+    if (window.__teardownActive) { drag = { type: 'teardown' }; return; }
     const hit = ray.intersectObject(cur.model.group, true)[0];
     const p = hit && partOf(hit.object);
     const part = p && p.userData.part;
