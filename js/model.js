@@ -452,6 +452,10 @@
         end.rotation.x=Math.PI/2;end.position.set(0,sign*(H/2+bandLength-2),0);
         const slot=this.add(new T.Mesh(new T.BoxGeometry(W*.82,1.0,D*.52),M.dark));
         slot.position.set(0,sign*(H/2-1.1),0);
+        if(sign<0) for(let i=0;i<7;i++){
+          const hole=this.add(new T.Mesh(new T.CircleGeometry(.72,16),material('dark','#111315')));
+          hole.position.set(0,-H/2-bandLength*.18-i*bandLength*.085,1.18);
+        }
       }
       const axis=new T.Vector3(1,0,0);
       const crownMat=material('steel',d.watchUltra?'#b7b2a8':col.frame);
@@ -646,7 +650,7 @@
       this.M.flash.emissiveIntensity = on ? 3 : 0;
     }
     isActiveScreen(obj) { return obj === this.screen; }
-    viewDims() { return [this.data.dims[0], this.data.dims[1]]; }
+    viewDims() { return this.data.family === 'apple-watch' ? [this.data.dims[0] * 2.36, this.data.dims[1]] : [this.data.dims[0], this.data.dims[1]]; }
     stepPress(now) {
       this.pressAnims = this.pressAnims.filter(a => {
         const t = (now - a.t0) / 220, p = a.m.userData.press;
