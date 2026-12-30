@@ -169,7 +169,7 @@
     powerShort() {
       if (this.state === 'off') return this.go('boot');
       if (this.state === 'boot' || this.state === 'shutdown') return;
-      if (this.state === 'sleep') { this.go('lock'); this.lockDX = this.lockDY = this.knob = 0; if (this.sideTouchID) this.pendingUnlock = this.t + 0.6; return; }
+      if (this.state === 'sleep') { const classicMac=this.isMac&&(this.macVersionInfo().classic||this.macVersionInfo().platinum); this.go(classicMac?'home':'lock'); this.lockDX = this.lockDY = this.knob = 0; if (this.sideTouchID) this.pendingUnlock = this.t + 0.6; return; }
       if (this.state === 'powermenu') return this.go(this.prev || 'lock');
       this.closeAppNow();
       this.go('sleep');
@@ -486,7 +486,7 @@
       this.t = nowMs / 1000;
       const st = this.state;
       if (this.pendingUnlock && this.t > this.pendingUnlock) { this.pendingUnlock = 0; if (this.state === 'lock') this.unlock(); }
-      if (st === 'boot' && this.t - this.t0 > 3.6) { this.go('lock'); this.lockDX = this.lockDY = this.knob = 0; }
+      if (st === 'boot' && this.t - this.t0 > 3.6) { const classicMac=this.isMac&&(this.macVersionInfo().classic||this.macVersionInfo().platinum); this.go(classicMac?'home':'lock'); this.lockDX = this.lockDY = this.knob = 0; }
       if (st === 'shutdown' && this.t - this.t0 > 1.8) { this.go('off'); this.flashlight && this.setFlashlight(false); }
       if (st === 'app' && this.appAnim && this.appAnim.dir < 0 && this.t - this.appAnim.t0 > 0.32) { this.appAnim = null; this.state = this.appBack; this.t0 = this.t; this.emit(); }
       if (this.knobBack !== undefined && this.drag !== 'knob') { this.knob *= 0.8; if (this.knob < 0.01) { this.knob = 0; this.knobBack = undefined; } }
