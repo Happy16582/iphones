@@ -443,7 +443,7 @@
     }
 
     buildAppleWatch(d,col,M,W,H,D,d2) {
-      const bandMat=material('rubber',d.watchBandColor||'#25282d');
+      const bandMat=new T.MeshStandardMaterial({color:d.watchBandColor||'#25282d',roughness:.88,metalness:0});
       const bandWidth=W*.76, bandLength=Math.max(22,H*.68);
       for(const sign of [-1,1]){
         const strap=this.add(new T.Mesh(new T.BoxGeometry(bandWidth,bandLength,2.25),bandMat));
