@@ -109,7 +109,7 @@ iphones/
 
 ## ⌚ Apple Watch 全系列展品
 
-收录 Apple Watch 第一代、Series 1–12、SE 第一至第三代、Ultra、Ultra 2、Ultra 3、Ultra 4；常规系列按不同表壳尺寸分别建模，Ultra 按 49mm 建模。各代 watchOS 版本、Digital Crown、侧边按钮、Ultra Action Button、表带与背部传感器采用独立的程序化模型和界面模拟。
+收录 Apple Watch 第一代、Series 1–12、SE 第一至第三代、Ultra、Ultra 2、Ultra 3、Ultra 4；常规系列按不同表壳尺寸分别建模，Ultra 按 49mm 建模。Apple Watch 专属仿真包含：按代际区分的表壳材质/颜色、表冠齿纹、侧边按钮、Ultra Action Button、可更换 Sport / Milanese / Link / Woven / Solo / Alpine / Trail / Ocean 等表带结构、背部光学/ECG/血氧/温度传感器、GPS 与 GPS + Cellular 配置、磁吸无线充电。watchOS 按版本区分应用清单与导航：蜂窝/通知/控制中心、Dock、Smart Stack、表盘图库、Siri、Apple Pay、SOS、Ultra Siren；提供活动、心率、ECG、血氧、噪声、睡眠、正念、指南针、深度计、Vitals、睡眠评分和健康准备度等 App 演示界面，并模拟表盘动画、呼吸动画、应用转场与常亮屏幕变暗。硬件尺寸和屏幕分辨率按官方规格记录，三维轮廓与内部件为程序化重建，并非 Apple 原厂 CAD。详细资料与逐代来源见 [Apple Watch 研究资料](docs/apple-watch-reference.md)。
 
 ## 🎵 iPod touch 展品
 
@@ -139,7 +139,7 @@ iphones/
 
 ## 🧪 自动检查
 
-仓库包含 GitHub Actions 静态检查：验证 JavaScript 语法、实验室控件 ID、脚本加载入口，以及 27 台 iPhone、7 台 iPod touch、20 台非 Touch iPod、46 台 iPad 和 36 台 Apple Watch 的目录完整性；Playwright 浏览器测试会遍历设备模型并检查充电、拆机、摔落等主要流程。它仍不等同于 Android 实体机兼容性测试，触控、WebGL 性能与 CDN 访问还需在实体设备上确认。
+仓库包含 GitHub Actions 静态检查：验证 JavaScript 语法、实验室控件 ID、脚本加载入口，以及 27 台 iPhone、7 台 iPod touch、20 台非 Touch iPod、46 台 iPad 和 36 台 Apple Watch 的目录完整性；Playwright 浏览器测试会遍历设备模型并检查充电、拆机、摔落等主要流程；Apple Watch 另检查 watchOS 代际、App 可用性、表盘图库、表冠/侧键/Action Button、GPS 配置及原生 App 画面渲染。它仍不等同于 Android 实体机兼容性测试，触控、WebGL 性能与 CDN 访问还需在实体设备上确认。
 
 
 ## 非 Touch iPod 系列
