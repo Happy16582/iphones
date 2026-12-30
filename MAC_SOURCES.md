@@ -71,3 +71,17 @@ The flat desktop enclosure family now includes the low-profile LC-style pizza-bo
 - PROLED XDR display technology paper: https://images.apple.com/macbook-pro/proled-xdr-display/pdf/PROLED_XDR_Display_Technical_Paper.pdf
 
 The museum now records the 14.2-inch 3024×1986 and 16.3-inch 3472×2266 tandem OLED touch displays, 120Hz ProMotion, Dynamic Island, M5 Pro/M5 Max options, and the official chassis dimensions. The display is interactive in the museum simulation; it does not emulate the proprietary display controller or Apple's physical OLED compensation hardware.
+
+### Current macOS maintenance versions checked on December 30, 2026
+
+Apple's security release index: https://support.apple.com/en-us/100100
+
+Current releases listed by Apple:
+- macOS Golden Gate 27.3.1 (December 21, 2026)
+- macOS Tahoe 26.7.5 (December 21, 2026)
+- macOS Sequoia 15.8.5 (December 21, 2026)
+- macOS Sonoma 14.8.10 (December 21, 2026)
+- macOS Big Sur 11.7.11 (February 2, 2026)
+- macOS Catalina receives Security Update 2026-001 (February 2, 2026); its base version remains macOS Catalina 10.15.7.
+
+The firmware catalogue includes these current maintenance versions alongside each major release. Older releases and historical point versions remain available as separate entries.
