@@ -53,7 +53,8 @@
   if(id.includes('s3'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83'),finish('红色铝金属','#b9232e'),finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel')];
   if(id.includes('s2'))return [finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83'),finish('玫瑰金铝金属','#d5a99b'),finish('银色不锈钢','#c8ccd0','steel'),finish('黑色陶瓷','#292c30','ceramic')];
   if(id.includes('s1'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
-  if(id.includes('se'))return year>=2025?[finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb)]:[finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
+  if(id.includes('-se3-'))return [finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb')];
+  if(id.includes('se'))return [finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('金色铝金属','#c9ad83')];
   return [finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel'),finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83')];
  };
  const weightFor=(id,h,ultra,material,finishName='',connectivity='gps')=>{
