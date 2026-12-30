@@ -135,6 +135,22 @@ try {
   assert.equal(watchInteraction.sideHoldMode,'emergency','Holding side button should open Emergency SOS');
   assert.equal(watchInteraction.sideDoubleMode,'applePay','Double-clicking side button should open Wallet / Apple Pay');
   assert.equal(watchInteraction.actionHoldMode,'siren','Holding Ultra Action button should activate the siren simulation');
+  const aodRendering = await page.evaluate(() => {
+    const paint = id => {
+      window.museum.select(window.PHONES.findIndex(p => p.id === id), { noAnim: true });
+      const os=window.museum.current.os;os.ensure();os.state='sleep';os.watchMode='app';os.draw();
+      const data=os.g.getImageData(0,0,os.cv.width,os.cv.height).data;
+      let lit=0;for(let i=0;i<data.length;i+=4)if(data[i]+data[i+1]+data[i+2]>18)lit++;
+      return {aod:os.d.watchAOD,lit,mode:os.watchMode};
+    };
+    return {series4:paint('watch-s4-40'),series12:paint('watch-s12-46')};
+  });
+  assert.equal(aodRendering.series4.aod,false,'Series 4 should not claim Always-On display');
+  assert.equal(aodRendering.series4.lit,0,'A non-AOD watch should go fully dark while asleep');
+  assert.equal(aodRendering.series12.aod,true,'Series 12 should support Always-On display');
+  assert.ok(aodRendering.series12.lit>0,'An AOD watch should retain a dimmed watch face while asleep');
+  assert.equal(aodRendering.series12.mode,'app','AOD rendering must not mutate the foreground app state');
+
 
 
   // Render the distinct firmware surfaces, not just the 3D device shells.
