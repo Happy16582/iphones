@@ -530,7 +530,7 @@
         if (base === 'home' || base === 'app') {
           if (base === 'app' && this.appBack === 'lock') this.drawLock(g); else this.drawHome(g);
         }
-        if (base === 'app') this.drawAppLayer(g);
+        if (base === 'app') { if(this.isMac)this.drawMacApp(g); else this.drawAppLayer(g); }
         if (this.hud) this.drawHUD(g);
         if (st === 'powermenu') this.drawPowerMenu(g);
       }
@@ -1221,6 +1221,21 @@
       const dockW=Math.min(W*.62,650),dockX=(W-dockW)/2,dockY=H-78;g.fillStyle='rgba(245,247,252,.62)';rr(g,dockX,dockY,dockW,64,15);g.fill();
       ['Finder','Safari','邮件','照片','音乐','设置'].forEach((n,i)=>{const xx=dockX+18+i*(dockW-36)/6,s=34,yy=dockY+10;g.fillStyle=['#7c9dc7','#58a8d9','#69a5d8','#b47fa8','#d5a34f','#8c969e'][i];rr(g,xx,yy,s,s,9);g.fill();g.fillStyle='#fff';g.font=F(700,18);g.textAlign='center';g.fillText(['⌂','◉','✉','▧','♫','⚙'][i],xx+s/2,yy+23);g.fillStyle='#202126';g.font=F(400,9);g.fillText(n,xx+s/2,dockY+59);});
       g.fillStyle='rgba(255,255,255,.7)';g.font=F(400,11);g.textAlign='left';g.fillText('关于这台 Mac · '+(this.d.os||'macOS'),16,H-16);
+    }
+    drawMacApp(g) {
+      const W=this.W,H=this.H,x=W*.1,y=H*.09,w=W*.8,h=H*.82;
+      g.fillStyle='rgba(0,0,0,.35)';rr(g,x+6,y+8,w,h,10);g.fill();
+      g.fillStyle='#f4f5f7';rr(g,x,y,w,h,10);g.fill();
+      g.fillStyle='#e6e8eb';rr(g,x,y,w,38,10);g.fill();g.fillRect(x,y+24,w,14);
+      ['#ff6259','#ffbd2e','#28c840'].forEach((v,i)=>{g.fillStyle=v;g.beginPath();g.arc(x+17+i*19,y+19,6,0,Math.PI*2);g.fill();});
+      g.fillStyle='#272a30';g.font=F(600,14);g.textAlign='center';g.fillText(this.macActiveApp||'应用程序',x+w/2,y+20);
+      const app=this.macActiveApp||'Finder';
+      if(app==='Safari'){g.fillStyle='#fff';g.fillRect(x+12,y+48,w-24,h-62);g.fillStyle='#e9edf2';rr(g,x+22,y+56,w-44,30,8);g.fill();g.fillStyle='#343b45';g.font=F(400,12);g.fillText('搜索或输入网站名称',W/2,y+76);g.fillStyle='#4c91c9';g.font=F(600,26);g.fillText('Safari',W/2,H*.48);}
+      else if(app==='邮件'){g.fillStyle='#e9edf2';g.fillRect(x+12,y+48,130,h-62);['收件箱','已发送','草稿','垃圾邮件'].forEach((s,i)=>{g.fillStyle='#343b45';g.font=F(400,12);g.textAlign='left';g.fillText(s,x+25,y+80+i*30);});g.fillStyle='#30343a';g.textAlign='center';g.fillText('欢迎使用邮件',x+w*.62,y+h*.48);}
+      else if(app==='照片'){for(let i=0;i<12;i++){const xx=x+25+(i%4)*(w-60)/4,yy=y+65+Math.floor(i/4)*100;g.fillStyle=['#7193b5','#d19a86','#879c83','#8e83ac'][i%4];rr(g,xx,yy,65,65,8);g.fill();}}
+      else if(app==='音乐'){g.fillStyle='#d85b68';g.font=F(700,54);g.textAlign='center';g.fillText('♫',W/2,H*.43);g.fillStyle='#34343a';g.font=F(600,16);g.fillText('音乐资料库',W/2,H*.54);}
+      else if(app==='系统设置'){['外观','网络','声音','显示器','键盘','触控板','隐私与安全性'].forEach((s,i)=>{g.fillStyle='#e8ebef';rr(g,x+24,y+52+i*40,w-48,32,7);g.fill();g.fillStyle='#30343a';g.font=F(400,12);g.textAlign='left';g.fillText(s,x+38,y+72+i*40);});}
+      else {g.fillStyle='#34343a';g.font=F(400,13);g.textAlign='center';g.fillText('文件   编辑   显示   前往',W/2,y+65);g.fillText('此 Mac 的文件与应用',W/2,H*.5);}
     }
     drawMacLock(g) {
       const W=this.W,H=this.H,grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#203653');grad.addColorStop(1,'#a47a91');g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle='rgba(15,18,26,.68)';rr(g,W*.31,H*.23,W*.38,H*.5,18);g.fill();g.fillStyle='#fff';g.font=F(300,42);g.textAlign='center';g.fillText('',W/2,H*.39);g.font=F(500,18);g.fillText('Mac',W/2,H*.49);g.font=F(400,12);g.fillText('点按触控板或屏幕以登录',W/2,H*.57);g.font=F(400,11);g.fillText(this.d.name+' · '+(this.d.os||'macOS'),W/2,H*.66);
