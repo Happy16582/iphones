@@ -22,7 +22,9 @@
  ["mac-powerbook5300","PowerBook 5300/100","5300/100",1995,"1995-08-28","laptop","51,292,216",9.5,"System 7.5.2","PowerPC 603e 100 MHz","8 MB","500 MB IDE HDD","9.5-inch grayscale passive-matrix LCD","640 × 480","black","#292b30"],
  ["mac-imac-2019-21","iMac 21.5-inch Retina 4K (2019)","iMac 21.5 4K 2019",2019,"2019-03-19","imac-slim","450,528,175",21.5,"macOS Mojave 10.14","Intel Core i5","8 GB","1 TB Fusion Drive","21.5-inch Retina 4K IPS","4096 × 2304","silver","#c5c8cc"],
  ["macbookpro-13-2019","MacBook Pro 13-inch (2019)","MacBook Pro 13 2019",2019,"2019-05-21","laptop","15,304,212",13.3,"macOS Mojave 10.14.5","Intel Core i5","8 GB","256 GB SSD","13.3-inch Retina IPS","2560 × 1600","space gray","#55585e"],
- ["macbookpro-16-2019","MacBook Pro 16-inch (2019)","MacBook Pro 16 2019",2019,"2019-11-13","laptop","16.2,358,246",16,"macOS Catalina 10.15","Intel Core i7","16 GB","512 GB SSD","16-inch Retina IPS","3072 × 1920","space gray","#55585e"]
+ ["macbookpro-16-2019","MacBook Pro 16-inch (2019)","MacBook Pro 16 2019",2019,"2019-11-13","laptop","16.2,358,246",16,"macOS Catalina 10.15","Intel Core i7","16 GB","512 GB SSD","16-inch Retina IPS","3072 × 1920","space gray","#55585e"] ,
+ ["macbookpro-proled-14-2026","MacBook Pro 14-inch PROLED XDR (2026)","PROLED XDR 14",2026,"2026-10-28","laptop-notch","15,310.8,216.3",14.2,"macOS 27 Golden Gate","Apple M5 Pro / M5 Max","24–128 GB","1–16 TB SSD","14.2-inch Tandem OLED PROLED XDR Multi-Touch 120Hz","3024 × 1986","space black","#25272c"],
+ ["macbookpro-proled-16-2026","MacBook Pro 16-inch PROLED XDR (2026)","PROLED XDR 16",2026,"2026-10-28","laptop-notch","16,355.5,244.2",16.3,"macOS 27 Golden Gate","Apple M5 Pro / M5 Max","24–128 GB","1–16 TB SSD","16.3-inch Tandem OLED PROLED XDR Multi-Touch 120Hz","3472 × 2266","space black","#25272c"]
  ];
  const C=(name,frame,back,front='black')=>({name,frame,back,front});
  const weights={};
@@ -36,6 +38,7 @@
   const d={id,name,nick,year,date,tagline:name+' · Apple Mac 电脑展品',family:'mac',mac:true,buttons:{power:'side',vol:null,mute:null,camCtrl:false},macForm:form,macBodyThickness:laptop?dims[0]:null,dims:actualDims,weight:weights[id]||1500,macDimensionsText:laptop?(dims[1]+' × '+dims[2]+' × '+dims[0]+' mm'):(dims[0]+' × '+dims[1]+' × '+dims[2]+' mm'),display:{inch,pts:pts.length===2?pts:[1920,1080],res,ppi:form==='compact'?72:form==='crt'?90:form==='imac'?110:220,tech:screen,y:0,notch:form==='laptop-notch'?[190,34]:null},corner:form==='compact'?8:5,exp:2,frameMat:'aluminum',backMat:'aluminum',os,osv:parseFloat((os.match(/(\d+(?:\.\d+)?)/)||[])[1])||1,colors:[C(color,frame,frame)],chip,ram,storage,camera:'—',frontCamera:'—',material:form==='compact'?'塑料一体式机壳':laptop?'金属笔记本机身':form==='imac'?'一体式显示器机身':'桌面 Mac 机箱',connector:'依具体配置',network:'依型号',price:'依首发配置',macModelYear:year,source:'Apple / EveryMac 历史型号资料交叉整理'};
   window.PHONES.push(d);added.push(d);
  }
+ for(const d of window.PHONES.filter(x=>x.family==='mac'&&x.id.startsWith('macbookpro-proled-'))){d.macDynamicIsland=true;d.touchscreen=true;d.macTouch=true;}
  // Ensure every Mac exhibit has complete museum description arrays required by the shared exhibit detail panel.
  for(const d of window.PHONES.filter(x=>x.family==='mac')){
   if(!Array.isArray(d.intro)||!d.intro.length)d.intro=[
