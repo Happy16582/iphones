@@ -111,6 +111,8 @@ try {
   assert.equal(catalogue.watches.find(w=>w.id==='watch-s12-46').watchChip,'S11','Series 12 uses the documented S11 SiP');
   assert.equal(catalogue.watches.find(w=>w.id==='watch-s12-46').weight,39.5,'Series 12 46mm weight must match Apple technical specs');
   assert.equal(catalogue.watches.find(w=>w.id==='watch-ultra4-49').weight,63,'Ultra 4 weight must match Apple technical specs');
+  assert.equal(catalogue.watches.find(w=>w.id==='watch-s1-38').watchHasGPS,false,'Series 1 must not claim built-in GPS');
+  assert.equal(catalogue.watches.find(w=>w.id==='watch-s2-38').watchHasGPS,true,'Series 2 introduced built-in GPS');
   assert.ok(catalogue.watches.every(w=>Array.isArray(w.watchBands)&&w.watchBands.length>=3),'Every Apple Watch model should expose period-appropriate strap options');
   assert.ok(catalogue.watches.some(w=>w.id==='watch-ultra4-49') && catalogue.watches.some(w=>w.id==='watch-s12-46') && catalogue.watches.some(w=>w.id==='watch-se3-44'));
 
