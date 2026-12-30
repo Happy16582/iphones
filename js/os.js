@@ -1325,6 +1325,7 @@
         else if(action==='关机')this.go('shutdown');
         return;
       }
+      if(this.d.macDynamicIsland&&y<=menuH&&x>W*.43&&x<W*.57){this.macDynamicIslandOpen=!this.macDynamicIslandOpen;return;}
       if(y<=menuH){
         if(x<Math.max(44,W*.1)){this.macMenu='apple';this.macMenuItems=['关于本机',...this.macAppCatalog().slice(1,5),'系统设置','睡眠','重新启动','关机'];}
         else {this.macMenu='app';this.macMenuItems=['新建 Finder 窗口','打开','显示简介','设置'];}
@@ -1376,6 +1377,10 @@
       const menus=classic?'   文件   编辑   查找   特殊':platinum?'   文件   编辑   查看   标签   特殊':'   '+(this.state==='app'?this.macActiveApp||'Finder':'Finder')+'   文件   编辑   显示   前往   窗口   帮助';
       g.fillText(menus,10,menuH/2);
       g.textAlign='right';g.font=F(400,11);g.fillText((modern?'控制中心   ':'')+'Wi-Fi   ◉   '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),W-12,menuH/2);
+      if(this.d.macDynamicIsland){
+        g.fillStyle='#050608';rr(g,W*.445,3,W*.11,menuH-6,menuH/2);g.fill();
+        if(this.macDynamicIslandOpen){g.fillStyle='rgba(0,0,0,.32)';rr(g,W*.34,menuH+8,W*.32,116,18);g.fill();g.fillStyle='#f4f5f7';g.font=F(600,12);g.textAlign='center';g.fillText('实时活动',W*.5,menuH+34);g.font=F(400,11);g.fillText('音乐正在播放 · macOS 27',W*.5,menuH+61);g.fillText('轻点屏幕返回桌面',W*.5,menuH+87);}
+      }
       const names=classic?['Macintosh HD','系统文件夹','废纸篓']:['Macintosh HD','文稿','下载','应用程序','废纸篓'];
       names.forEach((n,i)=>{const x=W-88,y=menuH+22+i*(classic?68:76);
         if(classic){g.fillStyle='#fff';g.fillRect(x+8,y+2,30,25);g.strokeStyle='#111';g.lineWidth=1;g.strokeRect(x+8,y+2,30,25);g.fillStyle='#111';g.fillRect(x+13,y+7,20,3);}
