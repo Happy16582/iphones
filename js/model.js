@@ -993,7 +993,8 @@
     mat(color,metal=.55,rough=.32){const m=new T.MeshStandardMaterial({color,metalness:metal,roughness:rough});this.disposables.push(m);return m;}
     build(){
       const d=this.data,col=d.colors[this.colorIdx],form=d.macForm||'laptop',W=d.dims[1],H=d.dims[0],D=d.dims[2];
-      const aluminum=this.mat(col.frame,.82,.27),dark=this.mat('#202126',.35,.32),black=this.mat('#08090b',.15,.18),key=this.mat('#34363b',.35,.48),silver=this.mat('#d7d9dc',.8,.25);
+      const plastic=/imacg3|ibookg3|colorclassic|compact|crt/i.test(d.id+' '+form),metalness=plastic?.12:.82;
+      const aluminum=this.mat(col.frame,metalness,plastic?.38:.27),dark=this.mat('#202126',.35,.32),black=this.mat('#08090b',.15,.18),key=this.mat('#34363b',.35,.48),silver=this.mat('#d7d9dc',.8,.25);
       this.H=H;this.W=W;this.D=D;this.screen=null;
       const screenMat=new T.MeshBasicMaterial({map:this.os.texture,color:0xffffff,side:T.DoubleSide});
       this.disposables.push(screenMat);
@@ -1017,9 +1018,24 @@
           }
         });
         const trackpad=this.mat('#aeb4bc',.18,.2);
-        this.box(W*.34,1.15,baseDepth*.235,0,baseH+1.65,baseDepth*.29,trackpad,4);
-        const padEdge=this.mat('#737a84',.45,.35);
-        this.box(W*.342,.35,baseDepth*.237,0,baseH+1.25,baseDepth*.29,padEdge,4);
+        const vintagePointer=/powerbook|portable|duo/i.test(d.id);
+        if(vintagePointer){
+          const ball=this.mat('#c9cbd0',.55,.22),ring=this.mat('#4b4e53',.7,.3);
+          const radius=Math.max(7,baseDepth*.07),cy=baseH+1.8,cz=baseDepth*.31;
+          const trackball=new T.Mesh(new T.SphereGeometry(radius,28,20),ball);trackball.position.set(0,cy,cz);this.root.add(trackball);this.disposables.push(trackball.geometry);
+          this.box(W*.24,1.2,baseDepth*.12,0,baseH+1.5,baseDepth*.18,ring,3);
+        }else{
+          this.box(W*.34,1.15,baseDepth*.235,0,baseH+1.65,baseDepth*.29,trackpad,4);
+          const padEdge=this.mat('#737a84',.45,.35);
+          this.box(W*.342,.35,baseDepth*.237,0,baseH+1.25,baseDepth*.29,padEdge,4);
+        }
+        if(d.id.includes('touchbar')){
+          const touch=this.mat('#090a0d',.12,.12),tw=W*.72,td=baseDepth*.075;
+          this.box(tw,1.1,td,0,baseH+1.7,-baseDepth*.015,touch,2);
+        }
+        if(d.id.includes('macbookneo')){
+          const accent=this.mat(col.frame,.35,.28);this.box(W*.98,.9,baseDepth*.98,0,baseH*.1,0,accent,4);
+        }
         // Side I/O: USB-C / USB-A / audio apertures vary by era.
         const portMat=this.mat('#17191d',.25,.48),sideCount=d.year>=2016?2:3;
         for(let i=0;i<sideCount;i++){
@@ -1043,6 +1059,9 @@
       }else if(form==='imac'||form==='imac-slim'){
         const sw=W*.91,sh=sw*(d.display.pts[1]/d.display.pts[0]),bezel=form==='imac-slim'?10:22;
         this.box(W,sh+bezel*2,D,0,H*.16,0,aluminum,form==='imac-slim'?9:5);
+        if(d.id.includes('imacg3')){
+          const shell=new T.Mesh(new T.SphereGeometry(W*.49,48,32),aluminum);shell.scale.set(1,.72,.72);shell.position.set(0,H*.16,-D*.15);this.root.add(shell);this.disposables.push(shell.geometry);
+        }
         makeScreen(sw,sh,0,H*.16, D/2+1,bezel*.22);
         const stand=this.box(W*.18,H*.17,D*.18,0,-H*.28,-D*.05,aluminum,5);
         this.box(W*.34,7,D*.26,0,-H*.39,0,aluminum,4);
