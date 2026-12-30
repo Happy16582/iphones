@@ -62,6 +62,16 @@ try {
   const canvas = await page.locator('#stage canvas').evaluate(el => ({ width: el.width, height: el.height }));
   assert.ok(canvas.width > 0 && canvas.height > 0, 'Three.js canvas should have a drawable size');
 
+  // Reject sparse catalogue slots and incomplete records before exercising the renderer.
+  const catalogueIntegrity = await page.evaluate(() => ({
+    length: window.PHONES.length,
+    missing: Array.from({ length: window.PHONES.length }, (_, i) => window.PHONES[i] ? null : i).filter(i => i !== null),
+    incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null)
+  }));
+  assert.equal(catalogueIntegrity.length, 136, 'Catalogue must contain 136 entries');
+  assert.deepEqual(catalogueIntegrity.missing, [], 'Catalogue must not contain sparse or undefined entries');
+  assert.deepEqual(catalogueIntegrity.incomplete, [], 'Every device needs a year, date, name, dimensions and color');
+
   // Exercise every catalogue entry through the actual app selection path.
   const modelCount = await page.evaluate(() => {
     for (let i = 0; i < window.PHONES.length; i++) {
