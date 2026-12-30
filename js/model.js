@@ -196,6 +196,13 @@
     let textFill = '#' + shade(base, light ? -0.28 : 0.3).getHexString();
     let logoS = 13, logoY = H * b.logoY;
 
+    if (b.style === 'ipad') {
+      drawApple(g, W / 2, logoY, 17, logoFill);
+      txt(g, 'iPad', W / 2, H * 0.64, 5.2, textFill, 500);
+      txt(g, 'Designed by Apple in California', W / 2, H * 0.91, 1.05, textFill, 400);
+      txt(g, 'Model ' + (d.modelNumber || ''), W / 2, H * 0.94, 0.95, textFill, 400);
+      return tex(cv);
+    }
     if (b.style === 'ipod-touch') {
       drawApple(g, W / 2, logoY, 13, logoFill);
       txt(g, 'iPod', W / 2, H * 0.57, 5.2, textFill, 500);
