@@ -57,7 +57,8 @@
   return [finish('银色不锈钢','#c8ccd0','steel'),finish('深空黑色不锈钢','#25272b','steel'),finish('银色铝金属','#c8ccd0'),finish('金色铝金属','#c9ad83')];
  };
  const weightFor=(id,h,ultra,material)=>{
-  const big=(id.includes('s10')||id.includes('s11')||id.includes('s12'))?h>=45:h>=42,steel=material==='steel',titanium=material==='titanium',ceramic=material==='ceramic';
+  const finish=typeof material==='string'?material:material?.material;
+  const big=(id.includes('s10')||id.includes('s11')||id.includes('s12'))?h>=45:h>=42,steel=finish==='steel',titanium=finish==='titanium',ceramic=finish==='ceramic';
   if(ultra)return id.includes('ultra4')?63:id.includes('ultra3')?61.6:id.includes('ultra2')?61.4:61.3;
   if(id.startsWith('watch-1-'))return steel?(big?50:40):(big?30:25);
   if(id.includes('-se1-'))return big?36.7:30.1;
