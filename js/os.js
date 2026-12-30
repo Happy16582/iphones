@@ -1310,13 +1310,14 @@
         this.macMenu=null;
         if(action==='关于本机')this.macOpenApp('关于本机');
         else if(action==='系统设置')this.macOpenApp('系统设置');
+        else if(this.macAppCatalog().includes(action))this.macOpenApp(action);
         else if(action==='睡眠')this.go('sleep');
         else if(action==='重新启动')this.go('shutdown');
         else if(action==='关机')this.go('shutdown');
         return;
       }
       if(y<=menuH){
-        if(x<Math.max(44,W*.1)){this.macMenu='apple';this.macMenuItems=['关于本机','系统设置','睡眠','重新启动','关机'];}
+        if(x<Math.max(44,W*.1)){this.macMenu='apple';this.macMenuItems=['关于本机',...this.macAppCatalog().slice(1,5),'系统设置','睡眠','重新启动','关机'];}
         else {this.macMenu='app';this.macMenuItems=['新建 Finder 窗口','打开','显示简介','设置'];}
         return;
       }
