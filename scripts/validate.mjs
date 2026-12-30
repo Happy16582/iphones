@@ -31,7 +31,17 @@ const ipodCount = [...data.matchAll(/"id":"ipod-touch-[1-7]"/g)].length;
 if (ipodCount !== 7) errors.push('Expected seven appended iPod touch records, found ' + ipodCount);
 const ipad = read('js/ipad-data.js');
 const ipadCount = (ipad.match(/\["ipad-/g) || []).length;
+const ipod = read('js/ipod-data.js');
+const nonTouchIpodCount = (ipod.match(/^\['(?:classic|mini|nano|shuffle)-/gm) || []).length;
+const watch = read('js/apple-watch-data.js');
+const watchCount = (watch.match(/^  \['watch-/gm) || []).length;
+const os = read('js/os.js');
 if (ipadCount !== 46) errors.push('Expected 46 iPad model and screen-size variants, found ' + ipadCount);
+if (nonTouchIpodCount !== 20) errors.push('Expected 20 non-touch iPod models, found ' + nonTouchIpodCount);
+if (watchCount !== 36) errors.push('Expected 36 Apple Watch models and size variants, found ' + watchCount);
+if (!ipod.includes('window.NON_TOUCH_IPODS=items') || !ipod.includes("'iPod nano（第七代）'")) errors.push('Non-touch iPod catalogue export or nano 7 record is missing');
+if (!watch.includes('window.APPLE_WATCHES=watches') || watch.includes('highlights:[watchCrown,')) errors.push('Apple Watch catalogue export or highlight initialization is invalid');
+if (!os.includes('function drawIpodFirmware(g)') || !os.includes("const nano7=d.ipodType==='nano'&&d.generation===7") || !os.includes("const pages=[['Music','Videos','Fitness','Podcasts','Photos','Radio'],['Clock','Settings','Audiobooks']]") ) errors.push('Dedicated graphical iPod nano 7 firmware UI is missing');
 if (!html.includes('src=\"js/ipad-data.js\"')) errors.push('iPad catalogue module is not loaded by index.html');
 if (!data.includes('window.PHONES.push(...[')) errors.push('iPod touch catalogue extension is missing');
 for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger','labOpenScreen','labDisconnect','labOpenBack','labRemoveBattery','labRestore','labDrop','labPick','labFixDamage','tearNext','tearPrev','tearReset']) {
@@ -45,4 +55,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, seven iPod touch records, and 46 iPad variants (136 total, including 20 non-touch iPods and 36 Apple Watch models).');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, and 36 Apple Watch models (136 total).');
