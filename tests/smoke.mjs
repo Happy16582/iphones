@@ -96,6 +96,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent.includes('Apple Watch Ultra 4'));
   assert.match(await page.locator('#labChargerName').textContent(), /磁吸式无线充电器/);
   assert.equal(await page.locator('#labCharge').isDisabled(), true, 'Apple Watch must use magnetic wireless charging');
+  assert.equal(await page.locator('#labWireless').isDisabled(), false, 'Apple Watch magnetic wireless charging must be available');
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'ipad-pro-13-m5'), { noAnim: true }));
   await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPad Pro 13 英寸（M5）');
   assert.equal(await page.locator('#labWireless').isDisabled(), true, 'iPad must not expose iPhone wireless charging');
