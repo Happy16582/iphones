@@ -261,15 +261,16 @@
     // ---------- 布局 ----------
     layout() {
       const W = this.W, H = this.H, L = {};
-      L.statusH = this.skeuo || this.hasHome ? 20 : (this.island ? 54 : (this.notch ? 44 : 34));
-      const cols = this.cols;
-      L.s = this.iconS || (this.skeuo ? 57 : (W <= 320 ? 60 : Math.round(W * 0.157)));
+      const isPad = this.d.family === 'ipad';
+      L.statusH = isPad ? 28 : (this.skeuo || this.hasHome ? 20 : (this.island ? 54 : (this.notch ? 44 : 34)));
+      const cols = isPad ? (this.osv < 13 ? 5 : 6) : this.cols;
+      L.s = isPad ? (this.W < 1000 ? 68 : 76) : (this.iconS || (this.skeuo ? 57 : (W <= 320 ? 60 : Math.round(W * 0.157))));
       L.gap = (W - cols * L.s) / (cols + 1);
-      L.top = L.statusH + (this.skeuo ? 9 : 22);
-      L.rowH = this.skeuo || this.hasHome ? 88 : Math.round(L.s * 1.58);
-      L.dockH = this.skeuo ? 92 : (this.hasHome ? 96 : 92);
+      L.top = isPad ? 58 : L.statusH + (this.skeuo ? 9 : 22);
+      L.rowH = isPad ? 116 : (this.skeuo || this.hasHome ? 88 : Math.round(L.s * 1.58));
+      L.dockH = isPad ? 104 : (this.skeuo ? 92 : (this.hasHome ? 96 : 92));
       L.dockTop = H - L.dockH - (this.modern ? 12 : 0);
-      L.rows = Math.min(6, Math.floor((L.dockTop - 24 - L.top) / L.rowH));
+      L.rows = Math.min(isPad ? 5 : 6, Math.floor((L.dockTop - 24 - L.top) / L.rowH));
       L.icons = [];
       const pinned = (this.museumInstalled || []).filter(k => this.apps.grid.includes(k));
       const grid = [...pinned, ...this.apps.grid.filter(k => !pinned.includes(k))].slice(0, L.rows * cols);
