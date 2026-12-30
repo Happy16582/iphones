@@ -193,6 +193,11 @@ try {
   assert.equal(catalogue.iphones, 27, 'The iPhone catalogue should retain all 27 entries');
   assert.equal(catalogue.ipads.length, 46, 'All 46 iPad models and screen-size variants should be present');
   assert.ok(catalogue.ipads.includes('ipad-1') && catalogue.ipads.includes('ipad-pro-13-m5') && catalogue.ipads.includes('ipad-mini-7') && catalogue.ipads.includes('ipad-mini-8'));
+  await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'watch-s12-46'), { noAnim: true }));
+  await page.locator('#info [data-connectivity="cellular"]').click();
+  assert.equal(await page.evaluate(() => window.museum.current.d.watchCellular), true, 'Selecting GPS + Cellular should activate cellular hardware details');
+  await page.locator('#info [data-connectivity="gps"]').click();
+  assert.equal(await page.evaluate(() => window.museum.current.d.watchCellular), false, 'Selecting GPS should remove the cellular crown ring');
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'watch-ultra4-49'), { noAnim: true }));
   await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent.includes('Apple Watch Ultra 4'));
   assert.match(await page.locator('#labChargerName').textContent(), /磁吸式无线充电器/);
