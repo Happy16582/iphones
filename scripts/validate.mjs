@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js']) {
+for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -46,6 +46,8 @@ for(const d of macs){
   if(!d.macForm||!d.os)errors.push('Mac exhibit is missing its form factor or factory OS: '+d.id);
 }
 if(!html.includes('src="js/mac-data.js"')||!html.includes('src="js/mac-generations.js"'))errors.push('Mac catalogue modules are not loaded by index.html');
+const appleTv=read('js/apple-tv-data.js');const appleTvCount=(appleTv.match(/\['appletv-/g)||[]).length;if(appleTvCount!==9)errors.push('Expected nine Apple TV hardware generations, found '+appleTvCount);
+if(!html.includes('src="js/apple-tv-data.js"'))errors.push('Apple TV catalogue is not loaded by index.html');
 const watch = read('js/apple-watch-data.js');
 const watchCount = (watch.match(/^  \['watch-/gm) || []).length;
 const osSource = read('js/os.js');
