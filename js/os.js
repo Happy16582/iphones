@@ -120,7 +120,7 @@
       this.lockStyle = this.skeuo ? 'slider' : (this.osv < 10 ? 'swipe' : (this.hasHome ? 'press' : 'faceid'));
       this.watchApp = false; this.watchMode = 'face'; this.watchFaceEdit = false;
       this.watchApps = this.watchAppCatalog();
-      this.apps = appLists(this.osv, this.modern);
+      this.apps = this.isMac ? {grid:['finder','safari','mail','calendar','photos','music','settings','terminal','messages','preview','maps','facetime'],dock:['finder','safari','mail','photos']} : appLists(this.osv, this.modern);
       if (kind === 'iPadOS' || this.d.family === 'ipad') {
         this.apps.grid = this.apps.grid.filter(k => k !== 'phone');
         this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
