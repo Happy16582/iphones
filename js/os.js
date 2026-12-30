@@ -48,6 +48,10 @@
       this.muted = false; this.vol = 0.5; this.hud = null; this.flashlight = false;
       this.drag = null; this.knob = 0; this.lockDX = 0; this.lockDY = 0;
       this.apps = appLists(this.osv, this.modern);
+      if (d.family === 'ipad') {
+        this.apps.grid = this.apps.grid.filter(k => k !== 'phone');
+        this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
+      }
       if (d.family === 'ipod-touch') {
         this.apps.grid = this.apps.grid.filter(k => k !== 'phone' && (d.osv >= 5 || k !== 'messages') && (d.generation >= 4 || k !== 'camera'));
         this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
