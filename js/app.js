@@ -454,7 +454,7 @@
     const el = $('#timeline');
     if (!el.dataset.built) {
       let html = '', lastY = 0;
-      PH.forEach((d, i) => {
+      PH.map((d, i) => ({d, i})).sort((a, b) => a.d.year - b.d.year || a.d.name.localeCompare(b.d.name, 'zh')).forEach(({d, i}) => {
         if (d.year !== lastY) { html += `<div class="tl-year">${d.year}</div>`; lastY = d.year; }
         const c = d.colors[0];
         html += `<button class="tl-item" data-i="${i}"><span class="sil" style="background:${c.frame}"></span><span><div class="nm">${d.name}</div><div class="sub">${d.date.slice(0, 7).replace('-', '年')}月</div></span></button>`;
