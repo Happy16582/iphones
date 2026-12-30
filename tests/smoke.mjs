@@ -15,7 +15,7 @@ async function clickSceneObject(name) {
       const root=window.museum.current.model.root;
       let target=null;root.traverse(o=>{if(!target&&o.name===name)target=o;});
       if(!target)throw new Error('3D component not found: '+name);
-      root.updateMatrixWorld(true);
+      root.updateMatrixWorld(true);window.__cam.updateMatrixWorld(true);
       const ray=new THREE.Raycaster(),world=new THREE.Vector3(),ndc=new THREE.Vector3();
       const meshes=[];target.traverse(o=>{if(o.isMesh&&o.geometry?.attributes?.position)meshes.push(o);});
       if(target.isMesh)meshes.unshift(target);
