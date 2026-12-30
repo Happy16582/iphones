@@ -1209,18 +1209,58 @@
       if(x>W*.14&&x<W*.75&&y>H*.14&&y<H*.78){this.macActiveApp='Finder';this.openApp('finder',{x:W*.35,y:H*.25,w:60,h:60},'home');}
     }
     drawMacDesktop(g) {
-      const W=this.W,H=this.H,old=this.osv<10,grad=g.createLinearGradient(0,0,W,H);
-      if(this.osv<7){grad.addColorStop(0,'#164a74');grad.addColorStop(1,'#6f9fc0');}else if(this.osv<11){grad.addColorStop(0,'#163d63');grad.addColorStop(1,'#3d7895');}else{grad.addColorStop(0,'#263e65');grad.addColorStop(.5,'#9a718c');grad.addColorStop(1,'#e0a77e');}
-      g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle=old?'rgba(235,235,235,.96)':'rgba(20,22,28,.68)';g.fillRect(0,0,W,25);
-      g.fillStyle=old?'#111':'#fff';g.font=F(600,13);g.textAlign='left';g.textBaseline='middle';g.fillText(old?'   文件   编辑   查看   特殊':'   Finder   文件   编辑   显示   前往   窗口   帮助',12,13);
-      g.textAlign='right';g.font=F(400,11);g.fillText('Wi-Fi   ◉   19:47',W-12,13);
-      ['Macintosh HD','文稿','下载','应用程序','废纸篓'].forEach((n,i)=>{const x=W-86,y=52+i*78;g.fillStyle='rgba(255,255,255,.9)';rr(g,x,y,40,32,5);g.fill();g.fillStyle='#4c6c91';g.fillRect(x+4,y+5,32,21);g.fillStyle='#fff';g.font=F(400,10);g.textAlign='center';g.fillText(n,x+20,y+47);});
-      const x=W*.14,y=H*.14,w=W*.61,h=H*.63;g.fillStyle='rgba(0,0,0,.28)';rr(g,x+5,y+7,w,h,8);g.fill();g.fillStyle=old?'#e8e8e8':'rgba(245,246,250,.96)';rr(g,x,y,w,h,8);g.fill();g.fillStyle=old?'#c6c6c6':'#e9ebef';rr(g,x,y,w,34,8);g.fill();g.fillRect(x,y+20,w,14);
-      ['#ff6259','#ffbd2e','#28c840'].forEach((v,i)=>{g.fillStyle=v;g.beginPath();g.arc(x+16+i*18,y+17,5,0,Math.PI*2);g.fill();});g.fillStyle='#30343a';g.font=F(600,13);g.textAlign='center';g.fillText(this.state==='app'?(this.macActiveApp||'应用程序'):'Finder',x+w/2,y+18);
-      ['最近使用','应用程序','桌面','文稿','下载','图片','音乐','影片'].forEach((n,i)=>{const cx=x+35+(i%4)*((w-50)/4),cy=y+80+Math.floor(i/4)*100;g.fillStyle=['#6d9ed5','#8d79bf','#73a78a','#d3a35b'][i%4];rr(g,cx-18,cy-18,36,36,8);g.fill();g.fillStyle='#30343a';g.font=F(400,10);g.fillText(n,cx,cy+34);});
-      const dockW=Math.min(W*.62,650),dockX=(W-dockW)/2,dockY=H-78;g.fillStyle='rgba(245,247,252,.62)';rr(g,dockX,dockY,dockW,64,15);g.fill();
-      ['Finder','Safari','邮件','照片','音乐','设置'].forEach((n,i)=>{const xx=dockX+18+i*(dockW-36)/6,s=34,yy=dockY+10;g.fillStyle=['#7c9dc7','#58a8d9','#69a5d8','#b47fa8','#d5a34f','#8c969e'][i];rr(g,xx,yy,s,s,9);g.fill();g.fillStyle='#fff';g.font=F(700,18);g.textAlign='center';g.fillText(['⌂','◉','✉','▧','♫','⚙'][i],xx+s/2,yy+23);g.fillStyle='#202126';g.font=F(400,9);g.fillText(n,xx+s/2,dockY+59);});
-      g.fillStyle='rgba(255,255,255,.7)';g.font=F(400,11);g.textAlign='left';g.fillText('关于这台 Mac · '+(this.d.os||'macOS'),16,H-16);
+      const W=this.W,H=this.H,os=String(this.d.os||''),ver=os.match(/(?:Mac OS X|macOS|OS X)\\s*(\\d+)(?:\\.(\\d+))?/i);
+      const major=ver?Number(ver[1]):Math.floor(this.osv),minor=ver?Number(ver[2]||0):Math.round((this.osv-major)*10);
+      const classic=this.osv<7,platinum=this.osv>=7&&this.osv<10,aqua=major===10&&minor<=4,leopard=major===10&&minor>=5,modern=major>=11;
+      let grad=g.createLinearGradient(0,0,W,H);
+      if(classic||platinum){grad.addColorStop(0,'#c7c7c7');grad.addColorStop(1,'#a7a7a7');}
+      else if(aqua){grad.addColorStop(0,'#123d78');grad.addColorStop(.55,'#3679b8');grad.addColorStop(1,'#b1d5e9');}
+      else if(leopard){grad.addColorStop(0,'#101e45');grad.addColorStop(.55,'#375c9b');grad.addColorStop(1,'#8d6a9e');}
+      else if(major===11||major===12){grad.addColorStop(0,'#203a63');grad.addColorStop(.5,'#8d627e');grad.addColorStop(1,'#e2a17b');}
+      else{grad.addColorStop(0,'#263e65');grad.addColorStop(.48,'#8f7696');grad.addColorStop(1,'#e8b78e');}
+      g.fillStyle=grad;g.fillRect(0,0,W,H);
+      if(classic||platinum){g.fillStyle=classic?'rgba(255,255,255,.13)':'rgba(255,255,255,.10)';for(let y=0;y<H;y+=8)for(let x=0;x<W;x+=8)if(((x/8+y/8)|0)%2===0)g.fillRect(x,y,4,4);}
+      const menuH=classic||platinum?24:26;
+      g.fillStyle=classic?'#f4f4f4':platinum?'#dedede':aqua?'rgba(238,244,250,.94)':leopard?'rgba(12,18,30,.88)':'rgba(20,23,31,.52)';
+      g.fillRect(0,0,W,menuH);
+      g.fillStyle=classic||platinum?'#111':'#fff';g.font=F(600,classic?12:13);g.textAlign='left';g.textBaseline='middle';
+      const menus=classic?'   文件   编辑   查找   特殊':platinum?'   Finder   文件   编辑   查看   标签   特殊':'   Finder   文件   编辑   显示   前往   窗口   帮助';
+      g.fillText(menus,10,menuH/2);
+      g.textAlign='right';g.font=F(400,11);g.fillText((modern?'控制中心   ':'')+'Wi-Fi   ◉   20:50',W-12,menuH/2);
+      const names=classic?['Macintosh HD','系统文件夹','废纸篓']:['Macintosh HD','文稿','下载','应用程序','废纸篓'];
+      names.forEach((n,i)=>{const x=W-88,y=menuH+22+i*(classic?68:76);
+        if(classic){g.fillStyle='#fff';g.fillRect(x+8,y+2,30,25);g.strokeStyle='#111';g.lineWidth=1;g.strokeRect(x+8,y+2,30,25);g.fillStyle='#111';g.fillRect(x+13,y+7,20,3);}
+        else{g.fillStyle=platinum?'#e9e9e9':'rgba(255,255,255,.92)';rr(g,x,y,42,34,5);g.fill();g.fillStyle=platinum?'#8b9db2':'#5b8fbd';g.fillRect(x+4,y+6,34,23);g.fillStyle='#fff';g.fillRect(x+4,y+6,34,4);}
+        g.fillStyle=classic||platinum?'#111':'#fff';g.font=F(400,10);g.textAlign='center';g.fillText(n,x+21,y+48);
+      });
+      const x=W*.13,y=H*.14,w=W*.64,h=H*.62;
+      g.fillStyle='rgba(0,0,0,.25)';if(!classic){rr(g,x+4,y+6,w,h,platinum?2:8);g.fill();}
+      g.fillStyle=classic?'#fff':platinum?'#e4e4e4':aqua?'rgba(244,248,252,.98)':'rgba(246,247,250,.96)';
+      if(classic||platinum){g.fillRect(x,y,w,h);g.strokeStyle='#222';g.lineWidth=classic?2:1;g.strokeRect(x,y,w,h);}
+      else{rr(g,x,y,w,h,9);g.fill();}
+      const titleH=classic?22:platinum?25:34;
+      g.fillStyle=classic?'#fff':platinum?'#d2d2d2':aqua?'#dce7f2':'#e7e9ed';
+      if(classic||platinum){g.fillRect(x,y,w,titleH);g.strokeStyle='#222';g.beginPath();g.moveTo(x,y+titleH);g.lineTo(x+w,y+titleH);g.stroke();if(classic){for(let yy=y+4;yy<y+titleH-2;yy+=3){g.strokeStyle='#777';g.beginPath();g.moveTo(x+4,yy);g.lineTo(x+w-4,yy);g.stroke();}}}
+      else{rr(g,x,y,w,titleH,8);g.fill();g.fillRect(x,y+titleH-8,w,8);}
+      if(!classic&&!platinum){['#ff6259','#ffbd2e','#28c840'].forEach((v,i)=>{g.fillStyle=v;g.beginPath();g.arc(x+16+i*18,y+titleH/2,5,0,Math.PI*2);g.fill();});}
+      g.fillStyle='#30343a';g.font=F(600,13);g.textAlign='center';g.fillText(this.state==='app'?(this.macActiveApp||'应用程序'):'Finder',x+w/2,y+titleH/2+1);
+      const entries=classic?['磁盘','系统文件夹','应用程序','废纸篓']:['最近使用','应用程序','桌面','文稿','下载','图片','音乐','影片'];
+      entries.forEach((n,i)=>{const cols=4,cx=x+34+(i%cols)*((w-50)/cols),cy=y+titleH+48+Math.floor(i/cols)*90;
+        if(classic){g.fillStyle='#fff';g.fillRect(cx-12,cy-13,24,23);g.strokeStyle='#111';g.strokeRect(cx-12,cy-13,24,23);g.fillStyle='#111';g.fillRect(cx-8,cy-8,16,3);}
+        else{g.fillStyle=platinum?'#8da2b8':['#6d9ed5','#8d79bf','#73a78a','#d3a35b'][i%4];rr(g,cx-16,cy-16,32,32,platinum?3:7);g.fill();}
+        g.fillStyle='#30343a';g.font=F(400,10);g.fillText(n,cx,cy+28);
+      });
+      if(!classic){
+        const dockW=Math.min(W*(platinum?.48:.68),680),dockX=(W-dockW)/2,dockY=H-72,dockH=58;
+        g.fillStyle=platinum?'rgba(225,225,225,.96)':aqua?'rgba(225,237,249,.72)':leopard?'rgba(22,27,38,.76)':'rgba(242,245,250,.56)';
+        rr(g,dockX,dockY,dockW,dockH,platinum?3:13);g.fill();
+        const dock=platinum?['Finder','Internet','邮件','设置']:['Finder','Safari','邮件','照片','音乐','设置'];
+        dock.forEach((n,i)=>{const s=platinum?29:34,xx=dockX+12+i*(dockW-24)/dock.length,yy=dockY+8;
+          g.fillStyle=(platinum?['#6e83a0','#638db4','#8b9cb1','#8d969d']:['#7c9dc7','#58a8d9','#69a5d8','#b47fa8','#d5a34f','#8c969e'])[i%dock.length];
+          rr(g,xx,yy,s,s,platinum?3:9);g.fill();g.fillStyle='#fff';g.font=F(700,17);g.textAlign='center';g.fillText(['⌂','◉','✉','▧','♫','⚙'][i%dock.length],xx+s/2,yy+22);
+        });
+      }
+      g.fillStyle=classic||platinum?'#222':'rgba(255,255,255,.8)';g.font=F(400,10);g.textAlign='left';g.fillText(this.d.name+' · '+os,12,H-12);
     }
     drawMacApp(g) {
       const W=this.W,H=this.H,x=W*.1,y=H*.09,w=W*.8,h=H*.82;
