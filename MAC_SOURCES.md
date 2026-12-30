@@ -31,7 +31,7 @@ The three community assets above are reference leads only; they are not bundled 
 - Apple Mac Newsroom archive for late-2026 releases: https://www.apple.com/newsroom/archive/mac/
 
 ## Catalogue scope after the December 2026 update
-The museum catalogue now includes 116 unique Mac exhibit records across classic compact Macintosh, Macintosh II/LC/Quadra, Macintosh Portable and PowerBook, Power Macintosh, iMac, eMac, MacBook, MacBook Air, MacBook Pro, Mac mini, Mac Studio, Mac Pro and Xserve. These are representative product-generation records, not every CTO processor/RAM/SSD permutation or every regional part number. Individual dimensions and specifications remain subject to model-number verification before being described as exact.
+The museum catalogue now includes 118 unique Mac exhibit records across classic compact Macintosh, Macintosh II/LC/Quadra, Macintosh Portable and PowerBook, Power Macintosh, iMac, eMac, MacBook, MacBook Air, MacBook Pro, Mac mini, Mac Studio, Mac Pro and Xserve. These are representative product-generation records, not every CTO processor/RAM/SSD permutation or every regional part number. Individual dimensions and specifications remain subject to model-number verification before being described as exact.
 
 ## December 30, 2026 implementation and verification notes
 
@@ -42,11 +42,11 @@ The museum catalogue now includes 116 unique Mac exhibit records across classic 
 - Apple macOS version history and current maintenance releases: https://support.apple.com/en-us/109033
 - EveryMac complete Mac archive by introduction year (1984-current): https://everymac.com/systems/by_year/index-macs-mac-clones-by-year.html
 
-The 2026 entries for the unannounced iMac M6 and hypothetical touch-enabled PROLED XDR MacBook Pro were removed from the catalogue. Only models supported by Apple announcements or the historical Mac archive should be added as real products.
+The 2026 entries for the unannounced iMac M6 and speculative Touch XDR names were removed. They were replaced by the actual 14-inch and 16-inch MacBook Pro with PROLED XDR Display, which Apple announced on October 28, 2026 and documented in its technical specifications.
 
 The Mac runtime now has its own Canvas-based desktop renderer, Mac login/boot/shutdown states, era-specific desktop styling, historical app catalogues, Dock/menu interactions, a visible pointer, Spotlight search, Safari address-field typing, Terminal command input, and Command-Q / Command-Space shortcuts. The 3D display mesh uses the live macOS canvas texture. The firmware selector exposes a separate Mac OS/macOS release list from System 1 through macOS 27, including major historical point releases.
 
-The current 116 entries are still a museum-level generation catalogue, not every CTO SKU, regional keyboard, memory/storage configuration, or serial-number-specific hardware revision. Geometry is procedural and generation-family-aware; it is not a collection of manufacturer CAD scans. The browser implementation is a visual and interaction simulation, not Apple's proprietary operating-system binary or a hardware-accurate emulator. No Apple ROM or copyrighted OS installer image is bundled.
+The current 118 entries are still a museum-level generation catalogue, not every CTO SKU, regional keyboard, memory/storage configuration, or serial-number-specific hardware revision. Geometry is procedural and generation-family-aware; it is not a collection of manufacturer CAD scans. The browser implementation is a visual and interaction simulation, not Apple's proprietary operating-system binary or a hardware-accurate emulator. No Apple ROM or copyrighted OS installer image is bundled.
 
 ### Additional verified models added in this pass
 
@@ -62,3 +62,12 @@ The current 116 entries are still a museum-level generation catalogue, not every
 - MacBook Pro 16-inch (2019): https://everymac.com/systems/apple/macbook_pro/specs/macbook-pro-16-inch-2019-specs.html
 
 The flat desktop enclosure family now includes the low-profile LC-style pizza-box case. Vintage PowerBook trackballs are only used on the earlier trackball-equipped families; the PowerBook 5300 and 2400c use trackpad geometry. The 2019 Touch Bar MacBook Pro models include the separate Touch Bar strip.
+
+### 2026 MacBook Pro PROLED XDR Display — verified Apple sources
+
+- Apple Newsroom launch announcement (October 28, 2026): https://www.apple.com/newsroom/2026/10/apple-unveils-groundbreaking-macbook-pro-with-proled-xdr-display/
+- 14-inch PROLED XDR technical specifications: https://support.apple.com/en-us/148301
+- 16-inch PROLED XDR technical specifications: https://support.apple.com/en-us/148302
+- PROLED XDR display technology paper: https://images.apple.com/macbook-pro/proled-xdr-display/pdf/PROLED_XDR_Display_Technical_Paper.pdf
+
+The museum now records the 14.2-inch 3024×1986 and 16.3-inch 3472×2266 tandem OLED touch displays, 120Hz ProMotion, Dynamic Island, M5 Pro/M5 Max options, and the official chassis dimensions. The display is interactive in the museum simulation; it does not emulate the proprietary display controller or Apple's physical OLED compensation hardware.
