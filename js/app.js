@@ -1,4 +1,4 @@
-/* iPhone 博物馆 —— 场景、交互与界面 */
+/* Apple 设备博物馆 —— iPhone / iPod touch / iPad 场景与交互 */
 (function () {
   const T = THREE;
   T.ColorManagement.legacyMode = false;
