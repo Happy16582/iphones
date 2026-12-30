@@ -109,6 +109,8 @@
       // The installed firmware, not the exhibit's factory OS label, is authoritative.
       this.systemFamily = kind;
       this.firmwareFamily = kind;
+      // The installed OS family controls the screen runtime; the physical exhibit model remains unchanged.
+      this.isMac = kind === 'macOS';
       this.firmwareVersion = String(version || '未知');
       this.firmwareMajor = major;
       this.firmwareMinor = minor;
