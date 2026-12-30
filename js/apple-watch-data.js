@@ -34,7 +34,7 @@
   ['watch-se3-40','Apple Watch SE（第三代）40mm',2025,40,34,10.7,'A3324','S10','watchOS 26','铝金属',true,'LTPO OLED Always-On',1000],
   ['watch-se3-44','Apple Watch SE（第三代）44mm',2025,44,37.8,10.7,'A3325','S10','watchOS 26','铝金属',true,'LTPO OLED Always-On',1000],
   ['watch-ultra3-49','Apple Watch Ultra 3 49mm',2025,49,44,12,'A3281','S10','watchOS 26','钛金属',true,'广视角 LTPO3 OLED',3000],
-  ['watch-s12-42','Apple Watch Series 12 42mm',2026,42,37,9.7,'A3581','S11','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
+  ['watch-s12-42','Apple Watch Series 12 42mm',2026,42,37,9.7,'A3581','S11','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'Always-On Retina LTPO3 OLED',2000],
   ['watch-s12-46','Apple Watch Series 12 46mm',2026,46,40,9.7,'A3584','S11','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
   ['watch-ultra4-49','Apple Watch Ultra 4 49mm',2026,49,44,12,'A3579','S11','watchOS 27','钛金属',true,'广视角 LTPO3 OLED',3000]
  ];
