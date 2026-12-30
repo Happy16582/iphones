@@ -443,42 +443,113 @@
     }
 
     buildAppleWatch(d,col,M,W,H,D,d2) {
-      const bandMat=new T.MeshStandardMaterial({color:d.watchBandColor||'#25282d',roughness:.88,metalness:0});
-      const bandWidth=W*.76, bandLength=Math.max(22,H*.68);
+      // Case construction is generation-aware: the original/Series 1-3 use the
+      // earlier, thicker case silhouette; Series 4+ have the larger curved display;
+      // Ultra has a raised titanium guard and a flat sapphire crystal.
+      const ultra=!!d.watchUltra, gen=Number((d.id.match(/(?:s|se)(\\d+)/)||[])[1]||0);
+      const old=gen===0 || /watch-[123]-/.test(d.id);
+      const caseMat=material(ultra?'titanium':(d.material&&d.material.includes('不锈钢')?'steel':'aluminum'),col.frame);
+      const glassMat=material('frontGlass','#08090b');
+      const darkMat=material('dark','#090b0e');
+      const backMat=material('ceramic','#171a1e');
+      const bandColor=d.watchBandColor||'#25282d';
+      const bandMat=new T.MeshPhysicalMaterial({color:bandColor,roughness:ultra?.68:.82,metalness:0,clearcoat:ultra?.12:.04});
+      const edgeR=Math.min(W*.22,H*.19);
+      // Raised perimeter and the front crystal lip.
+      const lip=this.add(new T.Mesh(new T.BoxGeometry(W+1.0,H+1.0,D*.78),caseMat));
+      lip.position.z=0;
+      const crystal=this.add(new T.Mesh(new T.ShapeGeometry(rrShape(W-.5,H-.5,edgeR)),glassMat));
+      crystal.position.z=d2+.035;
+      const rim=this.add(new T.Mesh(new T.ShapeGeometry(rrShape(W+0.12,H+0.12,edgeR+.08)),material('steel',ultra?'#777b7e':shade(col.frame,-.16).getStyle())));
+      rim.position.z=d2+.012;
+      // Screen glass covers nearly all of the front; the display itself is the
+      // separate interactive canvas mesh, inset only by the real black border.
+      const bezel=this.add(new T.Mesh(new T.ShapeGeometry(rrShape(W-1.05,H-1.05,edgeR*.94)),darkMat));
+      bezel.position.z=d2+.045;
+      // Strap channels and release buttons on the case back.
+      const slotMat=material('dark','#08090b');
       for(const sign of [-1,1]){
-        const strap=this.add(new T.Mesh(new T.BoxGeometry(bandWidth,bandLength,2.25),bandMat));
-        strap.position.set(0,sign*(H/2+bandLength/2-1.8),0);
-        const end=this.add(new T.Mesh(new T.CylinderGeometry(bandWidth/2,bandWidth/2,2.25,40),bandMat));
-        end.rotation.x=Math.PI/2;end.position.set(0,sign*(H/2+bandLength-2),0);
-        const slot=this.add(new T.Mesh(new T.BoxGeometry(W*.82,1.0,D*.52),M.dark));
-        slot.position.set(0,sign*(H/2-1.1),0);
-        if(sign<0) for(let i=0;i<7;i++){
-          const hole=this.add(new T.Mesh(new T.CircleGeometry(.72,16),material('dark','#111315')));
-          hole.position.set(0,-H/2-bandLength*.18-i*bandLength*.085,1.18);
+        const channel=this.add(new T.Mesh(new T.BoxGeometry(W*.68,1.9,D*.42),slotMat));
+        channel.position.set(0,sign*(H/2-.35),-.05);
+        const release=this.add(new T.Mesh(new T.BoxGeometry(W*.23,1.15,.45),material('steel','#777b80')));
+        release.position.set(0,sign*(H/2-1.55),-d2-.34);
+        release.userData.part='watch-band-release';
+        // Sport band halves: tapered rounded strips with an actual connector tongue.
+        const strapW=W*.69, strapL=Math.max(27,H*.72), strapT=ultra?2.7:2.15;
+        const shape=new T.Shape(); shape.moveTo(-strapW*.42,0);shape.quadraticCurveTo(-strapW*.5,0,-strapW*.5,strapW*.12);
+        shape.lineTo(-strapW*.5,strapL-strapW*.12);shape.quadraticCurveTo(-strapW*.5,strapL,0,strapL);
+        shape.quadraticCurveTo(strapW*.5,strapL,strapW*.5,strapL-strapW*.12);shape.lineTo(strapW*.5,strapW*.12);
+        shape.quadraticCurveTo(strapW*.5,0,strapW*.42,0);shape.closePath();
+        const sg=new T.ExtrudeGeometry(shape,{depth:strapT,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.35,bevelThickness:.35});
+        const strap=this.add(new T.Mesh(sg,bandMat));
+        strap.rotation.x=sign>0?0:Math.PI;
+        strap.position.set(0,sign*(H/2+.1),-strapT/2);
+        // Sport-band perforations and pin/buckle hardware.
+        if(sign<0 && !ultra){
+          for(let i=0;i<8;i++) for(const x of [-1,1]){
+            const hole=this.add(new T.Mesh(new T.CylinderGeometry(.62,.62,.22,16),darkMat));
+            hole.rotation.x=Math.PI/2;hole.position.set(x*strapW*.19,-H/2-strapL*.23-i*2.25,d2*.0);
+          }
+        }
+        if(sign>0){
+          const pin=this.add(new T.Mesh(new T.CylinderGeometry(.55,.55,strapW*.7,20),material('steel','#aeb2b7')));
+          pin.rotation.z=Math.PI/2;pin.position.set(0,H/2+strapL*.7,0);
         }
       }
-      const axis=new T.Vector3(1,0,0);
-      const crownMat=material('steel',d.watchUltra?'#b7b2a8':col.frame);
-      const crown=new T.Mesh(new T.CylinderGeometry(2.25,2.25,2.1,36),crownMat);
-      crown.rotation.z=Math.PI/2;crown.position.set(W/2+.45,H*.12,d2*.18);crown.userData.part='watch-crown';crown.userData.press={axis,depth:.5};this.add(crown);this.parts.push(crown);
-      const crownFace=new T.Mesh(new T.CircleGeometry(1.85,36),material('chrome',d.watchUltra?'#ff6a18':'#777b80'));
-      crownFace.position.set(W/2+1.52,H*.12,d2*.18);crownFace.rotation.y=Math.PI/2;this.add(crownFace);
-      const side=new T.Mesh(new T.BoxGeometry(1.6,6.8,2.0),M.btn);
-      side.position.set(W/2+.5,-H*.08,d2*.1);side.userData.part='watch-side';side.userData.press={axis,depth:.4};this.add(side);this.parts.push(side);
-      if(d.watchUltra){
-        const action=new T.Mesh(new T.BoxGeometry(1.8,8.5,2.2),material('orange','#ff6a00'));
-        action.position.set(-W/2-.4,-H*.1,d2*.1);action.userData.part='watch-action';this.add(action);
+      // Digital Crown: knurled wheel, recessed stem and generation-appropriate ring.
+      const crownX=W/2+.85,crownY=H*.14,crownZ=D*.12;
+      const crownMetal=material('steel',ultra?'#aeb2b6':(col.frame||'#b8bbc0'));
+      const stem=this.add(new T.Mesh(new T.CylinderGeometry(2.05,2.05,2.0,32),caseMat));
+      stem.rotation.z=Math.PI/2;stem.position.set(W/2+.15,crownY,crownZ);
+      const crown=this.add(new T.Mesh(new T.CylinderGeometry(2.55,2.55,2.55,48),crownMetal));
+      crown.rotation.z=Math.PI/2;crown.position.set(crownX,crownY,crownZ);
+      crown.userData.part='watch-crown';crown.userData.press={axis:new T.Vector3(1,0,0),depth:.55};this.add(crown);this.parts.push(crown);
+      for(let i=0;i<28;i++){
+        const a=i*Math.PI*2/28;
+        const tooth=this.add(new T.Mesh(new T.BoxGeometry(.58,.52,1.45),crownMetal));
+        tooth.position.set(crownX+Math.cos(a)*2.48,crownY+Math.sin(a)*2.48,crownZ);
       }
-      const sensorBase=new T.Mesh(new T.CylinderGeometry(W*.28,W*.28,.8,64),material('dark','#101214'));
-      sensorBase.rotation.x=Math.PI/2;sensorBase.position.set(0,0,-d2-.18);this.add(sensorBase);
-      const sensorRing=new T.Mesh(new T.TorusGeometry(W*.2,.45,10,64),material('chrome','#6d7479'));
-      sensorRing.position.set(0,0,-d2-.62);this.add(sensorRing);
-      for(let i=0;i<4;i++){
-        const a=i*Math.PI/2,rr=W*.13;
-        const led=new T.Mesh(new T.CircleGeometry(1.05,24),new T.MeshBasicMaterial({color:i%2?'#2d8f77':'#8ac7bb'}));
-        led.position.set(Math.cos(a)*rr,Math.sin(a)*rr,-d2-.64);this.add(led);
+      const crownFace=this.add(new T.Mesh(new T.CircleGeometry(1.9,40),material('chrome',ultra?'#ff6a18':(d.watchCellular?'#d84b43':'#777b80'))));
+      crownFace.position.set(W/2+2.18,crownY,crownZ);crownFace.rotation.y=Math.PI/2;
+      // Side button below the crown. Newer Digital Crown orientation is retained.
+      const side=this.add(new T.Mesh(new T.CapsuleGeometry(2.5,4.4,5,16),caseMat));
+      side.rotation.z=Math.PI/2;side.position.set(W/2+.65,-H*.12,D*.1);
+      side.userData.part='watch-side';side.userData.press={axis:new T.Vector3(1,0,0),depth:.45};this.add(side);this.parts.push(side);
+      if(ultra){
+        const guard=this.add(new T.Mesh(new T.BoxGeometry(3.0,13.5,D*.8),caseMat));
+        guard.position.set(W/2+.25,-H*.12,0);
+        const action=this.add(new T.Mesh(new T.CapsuleGeometry(2.3,7.5,5,16),material('orange','#ff6a00')));
+        action.rotation.z=Math.PI/2;action.position.set(-W/2-.8,-H*.1,D*.1);
+        action.userData.part='watch-action';action.userData.press={axis:new T.Vector3(-1,0,0),depth:.45};this.add(action);this.parts.push(action);
+        // Ultra speaker apertures and microphone openings.
+        for(let i=0;i<6;i++){const hole=this.add(new T.Mesh(new T.CylinderGeometry(.42,.42,1.2,12),darkMat));hole.rotation.z=Math.PI/2;hole.position.set(-W/2-.08,H*.18-i*1.75,D*.2);}
+      } else {
+        for(let i=0;i<2;i++){const mic=this.add(new T.Mesh(new T.CylinderGeometry(.38,.38,1.1,12),darkMat));mic.rotation.z=Math.PI/2;mic.position.set(-W/2-.04,H*.18-i*1.65,D*.18);}
       }
-      this.disposables.push(bandMat,crownMat);
+      // Rear sensor assembly: ceramic/sapphire back, optical LEDs and electrical
+      // sensor contacts differ by generation; all remain visible from the rear.
+      const rear=this.add(new T.Mesh(new T.CylinderGeometry(Math.min(W*.29,10),Math.min(W*.29,10),.9,64),backMat));
+      rear.rotation.x=Math.PI/2;rear.position.set(0,0,-d2-.18);
+      const sensorRing=this.add(new T.Mesh(new T.TorusGeometry(W*.205,.42,12,72),material('steel','#8c9298')));
+      sensorRing.position.set(0,0,-d2-.68);
+      const sensorDisc=this.add(new T.Mesh(new T.CircleGeometry(W*.185,64),material('glass','#11171b')));
+      sensorDisc.position.set(0,0,-d2-.70);
+      const sensorCount=old?4:(gen>=8||ultra?8:6);
+      for(let i=0;i<sensorCount;i++){
+        const a=i*Math.PI*2/sensorCount,r=W*.125;
+        const isGreen=i%3!==0;
+        const led=this.add(new T.Mesh(new T.CircleGeometry(isGreen?1.0:.72,24),new T.MeshBasicMaterial({color:isGreen?'#25a77a':'#a9d6d2'})));
+        led.position.set(Math.cos(a)*r,Math.sin(a)*r,-d2-.73);
+      }
+      // Electrical heart-rate electrodes are separate metallic contacts.
+      for(const [x,y] of [[-W*.18,0],[W*.18,0],[0,-H*.16]]){
+        const electrode=this.add(new T.Mesh(new T.CircleGeometry(.78,28),material('chrome','#c6cbd0')));
+        electrode.position.set(x,y,-d2-.74);
+      }
+      // Tiny rear text/marking and sensor glass are not a generic phone camera.
+      const logo=this.add(new T.Mesh(new T.CircleGeometry(1.15,40),material('chrome','#7d8389')));
+      logo.position.set(0,H*.27,-d2-.72);
+      this.disposables.push(bandMat,crownMetal);
     }
 
     buildButtons(d, col, M, W, H, D, z) {
