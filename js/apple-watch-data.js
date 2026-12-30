@@ -107,7 +107,12 @@
     else if(id.includes('watch-s6-'))extra=large?10.6:9.2;
     else if(/watch-s[789]-/.test(id))extra=large?12.7:10.3;
   } else if(mat==='titanium'){
-    extra=large?5.2:4.3;
+    if(id.includes('watch-s6-'))extra=large?4.8:4.1;
+    else if(id.includes('watch-s5-'))extra=large?5.2:4.3;
+    else if(id.includes('watch-s10-'))extra=large?5.3:4.4;
+    else if(id.includes('watch-s11-'))extra=large?5.3:4.3;
+    else if(/watch-s[789]-/.test(id))extra=large?6.2:5;
+    else extra=large?5.5:4.5;
   } else if(mat==='ceramic'){
     if(id.includes('watch-s2-'))extra=11.4;
     else if(id.includes('watch-s3-'))extra=large?14.1:13.4;
