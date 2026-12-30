@@ -58,7 +58,7 @@
     let e = cache[d.id];
     if (!e) {
       const os = new PhoneOS(d);
-      e = cache[d.id] = { d, i, os, colorIdx: 0, model: null };
+      if(d.watchBands?.length)d.watchBandStyle=d.watchBands[0].id;\n      e = cache[d.id] = { d, i, os, colorIdx: 0, bandIdx: 0, model: null };
       os.colorFrontWhite = d.colors[0].front === 'white';
       os.onFlash = on => e.model && e.model.setFlash(on);
       os.onMute = m => { e.model && e.model.setMute(m); if (e === cur) updateControls(); };
@@ -68,6 +68,15 @@
     e.model.onFoldDone = folded => { if (e === cur && mode === 'focus') { fitView(folded ? 'three' : 'front'); updateControls(); toast(folded ? '已合上：使用 5.4 英寸外屏' : '已展开：7.6 英寸内屏'); } };
     return e;
   }
+  function setBand(e, bi) {
+    if(!e.d.watchBands||!e.d.watchBands[bi])return;
+    const parent=e.model.group.parent,pos=e.model.group.position.clone(),rot=e.model.group.rotation.clone(),onFold=e.model.onFoldDone;
+    e.bandIdx=bi;e.d.watchBandStyle=e.d.watchBands[bi].id;
+    e.model.dispose();e.model=createPhoneModel(e.d,e.colorIdx,e.os);e.model.onFoldDone=onFold;
+    e.model.setFlash(e.os.flashlight);e.model.group.position.copy(pos);e.model.group.rotation.copy(rot);
+    if(parent)parent.add(e.model.group);
+  }
+
   function setColor(e, ci) {
     const parent = e.model.group.parent, pos = e.model.group.position.clone(), rot = e.model.group.rotation.clone();
     e.model.dispose();
@@ -465,7 +474,7 @@
       <h2>${d.nick || d.name}</h2>
       <p class="tagline">${d.tagline}</p>
       <div class="colors">${d.colors.map((c, i) => `<button class="sw ${i === ci ? 'on' : ''}" data-ci="${i}" title="${c.name}" style="background:linear-gradient(135deg, ${c.back} 55%, ${c.frame} 56%)"></button>`).join('')}</div>
-      <div class="cname">${d.colors[ci].name}${d.colors.length > 1 ? ` · 共 ${d.colors.length} 种配色` : ''}</div>
+      <div class="cname">${d.colors[ci].name}${d.colors.length > 1 ? ` · 共 ${d.colors.length} 种配色` : ''}</div>\n      ${d.watchBands ? `<div class="band-choices"><span>表带</span><div class="bands">${d.watchBands.map((band,i)=>`<button class="band ${i===(cur.bandIdx||0)?'on':''}" data-band="${i}">${band.name}</button>`).join('')}</div></div>` : ''}
       <div class="intro">${d.intro.map(p => `<p>${p}</p>`).join('')}</div>
       <ul class="hl">${d.highlights.map(x => `<li>${x}</li>`).join('')}</ul>
       <div class="sec">技术规格</div>
@@ -476,12 +485,12 @@
         <button ${prev ? '' : 'disabled'} data-go="${curIdx - 1}"><small>← 上一件</small>${prev ? prev.name : '—'}</button>
         <button ${next ? '' : 'disabled'} data-go="${curIdx + 1}"><small>下一件 →</small>${next ? next.name : '—'}</button>
       </div>
-      <p class="src">建模依据：Apple 官方技术规格、Wikipedia、GSMArena、dimensions.com 等公开资料中的机身尺寸、按键与镜头布局；模型在浏览器中按 1:1 毫米比例程序化生成。</p>`;
+      <p class="src">建模依据：Apple 官方技术规格与公开外观资料。机身以毫米为单位按比例程序化重建；并非 Apple 原厂 CAD，未有官方尺寸依据的曲面、内部结构与细节仍属近似模型。</p>`;
     el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade');
     el.scrollTop = 0;
   }
   $('#info').addEventListener('click', ev => {
-    const sw = ev.target.closest('.sw');
+    const band=ev.target.closest('.band');\n    if(band){const bi=+band.dataset.band;if(bi!==cur.bandIdx){setBand(cur,bi);document.querySelectorAll('.band').forEach(b=>b.classList.toggle('on',+b.dataset.band===bi));}return;}\n    const sw = ev.target.closest('.sw');
     if (sw) {
       const ci = +sw.dataset.ci; if (ci === cur.colorIdx) return;
       setColor(cur, ci);
