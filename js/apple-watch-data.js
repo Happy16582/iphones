@@ -33,10 +33,10 @@
   ['watch-s11-46','Apple Watch Series 11 46mm',2025,46,39,9.7,'A3333','S11','watchOS 26','铝金属 / 钛金属',true,'广视角 LTPO OLED',2000],
   ['watch-se3-40','Apple Watch SE（第三代）40mm',2025,40,34,10.7,'A3324','S10','watchOS 26','铝金属',true,'LTPO OLED Always-On',1000],
   ['watch-se3-44','Apple Watch SE（第三代）44mm',2025,44,37.8,10.7,'A3325','S10','watchOS 26','铝金属',true,'LTPO OLED Always-On',1000],
-  ['watch-ultra3-49','Apple Watch Ultra 3 49mm',2025,49,44,12,'Apple model family','S10','watchOS 26','钛金属',true,'广视角 LTPO3 OLED',3000],
+  ['watch-ultra3-49','Apple Watch Ultra 3 49mm',2025,49,44,12,'A3281','S10','watchOS 26','钛金属',true,'广视角 LTPO3 OLED',3000],
   ['watch-s12-42','Apple Watch Series 12 42mm',2026,42,36,9.7,'A3581','S12','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
   ['watch-s12-46','Apple Watch Series 12 46mm',2026,46,39,9.7,'A3584','S12','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
-  ['watch-ultra4-49','Apple Watch Ultra 4 49mm',2026,49,44,12,'A3579','S12','watchOS 27','钛金属',true,'广视角 LTPO3 OLED',3000]
+  ['watch-ultra4-49','Apple Watch Ultra 4 49mm',2026,49,44,12,'A3579','S11','watchOS 27','钛金属',true,'广视角 LTPO3 OLED',3000]
  ];
  const finish=(name,frame,material='aluminum')=>({name,frame,back:frame,front:'black',material});
  const paletteFor=(id,year,ultra)=>{
@@ -86,7 +86,7 @@
    colors,watchBands,watchBandStyle:watchBands[0]?.id||'sport',chip:'Apple '+chip+' SiP',ram:'封装式系统内存',storage:year>=2024?'64 GB':'8 / 16 / 32 GB',
    camera:'无',frontCamera:'无',material:materials,connector:'磁吸式 Apple Watch 充电器（无线感应充电）',
    network:'GPS / GPS + Cellular（依配置）',price:'停产或依在售配置',watchModel:model,watchChip:chip,watchOS:os,
-   watchAOD:aod,watchNits:nits,watchUltra:ultra,watchBand:bandType,watchOSMajor,watchResolution:screenPts,watchDisplayArea:displayArea,watchCellular:year>=2017&&!id.includes('se')?'GPS / GPS + Cellular（依型号）':'GPS（无蜂窝版本）',watchForceTouch:watchOSMajor<8,watchCaseHeight:h,watchCaseWidth:w,watchVerified:!id.includes('s12')&&!id.includes('ultra4'),
+   watchAOD:aod,watchNits:nits,watchUltra:ultra,watchBand:bandType,watchOSMajor,watchResolution:screenPts,watchDisplayArea:displayArea,watchCellular:id.includes('ultra')||year>=2017&&!id.includes('se')?'GPS / GPS + Cellular（依型号）':'GPS（无蜂窝版本）',watchForceTouch:watchOSMajor<8,watchCaseHeight:h,watchCaseWidth:w,watchVerified:!id.includes('s12')&&!id.includes('ultra4'),
    watchBandColor:ultra?'#30343a':'#25282d',watchCrown:ultra?'带橙色圈的 Digital Crown':'Digital Crown',
    intro:[name+' 为 Apple Watch '+(ultra?'Ultra 户外系列':'主线 / SE 系列')+'。尺寸、显示分辨率和功能按公开技术规格录入；三维外观仍为程序化重建，并非苹果原厂 CAD。','型号标识：'+model+'；芯片：'+chip+'；系统：'+os+'。','表壳材料：'+materials+'；显示技术：'+tech+'；峰值亮度资料值：'+nits+' nits。'],
    highlights:[ultra?'带橙色圈的 Digital Crown':'Digital Crown','watchOS '+os.split(' ').pop(),'心率与运动传感器（依代际）',aod?'全天候显示':'抬腕 / 轻点唤醒',ultra?'Action Button / 户外强化结构':'Digital Crown + 侧边按钮']
