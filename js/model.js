@@ -979,7 +979,80 @@
     }
   }
 
-  window.createPhoneModel = (d, ci, os) => d.fold ? new FoldPhoneModel(d, ci, os) : new PhoneModel(d, ci, os);
+
+  class MacModel {
+    constructor(d, ci, os) {
+      this.data=d;this.colorIdx=ci;this.os=os;this.group=new T.Group();this.root=new T.Group();this.root.scale.setScalar(.01);this.group.add(this.root);this.disposables=[];this.parts=[];this.build();
+    }
+    box(w,h,dep,x,y,z,mat,r=0){
+      let geo;
+      if(r>0){const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);geo=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:Math.min(r*.18,dep*.2),bevelThickness:Math.min(r*.18,dep*.2)});geo.translate(0,0,-dep/2);}
+      else geo=new T.BoxGeometry(w,h,dep);
+      const m=new T.Mesh(geo,mat);m.position.set(x,y,z);this.root.add(m);this.disposables.push(geo);return m;
+    }
+    mat(color,metal=.55,rough=.32){const m=new T.MeshStandardMaterial({color,metalness:metal,roughness:rough});this.disposables.push(m);return m;}
+    build(){
+      const d=this.data,col=d.colors[this.colorIdx],form=d.macForm||'laptop',W=d.dims[1],H=d.dims[0],D=d.dims[2];
+      const aluminum=this.mat(col.frame,.82,.27),dark=this.mat('#202126',.35,.32),black=this.mat('#08090b',.15,.18),key=this.mat('#34363b',.35,.48),silver=this.mat('#d7d9dc',.8,.25);
+      this.H=H;this.W=W;this.D=D;this.screen=null;
+      const screenMat=new T.MeshBasicMaterial({map:this.os.texture,color:0xffffff,side:T.DoubleSide});
+      this.disposables.push(screenMat);
+      const makeScreen=(w,h,x,y,z,bezel=7)=>{
+        this.box(w+bezel*2,h+bezel*2,5,x,y,z,dark,5);
+        const geo=new T.PlaneGeometry(w,h),mesh=new T.Mesh(geo,screenMat);mesh.position.set(x,y,z+3);this.root.add(mesh);this.disposables.push(geo);this.screen=mesh;this.parts.push(mesh);
+      };
+      if(form==='laptop'||form==='laptop-notch'){
+        const baseDepth=D,baseH=d.macBodyThickness||13,sw=W*.94,sh=sw*(d.display.pts[1]/d.display.pts[0]);
+        this.box(W,baseH,baseDepth,0,baseH/2,0,aluminum,5);
+        this.box(W*.88,1,baseDepth*.76,0,baseH+0.7,0,key,4);
+        const cols=14,rows=5,kw=W*.052,kh=baseDepth*.095,gapx=kw*.12,gapy=kh*.16;
+        for(let ry=0;ry<rows;ry++)for(let cx=0;cx<cols;cx++){
+          const x=(cx-(cols-1)/2)*(kw+gapx),z=-baseDepth*.31+ry*(kh+gapy);
+          this.box(kw,1.2,kh,x,baseH+1.8,z,dark,1.5);
+        }
+        this.box(W*.32,1.1,baseDepth*.19,0,baseH+1.7,baseDepth*.31,silver,4);
+        const screenY=baseH+sh/2+4,screenZ=-baseDepth*.47;
+        this.box(W,sh+12,7,0,screenY,screenZ,dark,6);
+        const geo=new T.PlaneGeometry(sw,sh),mesh=new T.Mesh(geo,screenMat);mesh.position.set(0,screenY,screenZ+4);this.root.add(mesh);this.disposables.push(geo);this.screen=mesh;this.parts.push(mesh);
+        const hinge=this.box(W*.82,4,8,0,baseH+2,-baseDepth*.45,aluminum,2);hinge.rotation.x=.12;
+        if(form==='laptop-notch'){const notch=this.mat('#050506',.1,.12);this.box(W*.16,5,1,0,screenY+sh/2-1,screenZ+4.8,notch,2);}
+        this.root.position.y=-H*.18;
+      }else if(form==='imac'||form==='imac-slim'){
+        const sw=W*.91,sh=sw*(d.display.pts[1]/d.display.pts[0]),bezel=form==='imac-slim'?10:22;
+        this.box(W,sh+bezel*2,D,0,H*.16,0,aluminum,form==='imac-slim'?9:5);
+        makeScreen(sw,sh,0,H*.16, D/2+1,bezel*.22);
+        const stand=this.box(W*.18,H*.17,D*.18,0,-H*.28,-D*.05,aluminum,5);
+        this.box(W*.34,7,D*.26,0,-H*.39,0,aluminum,4);
+      }else if(form==='imac-arm'){
+        const radius=W*.25;
+        const dome=new T.Mesh(new T.SphereGeometry(radius,48,32),aluminum);dome.position.set(0,-H*.28,0);this.root.add(dome);this.disposables.push(dome.geometry);
+        const arm=this.box(W*.14,H*.32,D*.12,0,-H*.04,-D*.22,aluminum,6);
+        const sw=W*.9,sh=sw*(d.display.pts[1]/d.display.pts[0]);makeScreen(sw,sh,0,H*.29,0,18);
+      }else if(form==='compact'||form==='crt'){
+        this.box(W,H,D,0,0,0,aluminum,form==='compact'?18:24);
+        const sw=W*.78,sh=sw*(d.display.pts[1]/d.display.pts[0]);makeScreen(sw,sh,0,H*.02,D/2+1,16);
+        const chin=this.mat('#aaa99f',.3,.55);this.box(W*.72,H*.06,3,0,-H*.39,D/2+3,chin,3);
+        const slot=this.box(W*.18,3,2,0,-H*.44,D/2+3,dark,1);
+      }else if(form==='mini'||form==='studio'){
+        this.box(W,H,D,0,H/2,0,aluminum,form==='mini'?13:18);
+        const port=this.mat('#22252a',.3,.5);for(let i=0;i<4;i++)this.box(3,5,2,-W*.3+i*W*.2,H*.45,D/2+1,port,1);
+        const logo=this.mat('#e5e6e8',.7,.25);this.box(W*.3,1,1,0,H*.5,D*.2,logo,2);
+      }else{
+        this.box(W,H,D,0,H/2,0,aluminum,form==='tower'?12:8);
+        const face=this.mat('#34373b',.65,.38);this.box(W*.86,H*.9,2,0,H/2,D/2+1,face,5);
+        for(let i=0;i<6;i++)this.box(W*.7,1,1,0,H*.25+i*H*.09,D/2+3,dark,0);
+        this.box(W*.12,H*.12,3,0,H*.84,D/2+3,silver,4);
+      }
+      this.group.userData.macForm=form;
+    }
+    setFlash(){}
+    viewDims(){return [this.H,this.W];}
+    update(){}
+    stepPress(){}
+    dispose(){this.disposables.forEach(x=>x.dispose&&x.dispose());}
+  }
+
+  window.createPhoneModel = (d, ci, os) => d.mac ? new MacModel(d, ci, os) : (d.fold ? new FoldPhoneModel(d, ci, os) : new PhoneModel(d, ci, os));
   window.PhoneModel = PhoneModel;
   window.displaySize = displaySize;
 })();
