@@ -596,7 +596,7 @@
       sensorRing.position.set(0,0,-d2-.68);
       const sensorDisc=this.add(new T.Mesh(new T.CircleGeometry(W*.185,64),material('glass','#11171b')));
       sensorDisc.position.set(0,0,-d2-.70);
-      const sensorCount=old?4:(gen>=8||ultra?8:6);
+      const hasECG=(gen>=4&&!d.id.includes('-se'))||ultra;\n      const hasBloodOxygen=(gen>=6&&!d.id.includes('-se'))||ultra;\n      const sensorCount=d.id.includes('ultra4')?12:(ultra?8:(gen>=6&&!d.id.includes('-se')?8:(gen>=2?6:4)));
       for(let i=0;i<sensorCount;i++){
         const a=i*Math.PI*2/sensorCount,r=W*.125;
         const isGreen=i%3!==0;
