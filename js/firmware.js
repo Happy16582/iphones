@@ -10,6 +10,7 @@ function firmwareCatalog(){return (window.PHONES||[]).filter(d=>d&&d.id&&d.os).m
 function firmwareKind(source){
  const f=String(source.family||'');
  if(f==='apple-watch')return 'watchOS';
+ if(f==='mac')return 'macOS';
  if(f.startsWith('ipod-')&&f!=='ipod-touch')return 'iPod';
  if(['ipad','ipad-mini','ipad-air','ipad-pro'].includes(f)&&/^iPadOS/i.test(source.os))return 'iPadOS';
  return 'iOS';
@@ -41,7 +42,7 @@ const boot=document.createElement('div');boot.id='firmwareBoot';boot.hidden=true
 let busy=false,bootTimer=null;
 function current(){return window.museum?.current||null}
 function osFor(d){const c=current();return c&&c.d&&c.d.id===d.id?c.os:null}
-function typeOf(d){if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
+function typeOf(d){if(d.family==='mac')return 'macOS';if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
 function touch(d){return d.family==='ipod-touch'}
 function defaultVersion(d){const s=String(d.os||'');const m=s.match(/(\d+(?:\.\d+)?)/);return m?m[1]:(d.family==='ipad'?'18.0':d.family==='apple-watch'?'11.0':'18.0')}
 function eligibleAndroid(d,v){const id=d.id||'';return ['iphone','iphone-3g'].includes(id)||touch(d)&&Number(d.generation)===1 ? (['iphone','iphone-3g'].includes(id)||Number(d.generation)===1)&&Number(v)>=3.13&&Number(v)<=4 : false}
