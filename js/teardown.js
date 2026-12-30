@@ -384,7 +384,7 @@
     if(step===1||step===5){
       const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
       const hits=ray.intersectObjects(active,true);
-      const candidate=hits.map(h=>({object:h.object,idx:active.findIndex(s=>s===h.object||s.getObjectById(h.object.id))})).find(x=>x.idx>=0&&!removed.has(x.idx));
+      const candidate=hits.map(h=>{let owner=h.object;while(owner&&!active.includes(owner))owner=owner.parent;return {object:h.object,idx:active.indexOf(owner)};}).find(x=>x.idx>=0&&!removed.has(x.idx));
       if(!candidate)return;
       removed.add(candidate.idx);active[candidate.idx].visible=false;apply();return;
     }
