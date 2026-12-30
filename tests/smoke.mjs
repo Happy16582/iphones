@@ -67,6 +67,7 @@ try {
     for (let i = 0; i < window.PHONES.length; i++) {
       window.museum.select(i, { noAnim: true });
       if (!window.museum.current?.model?.group) throw new Error('Model failed at index ' + i);
+      if (window.museum.current.d.family === 'ipad' && !(window.museum.current.model.W > window.museum.current.model.H)) throw new Error('iPad must render in landscape orientation: ' + window.museum.current.d.id);
     }
     return window.PHONES.length;
   });
