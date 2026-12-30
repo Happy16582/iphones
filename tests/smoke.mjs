@@ -120,7 +120,8 @@ try {
       s1:{gps:get('watch-s1-38').watchHasGPS,water:get('watch-s1-38').watchWaterResistance,weight:get('watch-s1-38').weight},
       s2:{gps:get('watch-s2-38').watchHasGPS,water:get('watch-s2-38').watchWaterResistance,weight:get('watch-s2-38').weight},
       s6:{weight:get('watch-s6-40').weight,titanium:get('watch-s6-40').watchWeightByFinish.find((w,i)=>get('watch-s6-40').colors[i].material==='titanium')},
-      s12:{gps:get('watch-s12-46').watchHasGPS,options:get('watch-s12-46').watchConnectivityOptions}
+      s12:{gps:get('watch-s12-46').watchHasGPS,options:get('watch-s12-46').watchConnectivityOptions},
+      forceTouch:{s5:get('watch-s5-40').watchForceTouch,s6:get('watch-s6-40').watchForceTouch,se1:get('watch-se1-40').watchForceTouch}
     };
   });
   assert.equal(hardwareSpecs.s1.gps,false,'Series 1 does not have built-in GPS');
@@ -133,6 +134,9 @@ try {
   assert.equal(hardwareSpecs.s6.titanium,34.6,'Series 6 titanium case weight should match Apple specifications');
   assert.equal(hardwareSpecs.s12.gps,true,'Series 12 must retain built-in GPS');
   assert.ok(hardwareSpecs.s12.options.includes('GPS + Cellular'),'Series 12 should expose the cellular configuration');
+  assert.equal(hardwareSpecs.forceTouch.s5,true,'Series 5 retains Force Touch hardware');
+  assert.equal(hardwareSpecs.forceTouch.s6,false,'Series 6 removed Force Touch');
+  assert.equal(hardwareSpecs.forceTouch.se1,false,'Apple Watch SE did not include Force Touch');
   const s12Materials = await page.evaluate(() => {
     const d=window.PHONES.find(p=>p.id==='watch-s12-46');
     const find=mat=>d.colors.findIndex(x=>x.material===mat);
