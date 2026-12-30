@@ -205,6 +205,22 @@ try {
   assert.equal(watchInteraction.sideHoldMode,'emergency','Holding side button should open Emergency SOS');
   assert.equal(watchInteraction.sideDoubleMode,'applePay','Double-clicking side button should open Wallet / Apple Pay');
   assert.equal(watchInteraction.actionHoldMode,'siren','Holding Ultra Action button should activate the siren simulation');
+  const doubleTap = await page.evaluate(() => {
+    const pick=id=>{window.museum.select(window.PHONES.findIndex(p=>p.id===id),{noAnim:true});return window.museum.current.os;};
+    const s8=pick('watch-s8-45'),s9=pick('watch-s9-45'),se3=pick('watch-se3-40'),ultra=pick('watch-ultra-49'),ultra2=pick('watch-ultra2-49');
+    const s8Support=s8.watchSupportsDoubleTap(),s9Support=s9.watchSupportsDoubleTap(),se3Support=se3.watchSupportsDoubleTap(),ultra1Support=ultra.watchSupportsDoubleTap(),ultra2Support=ultra2.watchSupportsDoubleTap();
+    s9.state='home';s9.watchMode='app';s9.watchAppName='音乐';s9.playing=false;s9.t=1;s9.watchLastTap=-Infinity;
+    s9.watchTouch(s9.W/2,s9.H/2,0,0,.1);s9.t=1.2;s9.watchTouch(s9.W/2,s9.H/2,0,0,.1);
+    return {s8Support,s9Support,se3Support,ultra1Support,ultra2Support,playing:s9.playing,count:s9.watchDoubleTapCount};
+  });
+  assert.equal(doubleTap.s8Support,false,'Series 8 does not support Double Tap');
+  assert.equal(doubleTap.s9Support,true,'Series 9 supports Double Tap');
+  assert.equal(doubleTap.se3Support,true,'SE 3 supports Double Tap');
+  assert.equal(doubleTap.ultra1Support,false,'Original Ultra does not support Double Tap');
+  assert.equal(doubleTap.ultra2Support,true,'Ultra 2 supports Double Tap');
+  assert.equal(doubleTap.playing,true,'Double Tap should activate the primary music action');
+  assert.equal(doubleTap.count,1,'A detected Double Tap should fire once');
+
   const aodRendering = await page.evaluate(() => {
     const paint = id => {
       window.museum.select(window.PHONES.findIndex(p => p.id === id), { noAnim: true });
