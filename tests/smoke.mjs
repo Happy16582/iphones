@@ -110,6 +110,31 @@ try {
   assert.ok(catalogue.watches.every(w=>w.watchOS && w.port==='none' && w.display.pts[1]>w.display.pts[0]),'Apple Watch should use watchOS, no wired port, and portrait display geometry');
   assert.ok(catalogue.watches.some(w=>w.id==='watch-ultra4-49') && catalogue.watches.some(w=>w.id==='watch-s12-46') && catalogue.watches.some(w=>w.id==='watch-se3-44'));
 
+  // Apple Watch must resolve the watchOS version from the catalogue's OS field
+  // and expose generation-aware controls instead of a single generic button map.
+  const watchInteraction = await page.evaluate(() => {
+    const select = id => { window.museum.select(window.PHONES.findIndex(p => p.id === id), { noAnim: true }); return window.museum.current.os; };
+    const early = select('watch-s1-38');
+    const earlyVersion = early.watchOSMajor();
+    const modern = select('watch-s12-46');
+    const modernVersion = modern.watchOSMajor();
+    modern.watchMode='face'; modern.watchCrownRotate(1); const crownRotateMode=modern.watchMode;
+    modern.watchMode='face'; modern.watchCrownPress(.8); const crownHoldMode=modern.watchMode;
+    modern.watchMode='face'; modern.watchSidePress(.8); const sideHoldMode=modern.watchMode;
+    modern.watchMode='face'; modern.watchSidePress(0); modern.watchSidePress(0); const sideDoubleMode=modern.watchMode;
+    modern.watchActionPress(.8); const actionHoldMode=modern.watchMode;
+    modern.watchMode='grid'; modern.draw(); // Exercise the actual grid renderer for latent ReferenceErrors.
+    return {earlyVersion,modernVersion,crownRotateMode,crownHoldMode,sideHoldMode,sideDoubleMode,actionHoldMode};
+  });
+  assert.equal(watchInteraction.earlyVersion,3,'Series 1 should identify its original watchOS generation');
+  assert.equal(watchInteraction.modernVersion,27,'Series 12 should resolve watchOS 27 from its OS metadata');
+  assert.equal(watchInteraction.crownRotateMode,'smartstack','watchOS 10+ crown rotation should open Smart Stack');
+  assert.equal(watchInteraction.crownHoldMode,'siri','Holding Digital Crown should invoke Siri');
+  assert.equal(watchInteraction.sideHoldMode,'emergency','Holding side button should open Emergency SOS');
+  assert.equal(watchInteraction.sideDoubleMode,'applePay','Double-clicking side button should open Wallet / Apple Pay');
+  assert.equal(watchInteraction.actionHoldMode,'siren','Holding Ultra Action button should activate the siren simulation');
+
+
   // Render the distinct firmware surfaces, not just the 3D device shells.
   const firmwareScreens = await page.evaluate(() => {
     const paint = (id, setup) => {
