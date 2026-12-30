@@ -101,7 +101,11 @@ iphones/
 
 本馆收录标准 iPad 第一代至第十一代（A16）、iPad mini 第一代至第八代（A20 Pro，2026）、iPad Air 第一代至第八代（含 11 / 13 英寸尺寸），以及 iPad Pro 各代 9.7、10.5、11、12.9、13 英寸机型。Wi‑Fi 与 Cellular 版本作为同一外观机型的网络配置，不重复建模；不同尺寸分别作为独立展品。各代屏幕分辨率、机身比例、接口、芯片与按键按公开规格记录。iPad 默认以横屏比例展示，老款保留 Home 键，全面屏机型按代际显示 Face ID / 顶部 Touch ID 设计。
 
-## ⌚ Apple Watch 全系列展品\n\n收录 Apple Watch 第一代、Series 1–12、SE 第一至第三代、Ultra、Ultra 2、Ultra 3、Ultra 4；常规系列按不同表壳尺寸分别建模，Ultra 按 49mm 建模。各代 watchOS 版本、Digital Crown、侧边按钮、Ultra Action Button、表带与背部传感器采用独立的程序化模型和界面模拟。\n\n## 🎵 iPod touch 展品
+## ⌚ Apple Watch 全系列展品
+
+收录 Apple Watch 第一代、Series 1–12、SE 第一至第三代、Ultra、Ultra 2、Ultra 3、Ultra 4；常规系列按不同表壳尺寸分别建模，Ultra 按 49mm 建模。各代 watchOS 版本、Digital Crown、侧边按钮、Ultra Action Button、表带与背部传感器采用独立的程序化模型和界面模拟。
+
+## 🎵 iPod touch 展品
 
 第一代至第七代：A1213、A1288、A1318、A1367、A1421 / A1509、A1574、A2178。各代按公开外观与规格参数建立独立展品；它们没有蜂窝网络，早期型号也没有摄像头。
 
