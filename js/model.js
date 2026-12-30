@@ -454,7 +454,7 @@
       const darkMat=material('dark','#090b0e');
       const backMat=material(col.material==='ceramic'?'ceramic':'glassMatte',col.material==='ceramic'?col.frame:'#171a1e');
       const bandColor=d.watchBandColor||'#25282d';
-      const bandMat=new T.MeshPhysicalMaterial({color:bandColor,roughness:ultra?.68:.82,metalness:0,clearcoat:ultra?.12:.04});
+      const bandStyle=d.watchBandStyle||'sport';\n      const metalBand=['milanese','link'].includes(bandStyle);\n      const bandMat=metalBand?material('steel',bandStyle==='milanese'?'#9fa4aa':'#b7bbc0'):new T.MeshPhysicalMaterial({color:bandStyle==='leather'?'#5b3828':bandColor,roughness:bandStyle==='leather'?.72:.82,metalness:0,clearcoat:ultra?.12:.04});
       const edgeR=Math.min(W*.22,H*.19);
       // Raised perimeter and the front crystal lip.
       const ringShape=(outerW,outerH,outerR,innerW,innerH,innerR)=>{
@@ -488,7 +488,7 @@
         strap.rotation.x=sign>0?0:Math.PI;
         strap.position.set(0,sign*(H/2+.1),-strapT/2);
         // Sport-band perforations and pin/buckle hardware.
-        if(sign<0 && !ultra){
+        if(sign<0 && !ultra && bandStyle==='sport'){
           for(let i=0;i<8;i++) for(const x of [-1,1]){
             const hole=this.add(new T.Mesh(new T.CylinderGeometry(.62,.62,.22,16),darkMat));
             hole.rotation.x=Math.PI/2;hole.position.set(x*strapW*.19,-H/2-strapL*.23-i*2.25,d2*.0);
