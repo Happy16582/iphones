@@ -238,8 +238,16 @@ try {
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'watch-s12-46'), { noAnim: true }));
   await page.locator('#info [data-connectivity="cellular"]').click();
   assert.equal(await page.evaluate(() => window.museum.current.d.watchCellular), true, 'Selecting GPS + Cellular should activate cellular hardware details');
+  assert.equal(await page.evaluate(() => window.museum.current.d.weight),38.6,'Series 12 GPS + Cellular case weight should update');
   await page.locator('#info [data-connectivity="gps"]').click();
   assert.equal(await page.evaluate(() => window.museum.current.d.watchCellular), false, 'Selecting GPS should remove the cellular crown ring');
+  assert.equal(await page.evaluate(() => window.museum.current.d.weight),39.5,'Series 12 GPS case weight should update');
+  const ceramicIndex=await page.evaluate(()=>window.museum.current.d.colors.findIndex(x=>x.name.includes('暗夜蓝')));
+  await page.locator(`#info [data-ci="${ceramicIndex}"]`).click();
+  assert.deepEqual(await page.evaluate(()=>window.museum.current.d.dims),[47,41,9.85],'Selecting ceramic should apply the larger ceramic case dimensions');
+  assert.equal(await page.evaluate(()=>window.museum.current.d.weight),52.9,'Selecting Night Blue ceramic should apply its real case weight');
+  await page.locator('#info [data-ci="0"]').click();
+  assert.deepEqual(await page.evaluate(()=>window.museum.current.d.dims),[46,40,9.7],'Returning to aluminum should restore aluminum case dimensions');
   const strapIndices = await page.evaluate(() => {
     window.museum.select(window.PHONES.findIndex(p=>p.id==='watch-s11-46'),{noAnim:true});
     const bands=window.museum.current.d.watchBands;
