@@ -496,7 +496,7 @@
 
     watchAppCatalog() {
       const v=this.watchOSMajor(),id=String(this.d.id||'');
-      const sm=id.match(/watch-s(\\d+)-/),series=sm?Number(sm[1]):0;
+      const sm=id.match(/watch-s(\d+)-/),series=sm?Number(sm[1]):0;
       const ultra=!!this.d.watchUltra,se=id.includes('-se');
       const apps=['活动','训练','心率','信息','电话','邮件','日历','天气','地图','照片','音乐','相机遥控器','遥控器','股票','钱包','闹钟','世界时钟','计时器','秒表','设置'];
       if(v>=2)apps.push('家庭');
