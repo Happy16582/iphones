@@ -31,7 +31,7 @@ The three community assets above are reference leads only; they are not bundled 
 - Apple Mac Newsroom archive for late-2026 releases: https://www.apple.com/newsroom/archive/mac/
 
 ## Catalogue scope after the December 2026 update
-The museum catalogue now includes 106 unique Mac exhibit records across classic compact Macintosh, Macintosh II/LC/Quadra, Macintosh Portable and PowerBook, Power Macintosh, iMac, eMac, MacBook, MacBook Air, MacBook Pro, Mac mini, Mac Studio, Mac Pro and Xserve. These are representative product-generation records, not every CTO processor/RAM/SSD permutation or every regional part number. Individual dimensions and specifications remain subject to model-number verification before being described as exact.
+The museum catalogue now includes 116 unique Mac exhibit records across classic compact Macintosh, Macintosh II/LC/Quadra, Macintosh Portable and PowerBook, Power Macintosh, iMac, eMac, MacBook, MacBook Air, MacBook Pro, Mac mini, Mac Studio, Mac Pro and Xserve. These are representative product-generation records, not every CTO processor/RAM/SSD permutation or every regional part number. Individual dimensions and specifications remain subject to model-number verification before being described as exact.
 
 ## December 30, 2026 implementation and verification notes
 
@@ -46,4 +46,19 @@ The 2026 entries for the unannounced iMac M6 and hypothetical touch-enabled PROL
 
 The Mac runtime now has its own Canvas-based desktop renderer, Mac login/boot/shutdown states, era-specific desktop styling, historical app catalogues, Dock/menu interactions, a visible pointer, Spotlight search, Safari address-field typing, Terminal command input, and Command-Q / Command-Space shortcuts. The 3D display mesh uses the live macOS canvas texture. The firmware selector exposes a separate Mac OS/macOS release list from System 1 through macOS 27, including major historical point releases.
 
-The current 106 entries are still a museum-level generation catalogue, not every CTO SKU, regional keyboard, memory/storage configuration, or serial-number-specific hardware revision. Geometry is procedural and generation-family-aware; it is not a collection of manufacturer CAD scans. The browser implementation is a visual and interaction simulation, not Apple's proprietary operating-system binary or a hardware-accurate emulator. No Apple ROM or copyrighted OS installer image is bundled.
+The current 116 entries are still a museum-level generation catalogue, not every CTO SKU, regional keyboard, memory/storage configuration, or serial-number-specific hardware revision. Geometry is procedural and generation-family-aware; it is not a collection of manufacturer CAD scans. The browser implementation is a visual and interaction simulation, not Apple's proprietary operating-system binary or a hardware-accurate emulator. No Apple ROM or copyrighted OS installer image is bundled.
+
+### Additional verified models added in this pass
+
+- Macintosh IIx: https://everymac.com/systems/apple/mac_ii/specs/mac_iix.html
+- Macintosh IIcx: https://everymac.com/systems/apple/mac_ii/specs/mac_iicx.html
+- Macintosh Quadra 840AV: https://everymac.com/systems/apple/mac_quadra/specs/mac_quadra_840av.html
+- Macintosh LC 475: https://everymac.com/systems/apple/mac_lc/specs/mac_lc_475.html
+- Power Macintosh 9600/200: https://everymac.com/systems/apple/powermac/specs/powermac_9600_200.html
+- PowerBook 2400c/240: https://everymac.com/systems/apple/powerbook/specs/mac_powerbook2400c_240.html
+- PowerBook 5300/100: https://support.apple.com/en-us/112169
+- iMac 21.5-inch Retina 4K (2019): https://everymac.com/systems/apple/imac/specs/imac-core-i5-3.0-21-inch-aluminum-retina-4k-early-2019-specs.html
+- MacBook Pro 13-inch Touch Bar (2019): https://everymac.com/systems/apple/macbook_pro/specs/macbook-pro-core-i5-2.4-quad-core-13-mid-2019-touch-bar-specs.html
+- MacBook Pro 16-inch (2019): https://everymac.com/systems/apple/macbook_pro/specs/macbook-pro-16-inch-2019-specs.html
+
+The flat desktop enclosure family now includes the low-profile LC-style pizza-box case. Vintage PowerBook trackballs are only used on the earlier trackball-equipped families; the PowerBook 5300 and 2400c use trackpad geometry. The 2019 Touch Bar MacBook Pro models include the separate Touch Bar strip.
