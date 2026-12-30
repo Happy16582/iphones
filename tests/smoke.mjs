@@ -379,8 +379,9 @@ try {
     c.os.macKey('Escape');
     c.os.installFirmware('iOS','18.0');const MacCanSwitchToIOS=!c.os.isMac;
     c.os.installFirmware('macOS','27');const MacCanRestoreMacOS=c.os.isMac;
+    const proledIndex=window.PHONES.findIndex(d=>d.id==='macbookpro-proled-14-2026');window.museum.select(proledIndex,{noAnim:true});const proled=window.museum.current;proled.os.go('home');proled.os.macDesktopTap(proled.os.W*.5,10);const proledDynamicIsland=proled.d.macDynamicIsland&&proled.os.macDynamicIslandOpen===true&&proled.d.display.pts[0]===3024&&proled.d.display.pts[1]===1986;
     const phoneIndex=window.PHONES.findIndex(d=>d.id==='iphone-18-pro');window.museum.select(phoneIndex,{noAnim:true});const phoneOS=window.museum.current.os;phoneOS.installFirmware('macOS','27');const iPhoneCanRunMacOS=phoneOS.isMac;phoneOS.installFirmware('iOS','18.0');
-    return {count:macs.length,uniqueIds:ids.size===macs.length,forms,invalid:invalid.length,screenExists:!!screen,liveTexture,visiblePixels,supportedEras:eras.every(Boolean),safariOpened,commandQCloses,spotlight,macWriteTyping,macPaintDraws,classicBootDirectToFinder,modernMacShowsLogin,MacCanSwitchToIOS,MacCanRestoreMacOS,iPhoneCanRunMacOS};
+    return {count:macs.length,uniqueIds:ids.size===macs.length,forms,invalid:invalid.length,screenExists:!!screen,liveTexture,visiblePixels,supportedEras:eras.every(Boolean),safariOpened,commandQCloses,spotlight,macWriteTyping,macPaintDraws,classicBootDirectToFinder,modernMacShowsLogin,MacCanSwitchToIOS,MacCanRestoreMacOS,iPhoneCanRunMacOS,proledDynamicIsland};
   });
   assert.ok(macAcceptance.count>=118,'Mac catalogue should include the full museum generation set: '+JSON.stringify(macAcceptance));
   assert.equal(macAcceptance.uniqueIds,true,'Mac exhibit IDs must be unique');
@@ -400,6 +401,7 @@ try {
   assert.equal(macAcceptance.MacCanSwitchToIOS,true,'Mac hardware must switch to a cross-flashed iOS runtime');
   assert.equal(macAcceptance.MacCanRestoreMacOS,true,'Mac hardware must restore its Mac OS runtime');
   assert.equal(macAcceptance.iPhoneCanRunMacOS,true,'An iPhone must be able to launch the museum macOS compatibility runtime');
+  assert.equal(macAcceptance.proledDynamicIsland,true,'2026 PROLED XDR MacBook Pro must expose its real native panel resolution and interactive Dynamic Island');
   console.log('Mac acceptance passed: '+JSON.stringify(macAcceptance));
 
   // Complete all ten teardown stages using actual 3D raycast clicks.
