@@ -103,12 +103,19 @@
       const match = String(version || '').match(/(\d+)(?:\.(\d+))?/);
       const major = match ? Number(match[1]) : 1;
       const minor = match ? Number(match[2] || 0) : 0;
+      // The installed firmware, not the exhibit's factory OS label, is authoritative.
       this.systemFamily = kind;
+      this.firmwareFamily = kind;
+      this.firmwareVersion = String(version || '未知');
+      this.firmwareMajor = major;
+      this.firmwareMinor = minor;
       this.osv = major + minor / 10;
+      this.iosEra = kind === 'iOS' ? (major < 7 ? 'skeuomorphic' : major < 11 ? 'flat' : major < 16 ? 'modern' : major < 26 ? 'widget' : 'glass') : kind;
       this.appleWatch = kind === 'watchOS';
       this.nonTouchIpod = kind === 'iPod';
       this.skeuo = kind === 'iOS' && this.osv < 7;
       this.modern = !this.skeuo;
+      this.glass = kind === 'iOS' && major >= 26;
       this.lockStyle = this.skeuo ? 'slider' : (this.osv < 10 ? 'swipe' : (this.hasHome ? 'press' : 'faceid'));
       this.watchApp = false; this.watchMode = 'face'; this.watchFaceEdit = false;
       this.watchApps = this.watchAppCatalog();
@@ -549,7 +556,11 @@
       if(v>=26&&(id.includes('ultra3')||id.includes('ultra4')))apps.push('卫星通信');
       return apps;
     }
-    watchOSMajor() { const m=String(this.d.watchOS||this.d.os||'').match(/(\d+)/);return m?Number(m[1]):1; }
+    watchOSMajor() {
+      const source = this.firmwareFamily === 'watchOS' ? this.firmwareVersion : (this.d.watchOS || this.d.os || '');
+      const m = String(source).match(/(\d+)/);
+      return m ? Number(m[1]) : 1;
+    }
     watchCrownRotate(delta) {
       if(!this.appleWatch||!delta)return;
       const mode=this.watchMode,major=this.watchOSMajor();this.watchHapticPulse=this.t;this.watchLastInteraction=this.t;
@@ -1388,7 +1399,9 @@
         });
       } else if (k === 'settings') {
         let y = this.navBar(g, this.skeuo ? '关于本机' : '关于本机', false) + 18;
-        const rows = [['名称', 'iPhone'], ['型号名称', d.name], ['软件版本', d.os.replace('iPhone OS', 'iPhone OS')], ['容量', d.storage.split('/')[0].trim().replace(' 起', '')], ['芯片', d.chip.split('（')[0]], ['上市日期', d.date], ['屏幕', d.display.inch + ' 英寸'], ['序列号', 'F' + d.id.length + 'K' + d.year + 'MUSEUM']];
+        const installedVersion = this.firmwareVersion || d.os;
+        const installedFamily = this.firmwareFamily || (d.family === 'apple-watch' ? 'watchOS' : (d.family === 'ipad' ? 'iPadOS' : 'iOS'));
+        const rows = [['名称', installedFamily === 'watchOS' ? 'Apple Watch' : (installedFamily === 'iPod' ? 'iPod' : installedFamily === 'iPadOS' ? 'iPad' : 'iPhone')], ['型号名称', d.name], ['软件版本', installedVersion], ['系统类型', installedFamily], ['容量', d.storage.split('/')[0].trim().replace(' 起', '')], ['芯片', d.chip.split('（')[0]], ['上市日期', d.date], ['屏幕', d.display.inch + ' 英寸'], ['序列号', 'F' + d.id.length + 'K' + d.year + 'MUSEUM']];
         g.fillStyle = '#fff'; rr(g, this.skeuo ? 10 : (this.osv >= 11 ? 16 : 0), y, W - (this.skeuo ? 20 : this.osv >= 11 ? 32 : 0), rows.length * 44, this.skeuo ? 10 : (this.osv >= 11 ? 10 : 0)); g.fill();
         if (this.skeuo) { g.strokeStyle = '#bbb'; g.lineWidth = 1; g.stroke(); }
         rows.forEach(([a, b], i) => {
