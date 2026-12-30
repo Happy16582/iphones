@@ -383,8 +383,11 @@
     ray.setFromCamera(pointer,window.__cam);
     if(step===1||step===5){
       const active=step===1?screws:parts.shieldScrews,removed=step===1?removedBottom:removedShield;
-      const hits=ray.intersectObjects(active,true);
-      const candidate=hits.map(h=>{let owner=h.object;while(owner&&!active.includes(owner))owner=owner.parent;return {object:h.object,idx:active.indexOf(owner)};}).find(x=>x.idx>=0&&!removed.has(x.idx));
+      // Exclude already removed screw groups from raycasting; Three.js can still
+      // intersect descendants of an invisible group, which otherwise masks the next screw.
+      const available=active.filter((obj,i)=>!removed.has(i)&&obj.visible);
+      const hits=ray.intersectObjects(available,true);
+      const candidate=hits.map(h=>{let owner=h.object;while(owner&&!available.includes(owner))owner=owner.parent;return {object:h.object,idx:active.indexOf(owner)};}).find(x=>x.idx>=0&&!removed.has(x.idx));
       if(!candidate)return;
       removed.add(candidate.idx);active[candidate.idx].visible=false;apply();return;
     }
