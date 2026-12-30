@@ -49,7 +49,7 @@ async function clickSceneObject(name) {
     if (panelVisible) await page.locator('#labRestorePanel').click();
   }
 }
-page.on('pageerror', error => pageErrors.push(error.message));
+page.on('pageerror', error => pageErrors.push(error.stack || error.message));
 page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
 page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.failure()?.errorText || 'failed')));
 
