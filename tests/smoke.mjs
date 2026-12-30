@@ -141,6 +141,17 @@ try {
   assert.ok(appAvailability.se2.includes('指南针'),'SE 2 supports the Compass app');
   assert.ok(appAvailability.ultra.includes('深度计'),'The original Ultra shipped with the Depth app on watchOS 9');
   assert.ok(!appAvailability.se3.includes('心电图'),'SE models must not gain ECG from OS version alone');
+  const renderedWatchApps = await page.evaluate(() => {
+    window.museum.select(window.PHONES.findIndex(p=>p.id==='watch-ultra3-49'),{noAnim:true});
+    const os=window.museum.current.os;os.state='home';os.ensure();
+    const names=[...os.watchApps];
+    for(const name of names){os.watchAppName=name;os.watchMode='app';os.watchAnimT=os.t-1;os.draw();}
+    return {count:names.length,unique:new Set(names).size,finalMode:os.watchMode};
+  });
+  assert.ok(renderedWatchApps.count>=30,'Modern Apple Watch should expose a broad native-app catalogue');
+  assert.equal(renderedWatchApps.count,renderedWatchApps.unique,'Apple Watch app catalogue must not contain duplicate apps');
+  assert.equal(renderedWatchApps.finalMode,'app','Rendering app screens should preserve the selected app state');
+
 
   assert.equal(watchInteraction.crownRotateMode,'smartstack','watchOS 10+ crown rotation should open Smart Stack');
   assert.equal(watchInteraction.crownHoldMode,'siri','Holding Digital Crown should invoke Siri');
