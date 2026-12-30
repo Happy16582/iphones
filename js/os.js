@@ -29,6 +29,9 @@
     constructor(d) {
       this.d = d;
       this.osv = d.osv;
+      this.nonTouchIpod = !!(d.family && d.family.startsWith('ipod-') && d.family !== 'ipod-touch');
+      this.ipodSelected = 0;
+      this.ipodNowPlaying = false;
       this.skeuo = d.osv < 7;
       this.hasHome = !!(d.front && d.front.home);
       this.touchID = !!d.touchID;
@@ -198,6 +201,17 @@
     // ---------- 指针 ----------
     pointer(type, x, y) {
       const W = this.W, H = this.H;
+      if (this.nonTouchIpod) {
+        if (type === 'down') { this.ptr = {x0:x,y0:y}; return; }
+        if (type === 'up' && this.ptr) {
+          const dx=x-this.ptr.x0, dy=y-this.ptr.y0; this.ptr=null;
+          if (this.d.noScreen) return;
+          if (Math.abs(dy)>12) this.ipodSelected=(this.ipodSelected+(dy<0?1:-1)+5)%5;
+          else if (Math.abs(dx)<12 && Math.abs(dy)<12) this.ipodNowPlaying=!this.ipodNowPlaying;
+          this.dirtyOff=true; this.lastDraw=-1; return;
+        }
+        return;
+      }
       if (type === 'down') {
         this.ptr = { x0: x, y0: y, x, y, t0: this.t };
         const st = this.state;
@@ -384,6 +398,7 @@
 
     draw() {
       const g = this.g, W = this.W, H = this.H, t = this.t;
+      if (this.nonTouchIpod) { this.drawIpodFirmware(g); return; }
       g.save(); g.setTransform(S, 0, 0, S, 0, 0);
       g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
       const st = this.state;
@@ -405,6 +420,19 @@
       g.restore();
     }
 
+    drawIpodFirmware(g) {
+      const W=this.W,H=this.H,d=this.d;
+      g.save(); g.setTransform(S,0,0,S,0,0);
+      const dark=d.ipodType==='shuffle'||(d.ipodType==='nano'&&d.generation>=6);
+      g.fillStyle=dark?'#111820':'#e8edf2'; g.fillRect(0,0,W,H);
+      if(this.state==='off'||this.state==='sleep'){g.fillStyle='#050608';g.fillRect(0,0,W,H);g.restore();return;}
+      if(this.state==='boot'){g.fillStyle='#111';g.fillRect(0,0,W,H);window.drawApple(g,W/2,H/2,Math.min(W,H)*.28,'#f5f5f5');g.restore();return;}
+      if(d.noScreen){g.fillStyle='#101216';g.fillRect(0,0,W,H);g.fillStyle='#d8dce2';g.font=F(600,Math.max(9,H*.09));g.textAlign='center';g.fillText('iPod shuffle',W/2,H*.48);g.fillText('VoiceOver · Music',W/2,H*.62);g.restore();return;}
+      const bar=Math.max(18,H*.15);g.fillStyle='#315f91';g.fillRect(0,0,W,bar);g.fillStyle='#fff';g.font=F(700,Math.max(10,bar*.52));g.textAlign='left';g.textBaseline='middle';g.fillText(d.ipodType==='classic'?'iPod':d.ipodType==='mini'?'iPod mini':'iPod nano',8,bar/2);
+      if(this.ipodNowPlaying){g.fillStyle=dark?'#111820':'#f5f7fa';g.fillRect(0,bar,W,H-bar);g.fillStyle=dark?'#fff':'#1b2632';g.textAlign='center';g.font=F(700,Math.max(11,H*.1));g.fillText('正在播放',W/2,bar+H*.18);g.fillStyle='#6b8eaf';g.fillRect(W*.16,bar+H*.32,W*.68,Math.max(4,H*.04));g.font=F(500,Math.max(9,H*.07));g.fillText('未连接音乐资料库',W/2,bar+H*.6);}
+      else {const rows=['音乐','播放列表','艺术家','专辑','歌曲'];const rh=(H-bar)/rows.length;rows.forEach((name,i)=>{const y=bar+i*rh;if(i===this.ipodSelected){g.fillStyle='#2878bd';g.fillRect(0,y,W,rh);}g.fillStyle=i===this.ipodSelected?'#fff':(dark?'#e7edf3':'#17212b');g.font=F(i===this.ipodSelected?700:500,Math.max(9,rh*.42));g.textAlign='left';g.textBaseline='middle';g.fillText(name,8,y+rh/2);g.textAlign='right';g.fillText('›',W-8,y+rh/2);});}
+      g.restore();
+    }
     // ---------- 组件 ----------
     timeStr() { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
     dateStr() { const d = new Date(); return `${d.getMonth() + 1}月${d.getDate()}日 ${WEEK[d.getDay()]}`; }
