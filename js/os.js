@@ -375,8 +375,8 @@
         else if (d === 'pmTap') { const c = this.pmCancelRect(); if (tap && y >= c.y && y <= c.y + c.h && x >= c.x && x <= c.x + c.w) this.go(this.prev); }
         else if (d === 'homeBar') { if (this.state === 'app' && dy < -40) this.closeApp(); this.appPull = 0; }
         else if (d === 'assistantTap' && tap) this.closeAssistant();
-        else if (d === 'homeTap' && tap) this.homeTap(x, y);
-        else if (d === 'appTap' && tap) this.appTap(x, y);
+        else if (d === 'homeTap' && tap) { if(this.isMac)this.macDesktopTap(x,y);else this.homeTap(x,y); }
+        else if (d === 'appTap' && tap) { if(this.isMac&&x<this.W*.2&&y<48)this.closeAppNow();else this.appTap(x,y); }
       }
     }
     lockTap(x, y) {
@@ -1197,6 +1197,17 @@
       this.statusBar(g, '#fff', 'lock');
     }
 
+    macDesktopTap(x,y) {
+      const W=this.W,H=this.H,dockW=Math.min(W*.62,650),dockX=(W-dockW)/2,dockY=H-78;
+      if(y>=dockY&&x>=dockX&&x<=dockX+dockW){
+        const i=Math.max(0,Math.min(5,Math.floor((x-dockX)/(dockW/6))));
+        const apps=['finder','safari','mail','photos','music','settings'];
+        this.macActiveApp=['Finder','Safari','邮件','照片','音乐','系统设置'][i];
+        this.openApp(apps[i],{x:dockX+i*dockW/6,y:dockY,w:dockW/6,h:64},'home');return;
+      }
+      if(x>W*.72&&y>45&&y<H*.65){const names=['Macintosh HD','文稿','下载','应用程序','废纸篓'];const i=Math.max(0,Math.min(4,Math.floor((y-52)/78)));this.macActiveApp=names[i];this.openApp('finder',{x:W*.7,y:40,w:70,h:60},'home');return;}
+      if(x>W*.14&&x<W*.75&&y>H*.14&&y<H*.78){this.macActiveApp='Finder';this.openApp('finder',{x:W*.35,y:H*.25,w:60,h:60},'home');}
+    }
     drawMacDesktop(g) {
       const W=this.W,H=this.H,old=this.osv<10,grad=g.createLinearGradient(0,0,W,H);
       if(this.osv<7){grad.addColorStop(0,'#164a74');grad.addColorStop(1,'#6f9fc0');}else if(this.osv<11){grad.addColorStop(0,'#163d63');grad.addColorStop(1,'#3d7895');}else{grad.addColorStop(0,'#263e65');grad.addColorStop(.5,'#9a718c');grad.addColorStop(1,'#e0a77e');}
