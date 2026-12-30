@@ -596,17 +596,25 @@
       sensorRing.position.set(0,0,-d2-.68);
       const sensorDisc=this.add(new T.Mesh(new T.CircleGeometry(W*.185,64),material('glass','#11171b')));
       sensorDisc.position.set(0,0,-d2-.70);
-      const hasECG=(gen>=4&&!d.id.includes('-se'))||ultra;\n      const hasBloodOxygen=(gen>=6&&!d.id.includes('-se'))||ultra;\n      const sensorCount=d.id.includes('ultra4')?12:(ultra?8:(gen>=6&&!d.id.includes('-se')?8:(gen>=2?6:4)));
+      const hasECG=(gen>=4&&!d.id.includes('-se'))||ultra;
+      const hasBloodOxygen=(gen>=6&&!d.id.includes('-se'))||ultra;
+      const sensorCount=d.id.includes('ultra4')?12:(ultra?8:(gen>=6&&!d.id.includes('-se')?8:(gen>=2?6:4)));
       for(let i=0;i<sensorCount;i++){
         const a=i*Math.PI*2/sensorCount,r=W*.125;
-        const isGreen=i%3!==0;
-        const led=this.add(new T.Mesh(new T.CircleGeometry(isGreen?1.0:.72,24),new T.MeshBasicMaterial({color:isGreen?'#25a77a':'#a9d6d2'})));
+        const isRed=hasBloodOxygen&&i%4===0,isGreen=i%3!==0;
+        const led=this.add(new T.Mesh(new T.CircleGeometry(d.id.includes('ultra4')?1.18:(isGreen?1.0:.72),24),new T.MeshBasicMaterial({color:isRed?'#ed4038':(isGreen?'#25a77a':'#a9d6d2')})));
         led.position.set(Math.cos(a)*r,Math.sin(a)*r,-d2-.73);
       }
-      // Electrical heart-rate electrodes are separate metallic contacts.
-      for(const [x,y] of [[-W*.18,0],[W*.18,0],[0,-H*.16]]){
-        const electrode=this.add(new T.Mesh(new T.CircleGeometry(.78,28),material('chrome','#c6cbd0')));
-        electrode.position.set(x,y,-d2-.74);
+      // Electrical heart-rate electrodes exist only on ECG-capable models.
+      if(hasECG){
+        for(const [x,y] of [[-W*.18,0],[W*.18,0],[0,-H*.16]]){
+          const electrode=this.add(new T.Mesh(new T.CircleGeometry(.78,28),material('chrome','#c6cbd0')));
+          electrode.position.set(x,y,-d2-.74);
+        }
+      }
+      if(gen>=8||d.id.includes('se3')){
+        const temp=this.add(new T.Mesh(new T.CircleGeometry(.62,24),material('chrome','#b8c0c8')));
+        temp.position.set(0,H*.19,-d2-.74);
       }
       // Tiny rear text/marking and sensor glass are not a generic phone camera.
       const logo=this.add(new T.Mesh(new T.CircleGeometry(1.15,40),material('chrome','#7d8389')));
