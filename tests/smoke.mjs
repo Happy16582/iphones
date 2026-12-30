@@ -76,7 +76,7 @@ try {
     missing: Array.from({ length: window.PHONES.length }, (_, i) => window.PHONES[i] ? null : i).filter(i => i !== null),
     incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null)
   }));
-  assert.equal(catalogueIntegrity.length, 136, 'Catalogue must contain 136 entries');
+  assert.equal(catalogueIntegrity.length, 252, 'Catalogue must contain all 252 museum exhibits');
   assert.deepEqual(catalogueIntegrity.missing, [], 'Catalogue must not contain sparse or undefined entries');
   assert.deepEqual(catalogueIntegrity.incomplete, [], 'Every device needs a year, date, name, dimensions and color');
 
@@ -89,7 +89,7 @@ try {
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 136);
+  assert.equal(modelCount, 252);
   const catalogue = await page.evaluate(() => ({
     nonTouchIpods: window.PHONES.filter(p => p.family?.startsWith('ipod-') && p.family !== 'ipod-touch'),
     iphones: window.PHONES.filter(p => !p.family).length,
