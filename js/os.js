@@ -28,6 +28,7 @@
   class PhoneOS {
     constructor(d) {
       this.d = d;
+      this.isMac = d.family === 'mac';
       this.osv = d.osv;
       this.nonTouchIpod = !!(d.family && d.family.startsWith('ipod-') && d.family !== 'ipod-touch');
       this.appleWatch = d.family === 'apple-watch';
@@ -60,7 +61,7 @@
       this.state = 'off'; this.t0 = 0; this.t = 0;
       this.muted = false; this.vol = 0.5; this.hud = null; this.flashlight = false;
       this.drag = null; this.knob = 0; this.lockDX = 0; this.lockDY = 0;
-      this.apps = appLists(this.osv, this.modern);
+      this.apps = this.isMac ? {grid:['finder','safari','mail','calendar','photos','music','settings','terminal','messages','preview','maps','facetime'],dock:['finder','safari','mail','photos']} : appLists(this.osv, this.modern);
       if (d.family === 'ipad') {
         this.apps.grid = this.apps.grid.filter(k => k !== 'phone');
         this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
@@ -388,14 +389,14 @@
     // ---------- 布局 ----------
     layout() {
       const W = this.W, H = this.H, L = {};
-      const isPad = this.d.family === 'ipad';
+      const isPad = this.d.family === 'ipad', isMac=this.d.family==='mac';
       L.statusH = isPad ? 28 : (this.skeuo || this.hasHome ? 20 : (this.island ? 54 : (this.notch ? 44 : 34)));
-      const cols = isPad ? (this.osv < 13 ? 5 : 6) : this.cols;
-      L.s = isPad ? (this.W < 1000 ? 68 : 76) : (this.iconS || (this.skeuo ? 57 : (W <= 320 ? 60 : Math.round(W * 0.157))));
+      const cols = isMac ? 7 : (isPad ? (this.osv < 13 ? 5 : 6) : this.cols);
+      L.s = isMac ? 58 : (isPad ? (this.W < 1000 ? 68 : 76) : (this.iconS || (this.skeuo ? 57 : (W <= 320 ? 60 : Math.round(W * 0.157)))));
       L.gap = (W - cols * L.s) / (cols + 1);
-      L.top = isPad ? 58 : L.statusH + (this.skeuo ? 9 : 22);
+      L.top = isMac ? 46 : (isPad ? 58 : L.statusH + (this.skeuo ? 9 : 22));
       L.rowH = isPad ? 116 : (this.skeuo || this.hasHome ? 88 : Math.round(L.s * 1.58));
-      L.dockH = isPad ? 104 : (this.skeuo ? 92 : (this.hasHome ? 96 : 92));
+      L.dockH = isMac ? 82 : (isPad ? 104 : (this.skeuo ? 92 : (this.hasHome ? 96 : 92)));
       L.dockTop = H - L.dockH - (this.modern ? 12 : 0);
       L.rows = Math.min(isPad ? 5 : 6, Math.floor((L.dockTop - 24 - L.top) / L.rowH));
       L.icons = [];
@@ -518,6 +519,7 @@
       const st = this.state;
       if (st === 'boot') this.drawBoot(g);
       else if (st === 'shutdown') this.drawShutdown(g);
+      else if(this.d.family==='mac'&&st==='lock')this.drawMacLock(g);
       else if (st === 'assistant') this.drawAssistant(g);
       else if (st === 'sleep') { this.drawLock(g, true); }
       else {
@@ -1193,8 +1195,26 @@
       this.statusBar(g, '#fff', 'lock');
     }
 
+    drawMacDesktop(g) {
+      const W=this.W,H=this.H,old=this.osv<10,grad=g.createLinearGradient(0,0,W,H);
+      if(this.osv<7){grad.addColorStop(0,'#164a74');grad.addColorStop(1,'#6f9fc0');}else if(this.osv<11){grad.addColorStop(0,'#163d63');grad.addColorStop(1,'#3d7895');}else{grad.addColorStop(0,'#263e65');grad.addColorStop(.5,'#9a718c');grad.addColorStop(1,'#e0a77e');}
+      g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle=old?'rgba(235,235,235,.96)':'rgba(20,22,28,.68)';g.fillRect(0,0,W,25);
+      g.fillStyle=old?'#111':'#fff';g.font=F(600,13);g.textAlign='left';g.textBaseline='middle';g.fillText(old?'   文件   编辑   查看   特殊':'   Finder   文件   编辑   显示   前往   窗口   帮助',12,13);
+      g.textAlign='right';g.font=F(400,11);g.fillText('Wi-Fi   ◉   19:47',W-12,13);
+      ['Macintosh HD','文稿','下载','应用程序','废纸篓'].forEach((n,i)=>{const x=W-86,y=52+i*78;g.fillStyle='rgba(255,255,255,.9)';rr(g,x,y,40,32,5);g.fill();g.fillStyle='#4c6c91';g.fillRect(x+4,y+5,32,21);g.fillStyle='#fff';g.font=F(400,10);g.textAlign='center';g.fillText(n,x+20,y+47);});
+      const x=W*.14,y=H*.14,w=W*.61,h=H*.63;g.fillStyle='rgba(0,0,0,.28)';rr(g,x+5,y+7,w,h,8);g.fill();g.fillStyle=old?'#e8e8e8':'rgba(245,246,250,.96)';rr(g,x,y,w,h,8);g.fill();g.fillStyle=old?'#c6c6c6':'#e9ebef';rr(g,x,y,w,34,8);g.fill();g.fillRect(x,y+20,w,14);
+      ['#ff6259','#ffbd2e','#28c840'].forEach((v,i)=>{g.fillStyle=v;g.beginPath();g.arc(x+16+i*18,y+17,5,0,Math.PI*2);g.fill();});g.fillStyle='#30343a';g.font=F(600,13);g.textAlign='center';g.fillText(this.state==='app'?(this.macActiveApp||'应用程序'):'Finder',x+w/2,y+18);
+      ['最近使用','应用程序','桌面','文稿','下载','图片','音乐','影片'].forEach((n,i)=>{const cx=x+35+(i%4)*((w-50)/4),cy=y+80+Math.floor(i/4)*100;g.fillStyle=['#6d9ed5','#8d79bf','#73a78a','#d3a35b'][i%4];rr(g,cx-18,cy-18,36,36,8);g.fill();g.fillStyle='#30343a';g.font=F(400,10);g.fillText(n,cx,cy+34);});
+      const dockW=Math.min(W*.62,650),dockX=(W-dockW)/2,dockY=H-78;g.fillStyle='rgba(245,247,252,.62)';rr(g,dockX,dockY,dockW,64,15);g.fill();
+      ['Finder','Safari','邮件','照片','音乐','设置'].forEach((n,i)=>{const xx=dockX+18+i*(dockW-36)/6,s=34,yy=dockY+10;g.fillStyle=['#7c9dc7','#58a8d9','#69a5d8','#b47fa8','#d5a34f','#8c969e'][i];rr(g,xx,yy,s,s,9);g.fill();g.fillStyle='#fff';g.font=F(700,18);g.textAlign='center';g.fillText(['⌂','◉','✉','▧','♫','⚙'][i],xx+s/2,yy+23);g.fillStyle='#202126';g.font=F(400,9);g.fillText(n,xx+s/2,dockY+59);});
+      g.fillStyle='rgba(255,255,255,.7)';g.font=F(400,11);g.textAlign='left';g.fillText('关于这台 Mac · '+(this.d.os||'macOS'),16,H-16);
+    }
+    drawMacLock(g) {
+      const W=this.W,H=this.H,grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#203653');grad.addColorStop(1,'#a47a91');g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle='rgba(15,18,26,.68)';rr(g,W*.31,H*.23,W*.38,H*.5,18);g.fill();g.fillStyle='#fff';g.font=F(300,42);g.textAlign='center';g.fillText('',W/2,H*.39);g.font=F(500,18);g.fillText('Mac',W/2,H*.49);g.font=F(400,12);g.fillText('点按触控板或屏幕以登录',W/2,H*.57);g.font=F(400,11);g.fillText(this.d.name+' · '+(this.d.os||'macOS'),W/2,H*.66);
+    }
     drawHome(g) {
       const W = this.W, H = this.H, L = this.L, t = this.t;
+      if(this.d.family==='mac'){this.drawMacDesktop(g);return;}
       this.drawWall(g, true);
       const ie = this.homeIntro !== undefined ? ease((t - this.homeIntro) / 0.5) : 1;
       // 程序坞
