@@ -230,10 +230,11 @@
     }
     if (cur.os.nonTouchIpod && (part === 'ipod-wheel' || part === 'ipod-select')) {
       const local=cur.model.root.worldToLocal(hit.point.clone());
-      if (part === 'ipod-select') cur.os.ipodNowPlaying=!cur.os.ipodNowPlaying;
+      if (part === 'ipod-select') cur.os.ipodSelect();
       else {
         const cy=-cur.model.H*.22, angle=Math.atan2(local.x,local.y-cy);
-        cur.os.ipodSelected=(cur.os.ipodSelected+(angle>0?1:4))%5;
+        if(Math.abs(local.x)<cur.model.W*.12&&local.y>cy+cur.model.H*.13)cur.os.ipodBack();
+        else {const count=cur.os.ipodMenuItems().length;cur.os.ipodSelected=(cur.os.ipodSelected+(angle>0?1:count-1))%count;}
       }
       cur.os.dirtyOff=true;cur.os.lastDraw=-1;
       drag={type:'button',part};return;
