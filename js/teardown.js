@@ -16,7 +16,7 @@
   ];
   let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
   let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
-  let knifeGroup=null,knifeMode=false,cutMarks=[],cutHistory=[],burnHistory=[],lastScrewRay=null,lastComponentRay=null,teardownDown=null;
+  let knifeGroup=null,knifeMode=false,cutMarks=[],cutHistory=[],burnHistory=[],teardownDown=null;
   const mat=(color,metalness=.2,roughness=.55)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const makeBox=(parent,name,w,h,d,x,y,z,material,bevel=.3)=>{
     const g=new T.BoxGeometry(w,h,d);const mesh=new T.Mesh(g,material);mesh.name=name;mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
@@ -390,7 +390,6 @@
       const available=active.filter((obj,i)=>!removed.has(i)&&obj.visible);
       const hits=ray.intersectObjects(available,true);
       const candidate=hits.map(h=>{let owner=h.object;while(owner&&!available.includes(owner))owner=owner.parent;return {object:h.object,idx:active.indexOf(owner)};}).find(x=>x.idx>=0&&!removed.has(x.idx));
-      lastScrewRay={button:ev.button,step,sceneVisible:scene.visible,available:available.length,hitCount:hits.length,hitNames:hits.slice(0,5).map(h=>h.object.name||h.object.type),candidate:candidate?.idx??null,client:[ev.clientX,ev.clientY]};
       if(!candidate)return;
       removed.add(candidate.idx);active[candidate.idx].visible=false;apply();return;
     }
@@ -398,7 +397,6 @@
     const allowed={3:['screenFlex'],5:['shield'],6:['batteryFlex'],7:['battery'],8:['board','camera'],9:['speaker','taptic','port'],10:Object.keys(parts.chipObjects||{}).map(k=>'chip:'+k)}[step]||[];
     const keys=hits.map(h=>componentOf(h.object));
     const key=keys.find(k=>allowed.includes(k)&&!removedComponents.has(k));
-    lastComponentRay={step,client:[ev.clientX,ev.clientY],pointer:[pointer.x,pointer.y],rayOrigin:ray.ray.origin.toArray(),rayDirection:ray.ray.direction.toArray(),hitCount:hits.length,allowed,keys:keys.slice(0,12),hits:hits.slice(0,12).map(h=>({name:h.object.name,component:h.object.userData?.component,type:h.object.type})),batteryFlex:parts.batteryFlex?{name:parts.batteryFlex.name,component:parts.batteryFlex.userData?.component,visible:parts.batteryFlex.visible}:null,key:key||null};
     if(!key)return;
     if(key==='shield'&&removedShield.size<4){$('labRepairStatus').textContent='请先拆完屏蔽板的四颗固定螺丝。';return;}
     removedComponents.add(key);
@@ -499,5 +497,5 @@
   // Build the service assembly only when the repair tab is opened.
   document.querySelector('[data-lab-tab=repair]').addEventListener('click',()=>{if(!current||current!==window.museum.current){clear();build(window.museum.current);apply();}});
   let last=null;function watch(){const e=window.museum.current;if(e!==last){if(current)clear();last=e;}requestAnimationFrame(watch);}requestAnimationFrame(watch);
-  window.__teardown={reset:clear,debug:()=>({step,lastScrewRay,lastComponentRay,removedComponents:[...removedComponents],nextDisabled:$('tearNext')?.disabled,removedBottom:[...removedBottom],removedShield:[...removedShield],screws:screws.map((s,i)=>({i,visible:s.visible,position:s.position.toArray()}))})};
+  window.__teardown={reset:clear};
 })();
