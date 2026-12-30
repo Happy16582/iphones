@@ -82,6 +82,8 @@
     if(!e.d.watchConnectivityOptions?.length)return;
     const parent=e.model.group.parent,pos=e.model.group.position.clone(),rot=e.model.group.rotation.clone(),onFold=e.model.onFoldDone;
     e.d.watchConnectivity=value;e.d.watchCellular=value==='cellular';
+    const weights=value==='cellular'?e.d.watchWeightCellularByFinish:e.d.watchWeightByFinish;
+    if(weights)e.d.weight=weights[e.colorIdx]||e.d.weight;
     e.model.dispose();e.model=createPhoneModel(e.d,e.colorIdx,e.os);e.model.onFoldDone=onFold;
     e.model.setFlash(e.os.flashlight);e.model.group.position.copy(pos);e.model.group.rotation.copy(rot);
     if(parent)parent.add(e.model.group);
@@ -91,7 +93,7 @@
     const parent = e.model.group.parent, pos = e.model.group.position.clone(), rot = e.model.group.rotation.clone();
     e.model.dispose();
     e.colorIdx = ci;
-    if(e.d.watch&&e.d.watchWeightByFinish)e.d.weight=e.d.watchWeightByFinish[ci]||e.d.weight;
+    if(e.d.watch){const weights=e.d.watchConnectivity==='cellular'?e.d.watchWeightCellularByFinish:e.d.watchWeightByFinish;if(weights)e.d.weight=weights[ci]||e.d.weight;if(e.d.watchDimsByFinish)e.d.dims=e.d.watchDimsByFinish[ci]||e.d.dims;}
     e.os.colorFrontWhite = e.d.colors[ci].front === 'white';
     e.os.setAccent(e.d.colors[ci].back);
     const onFold = e.model.onFoldDone;
