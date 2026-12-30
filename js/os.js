@@ -675,7 +675,8 @@
         else if(x>W*.68&&y<H*.35){this.watchAppName='日历';this.watchMode='app';}
         else if(y>H*.4&&y<H*.68){this.watchAppName='心率';this.watchMode='app';}
       } else if(mode==='faceGallery'){
-        this.watchFace=this.watchSelected%this.watchFaceCount();this.watchMode='face';
+        const col=x>W*.5?1:0,row=Math.max(0,Math.min(3,Math.round((y/H-.27)/.16))),idx=Math.max(0,Math.min(this.watchFaceCount()-1,row*2+col));
+        this.watchFace=idx;this.watchSelected=idx;this.watchMode='face';
       } else if(mode==='grid'||mode==='list'||mode==='dock'){
         if(duration>.55){this.watchMode='appViewMenu';}
         else {
