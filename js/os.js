@@ -506,7 +506,7 @@
       if(v>=11)apps.push('翻译');
       return apps;
     }
-    watchOSMajor() { const m=String(this.d.watchOS||'').match(/(\\d+)/);return m?Number(m[1]):1; }
+    watchOSMajor() { const m=String(this.d.watchOS||'').match(/(\d+)/);return m?Number(m[1]):1; }
     watchCrownRotate(delta) {
       if(!this.appleWatch||!delta)return;
       const mode=this.watchMode;
