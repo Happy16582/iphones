@@ -490,7 +490,7 @@
     const rows = [
       ['上市日期', d.date.replace(/-/g, ' / ')], ['首发系统', d.os], ['屏幕', `${d.display.inch} 英寸 ${d.display.tech}`], ['分辨率', `${d.display.res} 像素，${d.display.ppi} ppi`],
       ['芯片', d.chip], ['运行内存', d.ram], ['存储容量', d.storage], ['后置相机', d.camera], ['前置相机', d.frontCamera],
-      ['尺寸', `${h} × ${w} × ${dp} mm`], ['重量', `${d.weight} g`], ['材质', d.material], ['接口', d.connector], ['网络', d.watch?(d.watchHasGPS?(d.watchConnectivity==='cellular'?'GPS + Cellular':'GPS'):'蓝牙 / Wi‑Fi（依赖 iPhone）'):d.network], ['首发价格', d.price]
+      ['尺寸', d.mac?(d.macDimensionsText||`${h} × ${w} × ${dp} mm`):`${h} × ${w} × ${dp} mm`], ['重量', `${d.weight} g`], ['材质', d.material], ['接口', d.connector], ['网络', d.watch?(d.watchHasGPS?(d.watchConnectivity==='cellular'?'GPS + Cellular':'GPS'):'蓝牙 / Wi‑Fi（依赖 iPhone）'):d.network], ['首发价格', d.price]
     ];
     if(d.watch){
       rows.push(
