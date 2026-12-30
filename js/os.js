@@ -35,6 +35,7 @@
       this.watchFace = 0;
       this.watchMode = 'face'; this.watchAppName = '活动'; this.watchSelected = 0; this.watchFaceEdit = false;
       this.watchNotificationCount = 2; this.watchDock = 0; this.watchScroll = 0; this.watchAnimT = 0; this.watchWorkout = false;
+      this.watchLastCrownTap = -Infinity; this.watchLastSideTap = -Infinity; this.watchSiriUntil = 0; this.watchHapticPulse = 0;
       this.watchApps = this.watchAppCatalog();
       this.ipodSelected = 0;
       this.ipodNowPlaying = false;
@@ -506,33 +507,48 @@
       if(v>=11)apps.push('翻译');
       return apps;
     }
-    watchOSMajor() { const m=String(this.d.watchOS||'').match(/(\d+)/);return m?Number(m[1]):1; }
+    watchOSMajor() { const m=String(this.d.watchOS||this.d.os||'').match(/(\d+)/);return m?Number(m[1]):1; }
     watchCrownRotate(delta) {
       if(!this.appleWatch||!delta)return;
-      const mode=this.watchMode;
-      if(mode==='face'){const v=this.watchOSMajor();this.watchMode=v>=10?'smartstack':(v>=2&&v<=4?'timeTravel':'face');if(this.watchMode==='face')this.watchFace=(this.watchFace+1)%6;this.watchScroll=0;}
-      else if(mode==='grid'||mode==='list'||mode==='dock'){this.watchSelected=(this.watchSelected+delta+this.watchApps.length)%this.watchApps.length;this.watchScroll=Math.min(2,Math.max(0,Math.floor(this.watchSelected/3)-2));}
-      else if(mode==='app'||mode==='smartstack'||mode==='notifications'||mode==='control')this.watchScroll=Math.max(0,Math.min(8,this.watchScroll+delta));
+      const mode=this.watchMode,major=this.watchOSMajor();this.watchHapticPulse=this.t;
+      if(mode==='face'){
+        if(major>=10){this.watchMode='smartstack';this.watchScroll=Math.max(0,Math.min(3,this.watchScroll+(delta>0?1:-1)));}
+        else if(major>=2&&major<=4){this.watchMode='timeTravel';this.watchScroll=Math.max(0,Math.min(12,this.watchScroll+(delta>0?1:-1)));}
+        else this.watchFace=(this.watchFace+(delta>0?1:this.watchFaceCount()-1))%this.watchFaceCount();
+      } else if(['grid','list','dock','appSwitcher'].includes(mode)){
+        const count=mode==='appSwitcher'?Math.max(1,this.watchRecentApps().length):this.watchApps.length;
+        this.watchSelected=(this.watchSelected+(delta>0?1:count-1))%count;
+        this.watchScroll=Math.max(0,Math.floor(this.watchSelected/(mode==='grid'?3:1))-2);
+      } else if(['app','smartstack','notifications','control','timeTravel','settings'].includes(mode))this.watchScroll=Math.max(0,Math.min(12,this.watchScroll+(delta>0?1:-1)));
       this.dirtyOff=true;this.lastDraw=-1;
     }
-    watchCrownPress() {
-      if(this.state==='off'){this.go('boot');return;}
-      if(this.state==='boot')return;
-      if(this.watchMode==='face'||this.watchMode==='smartstack'||this.watchMode==='notifications'||this.watchMode==='control'||this.watchMode==='timeTravel'){
-        this.watchMode='grid';this.watchSelected=0;
-      } else if(this.watchMode==='grid'||this.watchMode==='list'||this.watchMode==='dock') this.watchMode='face';
-      else if(this.watchMode==='app') this.watchMode='grid';
+    watchFaceCount(){return this.watchOSMajor()>=10?8:(this.watchOSMajor()>=5?7:5);}
+    watchRecentApps(){return this.watchRecent||['训练','音乐','心率'];}
+    watchCrownPress(duration=0) {
+      if(this.state==='off'){this.go('boot');return;} if(this.state==='boot')return;
+      if(duration>.65){this.watchMode='siri';this.watchSiriUntil=this.t+30;this.watchAnimT=this.t;}
+      else if(this.t-this.watchLastCrownTap<.42){this.watchMode='appSwitcher';this.watchSelected=0;this.watchScroll=0;this.watchLastCrownTap=-Infinity;}
+      else {
+        this.watchLastCrownTap=this.t;
+        if(['face','smartstack','notifications','control','timeTravel'].includes(this.watchMode)){this.watchMode='grid';this.watchSelected=0;this.watchScroll=0;}
+        else if(['grid','list','dock'].includes(this.watchMode))this.watchMode='face';
+        else if(this.watchMode==='app'){this.watchRecent=[this.watchAppName,...this.watchRecentApps().filter(x=>x!==this.watchAppName)].slice(0,5);this.watchMode='face';}
+        else if(this.watchMode==='appSwitcher'){const app=this.watchRecentApps()[this.watchSelected];if(app){this.watchAppName=app;this.watchMode='app';}}
+        else if(['siri','settings'].includes(this.watchMode))this.watchMode='face';
+      }
       this.dirtyOff=true;this.lastDraw=-1;
     }
-    watchSidePress() {
+    watchSidePress(duration=0) {
       if(this.state==='off'){this.go('boot');return;}
-      if(this.watchOSMajor()>=10)this.watchMode=this.watchMode==='control'?'face':'control';
-      else this.watchMode=this.watchMode==='dock'?'face':'dock';
+      if(duration>.7)this.watchMode='emergency';
+      else if(this.t-this.watchLastSideTap<.42){this.watchMode='applePay';this.watchLastSideTap=-Infinity;}
+      else {this.watchLastSideTap=this.t;this.watchMode=this.watchOSMajor()>=10?(this.watchMode==='control'?'face':'control'):(this.watchMode==='dock'?'face':'dock');}
       this.watchScroll=0;this.dirtyOff=true;this.lastDraw=-1;
     }
-    watchActionPress() {
-      this.watchAppName='训练';this.watchMode='app';this.watchWorkout=!this.watchWorkout;
-      this.watchAnimT=this.t;this.dirtyOff=true;this.lastDraw=-1;
+    watchActionPress(duration=0) {
+      if(duration>.65){this.watchMode='siren';this.watchAnimT=this.t;}
+      else {this.watchAppName='训练';this.watchMode='app';this.watchWorkout=!this.watchWorkout;this.watchAnimT=this.t;}
+      this.dirtyOff=true;this.lastDraw=-1;
     }
     watchTouch(x,y,dx,dy,duration) {
       const W=this.W,H=this.H,mode=this.watchMode,major=this.watchOSMajor();
@@ -552,7 +568,7 @@
         else if(x>W*.68&&y<H*.35){this.watchAppName='日历';this.watchMode='app';}
         else if(y>H*.4&&y<H*.68){this.watchAppName='心率';this.watchMode='app';}
       } else if(mode==='faceGallery'){
-        this.watchFace=this.watchSelected%6;this.watchMode='face';
+        this.watchFace=this.watchSelected%this.watchFaceCount();this.watchMode='face';
       } else if(mode==='grid'||mode==='list'||mode==='dock'){
         const cols=mode==='grid'?3:1,cellW=W/cols,cellH=mode==='grid'?H/5:H/Math.max(5,this.watchApps.length);
         const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y-(this.W*.0+22+30))/58+this.watchScroll)*cols+Math.floor(x/(W/3)))):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
@@ -623,7 +639,7 @@
         status();g.fillStyle='#05070a';g.fillRect(0,0,W,H);
         const names=this.watchApps,cols=3,cellH=58,cellW=W/3,rad=18;
         const colors=['#ff375f','#ff9f0a','#30d158','#64d2ff','#bf5af2','#ffd60a','#0a84ff','#5e5ce6','#32ade6','#ff453a'];
-        names.forEach((name,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=W*(col+.5)/cols,cy=top+26+row*cell-this.watchScroll*cell*.55;
+        names.forEach((name,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=W*(col+.5)/cols,cy=top+26+row*cellH-this.watchScroll*cellH*.55;
           if(cy<top+10||cy>H-8)return;const c=colors[i%colors.length];circle(cx,cy,rad,c);text(['◉','♥','⌁','☀','◷','◴','♫','●','☎','▦','▧','➤','⌖','☾','◌','◖','▣','⚙','⇣','⌖'][i%20],cx,cy,rad*.92,'#fff',700);
         });
         text('应用',W/2,H*.91,10,'#d0d4da',500);
