@@ -60,10 +60,11 @@
   const a=['光学心率传感器','加速度计','陀螺仪','环境光传感器'];
   if(id.includes('watch-s2-')||year>=2017)a.push('GPS / GLONASS');
   if(year>=2017)a.push('气压高度计');
-  if(year>=2018)a.push('电气心率传感器（ECG）');
+  if(year>=2018&&!id.includes('-se'))a.push('电气心率传感器（ECG）');
   if(year>=2019)a.push('指南针');
-  if(year>=2020&&!id.includes('se'))a.push('血氧传感器');
-  if(year>=2022)a.push('温度传感器','高 g 值加速感应器（车祸检测）');
+  if(year>=2020&&!id.includes('-se'))a.push('血氧传感器');
+  if(year>=2022)a.push('高 g 值加速感应器（车祸检测）');
+  if(year>=2022&&!id.includes('-se'))a.push('温度传感器');
   if(ultra)a.push('深度计','水温传感器','双频 GPS');
   if(id.includes('s12'))a.push('第二代电气心率传感器','全天候光学心率传感器','血氧传感器','温度传感器','深度计','水温传感器');
   return [...new Set(a)];
