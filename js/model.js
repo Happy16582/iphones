@@ -1070,6 +1070,19 @@
         const dome=new T.Mesh(new T.SphereGeometry(radius,48,32),aluminum);dome.position.set(0,-H*.28,0);this.root.add(dome);this.disposables.push(dome.geometry);
         const arm=this.box(W*.14,H*.32,D*.12,0,-H*.04,-D*.22,aluminum,6);
         const sw=W*.9,sh=sw*(d.display.pts[1]/d.display.pts[0]);makeScreen(sw,sh,0,H*.29,0,18);
+      }else if(form==='appletv-theater'){
+        const tvW=1200,tvH=675,tvD=34,bezel=13,standW=210,standH=105;
+        this.box(tvW+bezel*2,tvH+bezel*2,tvD,0,tvH/2+standH+35,0,black,12);
+        const tvGeo=new T.PlaneGeometry(tvW,tvH),tvMesh=new T.Mesh(tvGeo,screenMat);tvMesh.position.set(0,tvH/2+standH+35,tvD/2+1);this.root.add(tvMesh);this.disposables.push(tvGeo);this.screen=tvMesh;this.parts.push(tvMesh);
+        this.box(standW,standH,standW*.72,0,standH/2,0,aluminum,10);this.box(standW*1.8,14,standW,0,7,0,aluminum,7);
+        const boxW=250,boxH=Math.max(23,d.dims[0]),boxD=250,boxY=-boxD*.72;
+        this.box(boxW,boxH,boxD,-420,boxH/2,boxY,aluminum,Math.max(3,boxH*.25));
+        const port=this.mat('#08090b',.1,.6);this.box(boxW*.3,3,2,-420,boxH*.52,boxD/2+1+boxY,port,1);
+        const led=this.mat('#9bbcff',.2,.25);this.box(5,3,1,-420,boxH*.22,boxD/2+2+boxY,led,1);
+        const remote=this.mat('#202226',.25,.22);this.box(42,12,155,420,8,-boxD*.72,remote,8);
+        const pad=this.mat('#4b4e54',.2,.3);this.box(29,2,29,420,15,-boxD*.72+35,pad,14);
+        for(let i=0;i<3;i++)this.box(7,1.5,7,420+(i-1)*12,15,-boxD*.72+83,this.mat('#777b82',.1,.5),3);
+        this.H=tvH+standH+100;this.W=tvW+boxW+465;this.D=boxD+tvD;
       }else if(form==='compact'||form==='crt'){
         this.box(W,H,D,0,0,0,aluminum,form==='compact'?18:24);
         const sw=W*.78,sh=sw*(d.display.pts[1]/d.display.pts[0]);makeScreen(sw,sh,0,H*.02,D/2+1,16);
