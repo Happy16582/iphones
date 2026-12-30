@@ -1740,12 +1740,27 @@
   // Isolated Android launcher used by the museum jailbreak packages.
   const museumNativeDraw = PhoneOS.prototype.draw;
   PhoneOS.prototype.setAndroidMode = function(version) {
+    if (version && !this.androidMode) this.androidOriginal = {
+      family: this.firmwareFamily || (this.d.family === 'ipad' ? 'iPadOS' : this.d.family === 'apple-watch' ? 'watchOS' : 'iOS'),
+      version: this.firmwareVersion || this.d.os || '未知'
+    };
     this.androidMode = version || null;
     this.androidBootAt = this.t;
     this.app = null;
     this.state = 'home';
     this.lastDraw = -1; this.dirtyOff = true;
     this.emit();
+  };
+  const museumNativeGo = PhoneOS.prototype.go;
+  PhoneOS.prototype.go = function(state) {
+    // A real virtual power-cycle returns to the original museum firmware.
+    if (state === 'boot' && this.androidMode && this.androidOriginal) {
+      const original = this.androidOriginal;
+      this.androidMode = null;
+      this.androidOriginal = null;
+      this.installFirmware(original.family, original.version);
+    }
+    return museumNativeGo.call(this, state);
   };
   PhoneOS.prototype.draw = function() {
     if (!this.androidMode) return museumNativeDraw.call(this);
