@@ -19,8 +19,8 @@
 | Series 11 | https://support.apple.com/en-us/125093 | 42/46mm；尺寸、重量、分辨率、表壳材料、按钮、传感器 |
 | Ultra（第一代） | https://support.apple.com/en-us/111852 | 49mm；钛金属、410×502显示、表冠、侧键、Action Button、传感器 |
 | Ultra 3 | https://support.apple.com/en-us/125095 | 49mm；12mm厚、422×514显示、Grade 5钛、Action Button、扬声器和传感器 |
-| Ultra 4 | https://support.apple.com/en-ng/148758 | 2026款；49×44×12mm、422×514、S11、表冠/侧键/Action Button、传感器和电池规格 |
-| Series 12 | https://support.apple.com/zh-cn/108056 | 42/46mm；GPS与蜂窝款型号、铝金属颜色、表背与正面玻璃资料 |
+| Ultra 4 | https://support.apple.com/en-ng/148758 | 2026款；49×44×12mm、422×514、S11、A3579/A3580、表冠/侧键/Action Button、传感器和电池规格 |
+| Series 12 | https://support.apple.com/zh-cn/108056 | 42/46mm；GPS A3581/A3584、蜂窝 A3582/A3587（中国大陆另有型号）、铝金属颜色、表背与正面玻璃资料 |
 
 ## 操作方式与 watchOS 行为
 
