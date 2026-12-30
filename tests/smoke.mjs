@@ -55,7 +55,7 @@ page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.fa
 
 try {
   await page.goto('http://127.0.0.1:8080', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 252, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 254, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -76,7 +76,7 @@ try {
     missing: Array.from({ length: window.PHONES.length }, (_, i) => window.PHONES[i] ? null : i).filter(i => i !== null),
     incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null)
   }));
-  assert.equal(catalogueIntegrity.length, 252, 'Catalogue must contain all 252 museum exhibits');
+  assert.equal(catalogueIntegrity.length, 254, 'Catalogue must contain all 254 museum exhibits');
   assert.deepEqual(catalogueIntegrity.missing, [], 'Catalogue must not contain sparse or undefined entries');
   assert.deepEqual(catalogueIntegrity.incomplete, [], 'Every device needs a year, date, name, dimensions and color');
 
@@ -89,7 +89,7 @@ try {
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 252);
+  assert.equal(modelCount, 254);
   const catalogue = await page.evaluate(() => ({
     nonTouchIpods: window.PHONES.filter(p => p.family?.startsWith('ipod-') && p.family !== 'ipod-touch'),
     iphones: window.PHONES.filter(p => !p.family).length,
@@ -382,7 +382,7 @@ try {
     const phoneIndex=window.PHONES.findIndex(d=>d.id==='iphone-18-pro');window.museum.select(phoneIndex,{noAnim:true});const phoneOS=window.museum.current.os;phoneOS.installFirmware('macOS','27');const iPhoneCanRunMacOS=phoneOS.isMac;phoneOS.installFirmware('iOS','18.0');
     return {count:macs.length,uniqueIds:ids.size===macs.length,forms,invalid:invalid.length,screenExists:!!screen,liveTexture,visiblePixels,supportedEras:eras.every(Boolean),safariOpened,commandQCloses,spotlight,macWriteTyping,macPaintDraws,classicBootDirectToFinder,modernMacShowsLogin,MacCanSwitchToIOS,MacCanRestoreMacOS,iPhoneCanRunMacOS};
   });
-  assert.ok(macAcceptance.count>=100,'Mac catalogue should include the full museum generation set: '+JSON.stringify(macAcceptance));
+  assert.ok(macAcceptance.count>=118,'Mac catalogue should include the full museum generation set: '+JSON.stringify(macAcceptance));
   assert.equal(macAcceptance.uniqueIds,true,'Mac exhibit IDs must be unique');
   assert.ok(macAcceptance.forms.length>=8,'Mac case families should cover the major form factors');
   assert.equal(macAcceptance.invalid,0,'Mac exhibit records must have valid dimensions, OS and display metadata');
@@ -464,7 +464,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 252-device catalogue including 116 Mac exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 254-device catalogue including 118 Mac exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
