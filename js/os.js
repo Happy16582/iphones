@@ -601,6 +601,10 @@
         const p=.85+.15*Math.sin(this.t*2.8);g.globalAlpha=Math.max(.25,Math.min(1,(this.t-this.t0)/1.1));
         window.drawApple(g,W/2,H/2,Math.min(W,H)*.24*p,'#f7f7f7');g.restore();return;
       }
+      if(['grid','app','control','notifications','smartstack','timeTravel','dock','faceGallery'].includes(this.watchMode)){
+        const k=Math.max(0,Math.min(1,(this.t-this.watchAnimT)/.24));
+        g.globalAlpha=.72+.28*k;g.translate(W/2,H/2);g.scale(.94+.06*k,.94+.06*k);g.translate(-W/2,-H/2);
+      }
       const top=major>=10?22:18;
       const status=()=>{text(now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),W*.15,top*.55,10,'#fff',600,'left');circle(W*.84,top*.55,2,'#fff');round(W*.88,top*.34,18,8,2,'rgba(255,255,255,.8)');round(W*.89,top*.48,Math.max(2,14*(this.d.watchBattery||.82)),4,1,'#fff');};
       const header=(title,sub='')=>{status();text(title,W/2,H*.14,Math.max(15,H*.052),'#fff',700);if(sub)text(sub,W/2,H*.205,10,'#aeb4bd',500);};
