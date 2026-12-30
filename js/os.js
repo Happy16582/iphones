@@ -572,7 +572,7 @@
         this.watchFace=this.watchSelected%this.watchFaceCount();this.watchMode='face';
       } else if(mode==='grid'||mode==='list'||mode==='dock'){
         const cols=mode==='grid'?3:1,cellW=W/cols,cellH=mode==='grid'?H/5:H/Math.max(5,this.watchApps.length);
-        const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y-(this.W*.0+22+30))/58+this.watchScroll)*cols+Math.floor(x/(W/3)))):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
+        const row=Math.max(0,Math.round((y-H/2+this.watchScroll*42)/42+2));const col=Math.max(0,Math.min(4,Math.round((x-W/2-(row%2?23:0))/46+2)));const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,row*5+col)):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
         this.watchSelected=idx;this.watchAppName=this.watchApps[idx];this.watchMode='app';this.watchAnimT=this.t;
       } else if(mode==='appSwitcher'){const app=this.watchRecentApps()[this.watchSelected];if(app){this.watchAppName=app;this.watchMode='app';}}
       else if(['siri','applePay','emergency','siren'].includes(mode)){this.watchMode='face';}
@@ -640,7 +640,7 @@
         if(major>=5){circle(W*.18,H*.2,3,'#ff9f0a');circle(W*.82,H*.2,3,'#30d158');}
       } else if(this.watchMode==='grid'){
         status();g.fillStyle='#05070a';g.fillRect(0,0,W,H);
-        const names=this.watchApps,cols=3,cellH=58,cellW=W/3,rad=18;
+        const names=this.watchApps,cols=5,cellH=42,cellW=46,rad=16;
         const colors=['#ff375f','#ff9f0a','#30d158','#64d2ff','#bf5af2','#ffd60a','#0a84ff','#5e5ce6','#32ade6','#ff453a'];
         names.forEach((name,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=W*(col+.5)/cols,cy=top+26+row*cellH-this.watchScroll*cellH*.55;
           if(cy<top+10||cy>H-8)return;const c=colors[i%colors.length];circle(cx,cy,rad,c);text(['◉','♥','⌁','☀','◷','◴','♫','●','☎','▦','▧','➤','⌖','☾','◌','◖','▣','⚙','⇣','⌖'][i%20],cx,cy,rad*.92,'#fff',700);
