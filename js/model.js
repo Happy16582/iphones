@@ -489,6 +489,51 @@
         const strap=this.add(new T.Mesh(sg,bandMat));
         strap.rotation.x=sign>0?0:Math.PI;
         strap.position.set(0,sign*(H/2+.1),-strapT/2);
+        const bandY=offset=>sign*(H/2+.1+offset),topZ=strapT/2+.16;
+        if(bandStyle==='link'){
+          const linkMat=material('steel',col.frame||'#b8bbc0');
+          for(let j=0;j<Math.floor(strapL/3.2);j++){
+            const link=this.add(new T.Mesh(new T.BoxGeometry(strapW*.92,2.55,strapT*.72),linkMat));
+            link.position.set(0,bandY(1.5+j*3.2),topZ);link.userData.part='watch-band-link';
+          }
+          this.disposables.push(linkMat);
+        } else if(bandStyle==='milanese'){
+          const meshMat=material('steel',col.frame||'#aeb3b8');
+          for(let j=0;j<Math.floor(strapL/.9);j++){
+            const wire=this.add(new T.Mesh(new T.BoxGeometry(strapW*.94,.10,.12),meshMat));
+            wire.position.set(0,bandY(.45+j*.9),topZ);
+          }
+          for(const x of [-strapW*.43,-strapW*.22,0,strapW*.22,strapW*.43]){
+            const wire=this.add(new T.Mesh(new T.BoxGeometry(.10,strapL*.92,.12),meshMat));
+            wire.position.set(x,bandY(strapL*.46),topZ);
+          }
+          this.disposables.push(meshMat);
+        } else if(['woven','sport-loop','braided','trail','alpine'].includes(bandStyle)){
+          const stitchMat=material('dark',bandStyle==='alpine'?'#777b80':'#15171a');
+          for(const x of [-strapW*.39,strapW*.39]){
+            const seam=this.add(new T.Mesh(new T.BoxGeometry(.28,strapL*.92,.16),stitchMat));
+            seam.position.set(x,bandY(strapL*.46),topZ);
+          }
+          for(let j=0;j<Math.floor(strapL/2.8);j++){
+            const stitch=this.add(new T.Mesh(new T.BoxGeometry(strapW*.72,.18,.12),stitchMat));
+            stitch.position.set(0,bandY(1.2+j*2.8),topZ+.02);
+          }
+          this.disposables.push(stitchMat);
+        } else if(['leather','classic'].includes(bandStyle)){
+          const stitchMat=material('chrome','#d5b18a');
+          for(const x of [-strapW*.39,strapW*.39]){
+            const seam=this.add(new T.Mesh(new T.BoxGeometry(.22,strapL*.9,.12),stitchMat));
+            seam.position.set(x,bandY(strapL*.45),topZ);
+          }
+          this.disposables.push(stitchMat);
+        } else if(bandStyle==='ocean'){
+          const ribMat=material('dark','#20252b');
+          for(let j=0;j<Math.floor(strapL/2.6);j++){
+            const rib=this.add(new T.Mesh(new T.BoxGeometry(strapW*.9,.55,.28),ribMat));
+            rib.position.set(0,bandY(1.1+j*2.6),topZ);
+          }
+          this.disposables.push(ribMat);
+        }
         // Sport-band perforations and pin/buckle hardware.
         if(sign<0 && !ultra && bandStyle==='sport'){
           for(let i=0;i<8;i++) for(const x of [-1,1]){
@@ -496,9 +541,15 @@
             hole.rotation.x=Math.PI/2;hole.position.set(x*strapW*.19,-H/2-strapL*.23-i*2.25,d2*.0);
           }
         }
-        if(sign>0){
-          const pin=this.add(new T.Mesh(new T.CylinderGeometry(.55,.55,strapW*.7,20),material('steel','#aeb2b7')));
+        if(sign>0&&!['solo','braided','sport-loop','trail'].includes(bandStyle)){
+          const pinMat=material('steel','#aeb2b7');
+          const pin=this.add(new T.Mesh(new T.CylinderGeometry(.55,.55,strapW*.7,20),pinMat));
           pin.rotation.z=Math.PI/2;pin.position.set(0,H/2+strapL*.7,0);
+          if(bandStyle==='alpine'){
+            const hook=this.add(new T.Mesh(new T.TorusGeometry(2.0,.55,8,20),pinMat));
+            hook.position.set(0,H/2+strapL*.78,.5);
+          }
+          this.disposables.push(pinMat);
         }
       }
       // Digital Crown: knurled wheel, recessed stem and generation-appropriate ring.
