@@ -377,7 +377,10 @@ try {
     c.os.macKey(' ',true);
     const spotlight=c.os.macSpotlight===true;
     c.os.macKey('Escape');
-    return {count:macs.length,uniqueIds:ids.size===macs.length,forms,invalid:invalid.length,screenExists:!!screen,liveTexture,visiblePixels,supportedEras:eras.every(Boolean),safariOpened,commandQCloses,spotlight,macWriteTyping,macPaintDraws,classicBootDirectToFinder,modernMacShowsLogin};
+    c.os.installFirmware('iOS','18.0');const MacCanSwitchToIOS=!c.os.isMac;
+    c.os.installFirmware('macOS','27');const MacCanRestoreMacOS=c.os.isMac;
+    const phoneIndex=window.PHONES.findIndex(d=>d.id==='iphone-18-pro');window.museum.select(phoneIndex,{noAnim:true});const phoneOS=window.museum.current.os;phoneOS.installFirmware('macOS','27');const iPhoneCanRunMacOS=phoneOS.isMac;phoneOS.installFirmware('iOS','18.0');
+    return {count:macs.length,uniqueIds:ids.size===macs.length,forms,invalid:invalid.length,screenExists:!!screen,liveTexture,visiblePixels,supportedEras:eras.every(Boolean),safariOpened,commandQCloses,spotlight,macWriteTyping,macPaintDraws,classicBootDirectToFinder,modernMacShowsLogin,MacCanSwitchToIOS,MacCanRestoreMacOS,iPhoneCanRunMacOS};
   });
   assert.ok(macAcceptance.count>=100,'Mac catalogue should include the full museum generation set: '+JSON.stringify(macAcceptance));
   assert.equal(macAcceptance.uniqueIds,true,'Mac exhibit IDs must be unique');
@@ -394,6 +397,9 @@ try {
   assert.equal(macAcceptance.macPaintDraws,true,'MacPaint canvas must accept pointer drawing');
   assert.equal(macAcceptance.classicBootDirectToFinder,true,'Classic Mac OS must boot straight to Finder without a modern login screen');
   assert.equal(macAcceptance.modernMacShowsLogin,true,'Modern macOS must boot to its login screen');
+  assert.equal(macAcceptance.MacCanSwitchToIOS,true,'Mac hardware must switch to a cross-flashed iOS runtime');
+  assert.equal(macAcceptance.MacCanRestoreMacOS,true,'Mac hardware must restore its Mac OS runtime');
+  assert.equal(macAcceptance.iPhoneCanRunMacOS,true,'An iPhone must be able to launch the museum macOS compatibility runtime');
   console.log('Mac acceptance passed: '+JSON.stringify(macAcceptance));
 
   // Complete all ten teardown stages using actual 3D raycast clicks.
