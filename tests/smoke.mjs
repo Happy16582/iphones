@@ -138,6 +138,19 @@ try {
   assert.equal(hardwareSpecs.forceTouch.s5,true,'Series 5 retains Force Touch hardware');
   assert.equal(hardwareSpecs.forceTouch.s6,false,'Series 6 removed Force Touch');
   assert.equal(hardwareSpecs.forceTouch.se1,false,'Apple Watch SE did not include Force Touch');
+  const legacyGestures = await page.evaluate(() => {
+    const pick=id=>{window.museum.select(window.PHONES.findIndex(p=>p.id===id),{noAnim:true});return window.museum.current.os;};
+    const s5=pick('watch-s5-40');s5.state='home';s5.watchMode='app';s5.watchAppName='音乐';s5.watchTouch(s5.W/2,s5.H/2,0,0,.8);const forceTouchMode=s5.watchMode;
+    const s6=pick('watch-s6-40');s6.state='home';s6.watchMode='app';s6.watchAppName='音乐';s6.watchTouch(s6.W/2,s6.H/2,0,0,.8);const noForceTouchMode=s6.watchMode;
+    const modern=pick('watch-s12-46');modern.state='home';modern.watchMode='grid';modern.watchTouch(modern.W/2,modern.H/2,0,0,.8);const appViewMode=modern.watchMode;
+    modern.watchTouch(modern.W/2,modern.H*.7,0,0,.1);const listMode=modern.watchMode;modern.draw();
+    return {forceTouchMode,noForceTouchMode,appViewMode,listMode};
+  });
+  assert.equal(legacyGestures.forceTouchMode,'forceTouch','Series 5 Force Touch should open its context menu');
+  assert.equal(legacyGestures.noForceTouchMode,'app','Series 6 long press should not invoke Force Touch');
+  assert.equal(legacyGestures.appViewMode,'appViewMenu','Long-pressing the app grid should open the app-view chooser');
+  assert.equal(legacyGestures.listMode,'list','The app-view chooser should switch to the native list-style app view');
+
   const s12Materials = await page.evaluate(() => {
     const d=window.PHONES.find(p=>p.id==='watch-s12-46');
     const find=mat=>d.colors.findIndex(x=>x.material===mat);
