@@ -118,7 +118,9 @@ try {
 
   // Check model-specific battery persistence and wired / wireless charging UI.
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-18-pro'), { noAnim: true }));
-  await page.waitForTimeout(150);
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone 18 Pro' && document.querySelector('#labWireless')?.disabled === false, { timeout: 5000 }).catch(async () => {
+    throw new Error('Qi charging should be enabled for iPhone 18 Pro: ' + JSON.stringify(await page.evaluate(() => ({ name: document.querySelector('#labPhoneName')?.textContent, disabled: document.querySelector('#labWireless')?.disabled, family: window.museum.current?.d.family, year: window.museum.current?.d.year }))));
+  });
   assert.equal(await page.locator('#labWireless').isEnabled(), true);
   await page.locator('#labBattery').evaluate(el => {
     el.value = '68';
