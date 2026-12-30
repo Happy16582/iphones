@@ -220,14 +220,13 @@
     }
     controls.enabled = false; cvs.setPointerCapture(ev.pointerId);
     if (cur.os.appleWatch && part === 'watch-crown') {
-      cur.os.watchFace=(cur.os.watchFace+1)%4;cur.os.dirtyOff=true;cur.os.lastDraw=-1;
-      drag={type:'button',part};return;
+      drag={type:'watch-crown',part,lastX:ev.clientX,moved:false};return;
     }
     if (cur.os.appleWatch && part === 'watch-side') {
-      drag={type:'button',part};powerDown();return;
+      drag={type:'watch-side',part,started:performance.now()};return;
     }
     if (cur.os.appleWatch && part === 'watch-action') {
-      cur.os.watchApp=true;cur.os.dirtyOff=true;cur.os.lastDraw=-1;drag={type:'button',part};return;
+      drag={type:'watch-action',part,started:performance.now()};return;
     }
     if (cur.os.nonTouchIpod && (part === 'ipod-wheel' || part === 'ipod-select')) {
       const local=cur.model.root.worldToLocal(hit.point.clone());
@@ -245,6 +244,11 @@
   }, { capture: true });
 
   cvs.addEventListener('pointermove', ev => {
+    if (drag && drag.type === 'watch-crown') {
+      const dx=ev.clientX-drag.lastX;
+      if(Math.abs(dx)>=4){cur.os.watchCrownRotate(dx>0?1:-1);drag.lastX=ev.clientX;drag.moved=true;}
+      return;
+    }
     if (drag && drag.type === 'screen') {
       setRay(ev); const pt = screenPt(cur.model, ray.ray); if (pt) { drag.last = pt; cur.os.pointer('move', pt.x, pt.y); }
       return;
@@ -259,7 +263,10 @@
     if (!drag) return;
     const d = drag; drag = null;
     if (d.type === 'screen' && d.last) cur.os.pointer('up', d.last.x, d.last.y);
-    if (d.type === 'button' && (d.part === 'power' || d.part === 'watch-side')) powerUp();
+    if (d.type === 'watch-crown' && !d.moved) cur.os.watchCrownPress();
+    if (d.type === 'watch-side') cur.os.watchSidePress();
+    if (d.type === 'watch-action') cur.os.watchActionPress();
+    if (d.type === 'button' && d.part === 'power') powerUp();
     else if (d.type === 'button' && (d.part === 'home' || d.part === 'volUp')) endHeldAction(d.part);
     if (d.type === 'lineup') {
       if (downPos && Math.hypot(ev.clientX - downPos.x, ev.clientY - downPos.y) < 5) {
