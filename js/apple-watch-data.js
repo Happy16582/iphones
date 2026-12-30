@@ -34,14 +34,14 @@
   ['watch-se3-40','Apple Watch SE（第三代）40mm',2025,40,34,10.7,'A3324','S10','watchOS 26','铝金属',true,'LTPO OLED Always-On',1000],
   ['watch-se3-44','Apple Watch SE（第三代）44mm',2025,44,37.8,10.7,'A3325','S10','watchOS 26','铝金属',true,'LTPO OLED Always-On',1000],
   ['watch-ultra3-49','Apple Watch Ultra 3 49mm',2025,49,44,12,'A3281','S10','watchOS 26','钛金属',true,'广视角 LTPO3 OLED',3000],
-  ['watch-s12-42','Apple Watch Series 12 42mm',2026,42,36,9.7,'A3581','S12','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
-  ['watch-s12-46','Apple Watch Series 12 46mm',2026,46,39,9.7,'A3584','S12','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
+  ['watch-s12-42','Apple Watch Series 12 42mm',2026,42,37,9.7,'A3581','S11','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
+  ['watch-s12-46','Apple Watch Series 12 46mm',2026,46,40,9.7,'A3584','S11','watchOS 27','铝金属 / 钛金属 / 陶瓷',true,'广视角 LTPO OLED',2000],
   ['watch-ultra4-49','Apple Watch Ultra 4 49mm',2026,49,44,12,'A3579','S11','watchOS 27','钛金属',true,'广视角 LTPO3 OLED',3000]
  ];
  const finish=(name,frame,material='aluminum')=>({name,frame,back:frame,front:'black',material});
  const paletteFor=(id,year,ultra)=>{
   if(ultra)return [finish('钛金属原色','#aaa9a4','titanium'),finish('黑色钛金属','#292c30','titanium')];
-  if(id.includes('s12'))return [finish('深空灰色铝金属','#44474b'),finish('黑色铝金属','#17191c'),finish('浅金色铝金属','#d3c4a5'),finish('暗铜色铝金属','#72564b')];
+  if(id.includes('s12'))return [finish('深空灰色铝金属','#44474b'),finish('黑色铝金属','#17191c'),finish('浅金色铝金属','#d3c4a5'),finish('暗铜色铝金属','#72564b'),finish('原色钛金属','#aaa9a4','titanium'),finish('亮金色钛金属','#d5bb8b','titanium'),finish('珍珠白色陶瓷','#f2f0e9','ceramic'),finish('暗夜蓝色陶瓷','#1c2c46','ceramic')];
   if(id.includes('s11'))return [finish('玫瑰金铝金属','#d5a99b'),finish('银色铝金属','#c8ccd0'),finish('深空灰色铝金属','#53565a'),finish('亮黑色铝金属','#17191c'),finish('原色钛金属','#aaa9a4','titanium'),finish('金色钛金属','#c9ad83','titanium'),finish('石板色钛金属','#55585c','titanium')];
   if(id.includes('s10'))return [finish('亮黑色铝金属','#17191c'),finish('玫瑰金铝金属','#d5b0a4'),finish('银色铝金属','#c8ccd0'),finish('原色钛金属','#aaa9a4','titanium'),finish('金色钛金属','#c9ad83','titanium'),finish('石板色钛金属','#55585c','titanium')];
   if(id.includes('s9'))return [finish('粉色铝金属','#e5b7bd'),finish('午夜色铝金属','#24272d'),finish('星光色铝金属','#d6cbbb'),finish('银色铝金属','#c8ccd0'),finish('红色铝金属','#b9232e'),finish('石墨色不锈钢','#55585c','steel'),finish('银色不锈钢','#c8ccd0','steel'),finish('金色不锈钢','#c7a36d','steel')];
@@ -71,7 +71,7 @@
   const sizeKey=id.includes('ultra')?((id.includes('ultra3')||id.includes('ultra4'))?'ultra-new':'ultra-old'):(id.includes('s10')||id.includes('s11')||id.includes('s12')?('new-'+h):String(Math.round(h)));
   const resolutions={'38':[272,340],'42':[312,390],'40':[324,394],'44':[368,448],'41':[352,430],'45':[396,484],'ultra-old':[410,502],'ultra-new':[422,514],'new-42':[374,446],'new-46':[416,496]};
   const screenPts=resolutions[sizeKey]||[320,390];
-  const displayArea=sizeKey==='ultra-new'?1245:(sizeKey==='ultra-old'?1185:({'38':563,'42':740,'40':759,'44':977,'41':904,'45':1143,'new-42':989,'new-46':1220}[sizeKey]||800));
+  const displayArea=id.includes('s12')?(h===42?970:1196):(sizeKey==='ultra-new'?1245:(sizeKey==='ultra-old'?1185:({'38':563,'42':740,'40':759,'44':977,'41':904,'45':1143,'new-42':989,'new-46':1220}[sizeKey]||800)));
   const watchOSMajor=Number((os.match(/(\d+)/)||[])[1]||1);
   const bandType=ultra?'Ocean / Alpine / Trail':(year<2020?'Sport / Woven Nylon / Leather':'Sport Band / Solo Loop / Braided Solo Loop');
   return {
@@ -86,7 +86,7 @@
    colors,watchBands,watchBandStyle:watchBands[0]?.id||'sport',chip:'Apple '+chip+' SiP',ram:'封装式系统内存',storage:year>=2024?'64 GB':'8 / 16 / 32 GB',
    camera:'无',frontCamera:'无',material:materials,connector:'磁吸式 Apple Watch 充电器（无线感应充电）',
    network:'GPS / GPS + Cellular（依配置）',price:'停产或依在售配置',watchModel:model,watchChip:chip,watchOS:os,
-   watchAOD:aod,watchNits:nits,watchUltra:ultra,watchBand:bandType,watchOSMajor,watchResolution:screenPts,watchDisplayArea:displayArea,watchCellular:id.includes('ultra')||year>=2017&&!id.includes('se')?'GPS / GPS + Cellular（依型号）':'GPS（无蜂窝版本）',watchForceTouch:watchOSMajor<8,watchCaseHeight:h,watchCaseWidth:w,watchVerified:!id.includes('s12')&&!id.includes('ultra4'),
+   watchAOD:aod,watchNits:nits,watchUltra:ultra,watchBand:bandType,watchOSMajor,watchResolution:screenPts,watchDisplayArea:displayArea,watchCellular:id.includes('ultra')||year>=2017&&!id.includes('se')?'GPS / GPS + Cellular（依型号）':'GPS（无蜂窝版本）',watchModelCellular:id.includes('s12')?(h===42?'A3582':'A3587'):(ultra?'GPS + Cellular':'依地区型号'),watchForceTouch:watchOSMajor<8,watchCaseHeight:h,watchCaseWidth:w,watchVerified:true,watchBatteryHours:id.includes('ultra4')?50:(id.includes('s12')?24:(ultra?36:18)),watchLowPowerHours:id.includes('ultra4')?84:(id.includes('s12')?38:(ultra?60:36)),
    watchBandColor:ultra?'#30343a':'#25282d',watchCrown:ultra?'带橙色圈的 Digital Crown':'Digital Crown',
    intro:[name+' 为 Apple Watch '+(ultra?'Ultra 户外系列':'主线 / SE 系列')+'。尺寸、显示分辨率和功能按公开技术规格录入；三维外观仍为程序化重建，并非苹果原厂 CAD。','型号标识：'+model+'；芯片：'+chip+'；系统：'+os+'。','表壳材料：'+materials+'；显示技术：'+tech+'；峰值亮度资料值：'+nits+' nits。'],
    highlights:[ultra?'带橙色圈的 Digital Crown':'Digital Crown','watchOS '+os.split(' ').pop(),'心率与运动传感器（依代际）',aod?'全天候显示':'抬腕 / 轻点唤醒',ultra?'Action Button / 户外强化结构':'Digital Crown + 侧边按钮']
