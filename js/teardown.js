@@ -309,7 +309,7 @@
     show(parts.battery,step>=4&&!removedComponents.has('battery'));
     parts.battery.position.z=removedComponents.has('battery')?13:parts.battery.userData.baseZ;
     show(parts.board,step>=4&&!removedComponents.has('board'));
-    if(parts.chips)parts.chips.visible=step>=8&&!removedComponents.has('board');
+    if(parts.chips)parts.chips.visible=step===10||(step>=8&&!removedComponents.has('board'));
     if(parts.chipObjects)Object.entries(parts.chipObjects).forEach(([k,o])=>{o.visible=true;});
 
     parts.board.position.z=removedComponents.has('board')?14:parts.board.userData.baseZ;
