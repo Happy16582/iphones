@@ -397,7 +397,7 @@
     const allowed={3:['screenFlex'],5:['shield'],6:['batteryFlex'],7:['battery'],8:['board','camera'],9:['speaker','taptic','port'],10:Object.keys(parts.chipObjects||{}).map(k=>'chip:'+k)}[step]||[];
     const keys=hits.map(h=>componentOf(h.object));
     const key=keys.find(k=>allowed.includes(k)&&!removedComponents.has(k));
-    lastComponentRay={step,hitCount:hits.length,allowed,keys:keys.slice(0,12),key:key||null};
+    lastComponentRay={step,hitCount:hits.length,allowed,keys:keys.slice(0,12),hits:hits.slice(0,12).map(h=>({name:h.object.name,component:h.object.userData?.component,type:h.object.type})),batteryFlex:parts.batteryFlex?{name:parts.batteryFlex.name,component:parts.batteryFlex.userData?.component,visible:parts.batteryFlex.visible}:null,key:key||null};
     if(!key)return;
     if(key==='shield'&&removedShield.size<4){$('labRepairStatus').textContent='请先拆完屏蔽板的四颗固定螺丝。';return;}
     removedComponents.add(key);
