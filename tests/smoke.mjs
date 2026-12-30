@@ -133,6 +133,18 @@ try {
   assert.equal(hardwareSpecs.s6.titanium,34.6,'Series 6 titanium case weight should match Apple specifications');
   assert.equal(hardwareSpecs.s12.gps,true,'Series 12 must retain built-in GPS');
   assert.ok(hardwareSpecs.s12.options.includes('GPS + Cellular'),'Series 12 should expose the cellular configuration');
+  const s12Materials = await page.evaluate(() => {
+    const d=window.PHONES.find(p=>p.id==='watch-s12-46');
+    const find=mat=>d.colors.findIndex(x=>x.material===mat);
+    const ceramic=d.colors.findIndex(x=>x.name.includes('暗夜蓝'));
+    return {aluminumGPS:d.watchWeightByFinish[0],aluminumCellular:d.watchWeightCellularByFinish[0],titanium:d.watchWeightByFinish[find('titanium')],ceramic:d.watchWeightByFinish[ceramic],ceramicDims:d.watchDimsByFinish[ceramic]};
+  });
+  assert.equal(s12Materials.aluminumGPS,39.5,'Series 12 46mm aluminum GPS weight');
+  assert.equal(s12Materials.aluminumCellular,38.6,'Series 12 46mm aluminum GPS + Cellular weight');
+  assert.equal(s12Materials.titanium,44.9,'Series 12 46mm titanium weight');
+  assert.equal(s12Materials.ceramic,52.9,'Series 12 46mm Night Blue ceramic weight');
+  assert.deepEqual(s12Materials.ceramicDims,[47,41,9.85],'Ceramic case dimensions differ from aluminum/titanium');
+
 
   assert.ok(catalogue.watches.some(w=>w.id==='watch-ultra4-49') && catalogue.watches.some(w=>w.id==='watch-s12-46') && catalogue.watches.some(w=>w.id==='watch-se3-44'));
 
