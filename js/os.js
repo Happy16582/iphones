@@ -213,9 +213,9 @@
           const k = this.pmKnobRect();
           this.drag = (x >= k.x - 8 && x <= k.x + k.w + 8 && y >= k.y - 8 && y <= k.y + k.h + 8) ? 'pm' : 'pmTap';
         } else if (st === 'app') {
-          this.drag = (!this.hasHome && y > H - 40) ? 'homeBar' : 'appTap';
+          this.drag = (!this.hasHome && y > H - (this.d.family === 'ipad' ? 18 : 40)) ? 'homeBar' : 'appTap';
         } else if (st === 'home') {
-          this.drag = (!this.hasHome && y > H - 30) ? 'homeBar' : 'homeTap';
+          this.drag = (!this.hasHome && y > H - (this.d.family === 'ipad' ? 18 : 30)) ? 'homeBar' : 'homeTap';
         } else this.drag = null;
         return;
       }
