@@ -230,7 +230,7 @@
     }
     controls.enabled = false; cvs.setPointerCapture(ev.pointerId);
     if (cur.os.appleWatch && part === 'watch-crown') {
-      drag={type:'watch-crown',part,lastX:ev.clientX,moved:false};return;
+      drag={type:'watch-crown',part,lastX:ev.clientX,moved:false,started:performance.now()};return;
     }
     if (cur.os.appleWatch && part === 'watch-side') {
       drag={type:'watch-side',part,started:performance.now()};return;
@@ -273,9 +273,9 @@
     if (!drag) return;
     const d = drag; drag = null;
     if (d.type === 'screen' && d.last) cur.os.pointer('up', d.last.x, d.last.y);
-    if (d.type === 'watch-crown' && !d.moved) cur.os.watchCrownPress();
-    if (d.type === 'watch-side') cur.os.watchSidePress();
-    if (d.type === 'watch-action') cur.os.watchActionPress();
+    if (d.type === 'watch-crown' && !d.moved) cur.os.watchCrownPress((performance.now()-d.started)/1000);
+    if (d.type === 'watch-side') cur.os.watchSidePress((performance.now()-d.started)/1000);
+    if (d.type === 'watch-action') cur.os.watchActionPress((performance.now()-d.started)/1000);
     if (d.type === 'button' && d.part === 'power') powerUp();
     else if (d.type === 'button' && (d.part === 'home' || d.part === 'volUp')) endHeldAction(d.part);
     if (d.type === 'lineup') {
