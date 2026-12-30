@@ -498,12 +498,14 @@
       if(d.noScreen){g.fillStyle='#101216';g.fillRect(0,0,W,H);g.restore();return;}
       if(nano7){
         const pages=[['Music','Videos','Fitness','Podcasts','Photos','Radio'],['Clock','Settings','Audiobooks']];
-        const icons={'Music':['♫','#f4a640'],'Videos':['▶','#d94b4b'],'Fitness':['♥','#eb4775'],'Podcasts':['◉','#8d65cf'],'Photos':['✿','#54a9dc'],'Radio':['◖','#54b982'],'Clock':['◷','#4d9bd6'],'Settings':['⚙','#8b929b'],'Audiobooks':['▤','#c58d52']};
+        const icons={'Music':['♫','#ed9b37'],'Videos':['▤','#428fd0'],'Fitness':['⌁','#df4654'],'Podcasts':['◉','#8b5cc7'],'Photos':['▧','#399bd4'],'Radio':['⌁','#344e78'],'Clock':['◷','#4d91ce'],'Settings':['⚙','#8b929b'],'Audiobooks':['▤','#c58d52']};
         const labels={'Music':'音乐','Videos':'视频','Fitness':'健身','Podcasts':'播客','Photos':'照片','Radio':'收音机','Clock':'时钟','Settings':'设置','Audiobooks':'有声读物'};
         const rounded=(x,y,w,h,r,fill)=>{g.fillStyle=fill;rr(g,x,y,w,h,r);g.fill();};
         const top=20;
         if(!this.ipodApp){
-          g.fillStyle=color;g.fillRect(0,0,W,H);
+          const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#8ea1b4');bg.addColorStop(.48,'#c1cbd4');bg.addColorStop(1,'#71869b');g.fillStyle=bg;g.fillRect(0,0,W,H);
+          g.fillStyle='rgba(255,255,255,.92)';g.textAlign='left';g.textBaseline='middle';g.font=F(600,Math.max(9,H*.027));g.fillText('9:41',10,11);
+          g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=1.2;rr(g,W-22,6,13,7,1.5);g.stroke();g.fillStyle='#fff';rr(g,W-20,8,9,3,1);g.fill();g.fillRect(W-8,8,1.8,3);
           const items=pages[this.ipodPage];
           items.forEach((name,i)=>{
             const col=i%2,row=Math.floor(i/2),cx=W*(col+.5),cy=H*.17+row*H*.29,r=Math.min(W*.19,H*.075);
@@ -511,7 +513,7 @@
             g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=F(700,Math.max(18,r*.95));g.fillText(icons[name][0],cx,cy+1);
             g.fillStyle='#fff';g.font=F(500,Math.max(10,H*.035));g.fillText(labels[name],cx,cy+r+H*.045);
           });
-          g.fillStyle='rgba(255,255,255,.72)';g.beginPath();g.arc(W/2-5,H-12,2.2,0,7);g.fill();g.beginPath();g.arc(W/2+5,H-12,2.2,0,7);g.fill();
+          g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(W/2-5,H-12,2.2,0,7);g.fill();g.beginPath();g.arc(W/2+5,H-12,2.2,0,7);g.fill();
           g.fillStyle='#fff';g.beginPath();g.arc(W/2+(this.ipodPage?5:-5),H-12,2.2,0,7);g.fill();
         } else {
           g.fillStyle='#f7f7f7';g.fillRect(0,0,W,H);
