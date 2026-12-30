@@ -30,6 +30,9 @@
   - Ultra Action Button：执行配置的快捷操作；长按可切换功能并触发警笛。
   - 双指互点和轻翻手腕仅在支持的较新机型上提供。
 - Apple Watch 入门指南：https://support.apple.com/guide/watch/get-started-with-applewatch-apd1456230aa/watchos
+- watchOS 27 新功能与 Readiness、Vitals、Series 12 / Ultra 4 功能差异：https://support.apple.com/ta-in/guide/watch/apdb93ea3872/watchos
+- Series 12 官方技术规格（尺寸、显示面积、S11、续航、传感器）：https://support.apple.com/id-id/148589
+- Apple Watch 快速充电代际支持与充电时间：https://support.apple.com/en-euro/102454
   - 表盘图库、主屏幕 App、App Store、控制中心。
 - watchOS 2 官方更新说明：https://support.apple.com/en-gb/106617
   - 照片表盘、延时摄影表盘、Time Travel、床头钟模式、第三方复杂功能。
