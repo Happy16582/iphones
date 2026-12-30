@@ -38,7 +38,7 @@
   const d={id,name,nick,year,date,tagline:name+' · Apple Mac 电脑展品',family:'mac',mac:true,buttons:{power:'side',vol:null,mute:null,camCtrl:false},macForm:form,macBodyThickness:laptop?dims[0]:null,dims:actualDims,weight:weights[id]||1500,macDimensionsText:laptop?(dims[1]+' × '+dims[2]+' × '+dims[0]+' mm'):(dims[0]+' × '+dims[1]+' × '+dims[2]+' mm'),display:{inch,pts:pts.length===2?pts:[1920,1080],res,ppi:form==='compact'?72:form==='crt'?90:form==='imac'?110:220,tech:screen,y:0,notch:form==='laptop-notch'?[190,34]:null},corner:form==='compact'?8:5,exp:2,frameMat:'aluminum',backMat:'aluminum',os,osv:parseFloat((os.match(/(\d+(?:\.\d+)?)/)||[])[1])||1,colors:[C(color,frame,frame)],chip,ram,storage,camera:'—',frontCamera:'—',material:form==='compact'?'塑料一体式机壳':laptop?'金属笔记本机身':form==='imac'?'一体式显示器机身':'桌面 Mac 机箱',connector:'依具体配置',network:'依型号',price:'依首发配置',macModelYear:year,source:'Apple / EveryMac 历史型号资料交叉整理'};
   window.PHONES.push(d);added.push(d);
  }
- for(const d of window.PHONES.filter(x=>x.family==='mac'&&x.id.startsWith('macbookpro-proled-'))){d.macDynamicIsland=true;d.touchscreen=true;d.macTouch=true;}
+ for(const d of window.PHONES.filter(x=>x.family==='mac'&&x.id.startsWith('macbookpro-proled-'))){d.macDynamicIsland=true;d.touchscreen=true;d.macTouch=true;d.colors=[d.colors[0],C('银色','#c9cdd2','#e6e8eb','#b6bac0')];d.weight=d.id.includes('-14-')?1380:1820;}
  // Ensure every Mac exhibit has complete museum description arrays required by the shared exhibit detail panel.
  for(const d of window.PHONES.filter(x=>x.family==='mac')){
   if(!Array.isArray(d.intro)||!d.intro.length)d.intro=[
