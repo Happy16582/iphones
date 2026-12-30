@@ -20,6 +20,7 @@
       {name:'太空灰色',frame:'#62646a',back:'#66686b',front:'black'}
     ];
   };
+  const connectorLabel = port => port === '30pin' ? '30 针 Dock 接口' : port === 'lightning' ? 'Lightning 接口' : 'USB-C 接口';
   const records = rows.map(([id,name,series,generation,year,modelNumber,chip,inch,pw,ph,res,ppi,thickness,port,home,cam,os]) => {
     const width = series === 'ipad-mini' ? (year >= 2021 ? 134.8 : 134.7) : inch >= 13 ? 280.6 : inch >= 12 ? 214.9 : inch >= 11 ? 178.5 : inch >= 10 ? 174.1 : 169.5;
     const height = series === 'ipad-mini' ? (year >= 2021 ? 195.4 : 200) : inch >= 13 ? 215.5 : inch >= 12 ? 280.6 : inch >= 11 ? 247.6 : inch >= 10 ? 250.6 : 240;
@@ -29,7 +30,7 @@
     return {
       id, family:'ipad', series, generation, modelNumber:modelText, name, year,
       date: year + '-09-01', tagline: series === 'ipad-pro' ? '为专业而设计。' : series === 'ipad-air' ? '轻盈，强大。' : series === 'ipad-mini' ? '小尺寸，大作为。' : '多才多艺，随手可用。',
-      dims:[height,width,thickness],
+      dims:[width,height,thickness],
       display:{inch,pts:[pw,ph],res,ppi,tech:year >= 2017 ? 'Retina IPS LCD' : 'LED 背光 Multi-Touch IPS LCD',r:0,y:0},
       corner:year >= 2018 && isModern ? 11 : 8.5, exp:2, profile:year <= 2012 ? 'pillow' : 'flat',
       pillow:year <= 2012 ? {back:Math.max(3,thickness*.34),z:1.5} : undefined,
@@ -48,7 +49,6 @@
       highlights:[chip,inch+' 英寸 '+res,connectorLabel(port),modelText]
     };
   });
-  const connectorLabel = port => port === '30pin' ? '30 针 Dock 接口' : port === 'lightning' ? 'Lightning 接口' : 'USB-C 接口';
   window.IPADS = records;
   window.PHONES.push(...records);
 })();
