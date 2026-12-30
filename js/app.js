@@ -457,8 +457,9 @@
   }
 
   // ---------- 设备搜索与家族分类 ----------
-  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch'};
+  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV'};
   function deviceFamily(d) {
+    if(d.family==='apple-tv')return 'apple-tv';
     if(d.family==='mac'||d.mac)return 'mac';
     if(d.family==='ipad')return 'ipad';
     if(d.family==='apple-watch')return 'apple-watch';
@@ -474,7 +475,7 @@
     let lastYear=null,items='';
     for(const {d,i} of list){
       if(d.year!==lastYear){items+=`<div class="device-browser-year">${d.year}</div>`;lastYear=d.year;}
-      items+=`<button type="button" class="device-result" data-device-index="${i}"><span class="device-result-icon">${deviceFamily(d)==='mac'?'▰':deviceFamily(d)==='apple-watch'?'◫':deviceFamily(d)==='ipad'?'▯':deviceFamily(d)==='ipod'?'◉':'▯'}</span><span><b>${d.name}</b><small>${d.date||d.year} · ${FAMILY_LABELS[deviceFamily(d)]}</small></span><span class="device-result-arrow">›</span></button>`;
+      items+=`<button type="button" class="device-result" data-device-index="${i}"><span class="device-result-icon">${deviceFamily(d)==='apple-tv'?'▣':deviceFamily(d)==='mac'?'▰':deviceFamily(d)==='apple-watch'?'◫':deviceFamily(d)==='ipad'?'▯':deviceFamily(d)==='ipod'?'◉':'▯'}</span><span><b>${d.name}</b><small>${d.date||d.year} · ${FAMILY_LABELS[deviceFamily(d)]}</small></span><span class="device-result-arrow">›</span></button>`;
     }
     panel.innerHTML=`<div class="device-browser-head"><div><b>${title}</b><small>${list.length} 款设备 · 按发布时间排列</small></div><button type="button" id="closeDeviceBrowser" aria-label="关闭">×</button></div><div class="device-browser-list">${items||'<p class="device-empty">没有找到匹配的设备，请尝试其他名称。</p>'}</div>`;
     panel.hidden=false;
