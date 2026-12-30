@@ -100,7 +100,7 @@
     // Install a virtual firmware family into the live screen OS runtime.
     // Hardware geometry remains owned by the exhibit; only the simulated system personality changes.
     installFirmware(kind, version) {
-      const match = String(version || '').match(/(\\d+)(?:\\.(\\d+))?/);
+      const match = String(version || '').match(/(\d+)(?:\.(\d+))?/);
       const major = match ? Number(match[1]) : 1;
       const minor = match ? Number(match[2] || 0) : 0;
       this.systemFamily = kind;
