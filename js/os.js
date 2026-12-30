@@ -509,7 +509,7 @@
       if(v>=8)apps.push('正念','联系人','查找设备');
       if(v>=9)apps.push('药物');
       if(v>=9&&(series>=5||ultra||id.includes('se2')||id.includes('se3')))apps.push('指南针');
-      if(v>=10&&ultra)apps.push('深度计');
+      if(v>=9&&ultra)apps.push('深度计');
       if(v>=11)apps.push('翻译','潮汐','生命体征');
       if(v>=26)apps.push('睡眠评分');
       if(v>=27)apps.push('健康准备度');
