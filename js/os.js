@@ -495,18 +495,25 @@
     }
 
     watchAppCatalog() {
-      const v=this.watchOSMajor();
+      const v=this.watchOSMajor(),id=String(this.d.id||'');
+      const sm=id.match(/watch-s(\\d+)-/),series=sm?Number(sm[1]):0;
+      const ultra=!!this.d.watchUltra,se=id.includes('-se');
       const apps=['活动','训练','心率','信息','电话','邮件','日历','天气','地图','照片','音乐','相机遥控器','遥控器','股票','钱包','闹钟','世界时钟','计时器','秒表','设置'];
+      if(v>=2)apps.push('家庭');
       if(v>=3)apps.push('呼吸');
-      if(v>=5)apps.push('心电图');
-      if(v>=6)apps.push('噪声','App Store');
-      if(v>=7)apps.push('睡眠','Memoji');
-      if(v>=8)apps.push('正念');
-      if(v>=9)apps.push('药物','指南针');
-      if(v>=10)apps.push('深度计','快捷指令');
-      if(v>=11)apps.push('翻译');
-      if(v>=26)apps.push('生命体征','睡眠评分');
-      if(v>=27)apps.push('健康准备度','卫星通信');
+      if(v>=5)apps.push('播客','对讲机');
+      if(v>=5&&((series>=4&&!se)||ultra))apps.push('心电图');
+      if(v>=6)apps.push('噪声','App Store','计算器','语音备忘录');
+      if(v>=7)apps.push('睡眠','Memoji','手洗','快捷指令');
+      if(v>=7&&((series>=6&&!se)||ultra))apps.push('血氧');
+      if(v>=8)apps.push('正念','联系人','查找设备');
+      if(v>=9)apps.push('药物');
+      if(v>=9&&(series>=5||ultra||id.includes('se2')||id.includes('se3')))apps.push('指南针');
+      if(v>=10&&ultra)apps.push('深度计');
+      if(v>=11)apps.push('翻译','潮汐','生命体征');
+      if(v>=26)apps.push('睡眠评分');
+      if(v>=27)apps.push('健康准备度');
+      if(v>=26&&(id.includes('ultra3')||id.includes('ultra4')))apps.push('卫星通信');
       return apps;
     }
     watchOSMajor() { const m=String(this.d.watchOS||this.d.os||'').match(/(\d+)/);return m?Number(m[1]):1; }
