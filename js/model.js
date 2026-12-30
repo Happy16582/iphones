@@ -367,13 +367,20 @@
         this.screen = screen; this.parts.push(screen);
       }
       this.disposables.push(this.screenMat);
-      // Physical iPod Click Wheel for Classic and mini generations.
+      // Generation-aware wheel geometry: early full-size iPods have separate touch buttons;
+      // later Classic/mini/nano use the integrated Click Wheel.
       if (d.ipodWheel) {
-        const radius=Math.min(W,H)*0.31, cy=-H*0.22;
-        const wheelMat=new T.MeshStandardMaterial({color:'#d9dadd',roughness:0.72,metalness:0.08});
+        const radius=Math.min(W,H)*(d.wheelStyle==='mechanical'?0.34:0.31), cy=-H*0.22;
+        const wheelMat=new T.MeshStandardMaterial({color:d.wheelStyle==='mechanical'?'#dedede':'#d9dadd',roughness:0.72,metalness:0.08});
         const ringMat=new T.MeshStandardMaterial({color:'#aeb2b8',roughness:0.38,metalness:0.45});
-        const wheel=new T.Mesh(new T.CylinderGeometry(radius,radius,0.8,64),wheelMat);wheel.rotation.x=Math.PI/2;wheel.position.set(0,cy,d2+0.04);wheel.userData.part='ipod-wheel';this.add(wheel);
-        const center=new T.Mesh(new T.CylinderGeometry(radius*0.27,radius*0.27,1,48),ringMat);center.rotation.x=Math.PI/2;center.position.set(0,cy,d2+0.08);center.userData.part='ipod-select';this.add(center);
+        const wheel=new T.Mesh(new T.CylinderGeometry(radius,radius,0.72,80),wheelMat);wheel.rotation.x=Math.PI/2;wheel.position.set(0,cy,d2+0.04);wheel.userData.part='ipod-wheel';this.add(wheel);
+        const center=new T.Mesh(new T.CylinderGeometry(radius*0.27,radius*0.27,0.9,56),ringMat);center.rotation.x=Math.PI/2;center.position.set(0,cy,d2+0.08);center.userData.part='ipod-select';this.add(center);
+        if(d.wheelStyle==='mechanical'||d.wheelStyle==='touch-buttons'){
+          const labels=d.wheelStyle==='mechanical'?['MENU','⏮','▶Ⅱ','⏭']:[];
+          labels.forEach((label,i)=>{const a=[Math.PI/2,Math.PI,Math.PI*1.5,0][i],x=Math.cos(a)*radius*.73,y=cy+Math.sin(a)*radius*.73;
+            const t=new T.Mesh(new T.CircleGeometry(radius*.12,24),new T.MeshStandardMaterial({color:'#55565a',roughness:.7}));t.position.set(x,y,d2+.09);t.userData.part='ipod-wheel';this.add(t);
+          });
+        }
         this.disposables.push(wheelMat,ringMat);
       }
 
