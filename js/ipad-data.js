@@ -22,8 +22,8 @@
   };
   const connectorLabel = port => port === '30pin' ? '30 针 Dock 接口' : port === 'lightning' ? 'Lightning 接口' : 'USB-C 接口';
   const records = rows.map(([id,name,series,generation,year,modelNumber,chip,inch,pw,ph,res,ppi,thickness,port,home,cam,os]) => {
-    const width = series === 'ipad-mini' ? (year >= 2021 ? 134.8 : 134.7) : inch >= 13 ? 280.6 : inch >= 12 ? 214.9 : inch >= 11 ? 178.5 : inch >= 10 ? 174.1 : 169.5;
-    const height = series === 'ipad-mini' ? (year >= 2021 ? 195.4 : 200) : inch >= 13 ? 215.5 : inch >= 12 ? 280.6 : inch >= 11 ? 247.6 : inch >= 10 ? 250.6 : 240;
+    const width = series === 'ipad-mini' ? (year >= 2021 ? 134.8 : 134.7) : inch >= 13 ? 214.9 : inch >= 12 ? 214.9 : inch >= 11 ? 178.5 : inch >= 10 ? 174.1 : 169.5;
+    const height = series === 'ipad-mini' ? (year >= 2021 ? 195.4 : 200) : inch >= 13 ? 280.6 : inch >= 12 ? 280.6 : inch >= 11 ? 247.6 : inch >= 10 ? 250.6 : 240;
     const isModern = !home;
     const backStyle = year <= 2012 ? 'plastic' : 'unibody';
     const modelText = modelNumber;
