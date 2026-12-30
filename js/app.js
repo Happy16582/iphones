@@ -468,6 +468,24 @@
       ['芯片', d.chip], ['运行内存', d.ram], ['存储容量', d.storage], ['后置相机', d.camera], ['前置相机', d.frontCamera],
       ['尺寸', `${h} × ${w} × ${dp} mm`], ['重量', `${d.weight} g`], ['材质', d.material], ['接口', d.connector], ['网络', d.network], ['首发价格', d.price]
     ];
+    if(d.watch){
+      rows.push(
+        ['Apple 型号（当前款）',d.watchModel],
+        ['中国大陆 GPS 型号',d.watchModelChina||'未单独列出'],
+        ['GPS + Cellular 型号',d.watchModelCellular||'依地区/配置'],
+        ['中国大陆蜂窝型号',d.watchModelCellularChina||'未单独列出'],
+        ['屏幕显示面积',d.watchDisplayArea+' mm²'],
+        ['常亮显示',d.watchAOD?'支持':'不支持'],
+        ['峰值亮度',d.watchNits+' nits'],
+        ['内置 GPS',d.watchHasGPS?'支持':'依赖配对 iPhone'],
+        ['传感器',d.watchSensors.join('、')],
+        ['防水',typeof d.watchWaterResistance==='number'?d.watchWaterResistance+' 米':'防泼溅'],
+        ['续航', '正常使用最多 '+d.watchBatteryHours+' 小时'],
+        ['低电量模式', '最多 '+d.watchLowPowerHours+' 小时'],
+        ['快速充电',d.watchFastCharge?('支持'+(d.watchCharge0to80Minutes?'，0–80% 约 '+d.watchCharge0to80Minutes+' 分钟':'')):'不支持/未列入快速充电规格'],
+        ['表带接口', 'Apple Watch 专用滑入式表带槽']
+      );
+    }
     if (d.specOverride) rows.forEach(r => { if (d.specOverride[r[0]]) r[1] = d.specOverride[r[0]]; });
     const prev = PH[curIdx - 1], next = PH[curIdx + 1];
     el.innerHTML = `
