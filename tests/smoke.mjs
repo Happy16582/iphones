@@ -275,7 +275,9 @@ try {
   assert.equal(await page.evaluate(()=>window.museum.current.d.weight),44.9,'Titanium Series 12 weight should be material-specific');
   assert.equal(await page.locator('#info [data-connectivity="gps"]').count(),0,'Titanium model must not offer GPS-only configuration');
   await page.locator('#info [data-ci="0"]').click();
-  assert.equal(await page.evaluate(()=>window.museum.current.d.watchConnectivity),'gps','Returning to aluminum should restore GPS-only as the default');
+  assert.equal(await page.evaluate(()=>window.museum.current.d.watchConnectivity),'cellular','Returning to aluminum should preserve the selected cellular configuration');
+  await page.locator('#info [data-connectivity="gps"]').click();
+  assert.equal(await page.evaluate(()=>window.museum.current.d.watchConnectivity),'gps','The aluminum case should still allow switching back to GPS-only');
 
   const strapIndices = await page.evaluate(() => {
     window.museum.select(window.PHONES.findIndex(p=>p.id==='watch-s11-46'),{noAnim:true});
