@@ -1055,7 +1055,7 @@
     viewDims(){const f=this.data.macForm;return ['mini','studio','tower'].includes(f)?[this.H+430,Math.max(this.W,500)]:[this.H,this.W];}
     update(){}
     stepPress(){}
-    dispose(){this.disposables.forEach(x=>x.dispose&&x.dispose());}
+    dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
   }
 
   window.createPhoneModel = (d, ci, os) => d.mac ? new MacModel(d, ci, os) : (d.fold ? new FoldPhoneModel(d, ci, os) : new PhoneModel(d, ci, os));
