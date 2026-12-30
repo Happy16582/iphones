@@ -528,7 +528,7 @@
         const count=mode==='appSwitcher'?Math.max(1,this.watchRecentApps().length):this.watchApps.length;
         this.watchSelected=(this.watchSelected+(delta>0?1:count-1))%count;
         this.watchScroll=Math.max(0,Math.floor(this.watchSelected/(mode==='grid'?5:1))-2);
-      } else if(['app','smartstack','notifications','control','timeTravel','settings'].includes(mode))this.watchScroll=Math.max(0,Math.min(12,this.watchScroll+(delta>0?1:-1)));
+      } else if(mode==='faceGallery')this.watchSelected=(this.watchSelected+(delta>0?1:this.watchFaceCount()-1))%this.watchFaceCount();\n      else if(['app','smartstack','notifications','control','timeTravel','settings'].includes(mode))this.watchScroll=Math.max(0,Math.min(12,this.watchScroll+(delta>0?1:-1)));
       this.dirtyOff=true;this.lastDraw=-1;
     }
     watchFaceCount(){return this.watchOSMajor()>=10?8:(this.watchOSMajor()>=5?7:6);}
@@ -650,12 +650,18 @@
         } else if(f===5){
           g.fillStyle='#06080c';g.fillRect(0,0,W,H);status();text(now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false}),cx,cy-25,H*.18,'#fff',300);
           drawRings(cx,cy+H*.13,r*.44);text('活动 · 心率 · 天气',cx,H*.87,9,'#b9c0ca',500);
-        } else if(f===6){
+        } else if(f===6&&d.watchUltra){
           g.fillStyle='#05080b';g.fillRect(0,0,W,H);status();
           g.strokeStyle='#aab4be';g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,r*.82,0,Math.PI*2);g.stroke();
           for(let i=0;i<60;i++){const a=i*Math.PI/30-Math.PI/2;const ri=r*(i%5===0?.72:.77);g.strokeStyle=i%5===0?'#fff':'#78818b';g.lineWidth=i%5===0?1.5:.6;g.beginPath();g.moveTo(cx+Math.cos(a)*ri,cy+Math.sin(a)*ri);g.lineTo(cx+Math.cos(a)*r*.82,cy+Math.sin(a)*r*.82);g.stroke();}
-          const a=(now.getSeconds()/60)*Math.PI*2-Math.PI/2;g.fillStyle='#ff9f0a';g.beginPath();g.moveTo(cx,cy-r*.63);g.lineTo(cx-5,cy+7);g.lineTo(cx+5,cy+7);g.closePath();g.fill();
+          g.fillStyle='#ff9f0a';g.beginPath();g.moveTo(cx,cy-r*.63);g.lineTo(cx-5,cy+7);g.lineTo(cx+5,cy+7);g.closePath();g.fill();
           text('N',cx,cy-r*.94,11,'#ff9f0a',700);text('海拔 126 m',cx,cy+r*.45,10,'#dce1e8',500);text('航向 '+String(now.getMinutes()*6).padStart(3,'0')+'°',cx,cy+r*.68,10,'#aeb4bd',500);
+        } else if(f===6){
+          g.fillStyle='#17212c';g.fillRect(0,0,W,H);status();
+          text(now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false}),cx,cy-10,H*.18,'#fff',300);
+          const roman=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+          roman.forEach((v,i)=>{const a=i*Math.PI/6-Math.PI/2;text(v,cx+Math.cos(a)*r*.72,cy+Math.sin(a)*r*.72,9,'#e5e9ef',500);});
+          text(now.toLocaleDateString('zh-CN',{month:'short',day:'numeric'}),cx,cy+r*.98,10,'#aeb4bd',500);
         } else {
           g.fillStyle='#08121d';g.fillRect(0,0,W,H);status();
           text(now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false}),cx,cy-r*.35,H*.17,'#fff',300);
@@ -782,7 +788,7 @@
       } else if(this.watchMode==='siren'){
         const flash=Math.sin(this.t*13)>0;g.fillStyle=flash?'#ff3b30':'#07090c';g.fillRect(0,0,W,H);text('警笛',W/2,H*.38,22,'#fff',700);text('Apple Watch Ultra',W/2,H*.53,10,'#fff',500);text('轻点屏幕停止',W/2,H*.72,10,'#fff',500);
       } else if(this.watchMode==='faceGallery'){
-        header('表盘图库');for(let i=0;i<this.watchFaceCount();i++){const x=W*(.2+(i%2)*.6),y=H*(.27+Math.floor(i/2)*.16);card(x-34,y-22,68,44,['#111','#26445d','#552d47','#17191c','#142f3e','#23202e','#111b21','#08121d'][i]);text(['模块','照片','活动','模拟','太阳','模块化','航点','世界时钟'][i],x,y+28,9,'#fff',500);if(i===this.watchFace){g.strokeStyle='#fff';g.lineWidth=1.5;rr(g,x-37,y-25,74,50,10);g.stroke();}}
+        header('表盘图库');for(let i=0;i<this.watchFaceCount();i++){const x=W*(.2+(i%2)*.6),y=H*(.27+Math.floor(i/2)*.16);card(x-34,y-22,68,44,['#111','#26445d','#552d47','#17191c','#142f3e','#23202e','#111b21','#08121d'][i]);text(['模块','照片','活动','模拟','太阳','模块化',this.d.watchUltra?'航点':'都市','世界时钟'][i],x,y+28,9,'#fff',500);if(i===this.watchFace){g.strokeStyle='#fff';g.lineWidth=1.5;rr(g,x-37,y-25,74,50,10);g.stroke();}}
         text('轻点选择表盘',W/2,H*.94,10,'#b9c0ca',500);
       }
       if(asleep){this.watchMode=savedWatchMode;g.fillStyle='rgba(0,0,0,.76)';g.fillRect(0,0,W,H);}
