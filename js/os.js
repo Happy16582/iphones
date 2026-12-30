@@ -559,7 +559,8 @@
           else this.watchMode=major>=10?'smartstack':'control';
         } else if(mode==='notifications'||mode==='control'||mode==='smartstack'||mode==='timeTravel'){
           if(dy>20)this.watchMode='face';else if(dx>20)this.watchMode='face';else this.watchScroll=Math.max(0,this.watchScroll+(dy<0?1:-1));
-        } else if(mode==='grid'||mode==='list'||mode==='dock')this.watchSelected=(this.watchSelected+(dy<0?3:-3)+this.watchApps.length)%this.watchApps.length;
+        } else if(mode==='appSwitcher'){if(dy>18)this.watchSelected=Math.min(this.watchRecentApps().length-1,this.watchSelected+1);else if(dy< -18)this.watchSelected=Math.max(0,this.watchSelected-1);}
+        else if(mode==='grid'||mode==='list'||mode==='dock')this.watchSelected=(this.watchSelected+(dy<0?3:-3)+this.watchApps.length)%this.watchApps.length;
         else if(mode==='app'){if(dx>20||dy>30)this.watchMode='grid';else this.watchScroll=Math.max(0,this.watchScroll+(dy<0?1:-1));}
       } else if(mode==='face'){
         if(duration>.55){this.watchMode='faceGallery';this.watchSelected=this.watchFace;}
@@ -573,7 +574,9 @@
         const cols=mode==='grid'?3:1,cellW=W/cols,cellH=mode==='grid'?H/5:H/Math.max(5,this.watchApps.length);
         const idx=mode==='grid'?Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y-(this.W*.0+22+30))/58+this.watchScroll)*cols+Math.floor(x/(W/3)))):Math.max(0,Math.min(this.watchApps.length-1,Math.floor((y+this.watchScroll*cellH)/cellH)));
         this.watchSelected=idx;this.watchAppName=this.watchApps[idx];this.watchMode='app';this.watchAnimT=this.t;
-      } else if(mode==='app'){
+      } else if(mode==='appSwitcher'){const app=this.watchRecentApps()[this.watchSelected];if(app){this.watchAppName=app;this.watchMode='app';}}
+      else if(['siri','applePay','emergency','siren'].includes(mode)){this.watchMode='face';}
+      else if(mode==='app'){
         if(y<H*.18&&x<W*.38)this.watchMode='grid';
         else if(this.watchAppName==='训练'&&y>H*.72)this.watchWorkout=!this.watchWorkout;
         else if(this.watchAppName==='计时器'||this.watchAppName==='秒表')this.watchScroll++;
@@ -668,6 +671,21 @@
         cards.forEach((a,i)=>{const yy=H*(.27+i*.17)-this.watchScroll*8;card(W*.08,yy,W*.84,H*.14);text(a[0],W*.17,yy+H*.045,10,a[2],700,'left');text(a[1],W*.17,yy+H*.09,12,'#fff',600,'left');});
       } else if(this.watchMode==='dock'||this.watchMode==='list'){
         header('最近使用');this.watchApps.slice(0,5).forEach((a,i)=>{card(W*.08,H*(.28+i*.13),W*.84,38);text(a,W*.2,H*(.28+i*.13)+19,12,'#fff',500,'left');});
+      } else if(this.watchMode==='appSwitcher'){
+        header('最近使用');const recent=this.watchRecentApps();
+        recent.slice(0,3).forEach((name,i)=>{const yy=H*(.27+i*.2);card(W*.12,yy,W*.76,H*.17,i===this.watchSelected?'#394553':'#20242a');text(name,W*.5,yy+H*.055,13,'#fff',650);text('轻点以继续',W*.5,yy+H*.11,9,'#aeb4bd',500);});
+      } else if(this.watchMode==='siri'){
+        status();const pulse=.5+.5*Math.sin(this.t*4);text('Siri',W/2,H*.27,20,'#fff',650);
+        const grad=g.createLinearGradient(0,H*.55,W,H*.55);grad.addColorStop(0,'#5e5ce6');grad.addColorStop(.5,'#64d2ff');grad.addColorStop(1,'#bf5af2');
+        g.strokeStyle=grad;g.lineWidth=3;g.lineCap='round';g.beginPath();
+        for(let x=8;x<W-8;x+=3){const y=H*.57+Math.sin(x*.09+this.t*5)*((5+18*pulse)*Math.sin(Math.PI*x/W));if(x===8)g.moveTo(x,y);else g.lineTo(x,y);}g.stroke();
+        text('我能帮你做什么？',W/2,H*.76,11,'#dce1e8',500);
+      } else if(this.watchMode==='applePay'){
+        header('钱包');card(W*.08,H*.3,W*.84,H*.38,'#183c67');text(' Pay',W*.5,H*.42,19,'#fff',700);text('银行卡',W*.5,H*.54,11,'#dce7f5',500);text('靠近读卡器以付款',W*.5,H*.76,10,'#aeb4bd',500);
+      } else if(this.watchMode==='emergency'){
+        header('SOS 紧急联络');card(W*.1,H*.32,W*.8,H*.16,'#b51f2d');text('紧急 SOS',W*.5,H*.4,14,'#fff',700);card(W*.1,H*.54,W*.8,H*.16,'#30343b');text('医疗急救卡',W*.5,H*.62,12,'#fff',600);text('长按侧边按钮可取消',W*.5,H*.82,9,'#aeb4bd',500);
+      } else if(this.watchMode==='siren'){
+        const flash=Math.sin(this.t*13)>0;g.fillStyle=flash?'#ff3b30':'#07090c';g.fillRect(0,0,W,H);text('警笛',W/2,H*.38,22,'#fff',700);text('Apple Watch Ultra',W/2,H*.53,10,'#fff',500);text('轻点屏幕停止',W/2,H*.72,10,'#fff',500);
       } else if(this.watchMode==='faceGallery'){
         header('表盘图库');for(let i=0;i<6;i++){const x=W*(.2+(i%2)*.6),y=H*(.31+Math.floor(i/2)*.19);card(x-34,y-24,68,48,['#111','#26445d','#552d47','#17191c','#142f3e','#23202e'][i]);text(['数字','照片','活动','模拟','指南针','模块'][i],x,y+31,9,'#fff',500);}
         text('轻点选择表盘',W/2,H*.91,10,'#b9c0ca',500);
