@@ -37,7 +37,7 @@
       front:{home:home?'plain':null,homeD:10.5,ear:null,cam:year>=2011?{x:0,y:0}:null},
       rear:{lenses:cam? [{x:width*.075,y:width*.075,d:year>=2020?8:6,flush:true}]:[],flash:year>=2020?[{x:width*.13,y:width*.075,d:3.5}]:[]},
       buttons:{power:'top',powerX:width*.12,powerLen:10,mute:year<2020?'switch':null,muteY:width*.16,vol:'round',volY:[width*.25,width*.31]},
-      port,jack:null,back:{style:backStyle,logoY:.43,text:true},frameMat:year<=2012?'aluminum':'aluminum',backMat:year<=2012?'aluminum':'aluminum',
+      port,jack:null,back:{style:'ipad',logoY:.43,text:true},frameMat:year<=2012?'aluminum':'aluminum',backMat:year<=2012?'aluminum':'aluminum',
       bezel:home, touchID:home&&year>=2013, sideTouchID:!home&&series!=='ipad-pro'&&year>=2020, colors:colors(series,year),
       os,osv:year<=2011?+os.match(/[0-9.]+/)[0]:year<=2019?+os.match(/[0-9.]+/)[0]:year<=2025?18:26,
       chip,ram:year>=2024?'8 / 16 GB':year>=2021?'8 / 16 GB':year>=2018?'3 / 4 / 6 GB':'1 / 2 GB',
