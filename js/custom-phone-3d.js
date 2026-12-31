@@ -32,7 +32,7 @@ function mount(host,d){
  const group=new T.Group();scene.add(group);
  const width=Math.max(.001,Number(d.width)||72)/1000,height=Math.max(.001,Number(d.height)||155)/1000,thick=Math.max(.0001,Number(d.thickness)||8.5)/1000;
  const radius=Math.max(0,Number(d.radius)||24)/1000,bezel=Math.max(0,Number(d.bezel)||2)/1000;
- const fold=!!d.fold,nonFullExtra=d.screenType==='nonfull'?width*.085:0,screenW=Math.max(.0001,width-2*bezel),screenH=Math.max(.0001,height-2*bezel-2*nonFullExtra);
+ const appearanceDevice=(window.PHONES||[]).find(p=>p.id===d.appearanceDeviceId);const fold=!!d.fold,nonFullExtra=d.screenType==='nonfull'?width*.085:0,screenW=Math.max(.0001,width-2*bezel),screenH=Math.max(.0001,height-2*bezel-2*nonFullExtra);
  const frameColor=d.activeColor||d.colors?.[0]||'#303b50';
  const bodyMat=new T.MeshPhysicalMaterial({color:frameColor,metalness:.78,roughness:.24,clearcoat:1,clearcoatRoughness:.16});
  const backMat=new T.MeshPhysicalMaterial({color:frameColor,metalness:.28,roughness:.19,clearcoat:1});
@@ -58,10 +58,11 @@ function mount(host,d){
  const lensMat=new T.MeshPhysicalMaterial({color:'#080c18',metalness:.7,roughness:.1,clearcoat:1,iridescence:.8});
  const lensCount=Math.max(1,Math.min(12,Number(d.cameraCount)||2));
  const camX=(Number(d.camX)||14)/100*width-width/2,camY=height/2-(Number(d.camY)||12)/100*height;
- const positions=[];for(let i=0;i<lensCount;i++){const col=i%3,row=Math.floor(i/3);positions.push([camX+(col-1)*Math.min(.006,width*.09),camY-row*Math.min(.006,width*.09)]);}
+ const positions=[];if(appearanceDevice?.rear?.lenses?.length&&appearanceDevice.dims){for(const l of appearanceDevice.rear.lenses.slice(0,lensCount)){positions.push([(Number(l.x)||0)/appearanceDevice.dims[1]*width-width/2,height/2-(Number(l.y)||0)/appearanceDevice.dims[0]*height]);}}if(!positions.length){for(let i=0;i<lensCount;i++){const col=i%3,row=Math.floor(i/3);positions.push([camX+(col-1)*Math.min(.006,width*.09),camY-row*Math.min(.006,width*.09)]);}}
  if(d.ultra){positions.push([width/2-width*(Number(d.ultraX)||24)/100,height/2-height*(Number(d.ultraY)||12)/100]);}
  positions.forEach(([x,y])=>{const r=Math.min(width,height)*.035;const ring=new T.Mesh(new T.CylinderGeometry(r,r,.0008,32),bodyMat);ring.rotation.x=Math.PI/2;ring.position.set(x,y,thick/2+.0007);group.add(ring);const lens=new T.Mesh(new T.CircleGeometry(r*.72,32),lensMat);lens.position.set(x,y,thick/2+.0012);group.add(lens);});
  const logo=d.logo==='none'?'':String(d.brand||'MY PHONE');if(logo){const cv=document.createElement('canvas');cv.width=512;cv.height=128;const cx=cv.getContext('2d');cx.fillStyle='#ffffff';cx.font='bold 48px system-ui';cx.textAlign='center';cx.fillText(logo.slice(0,20),256,78);const tex=new T.CanvasTexture(cv);const mark=new T.Mesh(new T.PlaneGeometry(width*.55,.012),new T.MeshBasicMaterial({map:tex,transparent:true}));mark.position.set(0,-height*.27,thick/2+.001);group.add(mark);}
+ if(appearanceDevice?.front?.home){const homeR=Math.min(width,height)*(appearanceDevice.front.home==='square'?.045:.038);const home=new T.Mesh(appearanceDevice.front.home==='square'?new T.BoxGeometry(homeR*2,homeR*2,.001):new T.CircleGeometry(homeR,40),new T.MeshStandardMaterial({color:'#aeb3bc',metalness:.35,roughness:.32}));home.position.set(0,-height*.43,-thick/2-.0015);group.add(home);}
  // Physical side buttons and ports.
  const buttonMat=new T.MeshStandardMaterial({color:'#c4c8d0',metalness:.8,roughness:.25});
  const sideBtn=(y,len=.012)=>{const m=new T.Mesh(new T.BoxGeometry(.0018,len,.0022),buttonMat);m.position.set(width/2+.0008,y,0);group.add(m);};
