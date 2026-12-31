@@ -36,7 +36,7 @@
     ['win-xp-sp2','Windows XP SP2',2004,'Lenovo ThinkVision L1900','ThinkVision L1900 · 6135','Pentium 4 HT 3.0 GHz','1 GB','120 GB SATA HDD','1280 × 1024','Windows XP Professional SP2','19 英寸 LCD','ThinkCentre Pentium 4 HT 主机'],
     ['win-vista-sp2','Windows Vista SP2',2009,'Lenovo ThinkVision L193p','ThinkVision L193p · 4431-HB2','Core 2 Quad Q9550','4 GB','500 GB SATA HDD','1280 × 1024','Windows Vista Ultimate SP2','19 英寸 LCD','ThinkCentre Core 2 塔式主机'],
     ['win-7-sp1','Windows 7 SP1',2011,'Lenovo ThinkVision L2440x','ThinkVision L2440x · 4421','Core i5-2500','8 GB','500 GB SATA HDD','1920 × 1200','Windows 7 Ultimate SP1','24 英寸宽屏 LCD','ThinkCentre M 系列主机'],
-    ['win-10-22h2','Windows 10 22H2',2022,'Lenovo ThinkVision P27Q-40','ThinkVision P27Q-40 · 64A7','Core i7-12700','32 GB','1 TB NVMe SSD','2560 × 1440','Windows 10 Pro 22H2','27 英寸 QHD 120Hz IPS','ThinkCentre M90t Gen 3']
+    ['win-10-21h2','Windows 10 21H2',2021,'Lenovo ThinkVision P27h-20','ThinkVision P27h-20','Core i7-11700','32 GB','1 TB NVMe SSD','2560 × 1440','Windows 10 Pro 21H2','27 英寸 QHD IPS','ThinkCentre M90t Gen 2']
   ];
   const devices=rows.map((r,i)=>{
     const [id,os,year,monitorModel,monitorName,chip,ram,storage,res,osFull,panel,hostModel]=r;
