@@ -4,6 +4,7 @@
   const $=id=>document.getElementById(id);
   const state={owner:null,mode:null,progress:0,display:null,screen:null,touch:[],camera:[],cameraOriginal:[],back:null,backOriginalVisible:true,mouse:false,cursor:{x:0,y:0},cracks:null,originalScreenVisible:true};
   const ray=new T.Raycaster(),ndc=new T.Vector2();
+  const cursor=document.createElement('div');cursor.className='tear-virtual-cursor';cursor.textContent='➤';cursor.hidden=true;document.body.appendChild(cursor);
   const device=()=>window.museum?.current;
   const status=s=>{if($('tearLayerStatus'))$('tearLayerStatus').textContent=s;};
   const getScreen=()=>device()?.model?.screen||null;
@@ -33,7 +34,7 @@
     if(e?.model?.backPlate)e.model.backPlate.visible=state.backOriginalVisible;
     state.cameraOriginal.forEach(([o,m])=>{if(o)o.material=m;});
     if(e?.os)e.os.cameraLensRemoved=false;
-    state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
+    window.__tearAllMouseActive=false;cursor.hidden=true;state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
     window.__tearAllTouchDisabled=null;
     if(update){status('所有层已恢复：显示、屏幕、触摸、摄像头镜片和后盖回到完整状态。');$('tearMouseToggle').textContent='鼠标：关闭';$('tearLayerProgress').style.width='0%';document.querySelectorAll('[data-tear-layer]').forEach(b=>b.classList.remove('active'));}
   }
@@ -104,17 +105,18 @@
   });
   $('tearLayerReset')?.addEventListener('click',()=>reset(true));
   $('tearMouseToggle')?.addEventListener('click',()=>{
-    if(!ensure())return;state.mouse=!state.mouse;$('tearMouseToggle').textContent='鼠标：'+(state.mouse?'开启':'关闭');
+    if(!ensure())return;state.mouse=!state.mouse;window.__tearAllMouseActive=state.mouse;cursor.hidden=!state.mouse;$('tearMouseToggle').textContent='鼠标：'+(state.mouse?'开启':'关闭');
     status(state.mouse?'鼠标已开启：右键点击模拟触摸；按住右键并移动模拟滑动；左键退出当前软件；滚轮模拟页面滚动。':'鼠标已关闭。');
   });
   canvas.addEventListener('contextmenu',ev=>{if(state.mouse){ev.preventDefault();}});
   canvas.addEventListener('pointerdown',ev=>{
     if(!state.mouse||!device()||!state.owner)return;
+    cursor.style.left=ev.clientX+'px';cursor.style.top=ev.clientY+'px';
     if(ev.button===0){const e=device();if(e.os.state==='app')e.os.go('home');else e.os.go('home');ev.preventDefault();return;}
     if(ev.button===2){ev.preventDefault();const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*(device().os.W),y=(ev.clientY-r.top)/r.height*(device().os.H);device().os.pointer('down',x,y);state.cursor={x,y};}
   },true);
   canvas.addEventListener('pointermove',ev=>{
-    if(!state.mouse||!ev.buttons||!(ev.buttons&2))return;
+    if(!state.mouse)return;cursor.style.left=ev.clientX+'px';cursor.style.top=ev.clientY+'px';if(!ev.buttons||!(ev.buttons&2))return;
     const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*device().os.W,y=(ev.clientY-r.top)/r.height*device().os.H;
     device().os.pointer('move',x,y);state.cursor={x,y};
   },true);
