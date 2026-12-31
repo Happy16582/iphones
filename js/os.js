@@ -2143,6 +2143,7 @@
     const g=this.g,W=this.W,H=this.H,SCALE=S;
     g.save(); g.setTransform(SCALE,0,0,SCALE,0,0);
     const v=this.androidMode;
+    if(this.state==='boot'&&this.t-this.androidBootAt<2.2){const p=Math.max(0,(this.t-this.androidBootAt)/2.2);g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.save();g.globalAlpha=1-p;drawAppleMark(g,W/2,H*.48-p*H*.32,Math.max(30,W*.19)*(1-p*.45),'#fff');g.restore();g.save();g.globalAlpha=Math.max(0,(p-.22)/.78);g.fillStyle='#3ddc84';g.textAlign='center';g.font=F(700,Math.min(52,W*.16));g.fillText('android',W/2,H*.53);g.restore();g.restore();return;}
     if(this.state==='off'||this.state==='sleep'){g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.restore();return;}
     const kernel=this.androidKernel;
     if(kernel){
