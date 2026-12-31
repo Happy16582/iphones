@@ -28,6 +28,15 @@
     ['win-11-23h2','Windows 11 23H2',2023,'Lenovo ThinkVision P27pz-30','ThinkVision P27pz-30 · 63E4','Core i7-14700','32 GB','1 TB NVMe SSD','3840 × 2160','Windows 11 23H2','27 英寸 4K Mini-LED','ThinkCentre M90t Gen 4'],
     ['win-11-26h1','Windows 11 26H1',2026,'Lenovo ThinkVision P27Q-40','ThinkVision P27Q-40','Core Ultra 7 268V','64 GB','2 TB PCIe 5.0 NVMe','2560 × 1440','Windows 11 26H1（新设备平台）','27 英寸 QHD 120Hz IPS','ThinkCentre Neo Ultra 2026'],
     ['win-11-26h2','Windows 11 26H2',2026,'Lenovo ThinkVision P27pz-30','ThinkVision P27pz-30 · Mini-LED','Core Ultra 9 285K','64 GB','4 TB PCIe 5.0 NVMe','3840 × 2160','Windows 11 26H2','27 英寸 4K Mini-LED','ThinkCentre Neo Ultra 2026'],
+    ['win-311','Windows 3.11',1993,'Lenovo Museum CRT-17 V','联想馆藏 CRT-17 V（复刻）','486 DX2 66 MHz','8 MB','500 MB HDD','800 × 600','MS-DOS 6.22 + Windows 3.11','米白 CRT','486 DX2 桌面主机'],
+    ['win-wfw311','Windows for Workgroups 3.11',1993,'Lenovo Museum CRT-17 W','联想馆藏 CRT-17 W（复刻）','486 DX2 66 MHz · 以太网卡','8 MB','500 MB HDD','800 × 600','MS-DOS 6.22 + Windows for Workgroups 3.11','米白 CRT','486 DX2 网络工作站'],
+    ['win-95-rtm','Windows 95 RTM',1995,'Lenovo Museum CRT-17 RTM','联想馆藏 CRT-17 RTM（复刻）','Pentium 90 MHz','16 MB','850 MB HDD','800 × 600','Windows 95 Retail RTM','米白 CRT','ThinkCentre 早期桌面主机'],
+    ['win-98-fe','Windows 98 First Edition',1998,'Lenovo Museum CRT-17 FE','联想馆藏 CRT-17 FE（复刻）','Pentium II 266 MHz','32 MB','4.3 GB HDD','1024 × 768','Windows 98 First Edition','米白 CRT','Pentium II 桌面主机'],
+    ['win-2000-sp4','Windows 2000 SP4',2004,'Lenovo ThinkVision L170','ThinkVision L170 · 6734-AC0','Pentium 4 2.8 GHz','512 MB','80 GB IDE HDD','1280 × 1024','Windows 2000 Professional SP4','17 英寸 LCD','ThinkCentre Pentium 4 塔式主机'],
+    ['win-xp-sp2','Windows XP SP2',2004,'Lenovo ThinkVision L1900','ThinkVision L1900 · 6135','Pentium 4 HT 3.0 GHz','1 GB','120 GB SATA HDD','1280 × 1024','Windows XP Professional SP2','19 英寸 LCD','ThinkCentre Pentium 4 HT 主机'],
+    ['win-vista-sp2','Windows Vista SP2',2009,'Lenovo ThinkVision L193p','ThinkVision L193p · 4431-HB2','Core 2 Quad Q9550','4 GB','500 GB SATA HDD','1280 × 1024','Windows Vista Ultimate SP2','19 英寸 LCD','ThinkCentre Core 2 塔式主机'],
+    ['win-7-sp1','Windows 7 SP1',2011,'Lenovo ThinkVision L2440x','ThinkVision L2440x · 4421','Core i5-2500','8 GB','500 GB SATA HDD','1920 × 1200','Windows 7 Ultimate SP1','24 英寸宽屏 LCD','ThinkCentre M 系列主机'],
+    ['win-10-22h2','Windows 10 22H2',2022,'Lenovo ThinkVision P27Q-40','ThinkVision P27Q-40 · 64A7','Core i7-12700','32 GB','1 TB NVMe SSD','2560 × 1440','Windows 10 Pro 22H2','27 英寸 QHD 120Hz IPS','ThinkCentre M90t Gen 3']
   ];
   const devices=rows.map((r,i)=>{
     const [id,os,year,monitorModel,monitorName,chip,ram,storage,res,osFull,panel,hostModel]=r;
