@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/windows-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
+for (const file of ['js/custom-phone-3d.js', 'js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/windows-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -94,12 +94,13 @@ if (!html.includes('src="js/vision-pro-data.js"') || !html.includes('src="js/vis
 if (!read('js/model.js').includes('class VisionProModel') || !read('js/vision-pro.js').includes("facingMode:{ideal:'environment'}")) errors.push('Dedicated Vision Pro model or rear-camera passthrough is missing');
 if (!html.includes('src="js/software.js"')) errors.push('Software catalogue module is not loaded by index.html');
 const studioSource=read('js/phone-studio.js'),studioCss=read('css/phone-studio.css');
-if(!html.includes('id="phoneStudioOpen"')||!html.includes('src="js/phone-studio.js"')||!html.includes('href="css/phone-studio.css"'))errors.push('Independent phone creator entry point or assets are missing');
-for(const id of ['psName','psWidth','psHeight','psChip','psResolution','psSystem','psCameraCount','psUltra','psFold','psRadius','psDynamic','psVolume','psMute','psCamX','psCamY','psUltraX','psUltraY','psBrand','psLogo','psWallpaper','psWallpaperDevice','psSystemWallFile','psSavePhone','psEditPhone','psDynamicToggle','psCloneSystem','psSystemName','psSystemHTML','psSystemJS','psSystemCSS','psSystemIcon','psAppName','psAppCode','psAppCSS','psAppIcon','psPhoneList'])if(!studioSource.includes('id="'+id+'"'))errors.push('Phone creator is missing control #'+id);
+if(!html.includes('id="phoneStudioOpen"')||!html.includes('src="js/custom-phone-3d.js"')||!html.includes('src="js/phone-studio.js"')||!html.includes('href="css/phone-studio.css"'))errors.push('Independent phone creator entry point or assets are missing');
+for(const id of ['psName','psWidth','psHeight','psThickness','psBezel','psScreenType','psScreenStyle','psPowerButton','psVolumeButtons','psMuteButton','psHeadphoneJack','psClickWheel','psLegacyKeys','psPcKeys','psChip','psResolution','psSystem','psCameraCount','psUltra','psFold','psRadius','psDynamic','psVolume','psMute','psCamX','psCamY','psUltraX','psUltraY','psBrand','psLogo','psWallpaper','psWallpaperDevice','psSystemWallFile','psSavePhone','psEditPhone','psDynamicToggle','psCloneSystem','psSystemName','psSystemHTML','psSystemJS','psSystemCSS','psSystemIcon','psAppName','psAppCode','psAppCSS','psAppIcon','psPhoneList'])if(!studioSource.includes('id="'+id+'"'))errors.push('Phone creator is missing control #'+id);
 if(!studioSource.includes('window.PhoneStudio={open,close')||!studioSource.includes('state.phones.push(p)')||!studioSource.includes('state.customSystems.push(s)')||!studioSource.includes('data-edit-system'))errors.push('Phone creator independent in-memory collections are incomplete');
 if(!studioSource.includes('sandbox="allow-scripts"')||!studioSource.includes('baseSnapshot')||!studioSource.includes('baseDeviceId')||!studioSource.includes('clonedOS.cv.toDataURL')||!studioSource.includes('makeSrcdoc'))errors.push('Custom OS copy or isolated software runtime is incomplete');
 if(!studioSource.includes('toDataURL(')||!studioSource.includes('accept="image/*"')||!studioSource.includes('data-remove-color'))errors.push('Graphical icon, image import, or multi-colour editing is incomplete');
-if(!studioCss.includes('.phone-studio.open')||!studioCss.includes('@media(max-width:760px)'))errors.push('Phone creator responsive studio styling is missing');
+if(!studioSource.includes('window.CustomPhone3D?.mount')||!read('js/custom-phone-3d.js').includes('new T.WebGLRenderer')||!read('js/custom-phone-3d.js').includes('liveOS.pointer'))errors.push('Custom phone is missing its interactive 3D model or museum OS screen runtime');
+if(!studioCss.includes('.ps-3d-preview')||!studioCss.includes('.phone-studio.open')||!studioCss.includes('@media(max-width:760px)'))errors.push('Phone creator responsive studio styling is missing');
 const softwareSource = read('js/software.js');
 const firmwareSource = read('js/firmware.js');
 if (!html.includes('clearMuseumSimulation') || !html.includes('iphoneMuseum')) errors.push('Museum simulation state must be cleared before app modules load');
