@@ -117,6 +117,14 @@ try {
   assert.equal(visionExit.active,false,'Taking off Vision Pro should exit the spatial experience');
   assert.equal(visionExit.hidden,true,'Taking off Vision Pro should hide the immersive interface');
   assert.equal(visionExit.tracks,0,'Taking off Vision Pro should stop camera tracks');
+  assert.equal(await page.locator('#visionWear span').textContent(),'戴上 Vision Pro','External wear control should reset after taking off the headset');
+
+  // Denied camera permission must not strand the visitor on the boot screen.
+  await page.evaluate(()=>Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{throw new DOMException('Permission denied','NotAllowedError');}}));
+  await page.locator('#visionWear').click();
+  await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,{timeout:12000});
+  assert.equal(await page.locator('#vpCameraFallback').isVisible(),true,'Camera denial should fall back to simulated passthrough');
+  await page.locator('#vpExit').click();
 
   // Reject sparse catalogue slots and incomplete records before exercising the renderer.
   const catalogueIntegrity = await page.evaluate(() => ({
