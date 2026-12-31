@@ -368,7 +368,7 @@
     if(knifeMode&&current&&scene&&window.__cam){
       const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
       ray.setFromCamera(pointer,window.__cam);
-      const hits=ray.intersectObject(scene,true).filter(h=>!knifeGroup||!knifeGroup.getObjectById(h.object.id));
+      const hits=ray.intersectObjects([scene,current.model.root],true).filter(h=>{let o=h.object;while(o&&o!==scene&&o!==current.model.root){if(!o.visible)return false;o=o.parent;}return !knifeGroup||!knifeGroup.getObjectById(h.object.id);});
       if(hits.length){cutAt(hits[0]);return;}
     }
     if(burnMode&&lighterLit&&current&&scene&&window.__cam){
