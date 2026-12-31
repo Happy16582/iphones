@@ -47,10 +47,11 @@
    let cameraReady=false;
    try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('当前浏览器不支持摄像头访问');
-    this.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
-    video.srcObject=this.stream;await video.play();cameraReady=true;fallback.hidden=true;status.textContent='后置摄像头已连接 · 实时环境透视';
+    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    if(!this.active){stream.getTracks().forEach(t=>t.stop());return;}
+    this.stream=stream;video.srcObject=stream;await video.play();cameraReady=true;fallback.hidden=true;status.textContent='后置摄像头已连接 · 实时环境透视';
    }catch(error){
-    fallback.hidden=false;status.textContent='摄像头未连接 · 使用模拟环境';this.root.dataset.cameraError=error?.name||'unavailable';
+    this.stopCamera();fallback.hidden=false;status.textContent='摄像头未连接 · 使用模拟环境';this.root.dataset.cameraError=error?.name||'unavailable';
    }
    if(!this.active)return;
    this.root.querySelector('#vpBoot').hidden=false;this.root.querySelector('#vpUI').hidden=true;
@@ -64,7 +65,7 @@
   }
   stopCamera(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}const v=this.root?.querySelector('#vpPassthrough');if(v)v.srcObject=null;}
   exit(){
-   if(!this.active)return;this.active=false;clearTimeout(this.bootTimer);this.stopCamera();this.root.hidden=true;this.root.classList.remove('vp-entering','vp-booting');this.root.querySelector('#vpWindow').hidden=true;this.root.querySelector('#vpUI').hidden=true;this.root.querySelector('#vpBoot').hidden=false;this.mode='home';
+   if(!this.active)return;this.active=false;clearTimeout(this.bootTimer);this.stopCamera();this.root.hidden=true;this.root.classList.remove('vp-entering','vp-booting');this.root.querySelector('#vpWindow').hidden=true;this.root.querySelector('#vpUI').hidden=true;this.root.querySelector('#vpBoot').hidden=false;this.mode='home';const btn=document.querySelector('#visionWear');if(btn){btn.querySelector('span').textContent='戴上 Vision Pro';btn.querySelector('b').textContent='◉';}
   }
   openApp(id){
    if(!this.active||this.root.querySelector('#vpUI').hidden)return;
