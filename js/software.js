@@ -59,17 +59,21 @@ function draw(){
  <div class="jailbreak-card"><div><b>搞机 / 越狱实验室</b><small>${jb?'已越狱 · 可安装扩展':'当前为原厂系统 · 越狱可解锁扩展安装'}</small></div><button id="jbAction" ${jb?'class="done"':''}>${jb?'恢复原厂系统':'开始越狱'}</button></div>
  <div class="jb-progress" id="jbProgress" hidden><div id="jbProgressFill"></div><small id="jbProgressText">正在检查设备……</small></div>
  <p class="software-note">按该机型上市年份筛选当时已出现的软件。这里是博物馆内的离线交互演示，不会连接真实 App Store，也不会修改真实设备。</p>
- ${groups.map(([title,items])=>`<section class="software-group"><h4>${title}</h4>${items.length?items.map(x=>`<article class="software-item"><div class="software-icon ${x.type}">${x.type==='game'?'🎮':x.type==='jailbreak'?'🛠️':'📱'}</div><div class="software-meta"><b>${x.name}</b><small>${x.year} · ${x.genre}</small></div><button data-install="${x.id}" ${isInstalled(d,x.id)?'disabled':''} ${x.type==='jailbreak'&&!jb?'disabled':''}>${isInstalled(d,x.id)?'已安装':x.type==='jailbreak'&&!jb?'需越狱':'安装'}</button></article>`).join(''):'<small class="empty-software">该机型年代暂无对应条目。</small>'}</section>`).join('')}
+ ${groups.map(([title,items])=>`<section class="software-group"><h4>${title}</h4>${items.length?items.map(x=>`<article class="software-item"><div class="software-icon ${x.type}">${x.type==='game'?'🎮':x.type==='jailbreak'?'🛠️':'📱'}</div><div class="software-meta"><b>${x.name}</b><small>${x.year} · ${x.genre}</small></div><button data-install="${x.id}" ${x.type==='jailbreak'&&!jb?'disabled':''}>${isInstalled(d,x.id)?'已安装 · 打开':x.type==='jailbreak'&&!jb?'需越狱':'安装'}</button></article>`).join(''):'<small class="empty-software">该机型年代暂无对应条目。</small>'}</section>`).join('')}
  <div class="software-installed"><b>已安装到主屏幕</b><span>${(installedByDevice.get(d.d.id)||[]).map(id=>ALL.find(x=>x.id===id)?.name||id).join(' · ')||'尚未安装应用'}</span></div>`;
  root.querySelector('#jbAction').addEventListener('click',()=>toggleJailbreak(d));
  root.querySelectorAll('[data-install]').forEach(btn=>btn.addEventListener('click',()=>install(d,btn.dataset.install)));
 }
 function install(d,id){
- const app=ALL.find(x=>x.id===id);if(!app)return;
+ const app=id==='virtualmachine'?{id:'virtualmachine',name:'虚拟机',type:'jailbreak'}:ALL.find(x=>x.id===id);if(!app)return;
  if(app.type==='jailbreak'&&!jailbrokenByDevice.get(d.d.id))return;
  const list=installedByDevice.get(d.d.id)||[];
- if(!list.includes(id))list.push(id);installedByDevice.set(d.d.id,list);
- if(app.type==='game'||app.type==='app'||id==='virtualmachine')d.os.installMuseumApp(id==='virtualmachine'?{id:'virtualmachine',name:'虚拟机'}:app);
+ if(list.includes(id)){
+  if(app.type==='jailbreak')d.os.openApp(id);
+  return;
+ }
+ list.push(id);installedByDevice.set(d.d.id,list);
+ if(app.type==='game'||app.type==='app'||app.type==='jailbreak')d.os.installMuseumApp(app);
  draw();
 }
 function toggleJailbreak(d){
