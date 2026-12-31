@@ -1150,7 +1150,55 @@
     dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
   }
 
-  window.createPhoneModel = (d, ci, os) => d.mac ? new MacModel(d, ci, os) : (d.fold ? new FoldPhoneModel(d, ci, os) : new PhoneModel(d, ci, os));
+  class VisionProModel {
+    constructor(d,ci,os){
+      this.data=d;this.colorIdx=ci;this.os=os;this.group=new T.Group();this.root=new T.Group();this.root.scale.setScalar(.01);this.group.add(this.root);this.disposables=[];this.parts=[];this.H=95;this.W=150;this.D=105;this.screen=null;this.build();
+    }
+    mat(color,metal=.35,rough=.28,extra={}){const m=new T.MeshStandardMaterial({color,metalness:metal,roughness:rough,...extra});this.disposables.push(m);return m;}
+    box(w,h,dep,x,y,z,mat,r=2){const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const g=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:Math.min(r*.22,dep*.18),bevelThickness:Math.min(r*.22,dep*.18)});g.translate(0,0,-dep/2);const m=new T.Mesh(g,mat);m.position.set(x,y,z);this.root.add(m);this.disposables.push(g);return m;}
+    tube(points,radius,mat){const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));const geo=new T.TubeGeometry(curve,64,radius,12,false);const mesh=new T.Mesh(geo,mat);this.root.add(mesh);this.disposables.push(geo);return mesh;}
+    build(){
+      const col=this.data.colors[this.colorIdx],frame=this.mat(col.frame,.82,.24),glass=this.mat('#050609',.32,.12, {metalness:.25,roughness:.12}),dark=this.mat('#17191d',.22,.42),foam=this.mat('#202329',.05,.9),fabric=this.mat('#363a42',.08,.88),silver=this.mat('#c4c9d0',.8,.2),lens=this.mat('#111b29',.55,.12);
+      // Curved visor frame and laminated black front glass.
+      this.box(148,78,12,0,7,0,frame,23);
+      this.box(144,73,3,0,8,7.4,glass,22);
+      const glint=this.mat('#26313c',.3,.18,{transparent:true,opacity:.18});this.box(130,4,0.4,0,40,9.2,glint,2);
+      // Lower optical bridge and symmetric outward-facing sensor apertures.
+      this.box(91,16,7,0,-34,1,frame,7);
+      const sensorPositions=[[-61,-22,10],[-43,-27,10],[-24,-30,10],[24,-30,10],[43,-27,10],[61,-22,10],[-67,5,10],[67,5,10]];
+      sensorPositions.forEach((p,i)=>{const g=new T.CircleGeometry(i===0||i===7?3.5:2.4,32);const m=new T.Mesh(g,lens);m.position.set(p[0],p[1],p[2]);this.root.add(m);this.disposables.push(g);});
+      // Light seal / face gasket behind the visor.
+      this.box(139,70,13,0,8,-11,foam,22);
+      this.box(126,58,5,0,8,-19,dark,20);
+      // Side arms, speaker pods, crown and top button.
+      for(const side of [-1,1]){
+        this.box(8,14,56,side*73,6,-27,frame,4);
+        const pod=new T.Mesh(new T.CylinderGeometry(10,10,19,48),dark);pod.rotation.z=Math.PI/2;pod.position.set(side*82,1,-33);this.root.add(pod);this.disposables.push(pod.geometry);
+        const grille=this.mat('#555b64',.15,.75);for(let k=0;k<5;k++){const geo=new T.CircleGeometry(1.15,16),m=new T.Mesh(geo,grille);m.position.set(side*92,1+k*2.2,-33);m.rotation.y=Math.PI/2;this.root.add(m);this.disposables.push(geo);}
+      }
+      const crown=new T.Mesh(new T.CylinderGeometry(5.4,5.4,8,48),silver);crown.rotation.z=Math.PI/2;crown.position.set(78,32,-2);this.root.add(crown);this.disposables.push(crown.geometry);
+      const crownCap=new T.Mesh(new T.CircleGeometry(4.1,40),dark);crownCap.rotation.y=Math.PI/2;crownCap.position.set(82.2,32,-2);this.root.add(crownCap);this.disposables.push(crownCap.geometry);
+      this.box(13,5,11,-65,39,-4,frame,2);
+      // Knitted rear strap and adjustable side connections.
+      const strap=this.mat(this.data.year>=2025?'#555a63':'#454a52',.04,.92);
+      this.tube([[-72,8,-31],[-84,16,-43],[-76,31,-62],[-40,38,-75],[0,39,-78],[40,38,-75],[76,31,-62],[84,16,-43],[72,8,-31]],5.8,strap);
+      const knit=this.mat('#777d86',.02,.95);this.tube([[-69,12,-35],[-55,30,-64],[0,33,-72],[55,30,-64],[69,12,-35]],1.1,knit);
+      // Inner binocular display surfaces; the actual wearer view is rendered by the spatial UI.
+      const innerMat=new T.MeshBasicMaterial({map:this.os.texture,side:T.DoubleSide});this.disposables.push(innerMat);
+      const innerGeo=new T.PlaneGeometry(104,49),inner=new T.Mesh(innerGeo,innerMat);inner.position.set(0,8,-24);inner.rotation.y=Math.PI;inner.userData.part='vision-inner-display';this.root.add(inner);this.screen=inner;
+      this.root.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+    }
+    viewDims(){return [105,155];}
+    setFlash(){}
+    setMute(){}
+    press(){}
+    isActiveScreen(){return false;}
+    update(){}
+    stepPress(){}
+    dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
+  }
+
+  window.createPhoneModel = (d, ci, os) => d.visionPro ? new VisionProModel(d,ci,os) : (d.mac ? new MacModel(d, ci, os) : (d.fold ? new FoldPhoneModel(d, ci, os) : new PhoneModel(d, ci, os)));
   window.PhoneModel = PhoneModel;
   window.displaySize = displaySize;
 })();
