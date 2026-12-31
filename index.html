@@ -48,6 +48,7 @@
       <button type="button" data-family="mac">Mac</button>
       <button type="button" data-family="apple-watch">Apple Watch</button>
       <button type="button" data-family="apple-tv">Apple TV</button>
+      <button type="button" data-family="vision-pro">Vision Pro</button>
     </div>
     <section class="device-browser" id="deviceBrowser" hidden aria-live="polite"></section>
   </section>
@@ -81,6 +82,7 @@
         <div class="state"><i id="stateDot"></i><span id="stateText">已关机</span></div>
         <div class="btns">
           <button id="bPower" title="单击：开机 / 锁屏；长按：关机菜单"><b>⏻</b><span id="bPowerLabel">电源键</span></button>
+          <button id="visionWear" type="button" hidden><b>◉</b><span>戴上 Vision Pro</span></button>
           <button id="bHome"><b>◯</b><span>主屏幕</span></button>
           <button id="bVolUp"><b>＋</b><span>音量</span></button>
           <button id="bVolDown"><b>－</b><span>音量</span></button>
@@ -184,9 +186,11 @@
   <script src="js/mac-data.js"></script>
   <script src="js/mac-generations.js"></script>
   <script src="js/apple-tv-data.js"></script>
+  <script src="js/vision-pro-data.js"></script>
   <script src="js/model.js"></script>
    <script src="js/android-kernel.js"></script>
   <script src="js/os.js"></script>
+  <script src="js/vision-pro.js"></script>
   <script src="js/software.js"></script>
   <script src="js/app.js"></script>
   <script type="module" src="js/lab.js"></script>
