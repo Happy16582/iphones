@@ -490,7 +490,7 @@
   }
 
   // ---------- 设备搜索与家族分类 ----------
-  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV','vision-pro':'Vision Pro',google:'Google / Nexus / Pixel',windows:'Windows 联想工作站'};
+  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV','vision-pro':'Vision Pro',google:'Google / Nexus / Pixel',windows:'Windows / Windows Phone'};
   function deviceFamily(d) {
     if(d.museum==='windows'||d.windowsPC)return 'windows';
     if(d.museum==='android'||d.family==='google'||d.family==='google-tablet')return 'google';
@@ -673,7 +673,7 @@
     const title=$('#museumBrandTitle');
     title.textContent=kind==='android'?'Google Android 设备博物馆':kind==='windows'?'Windows 博物馆':'Apple 设备博物馆';
     title.title=kind==='apple'?'彩蛋：单击标题进入 Windows 博物馆':kind==='windows'?'单击标题返回 Apple 博物馆':'Google Android 博物馆';
-    $('.brand p').textContent=kind==='android'?'Nexus 全系列 + Pixel 全系列 · Android 手机 / 折叠屏 / 平板':kind==='windows'?'Windows 1.0 至 Windows 11 · Lenovo / ThinkVision 显示器 + 联想主机 · 全年代桌面工作站':'iPhone 全系列 + iPod 全系列 + iPad + Apple Watch + Mac + Apple TV + Vision Pro';
+    $('.brand p').textContent=kind==='android'?'Nexus 全系列 + Pixel 全系列 · Android 手机 / 折叠屏 / 平板':kind==='windows'?'Windows 1.0 至 Windows 11 联想工作站 + Windows Phone 7 至 Windows 10 Mobile 全代手机':'iPhone 全系列 + iPod 全系列 + iPad + Apple Watch + Mac + Apple TV + Vision Pro';
     $('#extraDevices').hidden=kind!=='apple';
     $('#backAppleMuseum').hidden=kind==='apple';
     $('#googleCategory').hidden=kind!=='android';
