@@ -208,7 +208,7 @@ body.lineup .lab-panel{display:none}
 
 
 /* Apple Vision Pro spatial-computing exhibit */
-#visionWear{display:none}#visionWear[hidden]{display:none}
+#visionWear{display:inline-flex}#visionWear[hidden]{display:none}
 .vp-experience{position:fixed;inset:0;z-index:20000;overflow:hidden;background:#050609;color:#f5f6fa;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;isolation:isolate}
 .vp-experience[hidden]{display:none}
 .vp-passthrough,.vp-camera-fallback,.vp-vignette{position:absolute;inset:0;width:100%;height:100%}
