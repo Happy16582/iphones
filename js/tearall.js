@@ -144,5 +144,5 @@
   },true);
   canvas.addEventListener('wheel',ev=>{if(!state.mouse)return;ev.preventDefault();const e=device(),pt=screenCoords(ev);if(!pt)return;e.os.pointer('down',pt.x,pt.y);e.os.pointer('move',pt.x,pt.y-(ev.deltaY>0?80:-80));e.os.pointer('up',pt.x,pt.y-(ev.deltaY>0?80:-80));},{capture:true,passive:false});
   const obs=new MutationObserver(()=>cleanupOwner());obs.observe(document.body,{attributes:true,attributeFilter:['class']});
-  window.__tearAllReset=()=>reset(true);window.__tearAllState=state;
+  state.screenCoords=screenCoords;window.__tearAllReset=()=>reset(true);window.__tearAllState=state;
 })();
