@@ -64,7 +64,7 @@ try {
   assert.equal(resetState.firmware,null,'Reload must clear installed firmware package records');
   assert.equal(resetState.session,null,'Reload must clear museum session records');
   assert.ok(!resetState.lab || JSON.parse(resetState.lab).damage?.seed===undefined,'Reload must remove prior damage even when the lab leaves an empty store key absent');
-  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 263, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 265, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -149,7 +149,7 @@ try {
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 263);
+  assert.equal(modelCount, 265, 'All 265 exhibits must build a selectable model');
 
   // Layer-peeling acceptance: every layer must affect the live model and restore cleanly.
   const layerAcceptance = await page.evaluate(() => {
