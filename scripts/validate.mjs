@@ -31,7 +31,7 @@ if(!html.includes('src="js/google-data.js"')||!ids.has('extraDevices')||!ids.has
 if(!googleWindow.GOOGLE_DEVICES?.some(d=>d.id==='pixel-11-pro-fold'&&d.fold?.inner&&d.fold?.outer))errors.push('Pixel 11 Pro Fold outer/inner display record is missing');
 const windowsSource=read('js/windows-data.js');
 const windowsWindow={PHONES:[]};new Function('window',windowsSource)(windowsWindow);
-if(windowsWindow.WINDOWS_DEVICES?.length!==20)errors.push('Expected 20 Lenovo Windows workstations, found '+(windowsWindow.WINDOWS_DEVICES?.length||0));
+if(windowsWindow.WINDOWS_DEVICES?.length!==23)errors.push('Expected 23 Lenovo Windows workstations, found '+(windowsWindow.WINDOWS_DEVICES?.length||0));
 if(!windowsWindow.WINDOWS_DEVICES?.every(d=>d.windowsPC&&d.family==='windows-pc'&&d.monitorModel&&d.hostModel&&d.windowsRelease&&d.display?.pts?.length===2))errors.push('Windows workstation hardware records are incomplete');
 if(!html.includes('src="js/windows-data.js"')||!ids.has('museumBrandTitle')||!ids.has('windowsCategory'))errors.push('Windows museum easter egg navigation or catalogue loading is missing');
 const appSource=read('js/app.js'),modelSource=read('js/model.js');
@@ -96,4 +96,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices and 20 Lenovo Windows workstations.');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices and 23 Lenovo Windows workstations.');
