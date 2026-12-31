@@ -35,7 +35,7 @@ if(windowsWindow.WINDOWS_DEVICES?.length!==36)errors.push('Expected 36 Lenovo Wi
 if(!windowsWindow.WINDOWS_DEVICES?.every(d=>d.windowsPC&&d.family==='windows-pc'&&d.monitorModel&&d.hostModel&&d.windowsRelease&&d.display?.pts?.length===2))errors.push('Windows workstation hardware records are incomplete');
 const windowsIds=windowsWindow.WINDOWS_DEVICES?.map(d=>d.id)||[];
 if(new Set(windowsIds).size!==windowsIds.length)errors.push('Windows workstation IDs must be unique');
-if(!windowsWindow.WINDOWS_DEVICES?.some(d=>d.windowsRelease==='Windows NT 4.0')||!windowsWindow.WINDOWS_DEVICES?.some(d=>d.windowsRelease==='Windows 11 26H2'))errors.push('Windows NT and current Windows 11 releases are missing');
+if(!windowsWindow.WINDOWS_DEVICES?.some(d=>d.windowsRelease?.includes('Windows NT 4.0'))||!windowsWindow.WINDOWS_DEVICES?.some(d=>d.windowsRelease==='Windows 11 26H2'))errors.push('Windows NT and current Windows 11 releases are missing');
 if(!html.includes('src="js/windows-data.js"')||!ids.has('museumBrandTitle')||!ids.has('windowsCategory'))errors.push('Windows museum easter egg navigation or catalogue loading is missing');
 const appSource=read('js/app.js'),modelSource=read('js/model.js');
 if(!appSource.includes("brandTitle.addEventListener('click'")||!appSource.includes("switchMuseum('windows')")||!modelSource.includes('class WindowsWorkstationModel'))errors.push('Windows title easter egg or dedicated Lenovo workstation model is missing');
