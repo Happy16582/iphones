@@ -2174,5 +2174,36 @@
     g.restore();
   };
 
+
+  const baseDrawForMuseumApps = PhoneOS.prototype.draw;
+  PhoneOS.prototype.draw = function() {
+    if (this.app === 'settings' && this.museumSettingsApps?.length) {
+      const g=this.g,W=this.W,H=this.H;g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#f2f2f7';g.fillRect(0,0,W,H);g.fillStyle='#17171b';g.font=F(700,25);g.textAlign='left';g.fillText('设置',22,48);g.fillStyle='#888';g.font=F(600,11);g.fillText('已安装的软件',22,83);
+      this.museumSettingsApps.forEach((p,i)=>{const y=105+i*62;g.fillStyle='#fff';rr(g,14,y,W-28,52,11);g.fill();g.fillStyle='#16161a';g.font=F(600,15);g.fillText(p.name,30,y+23);g.fillStyle='#888';g.font=F(400,10);g.fillText('已安装 · 点击打开',30,y+40);g.font=F(500,20);g.fillText('›',W-36,y+32);});g.restore();return;
+    }
+    if (this.app === 'iphoneandroid') {
+      const g=this.g,W=this.W,H=this.H;g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#f4f4f8';g.fillRect(0,0,W,H);g.fillStyle='#16161b';g.font=F(700,22);g.textAlign='left';g.fillText('iPhoneAndroid',20,42);g.fillStyle='#777';g.font=F(400,11);g.fillText('Android 虚拟系统安装器',20,65);
+      g.fillStyle='#fff';rr(g,14,88,W-28,90,13);g.fill();g.fillStyle='#222';g.font=F(600,13);g.fillText('选择 Android 版本',26,112);g.font=F(500,16);g.fillText(this.iaVersion||'Android 2.2',26,145);g.fillStyle='#777';g.font=F(400,10);g.fillText('点击此区域切换版本（Android 1.0 – 18 Beta 1）',26,164);
+      const label=this.iaDownloading?'正在下载 '+Math.floor(this.iaProgress||0)+'%':this.iaDownloaded?'下载完成':'install the system';g.fillStyle='#202124';rr(g,20,H*.43,W-40,48,11);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=F(700,14);g.fillText(label,W/2,H*.43+29);
+      if(this.iaDownloaded){g.fillStyle='#2879df';rr(g,20,H*.43+62,W-40,50,11);g.fill();g.fillStyle='#fff';g.font=F(700,16);g.fillText('Start system',W/2,H*.43+93);}
+      if(this.iaPrompt){g.fillStyle='rgba(0,0,0,.8)';rr(g,18,H*.68,W-36,62,12);g.fill();g.fillStyle='#fff';g.font=F(700,15);g.fillText('Please lock the screen.',W/2,H*.68+37);}g.restore();return;
+    }
+    return baseDrawForMuseumApps.call(this);
+  };
+  const baseAppTapForMuseumApps=PhoneOS.prototype.appTap;
+  PhoneOS.prototype.appTap=function(x,y){
+    if(this.app==='settings'&&this.museumSettingsApps?.length){const i=Math.floor((y-105)/62);if(i>=0&&i<this.museumSettingsApps.length){const p=this.museumSettingsApps[i];this.iaVersion=this.iaVersion||'Android 2.2';this.openApp(p.id==='iphoneandroid'?'iphoneandroid':p.id);}return;}
+    if(this.app==='iphoneandroid'){
+      if(y>=88&&y<=178){const versions=['Android 1.0','Android 1.1','Android 1.5','Android 1.6','Android 2.0','Android 2.1','Android 2.2','Android 2.3','Android 3.0','Android 4.0','Android 4.1','Android 4.4','Android 5.0','Android 6.0','Android 7.0','Android 8.0','Android 9','Android 10','Android 11','Android 12','Android 13','Android 14','Android 15','Android 16','Android 17','Android 18 Beta 1'];const i=versions.indexOf(this.iaVersion||'Android 2.2');this.iaVersion=versions[(i+1)%versions.length];this.iaDownloaded=false;this.iaDownloading=false;this.iaPrompt=false;}
+      else if(y>=this.H*.43&&y<this.H*.43+55&&!this.iaDownloaded){this.iaDownloading=true;this.iaDownloadStart=Date.now();this.iaProgress=0;}
+      else if(this.iaDownloaded&&y>=this.H*.43+62&&y<this.H*.43+118)this.iaPrompt=true;this.lastDraw=-1;this.dirtyOff=true;return;
+    }
+    return baseAppTapForMuseumApps.call(this,x,y);
+  };
+  const baseTickForMuseumApps=PhoneOS.prototype.tick;
+  PhoneOS.prototype.tick=function(now){if(this.iaDownloading){this.iaProgress=Math.min(100,(Date.now()-this.iaDownloadStart)/50);if(Date.now()-this.iaDownloadStart>=5000){this.iaDownloading=false;this.iaDownloaded=true;this.iaProgress=100;}this.lastDraw=-1;}return baseTickForMuseumApps.call(this,now);};
+  const basePowerShortForMuseumApps=PhoneOS.prototype.powerShort;
+  PhoneOS.prototype.powerShort=function(){if(this.iaPrompt){this.iaPrompt=false;this.iaDownloaded=false;this.iaDownloading=false;this.setAndroidMode((this.iaVersion||'Android 2.2').replace(/^Android /,''));return;}return basePowerShortForMuseumApps.call(this);};
+
   window.PhoneOS = PhoneOS;
 })();
