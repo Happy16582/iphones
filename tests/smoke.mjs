@@ -676,14 +676,14 @@ try {
   await clickSceneObject('Lenovo monitor touch display');
   const windowsCatalogue=await page.evaluate(()=>{
     const all=window.WINDOWS_DEVICES||[],first=all.find(d=>d.id==='lenovo-win-101'),latest=all.find(d=>d.id==='lenovo-win-11-26h2');
-    const e=window.museum.current;const screenOpenedApp=e.os.state==='app';e.os.go('home');
+    const e=window.museum.current;const screenOpenedApp=e.os.state==='app';e.os.go('home');const desktopBooted=e.os.state==='home';
     const screen=e.model.screen,power=e.model.powerButton;
     e.os.pointer('down',24,e.os.H-12);e.os.pointer('up',24,e.os.H-12);const startMenu=e.os.windowsStart===true;
     e.os.pointer('down',40,e.os.H-340);e.os.pointer('up',40,e.os.H-340);const startMenuApp=e.os.state==='app';
     e.os.pointer('down',e.os.W*.9,e.os.H*.2);e.os.pointer('up',e.os.W*.9,e.os.H*.2);
     e.os.pointer('down',e.os.W-20,e.os.H-12);e.os.pointer('up',e.os.W-20,e.os.H-12);
     e.os.pointer('down',24,40);e.os.pointer('up',24,40);const desktopApp=e.os.state==='app';
-    return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:e.os.state==='home',screen:!!screen&&e.model.isActiveScreen(screen),screenOpenedApp,power:power?.userData?.part,startMenu,startMenuApp,desktopApp,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
+    return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:desktopBooted,screen:!!screen&&e.model.isActiveScreen(screen),screenOpenedApp,power:power?.userData?.part,startMenu,startMenuApp,desktopApp,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
   });
   assert.equal(windowsCatalogue.count,27,'Windows museum must include 20 chronological workstation exhibits');
   assert.equal(windowsCatalogue.first,'Windows 1.01','The timeline must begin with Windows 1.01');
