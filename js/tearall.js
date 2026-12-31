@@ -67,6 +67,7 @@
   function applyProgress(){
     const e=device();if(!e||!ensure())return;
     const p=state.progress,screen=getScreen();
+    state.touchTiles.forEach((tile,i)=>{tile.visible=state.mode==='touch'&&i>=Math.ceil(p/100*16);});
     $('tearLayerProgress').style.width=p+'%';
     if(state.display)state.display.visible=state.mode==='display'&&p>0;
     if(state.screen)state.screen.visible=state.mode==='screen'&&p<100;
