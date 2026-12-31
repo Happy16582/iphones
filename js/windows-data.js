@@ -21,6 +21,9 @@
     ['win-11-22h2','Windows 11 22H2',2022,'Lenovo ThinkVision P27u','ThinkVision P27u 系列','Core i7-12700','32 GB','1 TB NVMe SSD','3840 × 2160','Windows 11 22H2','27 英寸 4K IPS','ThinkCentre M 系列主机'],
     ['win-11-24h2','Windows 11 24H2',2024,'Lenovo ThinkVision P27pz','ThinkVision P27pz 系列','Core Ultra 7 265','32 GB','1 TB PCIe 4.0 NVMe','3840 × 2160','Windows 11 24H2','27 英寸 4K Mini-LED','ThinkCentre Neo Ultra'],
     ['win-11-25h2','Windows 11 25H2',2025,'Lenovo ThinkVision P27q','ThinkVision P27q 系列','Core Ultra 7 265K','64 GB','2 TB NVMe SSD','2560 × 1440','Windows 11 25H2','27 英寸 QHD IPS','ThinkCentre Neo Ultra'],
+    ['win-11-23h2','Windows 11 23H2',2023,'Lenovo ThinkVision P27pz-30','ThinkVision P27pz-30 · 63E4','Core i7-14700','32 GB','1 TB NVMe SSD','3840 × 2160','Windows 11 23H2','27 英寸 4K Mini-LED','ThinkCentre M90t Gen 4'],
+    ['win-11-26h1','Windows 11 26H1',2026,'Lenovo ThinkVision P27Q-40','ThinkVision P27Q-40','Core Ultra 7 268V','64 GB','2 TB PCIe 5.0 NVMe','2560 × 1440','Windows 11 26H1（新设备平台）','27 英寸 QHD 120Hz IPS','ThinkCentre Neo Ultra 2026'],
+    ['win-11-26h2','Windows 11 26H2',2026,'Lenovo ThinkVision P27pz-30','ThinkVision P27pz-30 · Mini-LED','Core Ultra 9 285K','64 GB','4 TB PCIe 5.0 NVMe','3840 × 2160','Windows 11 26H2','27 英寸 4K Mini-LED','ThinkCentre Neo Ultra 2026'],
   ];
   const devices=rows.map((r,i)=>{
     const [id,os,year,monitorModel,monitorName,chip,ram,storage,res,osFull,panel,hostModel]=r;
