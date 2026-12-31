@@ -2,12 +2,21 @@
   const T=window.THREE, canvas=document.querySelector('#stage canvas');
   if(!T||!canvas)return;
   const $=id=>document.getElementById(id);
-  const state={owner:null,mode:null,progress:0,display:null,screen:null,touch:[],touchTiles:[],touchGroup:null,camera:[],cameraOriginal:[],back:null,backOriginalVisible:true,mouse:false,cursor:{x:0,y:0},cracks:null,originalScreenVisible:true};
+  const state={owner:null,mode:null,progress:0,display:null,screen:null,touch:[],touchTiles:[],touchGroup:null,camera:[],cameraOriginal:[],screenWidth:0,screenHeight:0,back:null,backOriginalVisible:true,mouse:false,cursor:{x:0,y:0},cracks:null,originalScreenVisible:true};
   const ray=new T.Raycaster(),ndc=new T.Vector2();
   const cursor=document.createElement('div');cursor.className='tear-virtual-cursor';cursor.textContent='➤';cursor.hidden=true;document.body.appendChild(cursor);
   const device=()=>window.museum?.current;
   const status=s=>{if($('tearLayerStatus'))$('tearLayerStatus').textContent=s;};
   const getScreen=()=>device()?.model?.screen||null;
+  function screenDimensions(e,screen=e?.model?.screen){
+    const params=screen?.geometry?.parameters||{};
+    let sw=e?.model?.sw||params.width,sh=e?.model?.sh||params.height;
+    if(!(sw>0&&sh>0)){
+      const pts=e?.d?.display?.pts||[e?.os?.W||320,e?.os?.H||480],ratio=pts[0]/Math.max(1,pts[1]),diagonal=(e?.d?.display?.inch||6)*25.4;
+      sw=diagonal*ratio/Math.hypot(ratio,1);sh=diagonal/Math.hypot(ratio,1);
+    }
+    return {sw,sh};
+  }
   function cleanupOwner(){if(state.owner&&state.owner!==device())reset(false);}
   function layerMesh(src,color,opacity=1){
     const m=new T.Mesh(src.geometry.clone(),new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,side:T.DoubleSide,depthWrite:opacity>=1}));
@@ -19,15 +28,16 @@
     reset(false);state.owner=e;
     const screen=getScreen();
     if(screen){
+      const dimensions=screenDimensions(e,screen);state.screenWidth=dimensions.sw;state.screenHeight=dimensions.sh;
       state.display=layerMesh(screen,'#ffffff',1);state.display.name='Peelable white display coating';e.model.root.add(state.display);state.display.position.z+=.075;state.display.visible=false;
       state.screen=layerMesh(screen,'#9ba3ad',.22);state.screen.name='Peelable screen glass';e.model.root.add(state.screen);state.screen.position.z+=.11;state.screen.visible=false;
       state.touchGroup=new T.Group();state.touchGroup.name='Peelable capacitive touch layer';e.model.root.add(state.touchGroup);
       for(let i=0;i<16;i++){
         const col=i%4,row=Math.floor(i/4),tile=new T.Mesh(
-          new T.PlaneGeometry(e.model.sw/4,e.model.sh/4),
+          new T.PlaneGeometry(state.screenWidth/4,state.screenHeight/4),
           new T.MeshBasicMaterial({color:'#77cfff',transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false})
         );
-        tile.name='Touch layer tile '+(i+1);tile.position.set(-e.model.sw/2+(col+.5)*e.model.sw/4,screen.position.y+e.model.sh/2-(row+.5)*e.model.sh/4,screen.position.z+.13);
+        tile.name='Touch layer tile '+(i+1);tile.position.set(-state.screenWidth/2+(col+.5)*state.screenWidth/4,screen.position.y+state.screenHeight/2-(row+.5)*state.screenHeight/4,screen.position.z+.13);
         tile.renderOrder=(screen.renderOrder||0)+4;tile.visible=false;state.touchGroup.add(tile);state.touchTiles.push(tile);
       }
     }
@@ -45,7 +55,7 @@
     if(e?.model?.backPlate)e.model.backPlate.visible=state.backOriginalVisible;
     state.cameraOriginal.forEach(([o,m])=>{if(o){if(o.material&&o.material!==m){const list=Array.isArray(o.material)?o.material:[o.material];list.forEach(mat=>mat?.dispose());}o.material=m;}});
     if(e?.os){e.os.cameraLensRemoved=false;e.os.dirtyOff=true;e.os.lastDraw=-1;}
-    window.__tearAllMouseActive=false;cursor.hidden=true;state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.touchGroup=null;state.touchTiles=[];state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
+    window.__tearAllMouseActive=false;cursor.hidden=true;state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.screenWidth=0;state.screenHeight=0;state.touchGroup=null;state.touchTiles=[];state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
     window.__tearAllTouchDisabled=null;
     if(update){status('所有层已恢复：显示、屏幕、触摸、摄像头镜片和后盖回到完整状态。');$('tearMouseToggle').textContent='鼠标：关闭';$('tearLayerProgress').style.width='0%';document.querySelectorAll('[data-tear-layer]').forEach(b=>b.classList.remove('active'));}
   }
@@ -53,7 +63,7 @@
     if(state.cracks)return;
     const e=device(),s=getScreen();if(!e||!s)return;
     const group=new T.Group();group.name='Progressive screen cracks';group.position.copy(s.position);group.position.z+=.16;e.model.root.add(group);
-    const w=e.model.sw||e.d.dims[1]*.75,h=e.model.sh||e.d.dims[0]*.7;
+    const {sw:w,sh:h}=screenDimensions(e,s);
     const mat=new T.LineBasicMaterial({color:'#dce8f5',transparent:true,opacity:.9});
     for(let n=0;n<18;n++){
       const x=(Math.sin(n*12.37)*.42)*w,y=(Math.cos(n*7.11)*.42)*h;
@@ -70,10 +80,10 @@
     state.touchTiles.forEach((tile,i)=>{tile.visible=state.mode==='touch'&&i>=Math.ceil(p/100*16);});
     $('tearLayerProgress').style.width=p+'%';
     if(state.display)state.display.visible=state.mode==='display'&&p>0;
-    if(state.screen){state.screen.visible=state.mode==='screen'&&p<100;if(state.mode==='screen'){const remain=Math.max(.001,1-p/100);state.screen.scale.y=remain;state.screen.position.y=(screen?.position.y||0)-(1-remain)*(e.model.sh||e.d.dims[0]*.7)*.5;}}
+    if(state.screen){state.screen.visible=state.mode==='screen'&&p<100;if(state.mode==='screen'){const remain=Math.max(.001,1-p/100);state.screen.scale.y=remain;state.screen.position.y=(screen?.position.y||0)-(1-remain)*(state.screenHeight||e.d.dims[0]*.7)*.5;}}
     if(state.back)state.back.visible=state.mode==='back'&&p<100;
     if(state.mode==='display'&&state.display){
-      state.display.visible=p>0;state.display.scale.y=Math.max(.001,p/100);state.display.position.y=(screen?.position.y||0)+(1-state.display.scale.y)*(e.model.sh||e.d.dims[0]*.7)*.5;
+      state.display.visible=p>0;state.display.scale.y=Math.max(.001,p/100);state.display.position.y=(screen?.position.y||0)+(1-state.display.scale.y)*(state.screenHeight||e.d.dims[0]*.7)*.5;
       status(p>=100?'显示层已完全剥离：显示层下方呈白色，但系统仍在运行，触摸操作仍然有效。':'显示层剥离 '+p+'%：已剥离区域逐渐露出白色底层，系统仍可继续操作。');
     }else if(state.mode==='screen'&&screen){
       if(p>=25)makeCracks();
@@ -112,7 +122,7 @@
     const distance=-local.origin.z/local.direction.z;
     if(distance<0)return null;
     const p=local.origin.clone().addScaledVector(local.direction,distance);
-    const u=(p.x+e.model.sw/2)/e.model.sw,v=(p.y+e.model.sh/2)/e.model.sh;
+    const {sw,sh}=screenDimensions(e,screen),u=(p.x+sw/2)/sw,v=(p.y+sh/2)/sh;
     if(u<0||u>1||v<0||v>1)return null;
     return {x:u*e.os.W,y:(1-v)*e.os.H};
   }
