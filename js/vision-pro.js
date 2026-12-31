@@ -48,6 +48,14 @@
    const status=this.root.querySelector('#vpCameraStatus'),video=this.root.querySelector('#vpPassthrough'),fallback=this.root.querySelector('#vpCameraFallback');
    status.textContent='正在请求后置摄像头权限…';
    let cameraReady=false,cameraTimer=null,playTimer=null;
+   this.root.querySelector('#vpBoot').hidden=false;this.root.querySelector('#vpUI').hidden=true;
+   this.root.classList.remove('vp-entering');this.root.classList.add('vp-booting');clearTimeout(this.bootTimer);
+   this.bootTimer=setTimeout(()=>{
+    if(!this.active)return;
+    this.root.classList.remove('vp-booting');this.root.querySelector('#vpBoot').hidden=true;this.root.querySelector('#vpUI').hidden=false;
+    this.root.querySelector('#vpDate').textContent=this.device?.os||'visionOS';
+    this.root.querySelector('#vpCameraStatus').textContent=cameraReady?'后置摄像头实时透视':'摄像头不可用 · 模拟透视模式';
+   },3200);
    try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('当前浏览器不支持摄像头访问');
     this.cameraRequestExpired=false;
@@ -61,14 +69,6 @@
     clearTimeout(cameraTimer);clearTimeout(playTimer);this.stopCamera();fallback.hidden=false;status.textContent='摄像头未连接 · 使用模拟环境';this.root.dataset.cameraError=error?.name||'unavailable';
    }
    if(!this.active)return;
-   this.root.querySelector('#vpBoot').hidden=false;this.root.querySelector('#vpUI').hidden=true;
-   this.root.classList.remove('vp-entering');this.root.classList.add('vp-booting');
-   clearTimeout(this.bootTimer);
-   this.bootTimer=setTimeout(()=>{
-    if(!this.active)return;
-    this.root.classList.remove('vp-booting');this.root.querySelector('#vpBoot').hidden=true;this.root.querySelector('#vpUI').hidden=false;
-    this.root.querySelector('#vpDate').textContent=this.device?.os||'visionOS';this.root.querySelector('#vpCameraStatus').textContent=cameraReady?'后置摄像头实时透视':'摄像头不可用 · 模拟透视模式';
-   },3200);
   }
   stopCamera(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}const v=this.root?.querySelector('#vpPassthrough');if(v)v.srcObject=null;}
   exit(){
