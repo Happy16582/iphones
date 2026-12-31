@@ -117,6 +117,7 @@ try {
   await page.locator('#visionWear').click();
   console.log('Vision Pro enter debug:',JSON.stringify(await page.evaluate(()=>{const r=window.VisionProExperience.root;return {state:window.museum.current.os.state,isOn:window.museum.current.os.isOn(),active:window.VisionProExperience.active,rootHidden:r?.hidden??null,uiHidden:r?.querySelector('#vpUI')?.hidden??null,cameraError:r?.dataset?.cameraError||null};})));
   await page.waitForFunction(()=>{const r=window.VisionProExperience.root;return !!r&&!r.querySelector('#vpUI').hidden;},null,{timeout:18000});
+  await page.waitForFunction(()=>window.VisionProExperience.root?.querySelector('#vpPassthrough')?.videoWidth>0,null,{timeout:8000});
   const visionExperience=await page.evaluate(()=>{const r=window.VisionProExperience.root;return {active:window.VisionProExperience.active,videoReady:r.querySelector('#vpPassthrough').videoWidth>0,cameraStatus:r.querySelector('#vpCameraStatus').textContent,bootHidden:r.querySelector('#vpBoot').hidden};});
   assert.equal(visionExperience.active,true,'Wear button should enter the Vision Pro experience');
   assert.equal(visionExperience.videoReady,true,'Vision Pro should show a live browser camera stream when permission is granted');
