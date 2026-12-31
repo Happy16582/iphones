@@ -64,7 +64,7 @@ try {
   assert.equal(resetState.firmware,null,'Reload must clear installed firmware package records');
   assert.equal(resetState.session,null,'Reload must clear museum session records');
   assert.ok(!resetState.lab || JSON.parse(resetState.lab).damage?.seed===undefined,'Reload must remove prior damage even when the lab leaves an empty store key absent');
-  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 337, null, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 344, null, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -143,7 +143,7 @@ try {
     incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null),
     duplicateIds: window.PHONES.map(p=>p.id).filter((id,i,all)=>all.indexOf(id)!==i)
   }));
-  assert.equal(catalogueIntegrity.length, 337, 'Catalogue must contain all Apple, Google and Lenovo Windows museum exhibits');
+  assert.equal(catalogueIntegrity.length, 344, 'Catalogue must contain all Apple, Google and Lenovo Windows museum exhibits');
   assert.deepEqual(catalogueIntegrity.missing, [], 'Catalogue must not contain sparse or undefined entries');
   assert.deepEqual(catalogueIntegrity.incomplete, [], 'Every device needs a year, date, name, dimensions and color');
   assert.deepEqual(catalogueIntegrity.duplicateIds, [], 'Every museum exhibit must have a unique stable ID');
@@ -159,7 +159,7 @@ try {
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 337, 'All 337 Apple, Google and Lenovo Windows exhibits must build a selectable model');
+  assert.equal(modelCount, 344, 'All 344 Apple, Google and Lenovo Windows exhibits must build a selectable model');
 
   // Layer-peeling acceptance: every layer must affect the live model and restore cleanly.
   const layerAcceptance = await page.evaluate(() => {
@@ -794,7 +794,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 337-device catalogue including 52 Google Android, 27 Lenovo Windows workstations, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 344-device catalogue including 52 Google Android, 27 Lenovo Windows workstations, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
