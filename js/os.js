@@ -2450,7 +2450,7 @@
   PhoneOS.prototype.isWindowsPhoneRuntime=function(){const v=String(this.firmwareVersion||this.d.windowsRelease||this.d.os||'').toLowerCase();return !!this.windowsPhoneMode||!!this.d.windowsPhone||v.includes('windows phone')||v.includes('windows 10 mobile');};
   PhoneOS.prototype.drawWindowsPhoneShell=function(g,version){
     const W=this.W,H=this.H,v=String(version||this.d.windowsRelease||'Windows Phone 8.1').toLowerCase();
-    const era=v.includes('windows 10')?'w10m':v.includes('8.1')?'wp81':v.includes('8')?'wp8':v.includes('7.8')?'wp78':v.includes('7.5')?'wp75':'wp7';
+    const era=v.includes('windows 10')?'w10m':v.includes('8.1')?'wp81':v.includes('7.8')?'wp78':v.includes('8')?'wp8':v.includes('7.5')?'wp75':'wp7';
     this.windowsPhoneEra=era;const accent=era==='w10m'?'#0078d7':'#00a6d6';g.fillStyle='#000';g.fillRect(0,0,W,H);
     if(this.state==='boot'){g.fillStyle='#fff';g.textAlign='center';g.font='bold '+Math.max(22,W*.12)+'px Segoe UI';g.fillText('⊞',W/2,H*.43);g.font=Math.max(11,W*.045)+'px Segoe UI';g.fillText(era==='w10m'?'Microsoft Lumia':'Windows Phone',W/2,H*.53);for(let i=0;i<5;i++){g.fillStyle='rgba(255,255,255,'+(.22+i*.13)+')';g.beginPath();g.arc(W*.36+i*W*.07,H*.62,Math.max(2,W*.009),0,Math.PI*2);g.fill();}g.textAlign='left';return;}
     if(this.state==='off'||this.state==='sleep')return;
