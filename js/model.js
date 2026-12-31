@@ -1298,7 +1298,7 @@
         for(let i=0;i<5;i++)this.box(2,3,2,mx+mw*.34+i*5,my-mh*.47,mz/2+5,silver,1);
       }
       // Rear I/O strip changes from VGA-era connectors to DisplayPort / HDMI / USB-C.
-      const rearZ=-(mz/2+5),ports=year<2004?['VGA','PS/2']:year<2013?['VGA','DVI','USB']:year<2020?['DP','HDMI','USB']:['DP','HDMI','USB-C'];
+      const rearZ=-(mz/2+5),monitorId=String(d.monitorModel||''),ports=/CRT|复刻/i.test(monitorId)?['VGA']:monitorId.includes('L170')?['VGA']:monitorId.includes('L1900')||monitorId.includes('L193p')?['VGA','DVI']:monitorId.includes('L2440x')?['VGA','DVI','DP','USB']:monitorId.includes('L2321x')?['VGA','DP','USB']:monitorId.includes('LT2423')?['VGA','HDMI']:['DP','HDMI','USB-C'];
       ports.forEach((p,i)=>{
         const w=p==='VGA'?22:16,h=p==='VGA'?14:10;
         this.box(w,h,4,mx-mw*.25+i*31,my-mh*.27,rearZ,dark,2);
