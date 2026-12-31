@@ -238,7 +238,7 @@
     if(lighterGroup||!scene)return;
     const Tm=mat('#aeb5bd',.92,.2),caseMat=mat('#b7bec5',.88,.22),black=mat('#16191d',.45,.28),gold=mat('#c49a52',.82,.22);
     lighterGroup=new T.Group();lighterGroup.name='Pocket lighter';lighterGroup.userData.lighter=true;scene.add(lighterGroup);
-    const w=current.d.dims[1]*.17,h=current.d.dims[0]*.245;
+    const w=current.d.windowsPC?18:current.d.dims[1]*.17,h=current.d.windowsPC?82:current.d.dims[0]*.245;
     makeBox(lighterGroup,'Lighter metal body',w,h,w*.36,0,0,0,caseMat,.5);
     makeBox(lighterGroup,'Lighter front inset',w*.76,h*.78,w*.025,0,-h*.015,w*.2,black,.2);
     const cap=new T.Group();cap.name='Hinged lighter lid';cap.position.set(0,h*.49,0);lighterGroup.add(cap);
@@ -281,16 +281,16 @@
   function buildKnife(){
     if(knifeGroup||!scene)return;
     knifeGroup=new T.Group();knifeGroup.name='Realistic kitchen knife';knifeGroup.userData.tool='knife';scene.add(knifeGroup);
-    const W=current.d.dims[1],H=current.d.dims[0],scale=Math.max(.7,Math.min(1.5,W/45));
+    const W=current.d.dims[1],H=current.d.dims[0],pc=!!current.d.windowsPC,bladeW=pc?46:W*.12,bladeH=pc?190:H*.47,handleH=pc?112:H*.27;
     const steel=new T.MeshStandardMaterial({color:'#bfc7ce',metalness:.94,roughness:.19});
     const edge=new T.MeshStandardMaterial({color:'#eef2f5',metalness:.98,roughness:.12});
     const handle=new T.MeshStandardMaterial({color:'#24282d',metalness:.18,roughness:.42});
-    const blade=new T.Mesh(new T.BoxGeometry(W*.12,H*.47,.34),steel);blade.position.set(0,H*.22,0);knifeGroup.add(blade);
-    const bevel=new T.Mesh(new T.BoxGeometry(W*.115,H*.44,.08),edge);bevel.position.set(0,H*.22,.2);knifeGroup.add(bevel);
-    const spine=new T.Mesh(new T.BoxGeometry(W*.125,H*.47,.08),steel);spine.position.set(0,H*.22,-.2);knifeGroup.add(spine);
-    const grip=new T.Mesh(new T.BoxGeometry(W*.145,H*.27,.52),handle);grip.position.set(0,-H*.16,0);knifeGroup.add(grip);
-    for(let n=0;n<3;n++){const pin=new T.Mesh(new T.CylinderGeometry(W*.012,W*.012,.06,16),edge);pin.rotation.x=Math.PI/2;pin.position.set(0,-H*.08-n*H*.07,.29);knifeGroup.add(pin);}
-    const bolster=new T.Mesh(new T.BoxGeometry(W*.15,H*.045,.58),steel);bolster.position.set(0,-H*.005,0);knifeGroup.add(bolster);
+    const blade=new T.Mesh(new T.BoxGeometry(bladeW,bladeH,.34),steel);blade.position.set(0,pc?45:H*.22,0);knifeGroup.add(blade);
+    const bevel=new T.Mesh(new T.BoxGeometry(bladeW*.96,bladeH*.94,.08),edge);bevel.position.set(0,pc?45:H*.22,.2);knifeGroup.add(bevel);
+    const spine=new T.Mesh(new T.BoxGeometry(bladeW*1.04,bladeH,.08),steel);spine.position.set(0,pc?45:H*.22,-.2);knifeGroup.add(spine);
+    const grip=new T.Mesh(new T.BoxGeometry(bladeW*1.16,handleH,.52),handle);grip.position.set(0,pc?-100:-H*.16,0);knifeGroup.add(grip);
+    for(let n=0;n<3;n++){const pin=new T.Mesh(new T.CylinderGeometry(W*.012,W*.012,.06,16),edge);pin.rotation.x=Math.PI/2;pin.position.set(0,pc?-62-n*22:-H*.08-n*H*.07,.29);knifeGroup.add(pin);}
+    const bolster=new T.Mesh(new T.BoxGeometry(bladeW*1.2,pc?14:H*.045,.58),steel);bolster.position.set(0,pc?-48:-H*.005,0);knifeGroup.add(bolster);
     knifeGroup.position.set(W*.78,-H*.1,13);knifeGroup.rotation.z=-.18;
   }
   function clipPolygon(poly,axis,offset,keepPositive,intersections){
