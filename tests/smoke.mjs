@@ -701,6 +701,17 @@ try {
   assert.equal(windowsCatalogue.slept,true,'Windows power control must sleep the workstation');
   assert.equal(windowsCatalogue.woke,true,'Windows power control must wake directly to the desktop');
   assert.deepEqual(windowsCatalogue.labTabs,['power','repair','drop','software','firmware'],'Windows museum must retain all shared lab features');
+  const windowsEraAcceptance=await page.evaluate(()=>{
+    const pick=id=>{window.museum.select(window.PHONES.findIndex(d=>d.id===id),{noAnim:true});const e=window.museum.current;e.os.go('home');e.os.draw();return e;};
+    const early=pick('lenovo-win-101').os.windowsEra;
+    const nt4=pick('lenovo-win-nt4').os.windowsEra;
+    const eight=pick('lenovo-win-8');eight.os.pointer('down',eight.os.W*.1,eight.os.H*.2);eight.os.pointer('up',eight.os.W*.1,eight.os.H*.2);
+    return {early,nt4,eight:eight.os.windowsEra,tilesOpenApp:eight.os.state==='app',tileApp:eight.os.windowsAppTitle};
+  });
+  assert.equal(windowsEraAcceptance.early,'w1','Windows 1.x must use its early desktop shell');
+  assert.equal(windowsEraAcceptance.nt4,'nt4','Windows NT 4.0 must use its own classic workstation shell');
+  assert.equal(windowsEraAcceptance.eight,'win8','Windows 8 must use its tile-first Start screen');
+  assert.equal(windowsEraAcceptance.tilesOpenApp,true,'Windows 8 Start tiles must launch apps');
   const crossFlash=await page.evaluate(()=>{
     const apple=window.PHONES.find(d=>d.id==='iphone-15-pro'),appleIndex=window.PHONES.indexOf(apple);window.museum.select(appleIndex,{noAnim:true});const a=window.museum.current,originalOS=apple.os;
     a.os.installFirmware('Windows','Windows 11 25H2');const appleToWindows=a.os.isWindows;
