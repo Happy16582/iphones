@@ -1784,7 +1784,6 @@
       } else if (k === 'calc') this.drawCalc(g);
       else if (k === 'camera') this.drawCamera(g);
       else if (k === 'photos') {
-      if (this.cameraLensRemoved) { g.fillStyle='#000'; g.fillRect(0,0,this.W,this.H); g.fillStyle='#fff'; g.font='16px sans-serif'; g.textAlign='center'; g.fillText('无摄像头',this.W/2,this.H/2); return; }
         const y0 = this.navBar(g, '照片', false), n = W > 600 ? 8 : 4, s = (W - (n + 1) * 2) / n;
         const shots = this.photos.concat(Array.from({ length: 24 }, (_, i) => ({ h: (i * 47) % 360, l: 40 + (i * 13) % 30 })));
         shots.slice(0, 24).forEach((p, i) => {
@@ -1940,6 +1939,7 @@
     }
 
     drawCamera(g) {
+      if (this.cameraLensRemoved) { g.fillStyle='#000'; g.fillRect(0,0,this.W,this.H); g.fillStyle='#fff'; g.font='16px sans-serif'; g.textAlign='center'; g.fillText('无摄像头',this.W/2,this.H/2); return; }
       const W = this.W, H = this.H, t = this.t;
       g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
       const top = this.modern ? Math.min(100, H * 0.12) : 44, vh = this.modern ? Math.min(W * 4 / 3, H - top - 150) : H - top - 96;
