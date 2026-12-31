@@ -368,7 +368,7 @@
   }
   function powerUp() {
     clearTimeout(powerTimer);
-    if(cur?.os?.isWindows&&cur.model)cur.model.powerDown=false;
+    if(cur?.model&&(cur.os?.isWindows||cur.d?.windowsPC))cur.model.powerDown=false;
     if(cur.d.visionPro){cur.os.powerShort();if(cur.os.state==='off')toast('正在启动 visionOS…');else if(cur.os.state==='home'||cur.os.state==='app')toast('Vision Pro 外部显示屏已唤醒');updateControls();return;}
     if (!longFired) {
       const was = cur.os.state;
@@ -473,7 +473,7 @@
     if(os.isWindows){$('#bHome').hidden=true;$('#bUnlock').hidden=true;}
     $('#bPower').hidden=false;
     if(d.visionPro){$('#bPowerLabel').textContent='Vision Pro 电源';$('#bPower').title='单击：开机 / 唤醒 / 锁屏；长按：关机';}else $('#bPower').title='单击：开机 / 锁屏；长按：关机菜单';
-    $('#bPowerLabel').textContent = os.isWindows ? 'Windows 主机电源' : (d.mac&&!d.windowsPC ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮'));
+    $('#bPowerLabel').textContent = (d.windowsPC||os.isWindows) ? 'Windows 主机电源' : (d.mac ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮'));
     const hb = $('#bHome'), assistant = assistantKind(); hb.querySelector('b').textContent = os.hasHome ? '◯' : '⌃'; hb.querySelector('span').textContent = assistant === 'siri-home' ? '主屏幕 / 长按 Siri' : (os.hasHome ? '主屏幕' : '上滑回主屏');
     const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : (assistant === 'firmware-home' ? '音量 + / 长按模拟 Home' : '音量 +'));
     volUpBtn.title = assistant === 'siri-volume' ? '短按：音量增加；长按：Siri' : (assistant === 'apple-ai' ? '短按：音量增加；长按：Apple AI' : '音量增加');
