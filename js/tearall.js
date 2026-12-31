@@ -18,11 +18,11 @@
     reset(false);state.owner=e;
     const screen=getScreen();
     if(screen){
-      state.display=layerMesh(screen,'#ffffff',1);state.display.name='Peelable white display coating';e.model.root.add(state.display);state.display.position.z+=.075;
-      state.screen=layerMesh(screen,'#9ba3ad',.22);state.screen.name='Peelable screen glass';e.model.root.add(state.screen);state.screen.position.z+=.11;
+      state.display=layerMesh(screen,'#ffffff',1);state.display.name='Peelable white display coating';e.model.root.add(state.display);state.display.position.z+=.075;state.display.visible=false;
+      state.screen=layerMesh(screen,'#9ba3ad',.22);state.screen.name='Peelable screen glass';e.model.root.add(state.screen);state.screen.position.z+=.11;state.screen.visible=false;
     }
     const back=e.model.backPlate;
-    if(back){state.back=layerMesh(back,'#8b929a',.2);state.back.name='Peelable rear cover film';e.model.root.add(state.back);state.back.position.z-=.08;}
+    if(back){state.back=layerMesh(back,'#8b929a',.2);state.back.name='Peelable rear cover film';e.model.root.add(state.back);state.back.position.z-=.08;state.back.visible=false;}
     state.originalScreenVisible=screen?screen.visible:true;
     return true;
   }
@@ -30,6 +30,7 @@
     const e=state.owner;
     [state.display,state.screen,state.back,state.cracks,...state.camera].forEach(o=>{if(o?.parent)o.parent.remove(o);if(o?.geometry)o.geometry.dispose();if(o?.material)o.material.dispose();});
     if(e?.model?.screen){e.model.screen.visible=true;if(state.screenMat)e.model.screen.material=state.screenMat;}
+    if(e?.os)e.os.cameraLensRemoved=false;
     state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cracks=null;state.touch=[];state.mouse=false;
     window.__tearAllTouchDisabled=null;
     if(update){status('所有层已恢复：显示、屏幕、触摸、摄像头镜片和后盖回到完整状态。');$('tearMouseToggle').textContent='鼠标：关闭';$('tearLayerProgress').style.width='0%';document.querySelectorAll('[data-tear-layer]').forEach(b=>b.classList.remove('active'));}
@@ -53,13 +54,16 @@
     const e=device();if(!e||!ensure())return;
     const p=state.progress,screen=getScreen();
     $('tearLayerProgress').style.width=p+'%';
+    if(state.display)state.display.visible=state.mode==='display'&&p<100;
+    if(state.screen)state.screen.visible=state.mode==='screen'&&p<100;
+    if(state.back)state.back.visible=state.mode==='back'&&p<100;
     if(state.mode==='display'&&state.display){
       state.display.visible=p<100;state.display.scale.y=Math.max(.001,1-p/100);state.display.position.y=(screen?.position.y||0)+(state.display.scale.y-1)*(e.model.sh||e.d.dims[0]*.7)*.5;
       status(p>=100?'显示层已完整取下：屏幕下方的显示面重新露出，系统仍在运行。':'显示层剥离 '+p+'%：白色覆盖膜逐渐缩小，设备系统仍可继续操作。');
     }else if(state.mode==='screen'&&screen){
       if(p>=25)makeCracks();
       if(state.cracks)state.cracks.children.forEach((line,i)=>{line.visible=p>=25+i%5*12;});
-      if(p>=100){screen.visible=false;if(state.cracks)state.cracks.visible=false;}
+      if(p>=100){screen.visible=false;if(state.screen)state.screen.visible=false;if(state.cracks)state.cracks.visible=false;}
       status(p>=100?'屏幕玻璃已碎裂并取下：显示面板已暴露，系统仍运行但没有实体屏幕。':'屏幕撕除 '+p+'%：裂纹正在逐渐增多。');
     }else if(state.mode==='touch'){
       const count=Math.ceil(p/10),w=(e.model.sw||e.d.dims[1]*.75),h=(e.model.sh||e.d.dims[0]*.7);
@@ -119,5 +123,5 @@
   },true);
   canvas.addEventListener('wheel',ev=>{if(!state.mouse)return;ev.preventDefault();const e=device();e.os.pointer('down',e.os.W*.5,e.os.H*.7);e.os.pointer('move',e.os.W*.5,e.os.H*.7-(ev.deltaY>0?80:-80));e.os.pointer('up',e.os.W*.5,e.os.H*.7-(ev.deltaY>0?80:-80));},{capture:true,passive:false});
   const obs=new MutationObserver(()=>cleanupOwner());obs.observe(document.body,{attributes:true,attributeFilter:['class']});
-  window.__tearAllReset=()=>reset(true);
+  window.__tearAllReset=()=>reset(true);window.__tearAllState=state;
 })();
