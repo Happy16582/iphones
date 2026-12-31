@@ -102,6 +102,7 @@ try {
   assert.ok(visionModel.modelChildren>=20,'Vision Pro should use a dedicated multi-part headset model');
   assert.deepEqual(visionModel.modelDimensions,[105,155],'Vision Pro model should expose headset-scale view dimensions');
   assert.equal(await page.locator('#visionWear').isVisible(),true,'Wear button should appear for Vision Pro');
+  assert.equal(await page.locator('#labPanel').isVisible(),false,'Phone repair lab must not cover Vision Pro wear controls');
   await page.context().grantPermissions(['camera']);
   await page.locator('#visionWear').click();
   await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,{timeout:12000});
