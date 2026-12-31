@@ -459,7 +459,12 @@
   function updateControls() {
     if (!cur) return;
     const os = cur.os, d = cur.d;
-    $('#stateText').textContent = os.isWindows ? ('Windows '+(os.state==='off'?'已关机':os.state==='boot'?'正在启动…':os.state==='home'?'桌面':os.state==='app'?'应用窗口':os.state==='shutdown'?'正在关机…':os.state)) : (d.visionPro ? (window.VisionProExperience?.active ? '空间体验中' : (os.state==='off'?'已关机':os.state==='boot'?'正在启动 visionOS…':os.state==='sleep'?'显示屏睡眠':os.state==='lock'?'visionOS 锁定屏幕':os.state==='app'?'visionOS App':'visionOS 桌面（未佩戴）')) : (os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state)));
+    let stateLabel;
+    if(os.isWindows) stateLabel='Windows '+({off:'已关机',boot:'正在启动…',home:'桌面',app:'应用窗口',shutdown:'正在关机…'}[os.state]||os.state);
+    else if(d.visionPro) stateLabel=window.VisionProExperience?.active?'空间体验中':({off:'已关机',boot:'正在启动 visionOS…',sleep:'显示屏睡眠',lock:'visionOS 锁定屏幕',app:'visionOS App'}[os.state]||'visionOS 桌面（未佩戴）');
+    else if(os.isMac) stateLabel=os.state==='app'?'正在使用「'+(os.macActiveApp||'Finder')+'」':({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state]||os.state);
+    else stateLabel=os.state==='app'?'正在使用「'+({calc:'计算器',camera:'相机',clock:'时钟',photos:'照片',settings:'设置',notes:'备忘录',weather:'天气',messages:'信息',phone:'电话',music:'音乐',ipod:'iPod',safari:'Safari',maps:'地图'}[os.app]||'App')+'」':(STATE_TXT[os.state]||os.state);
+    $('#stateText').textContent=stateLabel;
     $('#stateDot').classList.toggle('on', os.state !== 'off');
     $('#stage').classList.toggle('vision-pro-mode',!!d.visionPro);
     $('#visionWear').hidden=!d.visionPro;
