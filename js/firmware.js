@@ -34,7 +34,7 @@ function firmwareKind(source){
  if(f==='apple-watch')return 'watchOS';
  if(f==='apple-tv')return 'tvOS';
  if(f==='mac')return 'macOS';
- if(f==='windows-pc')return 'Windows';
+ if(f==='windows-pc'||f==='windows-phone')return 'Windows';
  if(source.nativeAndroid||f==='google'||f==='google-tablet')return 'Android';
  if(f.startsWith('ipod-')&&f!=='ipod-touch')return 'iPod';
  if(['ipad','ipad-mini','ipad-air','ipad-pro'].includes(f)&&/^iPadOS/i.test(source.os))return 'iPadOS';
