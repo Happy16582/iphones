@@ -368,6 +368,7 @@
   }
   function powerUp() {
     clearTimeout(powerTimer);
+    if(cur?.os?.isWindows&&cur.model)cur.model.powerDown=false;
     if(cur.d.visionPro){cur.os.powerShort();if(cur.os.state==='off')toast('正在启动 visionOS…');else if(cur.os.state==='home'||cur.os.state==='app')toast('Vision Pro 外部显示屏已唤醒');updateControls();return;}
     if (!longFired) {
       const was = cur.os.state;
