@@ -97,7 +97,7 @@ function drawPackages(d){
  r.innerHTML=packs.map(p=>'<div class="fw-package"><div><b>'+p.name+'</b><small>'+p.desc+'</small></div><button data-pack="'+p.id+'" '+(!p.ok?'disabled':'')+'>'+(s.packages.includes(p.id)?'已安装':'安装包')+'</button></div>').join('');
  r.querySelectorAll('[data-pack]').forEach(b=>b.addEventListener('click',()=>{
   const x=record(d),id=b.dataset.pack;
-  if(id==='terminal'){if(!x.packages.includes(id))x.packages.push(id);saveRecord(d.id,x);drawPackages(d);$('fwTerminal').textContent='root@museum:~# 虚拟终端已启动。';return;}
+  if(id==='terminal'){if(!x.packages.includes(id)){x.packages.push(id);saveRecord(d.id,x);osFor(d)?.installMuseumApp({id:'terminal',name:'终端'});drawPackages(d);$('fwTerminal').textContent='终端安装完成。再次点击“已安装”即可打开终端。';}else{const os=osFor(d);if(os){os.openApp('terminal');$('fwTerminal').textContent='root@museum:~# 虚拟终端已启动。';}else $('fwTerminal').textContent='请先打开该展品的设备模拟器。';}return;}
   if(!x.packages.includes(id)){
    x.packages.push(id);if(id==='android22')x.androidOriginal={family:x.systemFamily||typeOf(d),version:x.version||d.os||'未知'};
    saveRecord(d.id,x);drawPackages(d);$('fwTerminal').textContent=id==='android22'?'iPhoneAndroid 安装完成。再次点击“已安装”即可打开软件。':'软件包已安装。';return;
