@@ -655,7 +655,7 @@
     activeMuseum=kind;document.body.classList.toggle('android-museum',kind==='android');$('.brand h1').textContent=kind==='android'?'Google Android 设备博物馆':'Apple 设备博物馆';
     $('.brand p').textContent=kind==='android'?'Nexus 全系列 + Pixel 全系列 · Android 手机 / 折叠屏 / 平板':'iPhone 全系列 + iPod 全系列 + iPad + Apple Watch + Mac + Apple TV + Vision Pro';
     $('#extraDevices').hidden=kind==='android';$('#backAppleMuseum').hidden=kind!=='android';$('#googleCategory').hidden=kind!=='android';$('#deviceSearch').value='';$('#clearDeviceSearch').hidden=true;$('#deviceBrowser').hidden=true;
-    $('#deviceCategories').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.family==='all'));
+    $('#deviceCategories').querySelectorAll('button').forEach(b=>{b.hidden=kind==='android'?!(b.dataset.family==='all'||b.dataset.family==='google'):b.dataset.family==='google';b.classList.toggle('active',b.dataset.family==='all');});
     const target=kind==='android'?PH.findIndex(d=>d.id==='nexus-one'):PH.findIndex(d=>d.id==='iphone');renderTimeline();select(Math.max(0,target),{noAnim:true});toast(kind==='android'?'已进入 Google Android 博物馆':'已返回 Apple 设备博物馆');
   }
   $('#extraDevices').addEventListener('click',()=>switchMuseum('android'));$('#backAppleMuseum').addEventListener('click',()=>switchMuseum('apple'));
