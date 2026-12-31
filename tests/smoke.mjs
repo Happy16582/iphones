@@ -101,12 +101,12 @@ try {
   assert.equal(await page.evaluate(()=>window.PhoneStudio.systems[0].apps.length),1,'Custom software must be saved into the custom system');
   await page.locator('[data-ps-tab="phone"]').click();
   await page.locator('#psName').fill('Studio Phone One');
-  await page.locator('#psWidth').fill('78');
-  await page.locator('#psHeight').fill('168');
+  await page.locator('#psWidth').evaluate(el=>{el.value='78';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#psHeight').evaluate(el=>{el.value='168';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.locator('#psCameraCount').selectOption('3');
   await page.locator('#psFold').selectOption('yes');
-  await page.locator('#psUltraX').fill('42');
-  await page.locator('#psUltraY').fill('18');
+  await page.locator('#psUltraX').evaluate(el=>{el.value='42';el.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.locator('#psUltraY').evaluate(el=>{el.value='18';el.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.locator('#psDynamic').selectOption('island');
   await page.locator('#psSystem').selectOption({label:'StudioOS 1.0'});
   await page.locator('#psSavePhone').click();
