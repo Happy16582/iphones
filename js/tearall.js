@@ -2,7 +2,7 @@
   const T=window.THREE, canvas=document.querySelector('#stage canvas');
   if(!T||!canvas)return;
   const $=id=>document.getElementById(id);
-  const state={owner:null,mode:null,progress:0,display:null,screen:null,touch:[],camera:[],cameraOriginal:[],back:null,backOriginalVisible:true,mouse:false,cursor:{x:0,y:0},cracks:null,originalScreenVisible:true};
+  const state={owner:null,mode:null,progress:0,display:null,screen:null,touch:[],touchTiles:[],touchGroup:null,camera:[],cameraOriginal:[],back:null,backOriginalVisible:true,mouse:false,cursor:{x:0,y:0},cracks:null,originalScreenVisible:true};
   const ray=new T.Raycaster(),ndc=new T.Vector2();
   const cursor=document.createElement('div');cursor.className='tear-virtual-cursor';cursor.textContent='➤';cursor.hidden=true;document.body.appendChild(cursor);
   const device=()=>window.museum?.current;
@@ -21,6 +21,15 @@
     if(screen){
       state.display=layerMesh(screen,'#ffffff',1);state.display.name='Peelable white display coating';e.model.root.add(state.display);state.display.position.z+=.075;state.display.visible=false;
       state.screen=layerMesh(screen,'#9ba3ad',.22);state.screen.name='Peelable screen glass';e.model.root.add(state.screen);state.screen.position.z+=.11;state.screen.visible=false;
+      state.touchGroup=new T.Group();state.touchGroup.name='Peelable capacitive touch layer';e.model.root.add(state.touchGroup);
+      for(let i=0;i<16;i++){
+        const col=i%4,row=Math.floor(i/4),tile=new T.Mesh(
+          new T.PlaneGeometry(e.model.sw/4,e.model.sh/4),
+          new T.MeshBasicMaterial({color:'#77cfff',transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false})
+        );
+        tile.name='Touch layer tile '+(i+1);tile.position.set(-e.model.sw/2+(col+.5)*e.model.sw/4,screen.position.y+e.model.sh/2-(row+.5)*e.model.sh/4,screen.position.z+.13);
+        tile.renderOrder=(screen.renderOrder||0)+4;tile.visible=false;state.touchGroup.add(tile);state.touchTiles.push(tile);
+      }
     }
     const back=e.model.backPlate;
     if(back){state.backOriginalVisible=back.visible;state.back=layerMesh(back,'#8b929a',.2);state.back.name='Peelable rear cover film';e.model.root.add(state.back);state.back.position.z-=.08;state.back.visible=false;}
@@ -31,11 +40,12 @@
     const e=state.owner;
     [state.display,state.screen,state.back].forEach(o=>{if(o?.parent)o.parent.remove(o);if(o?.geometry)o.geometry.dispose();if(o?.material)o.material.dispose();});
     if(state.cracks){state.cracks.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});if(state.cracks.parent)state.cracks.parent.remove(state.cracks);}
+    if(state.touchGroup){state.touchGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});if(state.touchGroup.parent)state.touchGroup.parent.remove(state.touchGroup);}
     if(e?.model?.screen)e.model.screen.visible=true;
     if(e?.model?.backPlate)e.model.backPlate.visible=state.backOriginalVisible;
     state.cameraOriginal.forEach(([o,m])=>{if(o){if(o.material&&o.material!==m){const list=Array.isArray(o.material)?o.material:[o.material];list.forEach(mat=>mat?.dispose());}o.material=m;}});
     if(e?.os){e.os.cameraLensRemoved=false;e.os.dirtyOff=true;e.os.lastDraw=-1;}
-    window.__tearAllMouseActive=false;cursor.hidden=true;state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
+    window.__tearAllMouseActive=false;cursor.hidden=true;state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.touchGroup=null;state.touchTiles=[];state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
     window.__tearAllTouchDisabled=null;
     if(update){status('所有层已恢复：显示、屏幕、触摸、摄像头镜片和后盖回到完整状态。');$('tearMouseToggle').textContent='鼠标：关闭';$('tearLayerProgress').style.width='0%';document.querySelectorAll('[data-tear-layer]').forEach(b=>b.classList.remove('active'));}
   }
@@ -72,6 +82,7 @@
     }else if(state.mode==='touch'){
       const count=Math.ceil(p/100*16),w=e.os.W,h=e.os.H;
       state.touch=Array.from({length:count},(_,i)=>({x:(i%4)*w/4,y:Math.floor(i/4)*h/4,w:w/4,h:h/4}));
+      state.touchTiles.forEach((tile,i)=>{tile.visible=state.mode==='touch'&&i>=count;});
       window.__tearAllTouchDisabled=(model,mesh,pt)=>model===e.model&&state.mode==='touch'&&state.touch.some(r=>pt&&pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h);
       status('触摸层已剥离 '+p+'%：灰色区域无法触摸；开启鼠标后可用右键点击、按住拖动，滚轮滚动。');
     }else if(state.mode==='camera'){
