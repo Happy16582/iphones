@@ -71,13 +71,13 @@
       status(p>=100?'屏幕玻璃已碎裂并取下：显示面板已暴露，系统仍运行但没有实体屏幕。':'屏幕撕除 '+p+'%：裂纹正在逐渐增多。');
     }else if(state.mode==='touch'){
       const count=Math.ceil(p/10),w=e.os.W,h=e.os.H;
-      state.touch=Array.from({length:count},(_,i)=>({x:-w/2+(i%4)*w/4,y:-h/2+Math.floor(i/4)*h/4,w:w/4,h:h/4}));
+      state.touch=Array.from({length:count},(_,i)=>({x:(i%4)*w/4,y:Math.floor(i/4)*h/4,w:w/4,h:h/4}));
       window.__tearAllTouchDisabled=(model,mesh,pt)=>model===e.model&&state.mode==='touch'&&state.touch.some(r=>pt&&pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h);
       status('触摸层已剥离 '+p+'%：灰色区域无法触摸；开启鼠标后可用右键点击、按住拖动，滚轮滚动。');
     }else if(state.mode==='camera'){
       const cams=[];e.model.root.traverse(o=>{if(o.isMesh&&/camera|lens|镜头|摄像/i.test((o.name||'')+' '+(o.userData?.part||'')))cams.push(o);});
       state.camera=cams;
-      cams.forEach((o,i)=>{if(!state.cameraOriginal.some(x=>x[0]===o))state.cameraOriginal.push([o,o.material]);const dark=new T.MeshBasicMaterial({color:'#000000',transparent:true,opacity:Math.max(.12,p/100)});o.material=dark;});
+      cams.forEach((o,i)=>{if(!state.cameraOriginal.some(x=>x[0]===o))state.cameraOriginal.push([o,o.material]);if(o.material&&!state.cameraOriginal.some(x=>x[0]===o&&x[1]===o.material)){const previous=Array.isArray(o.material)?o.material:[o.material];previous.forEach(mat=>mat?.dispose());}const dark=new T.MeshBasicMaterial({color:'#000000',transparent:true,opacity:Math.max(.12,p/100)});o.material=dark;});
       status('摄像头镜片已剥离 '+p+'%：镜头逐渐变黑，达到 100% 后相机画面为黑色。');
       if(p>=100)e.os.cameraLensRemoved=true;else e.os.cameraLensRemoved=false;
     }else if(state.mode==='back'&&state.back){
