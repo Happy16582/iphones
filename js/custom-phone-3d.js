@@ -39,7 +39,7 @@ function mount(host,d){
  const glassMat=new T.MeshPhysicalMaterial({color:'#07090e',metalness:.16,roughness:.08,clearcoat:1,clearcoatRoughness:.04});
  const body=new T.Mesh(new T.ExtrudeGeometry(roundedShape(width,height,Math.min(radius,width*.48,height*.48)),{depth:thick,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:Math.min(.00065,thick*.12),bevelThickness:Math.min(.00065,thick*.12),curveSegments:16}),bodyMat);body.position.z=-thick/2;group.add(body);
  const back=new T.Mesh(new T.ShapeGeometry(roundedShape(width-.001,height-.001,Math.max(0,radius-.0005)),32),backMat);back.position.z=thick/2+.0001;group.add(back);
- const screenCanvas=makeSystemCanvas(d),screenTexture=new T.CanvasTexture(screenCanvas);screenTexture.encoding=T.sRGBEncoding;screenTexture.anisotropy=4;
+ const screenCanvas=makeSystemCanvas(d),systemDevice=(window.PHONES||[]).find(p=>String(p.os||p.osv||'')===String(d.system||'').replace(/^museum:/,''));let liveOS=null;if(systemDevice&&window.PhoneOS){try{liveOS=new window.PhoneOS(systemDevice);if(systemDevice.nativeAndroid)liveOS.setAndroidMode(systemDevice.androidVersion);liveOS.state='home';liveOS.dirtyOff=true;liveOS.lastDraw=-1;liveOS.draw();}catch(e){liveOS=null;}}const screenTexture=new T.CanvasTexture(liveOS?.cv||screenCanvas);screenTexture.encoding=T.sRGBEncoding;screenTexture.anisotropy=4;
  const screen=new T.Mesh(new T.PlaneGeometry(screenW,screenH),new T.MeshBasicMaterial({map:screenTexture,side:T.DoubleSide}));screen.position.z=-thick/2-.0008;group.add(screen);
  const bezelMat=new T.MeshStandardMaterial({color:'#090b10',metalness:.2,roughness:.28});
  const screenFrame=new T.Mesh(new T.ShapeGeometry(roundedShape(screenW+.0006,screenH+.0006,Math.max(.0002,radius*.78)),24),bezelMat);screenFrame.position.z=-thick/2-.00045;group.add(screenFrame);screen.position.z=screenFrame.position.z-.0001;
@@ -74,13 +74,13 @@ function mount(host,d){
  if(d.pcKeys){for(let i=0;i<3;i++){const k=new T.Mesh(new T.BoxGeometry(.006,.012,.002),buttonMat);k.position.set((i-1)*.012,-height*.34,-thick/2-.001);group.add(k);}}
  if(d.fold){const seam=new T.Mesh(new T.BoxGeometry(.0012,height*.94,thick*.9),new T.MeshStandardMaterial({color:'#11151c',metalness:.8}));seam.position.z=0;group.add(seam);}
  const floor=new T.Mesh(new T.CircleGeometry(Math.max(width,height)*1.4,64),new T.MeshBasicMaterial({color:'#0c111b',transparent:true,opacity:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-height*.62;scene.add(floor);
- const target=Math.max(width,height,thick)*1.65;camera.position.set(target*.65,target*.45,target*2.5);controls.target.set(0,0,0);controls.minDistance=target*.9;controls.maxDistance=target*12;controls.update();
- let raf=0,disposed=false;
+ const target=Math.max(width,height,thick)*1.65;camera.position.set(target*.65,target*.45,-target*2.5);controls.target.set(0,0,0);controls.minDistance=target*.9;controls.maxDistance=target*12;controls.update();
+ const raycaster=new T.Raycaster(),pointer=new T.Vector2();let screenPressed=false;function screenPoint(e){const r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObject(screen,false)[0];if(!hit)return null;return {x:Math.max(0,Math.min(liveOS.W-1,Math.round(hit.uv.x*liveOS.W))),y:Math.max(0,Math.min(liveOS.H-1,Math.round((1-hit.uv.y)*liveOS.H)))};}function osPointer(type,e){if(!liveOS)return false;const pt=screenPoint(e);if(!pt)return false;liveOS.pointer(type,pt.x,pt.y);screenTexture.needsUpdate=true;return true;}renderer.domElement.addEventListener('pointerdown',e=>{if(osPointer('down',e)){screenPressed=true;controls.enabled=false;}});renderer.domElement.addEventListener('pointerup',e=>{if(screenPressed){osPointer('up',e);screenPressed=false;controls.enabled=true;screenTexture.needsUpdate=true;}});renderer.domElement.addEventListener('pointercancel',()=>{if(screenPressed){screenPressed=false;controls.enabled=true;}});let raf=0,disposed=false;
  function resize(){if(disposed)return;const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  const ro=new ResizeObserver(resize);ro.observe(host);resize();
- function loop(){if(disposed)return;raf=requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);}
+ function loop(now){if(disposed)return;raf=requestAnimationFrame(loop);controls.update();if(liveOS){liveOS.tick?.(now);screenTexture.needsUpdate=true;}renderer.render(scene,camera);}
  loop();
- const api={dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.dispose();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){for(const v of(Array.isArray(o.material)?o.material:[o.material])){v.map?.dispose?.();v.dispose?.();}}});renderer.dispose();renderer.domElement.remove();}};
+ const api={dispose(){disposed=true;cancelAnimationFrame(raf);ro.disconnect();controls.dispose();liveOS?.destroy?.();scene.traverse(o=>{o.geometry?.dispose?.();if(o.material){for(const v of(Array.isArray(o.material)?o.material:[o.material])){v.map?.dispose?.();v.dispose?.();}}});renderer.dispose();renderer.domElement.remove();}};
  instances.set(host,api);return api;
 }
 window.CustomPhone3D={mount};
