@@ -393,7 +393,7 @@ try {
   // separate PhoneOS instance, forwards touch input, and keeps source edits private.
   const virtualMachineAcceptance = await page.evaluate(() => {
     const hostDevice=window.PHONES.find(d=>d.id==='iphone-15-pro');
-    const targetDevice=window.PHONES.find(d=>d.id==='ipad-air-1')||window.PHONES[0];
+    const targetDevice=window.PHONES[0];
     const host=new window.PhoneOS(hostDevice);
     host.installMuseumApp({id:'virtualmachine',name:'虚拟机'});
     host.state='app';host.app='virtualmachine';host.appBack='home';
@@ -401,7 +401,7 @@ try {
     const vm=host.virtualMachine;
     const selected=vm.target?.id===targetDevice.id || vm.target===window.PHONES[0];
     const totalDevices=window.PHONES.length;
-    vm.started=Date.now()-14999;host.tick(Date.now());
+    vm.started=Date.now()-15001;host.tick(Date.now());
     const running=vm.page==='running'&&vm.os instanceof window.PhoneOS&&vm.os!==host;
     const isolated=vm.os?.d===targetDevice || vm.os?.d===window.PHONES[0];
     const sourceBefore=vm.source['kernel/main.c'];
