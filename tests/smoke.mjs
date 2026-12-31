@@ -714,6 +714,12 @@ try {
     return {appleToWindows,windowsToAndroid,androidBackToWindows,appleRestore,windowsToApple,appleBackToWindows,androidToWindows,restoreAndroid};
   });
   for(const [key,value] of Object.entries(crossFlash))assert.equal(value,true,'Cross-platform firmware test failed: '+key);
+  await page.locator('[data-lab-tab="firmware"]').click();
+  await page.waitForFunction(()=>document.querySelector('#fwSource option[value="lenovo-win-11-26h2"]')&&document.querySelector('#fwSource option[value="android-release-17"]'),{timeout:10000});
+  const flashChoices=await page.evaluate(()=>({windows:!!document.querySelector('#fwSource option[value="lenovo-win-11-26h2"]'),android:!!document.querySelector('#fwSource option[value="android-release-17"]'),note:document.querySelector('#fwCompatibility')?.textContent||''}));
+  assert.equal(flashChoices.windows,true,'Windows 11 26H2 must be available in the cross-flash catalogue');
+  assert.equal(flashChoices.android,true,'Android 17 must be available in the cross-flash catalogue');
+  assert.match(flashChoices.note,/Windows.*Android|Android.*Windows/,'Firmware centre must explain cross-platform compatibility');
   await page.locator('#museumBrandTitle').click();
   assert.equal(await page.evaluate(()=>window.museum.activeMuseum),'apple','Clicking Windows museum title must return to Apple museum');
   await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-15-pro'),{noAnim:true}));
