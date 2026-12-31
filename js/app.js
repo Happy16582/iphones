@@ -434,7 +434,7 @@
     const vp=window.VisionProExperience;if(!cur?.d.visionPro||!vp)return;
     const btn=$('#visionWear');
     if(vp.active){vp.exit();btn.querySelector('span').textContent='戴上 Vision Pro';btn.querySelector('b').textContent='◉';}
-    else{btn.querySelector('span').textContent='正在戴上…';btn.querySelector('b').textContent='◌';await vp.enter(cur.d);if(vp.active){btn.querySelector('span').textContent='摘下 Vision Pro';btn.querySelector('b').textContent='↗';}else{btn.querySelector('span').textContent='戴上 Vision Pro';btn.querySelector('b').textContent='◉';}}
+    else{if(cur.os.state==='sleep')cur.os.powerShort();if(['off','shutdown'].includes(cur.os.state)){toast('请先按电源键启动 Vision Pro');return;}btn.querySelector('span').textContent='正在戴上…';btn.querySelector('b').textContent='◌';await vp.enter(cur.d);if(vp.active){btn.querySelector('span').textContent='摘下 Vision Pro';btn.querySelector('b').textContent='↗';}else{btn.querySelector('span').textContent='戴上 Vision Pro';btn.querySelector('b').textContent='◉';}}
   });
   bPower.addEventListener('pointerdown', ev => { bPower.setPointerCapture(ev.pointerId); bPower.classList.add('down'); powerDown(); });
   bPower.addEventListener('pointerup', () => { bPower.classList.remove('down'); powerUp(); });
