@@ -23,6 +23,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .modes button { background: rgba(255,255,255,0.06); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 13px; transition: .2s; }
 .modes button.on { background: var(--text); color: #000; }
 .modes button.ghost { width: 36px; padding: 8px 0; }
+.modes button[hidden]{display:none}#extraDevices{border-color:rgba(66,133,244,.42);background:linear-gradient(120deg,rgba(66,133,244,.18),rgba(52,168,83,.1))}#backAppleMuseum{border-color:rgba(232,200,138,.42)}body.android-museum .brand h1{color:#dce8ff}body.android-museum .brand .logo{color:#4285f4}body.android-museum .stage{background:radial-gradient(ellipse at 50% 38%,#202b3b 0%,#101722 48%,#07090d 100%)}body.android-museum .stage-glow{background:radial-gradient(ellipse at 50% 0%,rgba(66,133,244,.13),transparent 65%)}#googleCategory[hidden]{display:none}
 
 .layout { display: grid; grid-template-columns: 220px 1fr 400px; height: calc(100% - 64px); }
 
