@@ -302,6 +302,7 @@
     hover(ev);
   });
   window.addEventListener('pointerup', ev => {
+    if (window.__tearAllMouseActive) return;
     if (!drag) return;
     const d = drag; drag = null;
     if (d.type === 'screen' && d.last) cur.os.pointer('up', d.last.x, d.last.y);
