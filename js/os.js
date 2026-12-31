@@ -2391,7 +2391,8 @@
       g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=H*.012;g.strokeRect(W*.18,H*.25,W*.34,H*.45);
     }
     const classic=era==='w1'||era==='w2'||era==='w3'||era==='nt3';
-    const legacyTaskbar=classic||era==='nt4'||era==='w95'||era==='w98'||era==='w2000'||era==='wme';
+    const legacyTaskbar=classic||era==='nt4'||era==='w95'||era==='w98'||era==='w2000';
+    const classicStart=legacyTaskbar||era==='wme';
     const icons=era==='w1'?['MS-DOS Executive','Clipboard','Calendar']:classic?['Program Manager','File Manager','Control Panel','Accessories']:['此电脑','浏览器','文档','回收站'];
     if(!['win8'].includes(era))icons.forEach((name,i)=>{
       const x=18+(i%2)*Math.max(78,W*.095),y=24+Math.floor(i/2)*Math.max(82,H*.15);
@@ -2426,7 +2427,7 @@
       g.fillStyle=era==='w1'?'#222':'#fff';g.font=Math.max(10,H*.02)+'px Arial';g.textAlign='right';g.fillText(new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),W-14,barY+barH*.66);g.textAlign='left';
     }
     if(this.windowsStart){
-      const h=Math.min(H*.62,430),classicStart=legacyTaskbar;
+      const h=Math.min(H*.62,430);
       g.fillStyle=classicStart?'#c0c0c0':'rgba(20,28,42,.97)';rr(g,era==='win11'?W*.28:0,H-h,era==='win11'?W*.44:W*.42,h,classicStart?0:8);g.fill();
       g.fillStyle=classicStart?'#111':'#fff';g.font='bold '+Math.max(13,H*.027)+'px Arial';g.fillText('开始',era==='win11'?W*.31:18,H-h+30);
       ['应用程序','文件资源管理器','设置','电源'].forEach((s,i)=>{g.font=Math.max(11,H*.022)+'px Arial';g.fillText(s,(era==='win11'?W*.31:24),H-h+76+i*42);});
