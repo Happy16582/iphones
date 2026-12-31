@@ -695,6 +695,9 @@ try {
   assert.ok(windowsCatalogue.monitorModels>=10&&windowsCatalogue.hosts>=10,'Monitor and host hardware must evolve across generations');
   assert.equal(windowsCatalogue.allLenovo,true,'Every Windows exhibit must contain a Lenovo display and host model');
   assert.equal(windowsCatalogue.notMac,true,'Windows workstations must not be misclassified as Apple Mac hardware');
+  const windowsSearch=await page.evaluate(()=>{const input=document.querySelector('#deviceSearch');input.value='ThinkVision L170';input.dispatchEvent(new Event('input',{bubbles:true}));return document.querySelectorAll('#deviceBrowser .device-result').length;});
+  assert.ok(windowsSearch>=1,'Windows museum search must find Lenovo monitor model numbers');
+  await page.locator('#clearDeviceSearch').click();
   assert.equal(windowsCatalogue.isWindows,true,'Windows exhibits must boot the Windows runtime');
   assert.equal(windowsCatalogue.home,true,'Windows boot must reach the desktop or app window');
   assert.equal(windowsCatalogue.screen,true,'Lenovo monitor must expose a live touchable display surface');
