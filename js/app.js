@@ -53,8 +53,8 @@
   // ---------- 展品缓存 ----------
   const cache = {};
   let cur = null, curIdx = 0, mode = 'focus', activeMuseum = 'apple';
-  const visibleIndices=()=>PH.map((d,i)=>({d,i})).filter(x=>activeMuseum==='android'?x.d.museum==='android':x.d.museum!=='android').map(x=>x.i);
-  const isVisibleDevice=d=>activeMuseum==='android'?d.museum==='android':d.museum!=='android';
+  const visibleIndices=()=>PH.map((d,i)=>({d,i})).filter(x=>activeMuseum==='android'?x.d.museum==='android':activeMuseum==='windows'?x.d.museum==='windows':x.d.museum!=='android'&&x.d.museum!=='windows').map(x=>x.i);
+  const isVisibleDevice=d=>activeMuseum==='android'?d.museum==='android':activeMuseum==='windows'?d.museum==='windows':d.museum!=='android'&&d.museum!=='windows';
   function entry(i) {
     const d = PH[i];
     let e = cache[d.id];
@@ -134,10 +134,10 @@
     intro = { t0: performance.now(), from: opts.noAnim ? 0 : -Math.PI * 0.9 };
     renderTimeline(); renderInfo(); updateControls();
     if (!opts.keepView) fitView('three', !opts.noAnim);
-    const loc = e.d.mac ? 'Mac 电源键' : (e.d.buttons.power === 'top' ? '顶部右侧的睡眠/唤醒键' : '右侧的侧边按钮');
+    const loc = e.d.windowsPC ? '联想主机前面板电源键' : (e.d.mac ? 'Mac 电源键' : (e.d.buttons.power === 'top' ? '顶部右侧的睡眠/唤醒键' : '右侧的侧边按钮'));
     if (e.d.fold) toast('点「展开 / 合上」开合 iPhone Duo，点侧边按钮开机');
     else if (e.d.visionPro) toast(e.os.isOn() ? 'Vision Pro 已开机：可直接触摸头显正面的外部显示屏，或点击「戴上 Vision Pro」进入空间体验' : '先点击电源键开机；未佩戴时，头显正面也会显示可触摸的 visionOS 桌面');
-    else if (!e.os.isOn()) toast(e.d.mac ? '点击 Mac 机身电源键，或下方「Mac 电源键」开机' : `点击机身${loc}，或下方「电源键」开机`);
+    else if (!e.os.isOn()) toast(e.d.windowsPC ? '点击联想主机正面电源键，或下方「Windows 主机电源」开机' : (e.d.mac ? '点击 Mac 机身电源键，或下方「Mac 电源键」开机' : `点击机身${loc}，或下方「电源键」开机`));
   }
 
   // ---------- 视角 ----------
@@ -458,7 +458,7 @@
   function updateControls() {
     if (!cur) return;
     const os = cur.os, d = cur.d;
-    $('#stateText').textContent = d.visionPro ? (window.VisionProExperience?.active ? '空间体验中' : (os.state==='off'?'已关机':os.state==='boot'?'正在启动 visionOS…':os.state==='sleep'?'显示屏睡眠':os.state==='lock'?'visionOS 锁定屏幕':os.state==='app'?'visionOS App':'visionOS 桌面（未佩戴）')) : (os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state)));
+    $('#stateText').textContent = d.windowsPC||os.isWindows ? ('Windows '+(os.state==='off'?'已关机':os.state==='boot'?'正在启动…':os.state==='home'?'桌面':os.state==='app'?'应用窗口':os.state==='shutdown'?'正在关机…':os.state)) : (d.visionPro ? (window.VisionProExperience?.active ? '空间体验中' : (os.state==='off'?'已关机':os.state==='boot'?'正在启动 visionOS…':os.state==='sleep'?'显示屏睡眠':os.state==='lock'?'visionOS 锁定屏幕':os.state==='app'?'visionOS App':'visionOS 桌面（未佩戴）')) : (os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state)));
     $('#stateDot').classList.toggle('on', os.state !== 'off');
     $('#stage').classList.toggle('vision-pro-mode',!!d.visionPro);
     $('#visionWear').hidden=!d.visionPro;
@@ -466,7 +466,7 @@
     ['bHome','bVolUp','bVolDown','bMute','bCam','bFold','bUnlock'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=!!d.visionPro;});
     $('#bPower').hidden=false;
     if(d.visionPro){$('#bPowerLabel').textContent='Vision Pro 电源';$('#bPower').title='单击：开机 / 唤醒 / 锁屏；长按：关机';}else $('#bPower').title='单击：开机 / 锁屏；长按：关机菜单';
-    $('#bPowerLabel').textContent = d.mac ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮');
+    $('#bPowerLabel').textContent = d.windowsPC ? 'Windows 主机电源' : (d.mac ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮'));
     const hb = $('#bHome'), assistant = assistantKind(); hb.querySelector('b').textContent = os.hasHome ? '◯' : '⌃'; hb.querySelector('span').textContent = assistant === 'siri-home' ? '主屏幕 / 长按 Siri' : (os.hasHome ? '主屏幕' : '上滑回主屏');
     const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : (assistant === 'firmware-home' ? '音量 + / 长按模拟 Home' : '音量 +'));
     volUpBtn.title = assistant === 'siri-volume' ? '短按：音量增加；长按：Siri' : (assistant === 'apple-ai' ? '短按：音量增加；长按：Apple AI' : '音量增加');
@@ -481,8 +481,9 @@
   }
 
   // ---------- 设备搜索与家族分类 ----------
-  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV','vision-pro':'Vision Pro',google:'Google / Nexus / Pixel'};
+  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV','vision-pro':'Vision Pro',google:'Google / Nexus / Pixel',windows:'Windows 联想工作站'};
   function deviceFamily(d) {
+    if(d.museum==='windows'||d.windowsPC)return 'windows';
     if(d.museum==='android'||d.family==='google'||d.family==='google-tablet')return 'google';
     if(d.family==='vision-pro'||d.visionPro)return 'vision-pro';
     if(d.family==='apple-tv')return 'apple-tv';
@@ -527,7 +528,7 @@
   }
 
   function sizeSVG(d) {
-    const ref = PH.find(x=>activeMuseum==='android'?x.museum==='android'&&x.family===d.family:x.museum!=='android'&&x.id==='iphone')||PH[0], k = 1.55, pad = 14;
+    const ref = PH.find(x=>activeMuseum==='android'?x.museum==='android'&&x.family===d.family:activeMuseum==='windows'?x.museum==='windows':x.museum!=='android'&&x.museum!=='windows'&&x.id==='iphone')||PH[0], k = 1.55, pad = 14;
     const items = [[ref, '初代 iPhone'], [d, d.name]];
     const maxH = Math.max(...items.map(([p]) => p.dims[0]));
     const totalW = items.reduce((s, [p]) => s + p.dims[1], 0) * k + pad * 3 + 30;
@@ -554,6 +555,9 @@
       ['芯片', d.chip], ['运行内存', d.ram], ['存储容量', d.storage], ['后置相机', d.camera], ['前置相机', d.frontCamera],
       ['尺寸', d.mac?(d.macDimensionsText||`${h} × ${w} × ${dp} mm`):`${h} × ${w} × ${dp} mm`], ['重量', `${d.weight} g`], ['材质', d.material], ['接口', d.connector], ['网络', d.watch?(d.watchHasGPS?(d.watchConnectivity==='cellular'?'GPS + Cellular':'GPS'):'蓝牙 / Wi‑Fi（依赖 iPhone）'):d.network], ['首发价格', d.price]
     ];
+    if(d.windowsPC){
+      rows.push(['显示器品牌','Lenovo / ThinkVision'],['显示器型号',d.monitorModel],['显示器规格',d.display.inch+' 英寸 · '+d.windowsResolution+' · '+d.windowsMonitorPanel],['主机型号',d.hostModel],['处理器',d.windowsCpu],['内存',d.windowsRam],['存储',d.windowsStorage],['系统版本',d.windowsRelease],['兼容刷机','可刷入 Apple、Android、Windows 博物馆系统；跨平台使用虚拟兼容模式']);
+    }
     if(d.visionPro){
       rows.push(['Apple 型号',d.model],['空间显示',d.display.tech],['芯片架构',d.chip],['环境感知',d.sensors],['头带',d.band],['输入方式','眼动追踪、手势与语音（网页中以触控 / 鼠标模拟）'],['环境透视','浏览器申请后置摄像头权限，实时显示本机摄像头画面'],['本展品范围','3D 外观、启动动画与 visionOS 风格空间界面模拟；非真实 visionOS 固件']);
     }
@@ -651,14 +655,34 @@
   setupDeviceExplorer();
 
   function switchMuseum(kind) {
-    if(kind===activeMuseum)return;if(mode==='lineup')exitLineup(curIdx);if(window.VisionProExperience?.active)window.VisionProExperience.exit();
-    activeMuseum=kind;document.body.classList.toggle('android-museum',kind==='android');$('.brand h1').textContent=kind==='android'?'Google Android 设备博物馆':'Apple 设备博物馆';
-    $('.brand p').textContent=kind==='android'?'Nexus 全系列 + Pixel 全系列 · Android 手机 / 折叠屏 / 平板':'iPhone 全系列 + iPod 全系列 + iPad + Apple Watch + Mac + Apple TV + Vision Pro';
-    $('#extraDevices').hidden=kind==='android';$('#backAppleMuseum').hidden=kind!=='android';$('#googleCategory').hidden=kind!=='android';$('#deviceSearch').value='';$('#clearDeviceSearch').hidden=true;$('#deviceBrowser').hidden=true;
-    $('#deviceCategories').querySelectorAll('button').forEach(b=>{b.hidden=kind==='android'?!(b.dataset.family==='all'||b.dataset.family==='google'):b.dataset.family==='google';b.classList.toggle('active',b.dataset.family==='all');});
-    const target=kind==='android'?PH.findIndex(d=>d.id==='nexus-one'):PH.findIndex(d=>d.id==='iphone');renderTimeline();select(Math.max(0,target),{noAnim:true});toast(kind==='android'?'已进入 Google Android 博物馆':'已返回 Apple 设备博物馆');
+    if(!['apple','android','windows'].includes(kind)||kind===activeMuseum)return;
+    if(mode==='lineup')exitLineup(curIdx);
+    if(window.VisionProExperience?.active)window.VisionProExperience.exit();
+    activeMuseum=kind;
+    document.body.classList.toggle('android-museum',kind==='android');
+    document.body.classList.toggle('windows-museum',kind==='windows');
+    const title=$('#museumBrandTitle');
+    title.textContent=kind==='android'?'Google Android 设备博物馆':kind==='windows'?'Windows 博物馆':'Apple 设备博物馆';
+    title.title=kind==='apple'?'彩蛋：单击标题进入 Windows 博物馆':kind==='windows'?'单击标题返回 Apple 博物馆':'Google Android 博物馆';
+    $('.brand p').textContent=kind==='android'?'Nexus 全系列 + Pixel 全系列 · Android 手机 / 折叠屏 / 平板':kind==='windows'?'Windows 1.0 至 Windows 11 · Lenovo / ThinkVision 显示器 + 联想主机 · 全年代桌面工作站':'iPhone 全系列 + iPod 全系列 + iPad + Apple Watch + Mac + Apple TV + Vision Pro';
+    $('#extraDevices').hidden=kind!=='apple';
+    $('#backAppleMuseum').hidden=kind==='apple';
+    $('#googleCategory').hidden=kind!=='android';
+    $('#windowsCategory').hidden=kind!=='windows';
+    $('#deviceSearch').value='';$('#clearDeviceSearch').hidden=true;$('#deviceBrowser').hidden=true;
+    $('#deviceCategories').querySelectorAll('button').forEach(b=>{
+      b.hidden=kind==='android'?!(b.dataset.family==='all'||b.dataset.family==='google'):kind==='windows'?!(b.dataset.family==='all'||b.dataset.family==='windows'):b.dataset.family==='google'||b.dataset.family==='windows';
+      b.classList.toggle('active',b.dataset.family==='all');
+    });
+    const target=PH.findIndex(d=>kind==='windows'?d.id==='lenovo-win-101':kind==='android'?d.id==='nexus-one':d.id==='iphone');
+    renderTimeline();select(Math.max(0,target),{noAnim:true});
+    toast(kind==='android'?'已进入 Google Android 博物馆':kind==='windows'?'彩蛋已触发：进入 Windows 博物馆':'已返回 Apple 设备博物馆');
   }
-  $('#extraDevices').addEventListener('click',()=>switchMuseum('android'));$('#backAppleMuseum').addEventListener('click',()=>switchMuseum('apple'));
+  const brandTitle=$('#museumBrandTitle');
+  brandTitle.addEventListener('click',()=>{if(activeMuseum==='apple')switchMuseum('windows');else if(activeMuseum==='windows')switchMuseum('apple');});
+  brandTitle.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();brandTitle.click();}});
+  $('#extraDevices').addEventListener('click',()=>switchMuseum('android'));
+  $('#backAppleMuseum').addEventListener('click',()=>switchMuseum('apple'));
 
   // ---------- 尺寸与循环 ----------
   function resize() {
