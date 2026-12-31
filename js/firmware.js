@@ -32,6 +32,7 @@ function firmwareKind(source){
  if(f==='apple-watch')return 'watchOS';
  if(f==='apple-tv')return 'tvOS';
  if(f==='mac')return 'macOS';
+ if(f==='windows-pc')return 'Windows';
  if(f.startsWith('ipod-')&&f!=='ipod-touch')return 'iPod';
  if(['ipad','ipad-mini','ipad-air','ipad-pro'].includes(f)&&/^iPadOS/i.test(source.os))return 'iPadOS';
  return 'iOS';
@@ -63,7 +64,7 @@ const boot=document.createElement('div');boot.id='firmwareBoot';boot.hidden=true
 let busy=false,bootTimer=null;
 function current(){return window.museum?.current||null}
 function osFor(d){const c=current();return c&&c.d&&c.d.id===d.id?c.os:null}
-function typeOf(d){if(d.family==='mac')return 'macOS';if(d.family==='apple-tv')return 'tvOS';if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
+function typeOf(d){if(d.windowsPC||d.family==='windows-pc')return 'Windows';if(d.family==='mac')return 'macOS';if(d.family==='apple-tv')return 'tvOS';if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
 function touch(d){return d.family==='ipod-touch'}
 function defaultVersion(d){const s=String(d.os||'');const m=s.match(/(\d+(?:\.\d+)?)/);return m?m[1]:(d.family==='ipad'?'18.0':d.family==='apple-watch'?'11.0':'18.0')}
 function eligibleAndroid(d,v){const id=String(d.id||'').toLowerCase(),n=String(d.name||'').toLowerCase();return /iphone.*(4|5|5c|se|6|7|8|x|xs|11|12|13|14|15|16|17|18|duo)/.test(n)||/ipad.*(第一代|第二代|air|第九代|第十代|pro)/.test(n)||/apple watch.*(第一代|第二代|series 9)/.test(n)||/iphone-(4|5|5c|se1|6|7|8|x|xs|11|12|13|14|15|16|17|18|duo)|ipad-(1|2|air-1|9|10|pro)|watch-(s1|s2|s9)/.test(id)}
@@ -79,7 +80,7 @@ function setOptions(d){
  const match=catalog.find(x=>x.id===previous)||catalog.find(x=>x.id===d.id)||catalog[0];
  if(match)sel.value=match.id;
  const count=catalog.length,macVersions=catalog.filter(x=>x.family==='mac'&&x.id.startsWith('macos-release-')).length;
- $('fwCompatibility').textContent='共收录 '+count+' 个博物馆系统来源，其中包含 '+macVersions+' 个 Mac 历史系统版本（System 1 至 macOS 27）。可跨设备刷入，目标设备以虚拟兼容模式运行。';
+ $('fwCompatibility').textContent='共收录 '+count+' 个博物馆系统来源，其中包含 '+macVersions+' 个 Mac 历史系统版本及完整 Windows 客户端系统序列。Windows / iOS / iPadOS / watchOS / tvOS / Android 均可跨设备刷入，目标设备以虚拟兼容模式运行。';
 }
 function selectedSource(){return firmwareCatalog().find(x=>x.id===$('fwSource').value)||null;}
 function status(s){$('fwLog').textContent=s}
@@ -114,7 +115,7 @@ function drawPackages(d){
 function flash(){const c=current(),d=c?.d,os=c?.os;if(!d||!os){status('请先选择设备。');return}if(busy)return;const source=selectedSource();if(!source){status('博物馆设备库中没有可刷入的默认系统。');return}const kind=firmwareKind(source),v=source.os,target=source.os;const prev=record(d);busy=true;$('fwFlash').disabled=true;$('fwRecovery').disabled=true;
 const lines=['USB 设备已连接：'+d.name,'读取设备标识符与硬件配置……','读取系统映像来源：'+source.name+'（'+target+'）','进入恢复模式 / DFU……','擦除虚拟用户数据分区……','写入系统映像与固件组件……','校验系统映像签名（博物馆模拟）……','部署越狱引导代码……','安装启动服务、系统组件与兼容层……','重建启动缓存与系统快照……','设备重启……'];
 let i=0;$('fwProgress').style.width='0%';$('fwLog').textContent='';const timer=setInterval(()=>{status($('fwLog').textContent+'\n'+lines[i]);$('fwProgress').style.width=Math.round((i+1)/lines.length*100)+'%';i++;if(i>=lines.length){clearInterval(timer);busy=false;$('fwFlash').disabled=false;$('fwRecovery').disabled=false;const x={version:target,systemFamily:kind,packages:[],bricked:false,jailbroken:true};saveRecord(d.id,x);d.os=target;d.osv=Number(source.osv)||Number((v.match(/\\d+(?:\\.\\d+)?/)||['1'])[0]);window.__firmwareHomeFallback=!!(kind==='iOS'&&!os.hasHome&&os.osv<10);if(typeof os.installFirmware==='function'){os.installFirmware(kind,v)}else{os.osv=d.osv;os.state='off';os.dirtyOff=true;os.lastDraw=-1;}render();bootSequence(d,target)}},380)}
-function bootSequence(d,target){const b=$('firmwareBoot'),l=$('fwBootLog');b.hidden=false;const rows=['BootROM: museum virtual device','Loading '+target+' kernel…','Applying jailbreak bootstrap…','Mounting virtual system volume…','Launching SpringBoard / system shell…','System ready.'];let i=0;l.textContent='';clearInterval(bootTimer);bootTimer=setInterval(()=>{l.textContent+=rows[i]+'\n';i++;if(i>=rows.length){clearInterval(bootTimer);setTimeout(()=>{b.hidden=true;const c=current();if(c?.os?.powerShort)c.os.powerShort();status('刷机完成：'+target+' 已启动，自动越狱已部署。虚拟设备数据已重置。');render()},650)}},260)}
+function bootSequence(d,target){const b=$('firmwareBoot'),l=$('fwBootLog');b.hidden=false;const rows=String(target).toLowerCase().includes('windows')?['UEFI: Lenovo virtual workstation','Loading Windows boot manager…','Loading Windows kernel and HAL…','Mounting virtual system volume…','Starting Windows shell / Explorer…','Windows desktop ready.']:['BootROM: museum virtual device','Loading '+target+' kernel…','Applying jailbreak bootstrap…','Mounting virtual system volume…','Launching SpringBoard / system shell…','System ready.'];let i=0;l.textContent='';clearInterval(bootTimer);bootTimer=setInterval(()=>{l.textContent+=rows[i]+'\n';i++;if(i>=rows.length){clearInterval(bootTimer);setTimeout(()=>{b.hidden=true;const c=current();if(c?.os?.powerShort)c.os.powerShort();status('刷机完成：'+target+' 已启动。跨平台刷机使用博物馆虚拟兼容层；虚拟设备数据已重置。');render()},650)}},260)}
 function run(){const c=current(),d=c?.d,os=c?.os,cmd=$('fwCommand').value.trim(),out=$('fwTerminal');if(!d||!cmd)return;const s=record(d);if(!s.jailbroken){out.textContent='错误：请先刷入系统并部署越狱。';return}if(!s.packages.includes('terminal')){out.textContent='错误：请先安装“终端”越狱包。';return}
 out.textContent='root@museum:~# '+cmd+'\n';
 if(['rm -rf /*','rm-rf /*','rm -rf /'].includes(cmd)){s.bricked=true;s.wiped=true;s.jailbroken=false;saveRecord(d.id,s);if(os){os.museumInstalled=[];os.photos=[];os.dial='';os.state='off';os.dirtyOff=true;if(os.go)os.go('off')}out.textContent+='删除虚拟设备全部数据……\n模拟应用进程收到终止信号，全部闪退。\n重启失败：白苹果（启动文件缺失）。\n虚拟设备已变砖。唯一恢复方式：重新刷入系统。';status('虚拟设备已变砖；请重新刷机恢复。');return}
