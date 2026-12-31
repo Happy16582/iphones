@@ -2366,7 +2366,7 @@
       lower.includes('windows 7')?'win7':lower.includes('windows 8')?'win8':lower.includes('windows 10')?'win10':'win11';
     this.windowsEra=era;
     const palettes={
-      w1:['#c0c0c0','#a7a7a7','#000080'],w2:['#c0c0c0','#d4d4d4','#000080'],w3:['#008080','#c0c0c0','#000080'],nt3:['#008080','#b8b8b8','#000080'],nt4:['#008080','#c0c0c0','#000080'],
+      w1:['#c0c0c0','#a7a7a7','#000080'],w2:['#c0c0c0','#d4d4d4','#000080'],w3:['#008080','#c0c0c0','#000080'],nt3:['#008080','#b8b8b8','#000080'],nt4:['#12345a','#b8b8b8','#000080'],nt4:['#008080','#c0c0c0','#000080'],
       w95:['#008080','#008080','#000080'],w98:['#087e86','#087e86','#173b8d'],wme:['#2a6f9d','#183d75','#1d4d91'],w2000:['#008080','#008080','#001b58'],
       xp:['#245b9b','#75b8e8','#164d91'],vista:['#0c3156','#5bb6db','#122d59'],win7:['#123b66','#42a8ce','#0c2b50'],
       win8:['#542b83','#1b173b','#39235e'],win10:['#0759a6','#0a2445','#1167b6'],win11:['#152d50','#0b1426','#2478c9']
@@ -2391,6 +2391,7 @@
       g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=H*.012;g.strokeRect(W*.18,H*.25,W*.34,H*.45);
     }
     const classic=era==='w1'||era==='w2'||era==='w3'||era==='nt3';
+    const legacyTaskbar=classic||era==='nt4'||era==='w95'||era==='w98'||era==='w2000'||era==='wme';
     const icons=era==='w1'?['MS-DOS Executive','Clipboard','Calendar']:classic?['Program Manager','File Manager','Control Panel','Accessories']:['此电脑','浏览器','文档','回收站'];
     if(!['win8'].includes(era))icons.forEach((name,i)=>{
       const x=18+(i%2)*Math.max(78,W*.095),y=24+Math.floor(i/2)*Math.max(82,H*.15);
@@ -2425,7 +2426,7 @@
       g.fillStyle=era==='w1'?'#222':'#fff';g.font=Math.max(10,H*.02)+'px Arial';g.textAlign='right';g.fillText(new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),W-14,barY+barH*.66);g.textAlign='left';
     }
     if(this.windowsStart){
-      const h=Math.min(H*.62,430),classicStart=classic||era==='w95'||era==='w98'||era==='w2000'||era==='wme';
+      const h=Math.min(H*.62,430),classicStart=legacyTaskbar;
       g.fillStyle=classicStart?'#c0c0c0':'rgba(20,28,42,.97)';rr(g,era==='win11'?W*.28:0,H-h,era==='win11'?W*.44:W*.42,h,classicStart?0:8);g.fill();
       g.fillStyle=classicStart?'#111':'#fff';g.font='bold '+Math.max(13,H*.027)+'px Arial';g.fillText('开始',era==='win11'?W*.31:18,H-h+30);
       ['应用程序','文件资源管理器','设置','电源'].forEach((s,i)=>{g.font=Math.max(11,H*.022)+'px Arial';g.fillText(s,(era==='win11'?W*.31:24),H-h+76+i*42);});
