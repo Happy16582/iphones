@@ -103,6 +103,15 @@ try {
   assert.deepEqual(visionModel.modelDimensions,[105,155],'Vision Pro model should expose headset-scale view dimensions');
   assert.equal(await page.locator('#visionWear').isVisible(),true,'Wear button should appear for Vision Pro');
   assert.equal(await page.locator('#labPanel').isVisible(),false,'Phone repair lab must not cover Vision Pro wear controls');
+  assert.equal(await page.locator('#bPower').isVisible(),true,'Vision Pro must expose a power control while not worn');
+  const visionPower=await page.evaluate(()=>{const c=window.museum.current;c.os.state='off';c.os.dirtyOff=true;c.os.lastDraw=-1;c.os.tick(performance.now());return {off:c.os.state,screen:!!c.model.screen,active:c.model.isActiveScreen(c.model.screen)};});
+  assert.equal(visionPower.screen,true,'Vision Pro outer visor must contain a display surface');
+  assert.equal(visionPower.active,true,'Vision Pro outer display must be touch-interactive');
+  await page.locator('#bPower').click();
+  await page.waitForFunction(()=>window.museum.current.os.state!=='off',{timeout:7000});
+  const outerBoot=await page.evaluate(()=>({state:window.museum.current.os.state,brightness:window.museum.current.os.brightness()}));
+  assert.notEqual(outerBoot.state,'off','Vision Pro power button must boot visionOS without wearing the headset');
+  assert.ok(outerBoot.brightness>0,'Booted visionOS must illuminate the outer display');
   await page.context().grantPermissions(['camera']);
   await page.locator('#visionWear').click();
   await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,{timeout:12000});
