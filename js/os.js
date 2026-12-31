@@ -2117,6 +2117,7 @@
       version: this.firmwareVersion || this.d.os || '未知'
     };
     this.androidMode = version || null;
+    this.androidPage='home';this.androidScreen=null;this.androidShade=false;this.androidSettingSelected=0;this.androidPtr=null;
     this.androidBootAt = this.t;
     this.androidKernel = version && window.AndroidKernel ? new window.AndroidKernel(version, this.d.id) : null;
     if (this.androidKernel) { this.androidKernel.boot(); this.state = 'boot'; }
@@ -2218,6 +2219,36 @@
     return baseDrawForMuseumApps.call(this);
   };
   const baseAppTapForMuseumApps=PhoneOS.prototype.appTap;
+  const baseHomeTapForAndroid=PhoneOS.prototype.homeTap;
+  PhoneOS.prototype.homeTap=function(x,y){
+    if(!this.androidMode)return baseHomeTapForAndroid.call(this,x,y);
+    if(this.state==='lock'){this.state='home';this.lastDraw=-1;this.dirtyOff=true;return;}
+    if(this.androidShade){this.androidShade=false;this.lastDraw=-1;this.dirtyOff=true;return;}
+    if(this.androidScreen){if(y>this.H-58||x<48){this.androidScreen=null;}else if(this.androidScreen==='settings'&&y>this.H*.12){this.androidSettingSelected=Math.floor((y-this.H*.14)/48);}this.lastDraw=-1;this.dirtyOff=true;return;}
+    if(y>this.H-88){if(x>this.W*.68){this.androidPage=this.androidPage==='drawer'?'home':'drawer';}else if(x<this.W*.28){this.androidScreen='phone';}else if(x<this.W*.52){this.androidScreen='messages';}else this.androidScreen='browser';}
+    else if(this.androidPage==='drawer'){const col=Math.max(0,Math.min(3,Math.floor(x/(this.W/4)))),row=Math.max(0,Math.floor((y-this.H*.35)/89)),labels=['电话','联系人','浏览器','相机','信息','图库','音乐','设置','日历','时钟','计算器','下载','地图','邮件','Play 商店','文件'],name=labels[row*4+col];if(name==='设置')this.androidScreen='settings';else if(name)this.androidScreen=name==='电话'?'phone':name==='信息'?'messages':name==='相机'?'camera':name==='图库'?'photos':name==='音乐'?'music':'app';}
+    else {const top=this.H*.34,row=Math.max(0,Math.floor((y-top)/89)),col=Math.max(0,Math.min(3,Math.floor(x/(this.W/4)))),labels=['电话','联系人','浏览器','相机','信息','图库','音乐','设置'],name=labels[row*4+col];if(name==='设置')this.androidScreen='settings';else if(name)this.androidScreen=name==='电话'?'phone':name==='信息'?'messages':name==='相机'?'camera':name==='图库'?'photos':name==='音乐'?'music':'app';}
+    this.lastDraw=-1;this.dirtyOff=true;
+  };
+  const basePointerForAndroid=PhoneOS.prototype.pointer;
+  PhoneOS.prototype.pointer=function(type,x,y){
+    if(this.androidMode){
+      if(type==='down'){this.androidPtr={x,y};return;}
+      if(type==='move')return;
+      if(type==='up'&&this.androidPtr){const p=this.androidPtr,dy=y-p.y;this.androidPtr=null;
+        if(p.y<48&&dy>28){this.androidShade=true;}
+        else if(this.androidShade&&dy< -28){this.androidShade=false;}
+        else if(this.state==='lock'){this.state='home';}
+        else if(this.androidScreen){if(y>this.H-58||x<48)this.androidScreen=null;}
+        else if(this.androidShade){this.androidShade=false;}
+        else this.homeTap(x,y);
+        this.lastDraw=-1;this.dirtyOff=true;return;
+      }
+      return;
+    }
+    return basePointerForAndroid.call(this,type,x,y);
+  };
+
   PhoneOS.prototype.appTap=function(x,y){
     if(this.app==='settings'&&this.museumSettingsApps?.length){const i=Math.floor((y-105)/62);if(i>=0&&i<this.museumSettingsApps.length){const p=this.museumSettingsApps[i];this.iaVersion=this.iaVersion||'Android 2.2';this.openApp(p.id==='iphoneandroid'?'iphoneandroid':p.id);}return;}
     if(this.app==='iphoneandroid'){
