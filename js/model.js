@@ -1243,7 +1243,7 @@
     }
     isActiveScreen(obj){return obj===this.screen;}
     viewDims(){return [this.H,this.W];}
-    setFlash(){} setMute(){} press(part){this.lastPressedPart=part||null;}
+    setFlash(){} setMute(){} press(part){this.lastPressedPart=part||null;if(part==='power')this.powerDown=true;}
     update(){if(this.screen.material){this.screen.material.opacity=this.os.brightness()>0?1:.06;this.screen.material.transparent=this.os.brightness()<=0;}if(this.powerButton)this.powerButton.position.z=this.powerButton.userData.base.z+(this.powerDown? -2:0);}
     stepPress(){} dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
   }
