@@ -706,6 +706,22 @@ try {
   assert.equal(windowsCatalogue.slept,true,'Windows power control must sleep the workstation');
   assert.equal(windowsCatalogue.woke,true,'Windows power control must wake directly to the desktop');
   assert.deepEqual(windowsCatalogue.labTabs,['power','repair','drop','software','firmware'],'Windows museum must retain all shared lab features');
+  await page.locator('[data-lab-tab="power"]').click();
+  const windowsPowerLab=await page.evaluate(()=>({batteryDisabled:document.querySelector('#labBattery').disabled,wirelessDisabled:document.querySelector('#labWireless').disabled,charger:document.querySelector('#labChargerName').textContent}));
+  assert.equal(windowsPowerLab.batteryDisabled,true,'A desktop workstation must not expose a phone battery slider');
+  assert.equal(windowsPowerLab.wirelessDisabled,true,'A Lenovo desktop must not offer Qi/MagSafe charging');
+  assert.match(windowsPowerLab.charger,/Lenovo.*ATX/,'The power lab must identify Lenovo AC and ATX power');
+  await page.locator('#labCharge').click();
+  await page.waitForFunction(()=>window.museum.current.os.state==='home',null,{timeout:9000});
+  await page.locator('#labCharge').click();
+  const acDisconnected=await page.evaluate(()=>({ac:window.museum.current.os.acConnected,state:window.museum.current.os.state}));
+  assert.equal(acDisconnected.ac,false,'Disconnecting AC must remove workstation power');
+  assert.equal(acDisconnected.state,'off','A workstation must shut down when AC is disconnected');
+  await page.locator('#bPower').click();
+  assert.equal(await page.evaluate(()=>window.museum.current.os.state),'off','The physical power button must not start a workstation without AC');
+  await page.locator('#labCharge').click();
+  await page.waitForFunction(()=>window.museum.current.os.state==='home',null,{timeout:9000});
+
   const windowsEraAcceptance=await page.evaluate(()=>{
     const pick=id=>{window.museum.select(window.PHONES.findIndex(d=>d.id===id),{noAnim:true});const e=window.museum.current;e.os.go('home');e.os.draw();return e;};
     const early=pick('lenovo-win-101').os.windowsEra;
