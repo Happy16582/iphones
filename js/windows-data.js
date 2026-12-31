@@ -44,7 +44,7 @@
     const pts=res.split(' × ').map(Number),num=Number(String(os).match(/\d+/)?.[0]||1);
     return {
       id:'lenovo-'+id,name:'联想 '+monitorName+' + '+hostModel,nick:os+' · Lenovo 联想桌面工作站',year:Number(year),date:String(year)+'-10-01',
-      family:'windows-pc',museum:'windows',windowsPC:true,mac:true,macForm:'windows-workstation',modelNumber:monitorModel,monitorModel,monitorName,hostModel,
+      family:'windows-pc',museum:'windows',windowsPC:true,macForm:'windows-workstation',modelNumber:monitorModel,monitorModel,monitorName,hostModel,
       windowsVersion:os,windowsRelease:osFull,chip,ram,storage,os:osFull,osv:num,
       dims:[h+210,w+240,crt?520:470],macDimensionsText:'显示器 + 立式主机 + 键盘鼠标（博物馆组合）',weight:old?28500:year<2015?21000:18500,
       display:{inch:crt?crtInch:year<2015?24:27,pts,res,ppi:crt?72:year<2015?92:109,tech:panel,r:0,y:0.5},
