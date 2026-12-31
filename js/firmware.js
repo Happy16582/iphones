@@ -66,7 +66,7 @@ function osFor(d){const c=current();return c&&c.d&&c.d.id===d.id?c.os:null}
 function typeOf(d){if(d.family==='mac')return 'macOS';if(d.family==='apple-tv')return 'tvOS';if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
 function touch(d){return d.family==='ipod-touch'}
 function defaultVersion(d){const s=String(d.os||'');const m=s.match(/(\d+(?:\.\d+)?)/);return m?m[1]:(d.family==='ipad'?'18.0':d.family==='apple-watch'?'11.0':'18.0')}
-function eligibleAndroid(d,v){const id=d.id||'';return ['iphone','iphone-3g'].includes(id)||touch(d)&&Number(d.generation)===1 ? (['iphone','iphone-3g'].includes(id)||Number(d.generation)===1)&&Number(v)>=3.13&&Number(v)<=4 : false}
+function eligibleAndroid(d,v){const id=String(d.id||'').toLowerCase(),n=String(d.name||'').toLowerCase();return /iphone.*(4|5|5c|se|6|7|8|x|xs|11|12|13|14|15|16|17|18|duo)/.test(n)||/ipad.*(第一代|第二代|air|第九代|第十代|pro)/.test(n)||/apple watch.*(第一代|第二代|series 9)/.test(n)||/iphone-(4|5|5c|se1|6|7|8|x|xs|11|12|13|14|15|16|17|18|duo)|ipad-(1|2|air-1|9|10|pro)|watch-(s1|s2|s9)/.test(id)}
 function setOptions(d){
  const sel=$('fwSource'),catalog=firmwareCatalog();
  const previous=sel.value;
@@ -87,11 +87,10 @@ function record(d){return installed.get(d.id)||loadRecord(d.id)||{packages:[],br
 function render(){const c=current(),d=c?.d,os=c?.os;if(!d)return;const s=record(d);$('fwDevice').textContent=d.name+' · '+typeOf(d)+' · 当前系统：'+(s.version||d.os||'未知');setOptions(d);drawPackages(d);window.__firmwareHomeFallback=!!(s.jailbroken&&os&&!os.hasHome&&s.systemFamily==='iOS'&&Number(os.osv)<10);const vol=$('bVolUp');if(vol&&window.__firmwareHomeFallback){vol.querySelector('span').textContent='长按：模拟 Home 键';vol.title='长按音量加：模拟主屏幕键'} }
 function drawPackages(d){
  const r=$('fwPackages'),s=record(d),v=s.version||d.os||'';
- const ios=(s.systemFamily||typeOf(d))==='iOS';
- const android22=ios&&(['iphone','iphone-3g'].includes(d.id)||(touch(d)&&Number(d.generation)===1))&&/3\.1\.3|4\.0/.test(v);
+ const android22=eligibleAndroid(d,v);
  const android17=d.family==='iphone'&&(Number(d.year)||0)>=2016;
  const packs=[
-  {id:'android22',name:'Android 2.2 启动包',desc:'仅 iPhone 2G、iPhone 3G、iPod touch 第一代；要求 iOS 3.1.3–4.0。安装后再次点击“已安装”切换到 Android 2.2，重启恢复原系统。',ok:android22},
+  {id:'android22',name:'iPhoneAndroid',desc:'适配指定 iPhone、iPad 与 Apple Watch 展品。安装后出现在设置列表，可选择 Android 1.0 至 Android 18 Beta 1 并模拟安装。',ok:android22},
   {id:'android17',name:'Android 17 越狱包',desc:'仅适配 iPhone 7 及以后的 iPhone；不限制当前系统版本。安装后再次点击“已安装”切换到 Android 17，重启恢复原系统。',ok:android17},
   {id:'terminal',name:'终端',desc:'安装命令行应用，可操作当前虚拟设备的数据。',ok:true}
  ];
@@ -101,7 +100,8 @@ function drawPackages(d){
   if(id==='terminal'){if(!x.packages.includes(id))x.packages.push(id);saveRecord(d.id,x);drawPackages(d);$('fwTerminal').textContent='root@museum:~# 虚拟终端已启动。';return;}
   if(!x.packages.includes(id)){
    x.packages.push(id);x.androidOriginal={family:x.systemFamily||typeOf(d),version:x.version||d.os||'未知'};
-   saveRecord(d.id,x);drawPackages(d);$('fwTerminal').textContent=(id==='android22'?'Android 2.2':'Android 17')+' 启动包已安装。再次点击“已安装”即可切换系统。';return;
+   const live=osFor(d);if(live){live.museumSettingsApps=live.museumSettingsApps||[];if(!live.museumSettingsApps.some(p=>p.id==='iphoneandroid'))live.museumSettingsApps.push({id:'iphoneandroid',name:'iPhoneAndroid'});live.lastDraw=-1;live.dirtyOff=true;}
+   saveRecord(d.id,x);drawPackages(d);$('fwTerminal').textContent='iPhoneAndroid 已安装，可在设置 > 已安装的软件中打开。';return;
   }
   const os=osFor(d);if(!os){$('fwTerminal').textContent='请先打开该展品的设备模拟器。';return;}
   const ver=id==='android22'?'2.2':'17';
