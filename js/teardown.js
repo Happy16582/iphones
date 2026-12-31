@@ -356,8 +356,63 @@
     $('tearKnifeReset').disabled=false;
     setKnifeStatus('已执行真实网格剖分：原网格被替换为 A / B 两个独立 3D 几何片段。可分别选中观察；复杂多材质模型的切面封口目前为简化处理。');
   }
+  function applyWindows(){
+    if(!current)return;
+    const p=current.model,b=parts.towerBounds,show=(o,on)=>{if(o)o.visible=!!on};
+    scene.visible=step>0;window.__teardownActive=step>0;
+    chassisParts.forEach(o=>show(o,step>=2));
+    original.forEach(x=>{
+      const m=x.mesh,pos=m.position;
+      const inTower=pos.x>b.x0&&pos.x<b.x1&&pos.y>b.y0&&pos.y<b.y1&&pos.z>b.z0&&pos.z<b.z1;
+      if(screenMeshes.includes(m))m.visible=screenDetached||step<4&&!removedComponents.has('screenFlex');
+      else m.visible=inTower?step<2:x.visible;
+    });
+    if(step<4)restoreScreenParent();
+    if(step>=4&&!screenDetached){
+      current.model.root.updateMatrixWorld(true);screenMeshes.forEach(m=>scene.attach(m));
+      screenMeshes.forEach(m=>{m.position.x+=current.d.dims[1]*1.25;m.position.z+=12;m.visible=true;});screenDetached=true;
+    }
+    screenMeshes.forEach(m=>m.visible=screenDetached||step<4&&!removedComponents.has('screenFlex'));
+    show(parts.sidePanel,step>=2);
+    if(parts.sidePanel){const base=parts.sidePanel.userData.base;parts.sidePanel.position.copy(base);if(step>=2){parts.sidePanel.position.x-=b.tw*.72;parts.sidePanel.position.z+=b.td*.12;}}
+    screws.forEach((s,i)=>show(s,step===1&&!removedBottom.has(i)));
+    if(parts.shieldScrews)parts.shieldScrews.forEach((s,i)=>show(s,step===5&&!removedShield.has(i)));
+    show(parts.screenFlex,step>=2&&step<=3&&!removedComponents.has('screenFlex'));
+    show(parts.shield,step>=4&&step<=5&&!removedComponents.has('shield'));
+    show(parts.batteryFlex,step>=4&&step<=6&&!removedComponents.has('batteryFlex'));
+    show(parts.battery,step>=4&&!removedComponents.has('battery'));
+    if(parts.battery)parts.battery.position.copy(removedComponents.has('battery')?parts.battery.userData.base.clone().add(new T.Vector3(b.tw*.75,0,18)):parts.battery.userData.base);
+    show(parts.board,step>=4&&!removedComponents.has('board'));
+    if(parts.board)parts.board.position.copy(removedComponents.has('board')?parts.board.userData.base.clone().add(new T.Vector3(-b.tw*.75,0,18)):parts.board.userData.base);
+    show(parts.camera,step>=4&&!removedComponents.has('camera'));
+    if(parts.camera)parts.camera.position.copy(removedComponents.has('camera')?parts.camera.userData.base.clone().add(new T.Vector3(b.tw*.8,-10,18)):parts.camera.userData.base);
+    ['speaker','taptic','port'].forEach((k,i)=>{const o=parts[k],base=o?.userData.base;show(o,step>=4&&!removedComponents.has(k));if(o&&base)o.position.copy(removedComponents.has(k)?base.clone().add(new T.Vector3((i-1)*b.tw*.8,-b.th*.08,18)):base);});
+    if(parts.chips)parts.chips.visible=step===10;
+    if(parts.chipObjects)Object.values(parts.chipObjects).forEach(o=>o.visible=true);
+    p.teardownDisconnected=false;
+    const chipCount=Object.keys(parts.chipObjects||{}).length,removedChips=Object.keys(parts.chipObjects||{}).filter(k=>removedComponents.has('chip:'+k)).length;
+    let status=steps[step-1]?.detail||'联想工作站完整。点击「开始拆机」后，按顺序拆卸显示器和主机组件。';
+    if(step===1)status='已拆下 '+removedBottom.size+'/2 颗机箱侧板固定螺丝。请点击主机侧板上的两颗螺丝。';
+    if(step===2)status='侧板已打开。现在可以看到主板托盘、ATX 电源、CPU散热、内存、显卡和存储设备。';
+    if(step===3)status=removedComponents.has('screenFlex')?'显示器连接线已断开。':'请点击显示器与主机之间的视频/供电线束。';
+    if(step===4)status='显示器面板已移出，主机内部组件可以独立拆卸。';
+    if(step===5)status=removedComponents.has('shield')?'电源仓屏蔽盖已取下。':'已拆下 '+removedShield.size+'/4 颗螺丝；请拆完后点击电源仓屏蔽盖。';
+    if(step===6)status=removedComponents.has('batteryFlex')?'ATX 主供电线已断开。':'请点击 24-pin ATX 主供电线束。';
+    if(step===7)status=removedComponents.has('battery')?'ATX 电源已取出。':'请点击 ATX 电源模块，将它从机箱中取出。';
+    if(step===8)status=(removedComponents.has('board')?'主板已取下。 ':'请点击主板。 ')+(removedComponents.has('camera')?'独立显卡已取下。':'请点击 PCIe 独立显卡。');
+    if(step===9)status=['speaker','taptic','port'].every(k=>removedComponents.has(k))?'散热风扇、SSD/HDD 与光驱均已取下。':'请依次取下机箱风扇、SSD/HDD 和光驱。';
+    if(step===10)status='已取出 '+removedChips+'/'+chipCount+' 个主板芯片封装。点击独立 CPU、内存、芯片组与控制器观察。';
+    $('labRepairStatus').textContent=status;$('tearStepTitle').textContent=step===0?'准备拆机':steps[step-1].title;
+    $('tearStepCount').textContent=step+' / '+steps.length;$('tearProgressFill').style.width=(step/steps.length*100)+'%';$('tearPrev').disabled=step===0;
+    const blocked=(step===1&&removedBottom.size<2)||(step===3&&!removedComponents.has('screenFlex'))||(step===5&&(removedShield.size<4||!removedComponents.has('shield')))||(step===6&&!removedComponents.has('batteryFlex'))||(step===7&&!removedComponents.has('battery'))||(step===8&&(!removedComponents.has('board')||!removedComponents.has('camera')))||(step===9&&!['speaker','taptic','port'].every(k=>removedComponents.has(k)))||(step===10&&!Object.keys(parts.chipObjects||{}).every(k=>removedComponents.has('chip:'+k)));
+    $('tearNext').disabled=step===steps.length||blocked;$('tearNext').textContent=step===0?'开始拆机':step===steps.length?'拆机完成':blocked?'先完成当前拆卸':'下一步';
+    const labels={screenFlex:'显示器视频/供电线',shield:'电源仓屏蔽盖',batteryFlex:'ATX 主供电线',battery:'ATX 电源',board:'主板',camera:'独立显卡',speaker:'机箱风扇',taptic:'SSD / HDD',port:'光驱'};
+    $('tearInventory').querySelector('div').textContent='已拆：'+Array.from(removedBottom).map(()=> '机箱螺丝').join(' · ')+(removedBottom.size?' · ':'')+Array.from(removedComponents).map(k=>k.startsWith('chip:')?'芯片 '+(parts.chipObjects?.[k.slice(5)]?.userData.chipKind||k.slice(5)):labels[k]||k).join(' · ');
+    if(step===steps.length)$('labRepairStatus').textContent='联想工作站拆解完成：显示器、主机、电源、主板、显卡、散热与存储组件均已分离。';
+  }
   function apply(){
     if(!current)return;
+    if(current.d.windowsPC){applyWindows();return;}
     const p=current.model;
     scene.visible=step>0;
     chassisParts.forEach(o=>o.visible=step>=2);
