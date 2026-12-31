@@ -68,10 +68,7 @@ function install(d,id){
  const app=id==='virtualmachine'?{id:'virtualmachine',name:'虚拟机',type:'jailbreak'}:ALL.find(x=>x.id===id);if(!app)return;
  if(app.type==='jailbreak'&&!jailbrokenByDevice.get(d.d.id))return;
  const list=installedByDevice.get(d.d.id)||[];
- if(list.includes(id)){
-  if(app.type==='jailbreak')d.os.openApp(id);
-  return;
- }
+ if(list.includes(id)){d.os.openApp(id);return;}
  list.push(id);installedByDevice.set(d.d.id,list);
  if(app.type==='game'||app.type==='app'||app.type==='jailbreak')d.os.installMuseumApp(app);
  draw();
