@@ -238,3 +238,7 @@ body.lineup .lab-panel{display:none}
 @media(max-width:600px){.vp-home{width:calc(100vw - 26px);padding:24px 15px 18px;border-radius:23px;top:49%}.vp-home-heading h1{font-size:32px}.vp-app-grid{gap:14px 8px}.vp-app-icon{width:48px;height:48px;border-radius:14px;font-size:25px}.vp-home-footer{font-size:9px;flex-direction:column}.vp-menubar{padding:0 12px}.vp-menubar-brand{display:none}.vp-menu-center{position:static;transform:none}.vp-window{width:calc(100vw - 24px)}.vp-photo-row{flex-direction:column}}
 
 .stage.vision-pro-mode .lab-panel,.stage.vision-pro-mode .lab-restore-panel{display:none!important}
+
+/* Vision Pro outer cover display and physical power control. */
+.stage.vision-pro-mode #bPower{display:flex!important}
+.stage.vision-pro-mode #visionWear{display:flex!important}
