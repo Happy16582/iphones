@@ -548,6 +548,7 @@
   function renderInfo() {
     const d = cur.d, el = $('#info'), ci = cur.colorIdx;
     const [h, w, dp] = d.dims;
+    const sizeReference=PH.find(x=>activeMuseum==='android'?x.museum==='android'&&x.family===d.family:x.id==='iphone')||PH[0];
     const rows = [
       ['上市日期', d.date.replace(/-/g, ' / ')], ['首发系统', d.os], ['屏幕', d.visionPro?d.display.tech:`${d.display.inch} 英寸 ${d.display.tech}`], ['分辨率', d.visionPro?d.display.res:`${d.display.res} 像素，${d.display.ppi} ppi`],
       ['芯片', d.chip], ['运行内存', d.ram], ['存储容量', d.storage], ['后置相机', d.camera], ['前置相机', d.frontCamera],
@@ -589,7 +590,7 @@
       <div class="sec">技术规格</div>
       <table class="specs">${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
       <div class="sec">实物尺寸对比（等比例）</div>
-      <div class="sizecmp">${sizeSVG(d)}<p>${d.name} 比初代 iPhone ${h >= 115 ? '高 ' + (h - 115).toFixed(1) + ' mm' : ''}，${dp < 11.6 ? '薄 ' + (11.6 - dp).toFixed(2) + ' mm' : '厚 ' + (dp - 11.6).toFixed(2) + ' mm'}</p></div>
+      <div class="sizecmp">${sizeSVG(d)}<p>${d.name} 与${activeMuseum==='android'?'该系列首代设备':'初代 iPhone'}尺寸对比；高度差 ${(h-sizeReference.dims[0]).toFixed(1)} mm，厚度差 ${(dp-sizeReference.dims[2]).toFixed(2)} mm</p></div>
       <div class="nav2">
         <button ${prev ? '' : 'disabled'} data-go="${prevIndex===null?curIdx:prevIndex}"><small>← 上一件</small>${prev ? prev.name : '—'}</button>
         <button ${next ? '' : 'disabled'} data-go="${nextIndex===null?curIdx:nextIndex}"><small>下一件 →</small>${next ? next.name : '—'}</button>
@@ -638,8 +639,9 @@
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { lineupTarget = T.MathUtils.clamp(lineupTarget + (ev.key === 'ArrowRight' ? 0.9 : -0.9), lineupMin, lineupMax); syncRange(); }
       return;
     }
-    if (ev.key === 'ArrowRight') select(curIdx + 1);
-    if (ev.key === 'ArrowLeft') select(curIdx - 1);
+    const visible=visibleIndices(),position=visible.indexOf(curIdx);
+    if (ev.key === 'ArrowRight' && position<visible.length-1) select(visible[position+1]);
+    if (ev.key === 'ArrowLeft' && position>0) select(visible[position-1]);
     if (ev.key === 'p' || ev.key === 'P') { if (!ev.repeat) powerDown(); }
     if (ev.key === 'f' || ev.key === 'F') toggleFold();
     if (ev.key === 'h' || ev.key === 'H') { if (cur.os.hasHome) pressPart('home'); else cur.os.goHome(); }
