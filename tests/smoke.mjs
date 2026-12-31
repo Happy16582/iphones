@@ -108,13 +108,13 @@ try {
   assert.equal(visionPower.screen,true,'Vision Pro outer visor must contain a display surface');
   assert.equal(visionPower.active,true,'Vision Pro outer display must be touch-interactive');
   await page.locator('#bPower').click();
-  await page.waitForFunction(()=>window.museum.current.os.state!=='off',{timeout:7000});
+  await page.waitForFunction(()=>window.museum.current.os.state!=='off',null,{timeout:7000});
   const outerBoot=await page.evaluate(()=>({state:window.museum.current.os.state,brightness:window.museum.current.os.brightness()}));
   assert.notEqual(outerBoot.state,'off','Vision Pro power button must boot visionOS without wearing the headset');
   assert.ok(outerBoot.brightness>0,'Booted visionOS must illuminate the outer display');
   await page.context().grantPermissions(['camera']);
   await page.locator('#visionWear').click();
-  await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,{timeout:12000});
+  await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,null,{timeout:12000});
   const visionExperience=await page.evaluate(()=>({active:window.VisionProExperience.active,videoReady:document.querySelector('#vpPassthrough').videoWidth>0,cameraStatus:document.querySelector('#vpCameraStatus').textContent,bootHidden:document.querySelector('#vpBoot').hidden}));
   assert.equal(visionExperience.active,true,'Wear button should enter the Vision Pro experience');
   assert.equal(visionExperience.videoReady,true,'Vision Pro should show a live browser camera stream when permission is granted');
@@ -132,7 +132,7 @@ try {
   // Denied camera permission must not strand the visitor on the boot screen.
   await page.evaluate(()=>Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{throw new DOMException('Permission denied','NotAllowedError');}}));
   await page.locator('#visionWear').click();
-  await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,{timeout:12000});
+  await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,null,{timeout:12000});
   assert.equal(await page.locator('#vpCameraFallback').isVisible(),true,'Camera denial should fall back to simulated passthrough');
   await page.locator('#vpExit').click();
 
@@ -672,7 +672,7 @@ try {
   assert.equal(await page.evaluate(()=>window.museum.activeMuseum),'windows','One click on the Apple museum title must open Windows museum');
   await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='lenovo-win-xp'),{noAnim:true}));
   await clickSceneObject('Lenovo tower power');
-  await page.waitForFunction(()=>window.museum.current.os.state==='home',{timeout:8000});
+  await page.waitForFunction(()=>window.museum.current.os.state==='home',null,{timeout:8000});
   await clickSceneObject('Lenovo monitor touch display');
   const windowsCatalogue=await page.evaluate(()=>{
     const all=window.WINDOWS_DEVICES||[],first=all.find(d=>d.id==='lenovo-win-101'),latest=all.find(d=>d.id==='lenovo-win-11-26h2');
