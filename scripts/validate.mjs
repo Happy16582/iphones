@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js']) {
+for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -17,7 +17,7 @@ for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/so
   if (result.status !== 0) errors.push(file + ': ' + (result.stderr || result.stdout).trim());
 }
 
-for (const file of ['js/lab.js', 'js/teardown.js']) {
+for (const file of ['js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
   const source = read(file);
   for (const match of source.matchAll(/\$\(['"]([A-Za-z][\w-]*)['"]\)/g)) {
     if (!ids.has(match[1])) errors.push(file + ': missing HTML id #' + match[1]);
@@ -63,7 +63,9 @@ if (!data.includes('window.PHONES.push(...[')) errors.push('iPod touch catalogue
 for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger','labOpenScreen','labDisconnect','labOpenBack','labRemoveBattery','labRestore','labDrop','labPick','labFixDamage','tearNext','tearPrev','tearReset']) {
   if (!ids.has(id)) errors.push('Missing required control #' + id);
 }
-if (!html.includes('src="js/lab.js"') || !html.includes('src="js/teardown.js"')) errors.push('Lab modules are not loaded by index.html');
+if (!html.includes('src="js/lab.js"') || !html.includes('src="js/teardown.js"') || !html.includes('src="js/tearall.js"')) errors.push('Lab modules are not loaded by index.html');
+if (!html.includes('data-tear-layer="display"') || !html.includes('data-tear-layer="screen"') || !html.includes('data-tear-layer="touch"') || !html.includes('data-tear-layer="camera"') || !html.includes('data-tear-layer="back"')) errors.push('Layer peeling controls are incomplete');
+if (!read('js/tearall.js').includes('cameraOriginal.forEach') || !read('js/tearall.js').includes('__tearAllTouchDisabled')) errors.push('Layer peeling restoration or touch-zone behavior is missing');
 if (!html.includes('src="js/software.js"')) errors.push('Software catalogue module is not loaded by index.html');
 const softwareSource = read('js/software.js');
 const firmwareSource = read('js/firmware.js');
