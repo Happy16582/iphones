@@ -34,7 +34,7 @@
     if(e?.model?.screen)e.model.screen.visible=true;
     if(e?.model?.backPlate)e.model.backPlate.visible=state.backOriginalVisible;
     state.cameraOriginal.forEach(([o,m])=>{if(o){if(o.material&&o.material!==m){const list=Array.isArray(o.material)?o.material:[o.material];list.forEach(mat=>mat?.dispose());}o.material=m;}});
-    if(e?.os)e.os.cameraLensRemoved=false;
+    if(e?.os){e.os.cameraLensRemoved=false;e.os.dirtyOff=true;e.os.lastDraw=-1;}
     window.__tearAllMouseActive=false;cursor.hidden=true;state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
     window.__tearAllTouchDisabled=null;
     if(update){status('所有层已恢复：显示、屏幕、触摸、摄像头镜片和后盖回到完整状态。');$('tearMouseToggle').textContent='鼠标：关闭';$('tearLayerProgress').style.width='0%';document.querySelectorAll('[data-tear-layer]').forEach(b=>b.classList.remove('active'));}
@@ -58,12 +58,12 @@
     const e=device();if(!e||!ensure())return;
     const p=state.progress,screen=getScreen();
     $('tearLayerProgress').style.width=p+'%';
-    if(state.display)state.display.visible=state.mode==='display'&&p<100;
+    if(state.display)state.display.visible=state.mode==='display'&&p>0;
     if(state.screen)state.screen.visible=state.mode==='screen'&&p<100;
     if(state.back)state.back.visible=state.mode==='back'&&p<100;
     if(state.mode==='display'&&state.display){
-      state.display.visible=p<100;state.display.scale.y=Math.max(.001,1-p/100);state.display.position.y=(screen?.position.y||0)+(state.display.scale.y-1)*(e.model.sh||e.d.dims[0]*.7)*.5;
-      status(p>=100?'显示层已完整取下：屏幕下方的显示面重新露出，系统仍在运行。':'显示层剥离 '+p+'%：白色覆盖膜逐渐缩小，设备系统仍可继续操作。');
+      state.display.visible=p>0;state.display.scale.y=Math.max(.001,p/100);state.display.position.y=(screen?.position.y||0)+(1-state.display.scale.y)*(e.model.sh||e.d.dims[0]*.7)*.5;
+      status(p>=100?'显示层已完全剥离：显示层下方呈白色，但系统仍在运行，触摸操作仍然有效。':'显示层剥离 '+p+'%：已剥离区域逐渐露出白色底层，系统仍可继续操作。');
     }else if(state.mode==='screen'&&screen){
       if(p>=25)makeCracks();
       if(state.cracks)state.cracks.children.forEach((line,i)=>{line.visible=p>=25+i%5*12;});
@@ -80,6 +80,7 @@
       cams.forEach((o,i)=>{if(!state.cameraOriginal.some(x=>x[0]===o))state.cameraOriginal.push([o,o.material]);if(o.material&&!state.cameraOriginal.some(x=>x[0]===o&&x[1]===o.material)){const previous=Array.isArray(o.material)?o.material:[o.material];previous.forEach(mat=>mat?.dispose());}const dark=new T.MeshBasicMaterial({color:'#000000',transparent:true,opacity:Math.max(.12,p/100)});o.material=dark;});
       status('摄像头镜片已剥离 '+p+'%：镜头逐渐变黑，达到 100% 后相机画面为黑色。');
       if(p>=100)e.os.cameraLensRemoved=true;else e.os.cameraLensRemoved=false;
+      e.os.dirtyOff=true;e.os.lastDraw=-1;
     }else if(state.mode==='back'&&state.back){
       state.back.visible=p<100;state.back.position.z=(e.model.backPlate?.position.z||0)-.08-p*.04;
       if(p>=100&&e.model.backPlate)e.model.backPlate.visible=false;
