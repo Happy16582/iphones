@@ -726,8 +726,8 @@ try {
     const crossFlash=h.isWindows&&h.isWindowsPhoneRuntime()&&h.windowsPhoneEra==='wp81';
     return {count:all.length,versions,modelRecords,liveScreen,nativeRuntime,tileLaunch,navBack,crossFlash};
   });
-  assert.equal(windowsPhoneAcceptance.count,14,'Windows Phone museum must include 14 hardware exhibits');
-  assert.deepEqual(windowsPhoneAcceptance.versions,['Windows Phone 7','Windows Phone 7.5','Windows Phone 8','Windows Phone 8.1','Windows 10 Mobile'],'Windows Phone must cover every major release generation');
+  assert.equal(windowsPhoneAcceptance.count,15,'Windows Phone museum must include 14 hardware exhibits');
+  assert.deepEqual(windowsPhoneAcceptance.versions,['Windows Phone 7','Windows Phone 7.5','Windows Phone 7.8','Windows Phone 8','Windows Phone 8.1','Windows 10 Mobile'],'Windows Phone must cover every major release generation');
   assert.equal(windowsPhoneAcceptance.modelRecords,true,'Representative Lumia, HP and HTC-era Windows Phone hardware must be present');
   assert.equal(windowsPhoneAcceptance.liveScreen,true,'Windows Phone must have a live touch display on its 3D handset');
   assert.equal(windowsPhoneAcceptance.nativeRuntime,true,'Windows Phone hardware must boot its own era-specific Metro mobile shell');
@@ -905,7 +905,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 367-device catalogue including 52 Google Android, 36 Lenovo Windows workstations and 14 Windows Phone handsets, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 368-device catalogue including 52 Google Android, 36 Lenovo Windows workstations and 15 Windows Phone handsets, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
