@@ -464,9 +464,10 @@
     $('#visionWear').hidden=!d.visionPro;
     if(d.visionPro){$('#visionWear').querySelector('span').textContent=window.VisionProExperience?.active?'摘下 Vision Pro':'戴上 Vision Pro';$('#visionWear').querySelector('b').textContent=window.VisionProExperience?.active?'↗':'◉';}
     ['bHome','bVolUp','bVolDown','bMute','bCam','bFold','bUnlock'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=!!d.visionPro;});
+    if(os.isWindows){$('#bHome').hidden=true;$('#bUnlock').hidden=true;}
     $('#bPower').hidden=false;
     if(d.visionPro){$('#bPowerLabel').textContent='Vision Pro 电源';$('#bPower').title='单击：开机 / 唤醒 / 锁屏；长按：关机';}else $('#bPower').title='单击：开机 / 锁屏；长按：关机菜单';
-    $('#bPowerLabel').textContent = d.windowsPC ? 'Windows 主机电源' : (d.mac ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮'));
+    $('#bPowerLabel').textContent = (d.windowsPC||os.isWindows) ? 'Windows 主机电源' : (d.mac&&!d.windowsPC ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮'));
     const hb = $('#bHome'), assistant = assistantKind(); hb.querySelector('b').textContent = os.hasHome ? '◯' : '⌃'; hb.querySelector('span').textContent = assistant === 'siri-home' ? '主屏幕 / 长按 Siri' : (os.hasHome ? '主屏幕' : '上滑回主屏');
     const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : (assistant === 'firmware-home' ? '音量 + / 长按模拟 Home' : '音量 +'));
     volUpBtn.title = assistant === 'siri-volume' ? '短按：音量增加；长按：Siri' : (assistant === 'apple-ai' ? '短按：音量增加；长按：Apple AI' : '音量增加');
@@ -549,7 +550,7 @@
   function renderInfo() {
     const d = cur.d, el = $('#info'), ci = cur.colorIdx;
     const [h, w, dp] = d.dims;
-    const sizeReference=PH.find(x=>activeMuseum==='android'?x.museum==='android'&&x.family===d.family:x.id==='iphone')||PH[0];
+    const sizeReference=PH.find(x=>activeMuseum==='android'?x.museum==='android'&&x.family===d.family:activeMuseum==='windows'?x.museum==='windows':x.id==='iphone')||PH[0];
     const rows = [
       ['上市日期', d.date.replace(/-/g, ' / ')], ['首发系统', d.os], ['屏幕', d.visionPro?d.display.tech:`${d.display.inch} 英寸 ${d.display.tech}`], ['分辨率', d.visionPro?d.display.res:`${d.display.res} 像素，${d.display.ppi} ppi`],
       ['芯片', d.chip], ['运行内存', d.ram], ['存储容量', d.storage], ['后置相机', d.camera], ['前置相机', d.frontCamera],
@@ -582,7 +583,7 @@
     if (d.specOverride) rows.forEach(r => { if (d.specOverride[r[0]]) r[1] = d.specOverride[r[0]]; });
     const visible=visibleIndices(),pos=visible.indexOf(curIdx),prevIndex=pos>0?visible[pos-1]:null,nextIndex=pos>=0&&pos<visible.length-1?visible[pos+1]:null,prev=prevIndex===null?null:PH[prevIndex],next=nextIndex===null?null:PH[nextIndex];
     el.innerHTML = `
-      <div class="i-year">${d.year} · ${activeMuseum==='android'?'Android 博物馆':'Apple 博物馆'} · 第 ${Math.max(0,visibleIndices().indexOf(curIdx)+1)} 号展品</div>
+      <div class="i-year">${d.year} · ${activeMuseum==='android'?'Android 博物馆':activeMuseum==='windows'?'Windows 博物馆':'Apple 博物馆'} · 第 ${Math.max(0,visibleIndices().indexOf(curIdx)+1)} 号展品</div>
       <h2>${d.nick || d.name}</h2>
       <p class="tagline">${d.tagline}</p>
       <div class="colors">${d.colors.map((c, i) => `<button class="sw ${i === ci ? 'on' : ''}" data-ci="${i}" title="${c.name}" style="background:linear-gradient(135deg, ${c.back} 55%, ${c.frame} 56%)"></button>`).join('')}</div>
@@ -599,7 +600,7 @@
         <button ${prev ? '' : 'disabled'} data-go="${prevIndex===null?curIdx:prevIndex}"><small>← 上一件</small>${prev ? prev.name : '—'}</button>
         <button ${next ? '' : 'disabled'} data-go="${nextIndex===null?curIdx:nextIndex}"><small>下一件 →</small>${next ? next.name : '—'}</button>
       </div>
-      <p class="src">${activeMuseum==='android'?'建模依据：Google 官方产品资料与公开技术规格。机身以毫米为单位按比例程序化重建；不是 Google 原厂 CAD。Android 系统为可交互网页模拟环境，并非真实 Android 固件。':'建模依据：Apple 官方技术规格与公开外观资料。机身以毫米为单位按比例程序化重建；并非 Apple 原厂 CAD，未有官方尺寸依据的曲面、内部结构与细节仍属近似模型。'}</p>`;
+      <p class="src">${activeMuseum==='android'?'建模依据：Google 官方产品资料与公开技术规格。机身以毫米为单位按比例程序化重建；不是 Google 原厂 CAD。Android 系统为可交互网页模拟环境，并非真实 Android 固件。':activeMuseum==='windows'?'联想显示器与主机为按年代重建的博物馆模型；早期 CRT 为复刻展品，并非 Lenovo 历史正式 SKU。Windows 桌面与跨平台刷机由网页虚拟兼容层模拟，并非真实 Windows 内核。':'建模依据：Apple 官方技术规格与公开外观资料。机身以毫米为单位按比例程序化重建；并非 Apple 原厂 CAD，未有官方尺寸依据的曲面、内部结构与细节仍属近似模型。'}</p>`;
     el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade');
     el.scrollTop = 0;
   }
