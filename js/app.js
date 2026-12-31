@@ -237,6 +237,7 @@
   let heldActionTimer = null, heldActionPart = null, heldActionFired = false;
 
   cvs.addEventListener('pointerdown', ev => {
+    if (window.__tearAllMouseActive) return;
     idleT = performance.now(); downPos = { x: ev.clientX, y: ev.clientY };
     if (mode !== 'focus') { drag = { type: 'lineup', x: ev.clientX, start: lineupTarget }; cvs.setPointerCapture(ev.pointerId); return; }
     setRay(ev);
@@ -284,6 +285,7 @@
   }, { capture: true });
 
   cvs.addEventListener('pointermove', ev => {
+    if (window.__tearAllMouseActive) return;
     if (drag && drag.type === 'watch-crown') {
       const dx=ev.clientX-drag.lastX;
       if(Math.abs(dx)>=4){cur.os.watchCrownRotate(dx>0?1:-1);drag.lastX=ev.clientX;drag.moved=true;}
