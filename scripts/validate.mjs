@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
+for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/windows-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -29,6 +29,15 @@ const googleWindow={PHONES:[]};new Function('window',googleSource)(googleWindow)
 if(googleWindow.GOOGLE_DEVICES?.length!==52)errors.push('Expected 52 Google Nexus / Pixel devices, found '+(googleWindow.GOOGLE_DEVICES?.length||0));
 if(!html.includes('src="js/google-data.js"')||!ids.has('extraDevices')||!ids.has('backAppleMuseum')||!ids.has('googleCategory'))errors.push('Google Android museum entry, navigation or catalogue loading is missing');
 if(!googleWindow.GOOGLE_DEVICES?.some(d=>d.id==='pixel-11-pro-fold'&&d.fold?.inner&&d.fold?.outer))errors.push('Pixel 11 Pro Fold outer/inner display record is missing');
+const windowsSource=read('js/windows-data.js');
+const windowsWindow={PHONES:[]};new Function('window',windowsSource)(windowsWindow);
+if(windowsWindow.WINDOWS_DEVICES?.length!==20)errors.push('Expected 20 Lenovo Windows workstations, found '+(windowsWindow.WINDOWS_DEVICES?.length||0));
+if(!windowsWindow.WINDOWS_DEVICES?.every(d=>d.windowsPC&&d.family==='windows-pc'&&d.monitorModel&&d.hostModel&&d.windowsRelease&&d.display?.pts?.length===2))errors.push('Windows workstation hardware records are incomplete');
+if(!html.includes('src="js/windows-data.js"')||!ids.has('museumBrandTitle')||!ids.has('windowsCategory'))errors.push('Windows museum easter egg navigation or catalogue loading is missing');
+const appSource=read('js/app.js'),modelSource=read('js/model.js');
+if(!appSource.includes("brandTitle.addEventListener('click'")||!appSource.includes("switchMuseum('windows')")||!modelSource.includes('class WindowsWorkstationModel'))errors.push('Windows title easter egg or dedicated Lenovo workstation model is missing');
+const firmwareCheck=read('js/firmware.js');
+if(!firmwareCheck.includes("if(f==='windows-pc')return 'Windows'")||!firmwareCheck.includes("if(source.nativeAndroid||f==='google'||f==='google-tablet')return 'Android'"))errors.push('Windows / Android cross-platform firmware families are not available');
 const data = read('js/data.js');
 const phoneCount = [...data.matchAll(/\bid:\s*'([^']+)'/g)].length;
 if (phoneCount !== 27) errors.push('Expected 27 base iPhone records, found ' + phoneCount);
@@ -87,4 +96,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, module loading, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, and '+macs.length+' Mac models.');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices and 20 Lenovo Windows workstations.');
