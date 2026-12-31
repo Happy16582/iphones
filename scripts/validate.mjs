@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
+for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -67,6 +67,9 @@ if (!html.includes('src="js/lab.js"') || !html.includes('src="js/teardown.js"') 
 if (!html.includes('data-tear-layer="display"') || !html.includes('data-tear-layer="screen"') || !html.includes('data-tear-layer="touch"') || !html.includes('data-tear-layer="camera"') || !html.includes('data-tear-layer="back"')) errors.push('Layer peeling controls are incomplete');
 if (!read('js/tearall.js').includes('cameraOriginal.forEach') || !read('js/tearall.js').includes('__tearAllTouchDisabled') || !read('js/model.js').includes('camera-lens')) errors.push('Layer peeling restoration, touch-zone behavior, or camera-lens tagging is missing');
 if (!html.includes('data-family="apple-tv"')) errors.push('Apple TV is missing from the visible device-family navigation');
+if (!html.includes('data-family="vision-pro"') || !html.includes('id="visionWear"')) errors.push('Vision Pro category or wear control is missing');
+if (!html.includes('src="js/vision-pro-data.js"') || !html.includes('src="js/vision-pro.js"')) errors.push('Vision Pro hardware or spatial-experience module is not loaded');
+if (!read('js/model.js').includes('class VisionProModel') || !read('js/vision-pro.js').includes("facingMode:{ideal:'environment'}")) errors.push('Dedicated Vision Pro model or rear-camera passthrough is missing');
 if (!html.includes('src="js/software.js"')) errors.push('Software catalogue module is not loaded by index.html');
 const softwareSource = read('js/software.js');
 const firmwareSource = read('js/firmware.js');
