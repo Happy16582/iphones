@@ -733,6 +733,15 @@ try {
   assert.equal(flashChoices.windows,true,'Windows 11 26H2 must be available in the cross-flash catalogue');
   assert.equal(flashChoices.android,true,'Android 17 must be available in the cross-flash catalogue');
   assert.match(flashChoices.note,/Windows.*Android|Android.*Windows/,'Firmware centre must explain cross-platform compatibility');
+  await page.selectOption('#fwSource','lenovo-win-11-26h2');
+  await page.locator('#fwFlash').click();
+  await page.waitForFunction(()=>window.museum.current.os.isWindows,null,{timeout:15000});
+  await page.waitForFunction(()=>window.museum.current.os.state==='home',null,{timeout:15000});
+  const actualFlash=await page.evaluate(()=>({isWindows:window.museum.current.os.isWindows,version:window.museum.current.os.firmwareVersion,state:window.museum.current.os.state}));
+  assert.equal(actualFlash.isWindows,true,'Firmware UI must install Windows on a Google Android device');
+  assert.equal(actualFlash.version,'Windows 11 26H2','Firmware UI must install the selected Windows release');
+  assert.equal(actualFlash.state,'home','Flashed Windows must boot to its interactive desktop');
+  await page.evaluate(()=>{const e=window.museum.current;e.os.firmwareFamily=null;e.os.firmwareVersion=null;e.os.setAndroidMode(e.d.androidVersion||'17');});
   await page.locator('#museumBrandTitle').click();
   assert.equal(await page.evaluate(()=>window.museum.activeMuseum),'apple','Clicking Windows museum title must return to Apple museum');
   await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-15-pro'),{noAnim:true}));
