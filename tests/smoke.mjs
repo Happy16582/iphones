@@ -105,6 +105,9 @@ try {
   await page.locator('#psHeight').fill('168');
   await page.locator('#psCameraCount').selectOption('3');
   await page.locator('#psFold').selectOption('yes');
+  await page.locator('#psUltraX').fill('42');
+  await page.locator('#psUltraY').fill('18');
+  await page.locator('#psDynamic').selectOption('island');
   await page.locator('#psSystem').selectOption({label:'StudioOS 1.0'});
   await page.locator('#psSavePhone').click();
   const studioPhone=await page.evaluate(()=>({phoneCount:window.PhoneStudio.phones.length,museumCount:window.PHONES.length,phone:window.PhoneStudio.phones[0]}));
@@ -114,11 +117,18 @@ try {
   assert.equal(studioPhone.phone.height,168,'Custom phone height must be retained');
   assert.equal(studioPhone.phone.cameraCount,3,'Custom camera count must be retained');
   assert.equal(studioPhone.phone.fold,true,'Foldable phone choice must be retained');
+  assert.equal(studioPhone.phone.ultraX,42,'Ultra-wide camera horizontal position must be retained');
+  assert.equal(studioPhone.phone.ultraY,18,'Ultra-wide camera vertical position must be retained');
   assert.equal(studioPhone.phone.apps.length,1,'Phone must receive the apps from its custom system');
   await page.locator('#psPowerOn').click();
   const studioRuntime=await page.evaluate(()=>({iframe:!!document.querySelector('#psPhoneRuntime iframe'),sandbox:document.querySelector('#psPhoneRuntime iframe')?.getAttribute('sandbox')||''}));
   assert.equal(studioRuntime.iframe,true,'Custom OS must boot in its own preview sandbox');
   assert.equal(studioRuntime.sandbox,'allow-scripts','Custom OS preview must not have same-origin access to the museum');
+  await page.locator('#psPhoneRuntime [data-run-custom-app="0"]').click();
+  assert.match(await page.locator('#psPhoneRuntime iframe').getAttribute('srcdoc'),/My Notes/,'Custom software must launch in an isolated preview');
+  await page.locator('#psPhoneRuntime #psBackRuntime').click();
+  await page.locator('#psPhoneRuntime #psVolumeUp').click();
+  assert.match(await page.locator('#psRuntimeHud').textContent(),/60%/,'Custom phone volume interface must respond to controls');
   await page.locator('[data-ps-tab="collection"]').click();
   await page.locator('#psClose').click();
   assert.equal(await page.locator('#phoneStudio').evaluate(el=>el.classList.contains('open')),false,'Creator studio must close cleanly');
