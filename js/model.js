@@ -1147,7 +1147,7 @@
     setFlash(){}
 
     setMute(){}
-    press(part){this.lastPressedPart=part||null;}
+    press(part){this.lastPressedPart=part||null;if(part==='power')this.powerDown=true;}
     viewDims(){this.group.updateMatrixWorld(true);const b=new T.Box3().setFromObject(this.group),s=b.getSize(new T.Vector3());return [Math.max(1,s.y*100),Math.max(1,s.x*100)];}
     update(){}
     stepPress(){}
@@ -1222,7 +1222,7 @@
       if(crt){const shell=this.box(mw,mh,mz,mx,my,-18,body,24);this.box(mw*.9,mh*.84,12,mx,my,43,bezel,18);}
       else {this.box(mw,mh,mz,mx,my,0,body,10);this.box(mw*.91,mh*.82,5,mx,my+5,mz/2+2,bezel,6);}
       const sw=mw*(crt?.79:.89),sh=sw*(d.display.pts[1]/d.display.pts[0]),screenGeo=new T.PlaneGeometry(sw,sh),screenMat=new T.MeshBasicMaterial({map:this.os.texture,color:0xffffff,side:T.DoubleSide});
-      this.disposables.push(screenGeo,screenMat);this.screen=new T.Mesh(screenGeo,screenMat);this.screen.position.set(mx,my+8,crt?50:mz/2+5);this.root.add(this.screen);this.parts.push(this.screen);
+      this.disposables.push(screenGeo,screenMat);this.screen=new T.Mesh(screenGeo,screenMat);this.screen.position.set(mx,my+8,crt?50:mz/2+5);this.screen.userData.part='screen';this.root.add(this.screen);this.parts.push(this.screen);
       if(!crt){this.box(46,120,42,mx,my-mh/2-56,0,stand,5);this.box(210,18,150,mx,my-mh/2-122,10,stand,8);}
       else {this.box(185,38,180,mx,my-mh/2-35,8,body,7);}
       // ThinkVision-era bezel controls, indicator and brand badge.
@@ -1234,7 +1234,7 @@
       const frontZ=td/2+2;this.box(tw*.78,th*.9,5,tx,ty,frontZ,dark,crt?6:3);
       if(d.year<2001){this.box(tw*.58,th*.42,9,tx,ty+th*.2,frontZ+4,bezel,4);this.box(tw*.35,8,5,tx,ty+th*.04,frontZ+8,silver,2);}
       else {for(let i=0;i<12;i++)this.box(tw*.42,2,2,tx,ty+th*.31-i*10,frontZ+5,dark,1);this.box(tw*.5,4,3,tx,ty-th*.18,frontZ+5,silver,1);}
-      const pgeo=new T.CylinderGeometry(10,10,5,24),pmat=this.mat('#24282d',.3,.25);this.powerButton=new T.Mesh(pgeo,pmat);this.powerButton.rotation.x=Math.PI/2;this.powerButton.position.set(tx+tw*.29,ty-th*.39,frontZ+7);this.powerButton.userData={base:this.powerButton.position.clone()};this.root.add(this.powerButton);this.disposables.push(pgeo);
+      const pgeo=new T.CylinderGeometry(10,10,5,24),pmat=this.mat('#24282d',.3,.25);this.powerButton=new T.Mesh(pgeo,pmat);this.powerButton.rotation.x=Math.PI/2;this.powerButton.position.set(tx+tw*.29,ty-th*.39,frontZ+7);this.powerButton.userData={part:'power',base:this.powerButton.position.clone(),press:{axis:new T.Vector3(0,0,-1),depth:2}};this.root.add(this.powerButton);this.disposables.push(pgeo);
       const led=this.mat('#4ccf91',.1,.3);this.box(5,5,3,tx-tw*.29,ty-th*.39,frontZ+7,led,2);
       // Full keyboard and mouse make the exhibit read as a complete desktop station.
       this.box(300,14,112,30,-245,130,key,5);for(let row=0;row<5;row++)for(let col=0;col<15;col++)this.box(15,2,12,-108+col*19,-235-row*4,90+row*19,silver,1);
