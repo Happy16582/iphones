@@ -53,7 +53,7 @@ function draw(){
  if(!d){root.innerHTML='<div class="lab-status">请先选择一台 iPhone 或 iPod touch 展品。</div>';return;}
  if(d!==active){active=d;lastId=d.d.id;}
  const jb=!!jailbrokenByDevice.get(d.d.id),list=catalogFor(d.d);
- const groups=[['时代热门游戏',list.filter(x=>x.type==='game')],['时代常用应用',list.filter(x=>x.type==='app')],['越狱扩展',JAILBREAK.filter(x=>x.year<=d.d.year&&d.d.year>=2008)]];
+ const groups=[['时代热门游戏',list.filter(x=>x.type==='game')],['时代常用应用',list.filter(x=>x.type==='app')],['越狱扩展',JAILBREAK.filter(x=>x.year<=d.d.year&&d.d.year>=2008)],['实验工具',[{id:'virtualmachine',name:'虚拟机',year:2026,genre:'隔离设备模拟 / 虚拟源码实验'}]]];
  root.innerHTML=`
  <div class="software-device"><b>${d.d.name}</b><span>${d.d.year} 年 · ${d.d.os}</span></div>
  <div class="jailbreak-card"><div><b>搞机 / 越狱实验室</b><small>${jb?'已越狱 · 可安装扩展':'当前为原厂系统 · 越狱可解锁扩展安装'}</small></div><button id="jbAction" ${jb?'class="done"':''}>${jb?'恢复原厂系统':'开始越狱'}</button></div>
@@ -69,7 +69,7 @@ function install(d,id){
  if(app.type==='jailbreak'&&!jailbrokenByDevice.get(d.d.id))return;
  const list=installedByDevice.get(d.d.id)||[];
  if(!list.includes(id))list.push(id);installedByDevice.set(d.d.id,list);
- if(app.type==='game'||app.type==='app')d.os.installMuseumApp(app);
+ if(app.type==='game'||app.type==='app'||id==='virtualmachine')d.os.installMuseumApp(id==='virtualmachine'?{id:'virtualmachine',name:'虚拟机'}:app);
  draw();
 }
 function toggleJailbreak(d){
