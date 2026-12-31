@@ -40,17 +40,17 @@
   ];
   const devices=rows.map((r,i)=>{
     const [id,os,year,monitorModel,monitorName,chip,ram,storage,res,osFull,panel,hostModel]=r;
-    const old=year<2000,crt=old||year===2000&&id==='win-2000',w=crt?430:year<2015?520:610,h=crt?390:year<2015?330:365;
+    const old=year<2005,crt=/CRT|复刻/i.test(monitorModel||''),crtInch=Number((String(monitorModel).match(/CRT-(\\d+)/i)||[])[1]||17),w=crt?430:year<2015?520:610,h=crt?390:year<2015?330:365;
     const pts=res.split(' × ').map(Number),num=Number(String(os).match(/\d+/)?.[0]||1);
     return {
       id:'lenovo-'+id,name:'联想 '+monitorName+' + '+hostModel,nick:os+' · Lenovo 联想桌面工作站',year:Number(year),date:String(year)+'-10-01',
       family:'windows-pc',museum:'windows',windowsPC:true,mac:true,macForm:'windows-workstation',modelNumber:monitorModel,monitorModel,monitorName,hostModel,
       windowsVersion:os,windowsRelease:osFull,chip,ram,storage,os:osFull,osv:num,
       dims:[h+210,w+240,crt?520:470],macDimensionsText:'显示器 + 立式主机 + 键盘鼠标（博物馆组合）',weight:old?28500:year<2015?21000:18500,
-      display:{inch:crt?17:year<2015?24:27,pts,res,ppi:crt?72:year<2015?92:109,tech:panel,r:0,y:0.5},
+      display:{inch:crt?crtInch:year<2015?24:27,pts,res,ppi:crt?72:year<2015?92:109,tech:panel,r:0,y:0.5},
       colors:[{name:crt?'经典米灰':'Think 黑',frame:crt?'#b8b3a5':'#25282d',back:crt?'#a9a394':'#292d33',front:'#080a0d'}],
       frameMat:crt?'plasticMatte':'aluminumMatte',backMat:crt?'plasticMatte':'aluminumMatte',corner:crt?10:7,exp:2,profile:'flat',front:{home:null,cam:null},rear:{lenses:[]},
-      buttons:{power:'front',vol:false,mute:false},network:'有线以太网 / 依年代支持 Wi-Fi',connector:year<2004?'VGA / PS/2 / 串口':'VGA / DVI / DisplayPort / HDMI / USB（依年代）',
+      buttons:{power:'front',vol:false,mute:false},network:'有线以太网 / 依年代支持 Wi-Fi',connector:(/CRT|复刻/i.test(monitorModel)?'VGA':monitorModel.includes('L170')?'VGA':monitorModel.includes('L1900')||monitorModel.includes('L193p')?'VGA + DVI':monitorModel.includes('L2440x')?'VGA + DVI + DisplayPort + USB':monitorModel.includes('L2321x')?'VGA + DisplayPort + USB':monitorModel.includes('LT2423')?'VGA + HDMI':'DisplayPort + HDMI + USB-C')+'；主机端口依年代提供 PS/2、USB、RJ-45 等接口',
       material:crt?'塑料 CRT 外壳 + 阴极射线管':'塑料 / 金属机身 + LCD 面板',camera:'无或外接 USB 摄像头',frontCamera:'无或外接摄像头',
       price:'年代配置模拟',tagline:os+' 时代的联想桌面工作站展品。',
       intro:['这是一套完整桌面电脑展品：联想显示器、对应年代的立式主机、键盘与鼠标。','显示器外壳、屏幕比例、支架、主机尺寸与内部配置随年代变化。'],
