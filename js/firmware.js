@@ -24,11 +24,13 @@ const MAC_SYSTEM_RELEASES=[
 function firmwareCatalog(){
  const devices=(window.PHONES||[]).filter(d=>d&&d.id&&d.os).map(d=>({id:d.id,name:d.name,os:d.os,osv:d.osv,family:d.family||'iphone',generation:d.generation}));
  const releases=MAC_SYSTEM_RELEASES.map(([id,name,osv])=>({id:'macos-release-'+id.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:'Apple Mac OS · '+name,os:name,osv,family:'mac',generation:0}));
- return [...devices,...releases];
+ const tvReleases=Array.from({length:19},(_,i)=>{const major=i+9;return {id:'tvos-release-'+major,name:'Apple tvOS '+major,os:'tvOS '+major,osv:major,family:'apple-tv',generation:0}});
+ return [...devices,...releases,...tvReleases];
 }
 function firmwareKind(source){
  const f=String(source.family||'');
  if(f==='apple-watch')return 'watchOS';
+ if(f==='apple-tv')return 'tvOS';
  if(f==='mac')return 'macOS';
  if(f.startsWith('ipod-')&&f!=='ipod-touch')return 'iPod';
  if(['ipad','ipad-mini','ipad-air','ipad-pro'].includes(f)&&/^iPadOS/i.test(source.os))return 'iPadOS';
@@ -61,7 +63,7 @@ const boot=document.createElement('div');boot.id='firmwareBoot';boot.hidden=true
 let busy=false,bootTimer=null;
 function current(){return window.museum?.current||null}
 function osFor(d){const c=current();return c&&c.d&&c.d.id===d.id?c.os:null}
-function typeOf(d){if(d.family==='mac')return 'macOS';if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
+function typeOf(d){if(d.family==='mac')return 'macOS';if(d.family==='apple-tv')return 'tvOS';if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
 function touch(d){return d.family==='ipod-touch'}
 function defaultVersion(d){const s=String(d.os||'');const m=s.match(/(\d+(?:\.\d+)?)/);return m?m[1]:(d.family==='ipad'?'18.0':d.family==='apple-watch'?'11.0':'18.0')}
 function eligibleAndroid(d,v){const id=d.id||'';return ['iphone','iphone-3g'].includes(id)||touch(d)&&Number(d.generation)===1 ? (['iphone','iphone-3g'].includes(id)||Number(d.generation)===1)&&Number(v)>=3.13&&Number(v)<=4 : false}
