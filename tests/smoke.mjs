@@ -396,7 +396,7 @@ try {
     const targetDevice=window.PHONES[0];
     const host=new window.PhoneOS(hostDevice);
     host.installMuseumApp({id:'virtualmachine',name:'虚拟机'});
-    host.state='app';host.app='virtualmachine';host.appBack='home';
+    host.openApp('virtualmachine');
     host.appTap(30,145);
     const vm=host.virtualMachine;
     const selected=vm.target?.id===targetDevice.id || vm.target===window.PHONES[0];
