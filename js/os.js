@@ -57,6 +57,7 @@
       this.d = d;
       this.isMac = d.family === 'mac';
       this.isWindows = !!d.windowsPC;
+      this.windowsStart=false;this.windowsAppTitle='';
       this.isAppleTV = d.family === 'apple-tv';
       this.osv = d.osv;
       this.nonTouchIpod = !!(d.family && d.family.startsWith('ipod-') && d.family !== 'ipod-touch');
@@ -208,7 +209,7 @@
     powerShort() {
       if (this.state === 'off') return this.go('boot');
       if (this.state === 'boot' || this.state === 'shutdown') return;
-      if (this.state === 'sleep') { const classicMac=this.isMac&&(this.macVersionInfo().classic||this.macVersionInfo().platinum); this.go(classicMac?'home':'lock'); this.lockDX = this.lockDY = this.knob = 0; if (this.sideTouchID) this.pendingUnlock = this.t + 0.6; return; }
+      if (this.state === 'sleep') { const classicMac=this.isMac&&(this.macVersionInfo().classic||this.macVersionInfo().platinum); this.go(this.isWindows||classicMac?'home':'lock'); this.lockDX = this.lockDY = this.knob = 0; if (this.sideTouchID) this.pendingUnlock = this.t + 0.6; return; }
       if (this.state === 'powermenu') return this.go(this.prev || 'lock');
       this.closeAppNow();
       this.go('sleep');
