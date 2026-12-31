@@ -70,7 +70,7 @@
       if(p>=100){screen.visible=false;if(state.screen)state.screen.visible=false;if(state.cracks)state.cracks.visible=false;}
       status(p>=100?'屏幕玻璃已碎裂并取下：显示面板已暴露，系统仍运行但没有实体屏幕。':'屏幕撕除 '+p+'%：裂纹正在逐渐增多。');
     }else if(state.mode==='touch'){
-      const count=Math.ceil(p/10),w=e.os.W,h=e.os.H;
+      const count=Math.ceil(p/100*16),w=e.os.W,h=e.os.H;
       state.touch=Array.from({length:count},(_,i)=>({x:(i%4)*w/4,y:Math.floor(i/4)*h/4,w:w/4,h:h/4}));
       window.__tearAllTouchDisabled=(model,mesh,pt)=>model===e.model&&state.mode==='touch'&&state.touch.some(r=>pt&&pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h);
       status('触摸层已剥离 '+p+'%：灰色区域无法触摸；开启鼠标后可用右键点击、按住拖动，滚轮滚动。');
