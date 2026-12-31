@@ -2464,9 +2464,9 @@
     const version=String(this.firmwareVersion||this.d.windowsRelease||'Windows 11'),lower=version.toLowerCase();
     const year=lower.includes('nt 3.')?1994:lower.includes('nt 4.0')?1996:lower.includes('1.0')?1985:lower.includes('2.')?1987:lower.includes('3.')?1992:lower.includes('95')?1995:lower.includes('98')?1998:lower.includes('2000')?2000:lower.includes('millennium')?2000:lower.includes('xp')?2001:lower.includes('vista')?2007:lower.includes('windows 7')?2009:lower.includes('windows 8')?2012:lower.includes('windows 10')?2015:2021;
     if(this.state==='boot'){
-      this.windowsBootEra=year<1995?'dos-bootstrap':year<2007?'classic-nt-loader':year<2012?'aero-loader':year<2015?'metro-loader':'modern-loader';
-      g.fillStyle=year<1995?'#000':year<2007?'#000':year<2015?'#061426':'#05080e';g.fillRect(0,0,W,H);
-      if(year<1995){
+      const dosText=lower.includes('windows 1.')||lower.includes('windows 2.')||lower.includes('windows 3.')||lower.includes('workgroups'),dosGui=lower.includes('windows 95')||lower.includes('windows 98')||lower.includes('millennium'),ntShell=lower.includes('nt 3.')||lower.includes('nt 4.0')||lower.includes('windows 2000')||lower.includes('windows xp');this.windowsBootEra=dosText?'dos-bootstrap':dosGui?'dos-vmm':ntShell?'classic-nt-loader':year<2012?'aero-loader':year<2015?'metro-loader':'modern-loader';
+      g.fillStyle=dosText||dosGui||ntShell?'#000':year<2015?'#061426':'#05080e';g.fillRect(0,0,W,H);
+      if(dosText){
         g.fillStyle='#e5e5e5';g.font='14px monospace';g.textAlign='left';
         g.fillText('Starting MS-DOS...',W*.08,H*.34);g.fillText('HIMEM.SYS  EMM386.EXE',W*.08,H*.4);
         g.fillText('Microsoft Windows '+version.replace(/^Windows\s*/i,''),W*.08,H*.49);
