@@ -65,7 +65,7 @@ for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger'
 }
 if (!html.includes('src="js/lab.js"') || !html.includes('src="js/teardown.js"') || !html.includes('src="js/tearall.js"')) errors.push('Lab modules are not loaded by index.html');
 if (!html.includes('data-tear-layer="display"') || !html.includes('data-tear-layer="screen"') || !html.includes('data-tear-layer="touch"') || !html.includes('data-tear-layer="camera"') || !html.includes('data-tear-layer="back"')) errors.push('Layer peeling controls are incomplete');
-if (!read('js/tearall.js').includes('cameraOriginal.forEach') || !read('js/tearall.js').includes('__tearAllTouchDisabled')) errors.push('Layer peeling restoration or touch-zone behavior is missing');
+if (!read('js/tearall.js').includes('cameraOriginal.forEach') || !read('js/tearall.js').includes('__tearAllTouchDisabled') || !read('js/model.js').includes('camera-lens')) errors.push('Layer peeling restoration, touch-zone behavior, or camera-lens tagging is missing');
 if (!html.includes('src="js/software.js"')) errors.push('Software catalogue module is not loaded by index.html');
 const softwareSource = read('js/software.js');
 const firmwareSource = read('js/firmware.js');
