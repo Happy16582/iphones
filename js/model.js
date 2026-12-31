@@ -1249,7 +1249,7 @@
       const keyBody=this.mat(old?'#c4c0b4':'#25282d',.08,.56),keyTop=this.mat(old?'#e1ded4':'#aeb4bd',.12,.46);
       const silver=this.mat('#aeb4bc',.52,.3),mx=-150,my=110;
       const inch=Number(d.display?.inch)||24,aspect=(d.display?.pts?.[0]||16)/(d.display?.pts?.[1]||9);
-      const mw=crt?450:Math.max(365,Math.min(625,inch*22.2)),mh=crt?355:mw/aspect;
+      const mw=crt?inch*23.2+20:Math.max(365,Math.min(625,inch*22.2)),mh=crt?mw*.78:mw/aspect;
       const mz=crt?112:year<2007?76:year<2013?58:year<2020?43:31;
       const bezelScale=crt?.81:year<2007?.84:year<2013?.88:year<2020?.92:.955;
       const sw=mw*bezelScale,sh=sw/aspect;
