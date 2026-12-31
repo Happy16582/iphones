@@ -79,6 +79,50 @@ try {
   const canvas = await page.locator('#stage canvas').evaluate(el => ({ width: el.width, height: el.height }));
   assert.ok(canvas.width > 0 && canvas.height > 0, 'Three.js canvas should have a drawable size');
 
+  // Independent phone creator: custom systems, code-based apps and phone hardware stay outside museum catalogues.
+  const museumCountBeforeStudio=await page.evaluate(()=>window.PHONES.length);
+  await page.locator('#phoneStudioOpen').click();
+  assert.equal(await page.locator('#phoneStudio').evaluate(el=>el.classList.contains('open')),true,'Phone creator should open as an independent studio');
+  await page.locator('[data-ps-tab="system"]').click();
+  await page.locator('#psSystemName').fill('StudioOS');
+  await page.locator('#psSystemHTML').fill('<main><h1>StudioOS Home</h1><p>Custom desktop</p></main>');
+  await page.locator('#psSystemJS').fill('document.body.dataset.customSystem="ready";');
+  await page.locator('#psSystemCSS').fill('body{background:#172b49;color:white}');
+  await page.locator('#psCreateSystem').click();
+  const studioSystem=await page.evaluate(()=>({count:window.PhoneStudio.systems.length,name:window.PhoneStudio.systems[0]?.name,base:window.PhoneStudio.systems[0]?.base}));
+  assert.equal(studioSystem.count,1,'System builder must create a separate custom system');
+  assert.equal(studioSystem.name,'StudioOS','Custom system name must be retained');
+  assert.ok(studioSystem.base,'Custom system must retain its museum source system');
+  await page.locator('[data-ps-tab="apps"]').click();
+  await page.locator('#psAppName').fill('My Notes');
+  await page.locator('#psAppCode').fill('<h1>My Notes</h1><textarea>Write here</textarea>');
+  await page.locator('#psAppCSS').fill('textarea{width:95%;height:100px}');
+  await page.locator('#psAddApp').click();
+  assert.equal(await page.evaluate(()=>window.PhoneStudio.systems[0].apps.length),1,'Custom software must be saved into the custom system');
+  await page.locator('[data-ps-tab="phone"]').click();
+  await page.locator('#psName').fill('Studio Phone One');
+  await page.locator('#psWidth').fill('78');
+  await page.locator('#psHeight').fill('168');
+  await page.locator('#psCameraCount').selectOption('3');
+  await page.locator('#psFold').selectOption('yes');
+  await page.locator('#psSystem').selectOption({label:'StudioOS 1.0'});
+  await page.locator('#psSavePhone').click();
+  const studioPhone=await page.evaluate(()=>({phoneCount:window.PhoneStudio.phones.length,museumCount:window.PHONES.length,phone:window.PhoneStudio.phones[0]}));
+  assert.equal(studioPhone.phoneCount,1,'Created phone must appear in the creator-only list');
+  assert.equal(studioPhone.museumCount,museumCountBeforeStudio,'Created phone must not be inserted into any museum catalogue');
+  assert.equal(studioPhone.phone.width,78,'Custom phone width must be retained');
+  assert.equal(studioPhone.phone.height,168,'Custom phone height must be retained');
+  assert.equal(studioPhone.phone.cameraCount,3,'Custom camera count must be retained');
+  assert.equal(studioPhone.phone.fold,true,'Foldable phone choice must be retained');
+  assert.equal(studioPhone.phone.apps.length,1,'Phone must receive the apps from its custom system');
+  await page.locator('#psPowerOn').click();
+  const studioRuntime=await page.evaluate(()=>({iframe:!!document.querySelector('#psPhoneRuntime iframe'),sandbox:document.querySelector('#psPhoneRuntime iframe')?.getAttribute('sandbox')||''}));
+  assert.equal(studioRuntime.iframe,true,'Custom OS must boot in its own preview sandbox');
+  assert.equal(studioRuntime.sandbox,'allow-scripts','Custom OS preview must not have same-origin access to the museum');
+  await page.locator('[data-ps-tab="collection"]').click();
+  await page.locator('#psClose').click();
+  assert.equal(await page.locator('#phoneStudio').evaluate(el=>el.classList.contains('open')),false,'Creator studio must close cleanly');
+
   // Every catalogue family must be reachable from the visible category navigation.
   await page.locator('[data-family="apple-tv"]').click();
   const appleTvCategory = await page.evaluate(() => ({
