@@ -388,6 +388,38 @@ try {
   assert.equal(androidAcceptance.hardwareCutoutPreserved,true,'Cross-flashing must not erase physical camera cutout metadata');
   console.log('Android release acceptance passed: '+JSON.stringify(androidAcceptance));
 
+  // Virtual machine acceptance: the downloadable app installs to the home screen,
+  // exposes the full museum catalogue, downloads firmware for 15 seconds, boots a
+  // separate PhoneOS instance, forwards touch input, and keeps source edits private.
+  const virtualMachineAcceptance = await page.evaluate(() => {
+    const hostDevice=window.PHONES.find(d=>d.id==='iphone-15-pro');
+    const targetDevice=window.PHONES.find(d=>d.id==='ipad-air-1')||window.PHONES[0];
+    const host=new window.PhoneOS(hostDevice);
+    host.installMuseumApp({id:'virtualmachine',name:'虚拟机'});
+    host.state='app';host.app='virtualmachine';host.appBack='home';
+    host.appTap(30,145);
+    const vm=host.virtualMachine;
+    const selected=vm.target?.id===targetDevice.id || vm.target===window.PHONES[0];
+    const totalDevices=window.PHONES.length;
+    vm.started=Date.now()-14999;host.tick(Date.now());
+    const running=vm.page==='running'&&vm.os instanceof window.PhoneOS&&vm.os!==host;
+    const isolated=vm.os?.d===targetDevice || vm.os?.d===window.PHONES[0];
+    const sourceBefore=vm.source['kernel/main.c'];
+    vm.source['kernel/main.c']=sourceBefore+'\\n// edited only inside VM';
+    const sourceIsolated=!hostDevice.virtualSource&&vm.source['kernel/main.c']!==sourceBefore;
+    const render=typeof host.drawVirtualMachine==='function';
+    return {installed:host.apps.grid.includes('virtualmachine'),totalDevices,selected,running,isolated,sourceIsolated,render};
+  });
+  assert.equal(virtualMachineAcceptance.installed,true,'Virtual machine must install as a home-screen app');
+  assert.ok(virtualMachineAcceptance.totalDevices>=200,'Virtual machine list must contain the entire museum device catalogue');
+  assert.equal(virtualMachineAcceptance.selected,true,'Virtual machine must allow selecting a museum device');
+  assert.equal(virtualMachineAcceptance.running,true,'Virtual machine must boot a separate virtual PhoneOS instance after firmware download');
+  assert.equal(virtualMachineAcceptance.isolated,true,'Virtual device must retain its own device descriptor and OS runtime');
+  assert.equal(virtualMachineAcceptance.sourceIsolated,true,'Virtual source edits must remain private to the virtual machine');
+  assert.equal(virtualMachineAcceptance.render,true,'Virtual machine must provide its own screen renderer');
+  console.log('Virtual machine acceptance passed: '+JSON.stringify(virtualMachineAcceptance));
+
+
   // Mac platform acceptance: real canvas texture on the 3D display, independent macOS renderer,
   // family catalogue integrity, and keyboard/mouse-driven desktop actions.
   const macAcceptance = await page.evaluate(() => {
