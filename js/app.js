@@ -133,7 +133,7 @@
     if (!opts.keepView) fitView('three', !opts.noAnim);
     const loc = e.d.mac ? 'Mac 电源键' : (e.d.buttons.power === 'top' ? '顶部右侧的睡眠/唤醒键' : '右侧的侧边按钮');
     if (e.d.fold) toast('点「展开 / 合上」开合 iPhone Duo，点侧边按钮开机');
-    else if (e.d.visionPro) toast('点击「戴上 Vision Pro」申请摄像头权限并进入空间体验');
+    else if (e.d.visionPro) toast(e.os.isOn() ? 'Vision Pro 已开机：可直接触摸头显正面的外部显示屏，或点击「戴上 Vision Pro」进入空间体验' : '先点击电源键开机；未佩戴时，头显正面也会显示可触摸的 visionOS 桌面');
     else if (!e.os.isOn()) toast(e.d.mac ? '点击 Mac 机身电源键，或下方「Mac 电源键」开机' : `点击机身${loc}，或下方「电源键」开机`);
   }
 
@@ -358,12 +358,14 @@
 
   // ---------- 按键动作 ----------
   function powerDown() {
+    if(cur.d.visionPro){cur.model.press('power');longFired=false;return;}
     cur.model.press('power'); longFired = false;
     clearTimeout(powerTimer);
     powerTimer = setTimeout(() => { longFired = true; if (cur.os.isOn()) { const androidExit=!!cur.os.androidMode; cur.os.powerLong(); toast(androidExit ? '正在退出 Android，恢复原系统…' : '滑动滑块即可关机'); } }, 850);
   }
   function powerUp() {
     clearTimeout(powerTimer);
+    if(cur.d.visionPro){cur.os.powerShort();if(cur.os.state==='off')toast('正在启动 visionOS…');else if(cur.os.state==='home'||cur.os.state==='app')toast('Vision Pro 外部显示屏已唤醒');updateControls();return;}
     if (!longFired) {
       const was = cur.os.state;
       cur.os.powerShort();
@@ -453,12 +455,14 @@
   function updateControls() {
     if (!cur) return;
     const os = cur.os, d = cur.d;
-    $('#stateText').textContent = d.visionPro ? (window.VisionProExperience?.active ? '空间体验中' : '待佩戴') : (os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state)));
+    $('#stateText').textContent = d.visionPro ? (window.VisionProExperience?.active ? '空间体验中' : (os.state==='off'?'已关机':os.state==='boot'?'正在启动 visionOS…':os.state==='sleep'?'显示屏睡眠':os.state==='lock'?'visionOS 锁定屏幕':os.state==='app'?'visionOS App':'visionOS 桌面（未佩戴）')) : (os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state)));
     $('#stateDot').classList.toggle('on', os.state !== 'off');
     $('#stage').classList.toggle('vision-pro-mode',!!d.visionPro);
     $('#visionWear').hidden=!d.visionPro;
     if(d.visionPro){$('#visionWear').querySelector('span').textContent=window.VisionProExperience?.active?'摘下 Vision Pro':'戴上 Vision Pro';$('#visionWear').querySelector('b').textContent=window.VisionProExperience?.active?'↗':'◉';}
-    ['bPower','bHome','bVolUp','bVolDown','bMute','bCam','bFold','bUnlock'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=!!d.visionPro;});
+    ['bHome','bVolUp','bVolDown','bMute','bCam','bFold','bUnlock'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=!!d.visionPro;});
+    $('#bPower').hidden=false;
+    if(d.visionPro){$('#bPowerLabel').textContent='Vision Pro 电源';$('#bPower').title='单击：开机 / 唤醒 / 锁屏；长按：关机';}else $('#bPower').title='单击：开机 / 锁屏；长按：关机菜单';
     $('#bPowerLabel').textContent = d.mac ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮');
     const hb = $('#bHome'), assistant = assistantKind(); hb.querySelector('b').textContent = os.hasHome ? '◯' : '⌃'; hb.querySelector('span').textContent = assistant === 'siri-home' ? '主屏幕 / 长按 Siri' : (os.hasHome ? '主屏幕' : '上滑回主屏');
     const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : (assistant === 'firmware-home' ? '音量 + / 长按模拟 Home' : '音量 +'));
