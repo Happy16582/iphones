@@ -682,8 +682,8 @@ try {
     e.os.pointer('down',40,e.os.H-340);e.os.pointer('up',40,e.os.H-340);const startMenuApp=e.os.state==='app';
     e.os.pointer('down',e.os.W*.9,e.os.H*.2);e.os.pointer('up',e.os.W*.9,e.os.H*.2);
     e.os.pointer('down',e.os.W-20,e.os.H-12);e.os.pointer('up',e.os.W-20,e.os.H-12);
-    e.os.pointer('down',24,40);e.os.pointer('up',24,40);const desktopApp=e.os.state==='app';
-    return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:desktopBooted,screen:!!screen&&e.model.isActiveScreen(screen),screenOpenedApp,power:power?.userData?.part,startMenu,startMenuApp,desktopApp,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
+    e.os.pointer('down',24,40);e.os.pointer('up',24,40);const desktopApp=e.os.state==='app';e.os.go('home');e.os.powerShort();const slept=e.os.state==='sleep';e.os.powerShort();const woke=e.os.state==='home';
+    return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:desktopBooted,screen:!!screen&&e.model.isActiveScreen(screen),screenOpenedApp,power:power?.userData?.part,startMenu,startMenuApp,desktopApp,slept,woke,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
   });
   assert.equal(windowsCatalogue.count,27,'Windows museum must include 20 chronological workstation exhibits');
   assert.equal(windowsCatalogue.first,'Windows 1.01','The timeline must begin with Windows 1.01');
@@ -698,6 +698,8 @@ try {
   assert.equal(windowsCatalogue.startMenu,true,'Windows start menu must respond to screen interaction');
   assert.equal(windowsCatalogue.startMenuApp,true,'Windows start menu must launch an app');
   assert.equal(windowsCatalogue.desktopApp,true,'Windows desktop icons must launch application windows');
+  assert.equal(windowsCatalogue.slept,true,'Windows power control must sleep the workstation');
+  assert.equal(windowsCatalogue.woke,true,'Windows power control must wake directly to the desktop');
   assert.deepEqual(windowsCatalogue.labTabs,['power','repair','drop','software','firmware'],'Windows museum must retain all shared lab features');
   const crossFlash=await page.evaluate(()=>{
     const apple=window.PHONES.find(d=>d.id==='iphone-15-pro'),appleIndex=window.PHONES.indexOf(apple);window.museum.select(appleIndex,{noAnim:true});const a=window.museum.current,originalOS=apple.os;
