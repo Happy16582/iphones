@@ -710,7 +710,7 @@ try {
     const pick=id=>{window.museum.select(window.PHONES.findIndex(d=>d.id===id),{noAnim:true});const e=window.museum.current;e.os.go('home');e.os.draw();return e;};
     const early=pick('lenovo-win-101').os.windowsEra;
     const nt4=pick('lenovo-win-nt4').os.windowsEra;
-    const eight=pick('lenovo-win-8');eight.os.pointer('down',eight.os.W*.1,eight.os.H*.2);eight.os.pointer('up',eight.os.W*.1,eight.os.H*.2);
+    const eight=pick('lenovo-win-8');const eightBefore={state:eight.os.state,era:eight.os.windowsEra,isWindows:eight.os.isWindows,W:eight.os.W,H:eight.os.H,apps:eight.os.apps.grid.slice(),windowsStart:eight.os.windowsStart};eight.os.pointer('down',eight.os.W*.1,eight.os.H*.2);eight.os.pointer('up',eight.os.W*.1,eight.os.H*.2);const eightAfter={state:eight.os.state,era:eight.os.windowsEra,app:eight.os.app,title:eight.os.windowsAppTitle,windowsStart:eight.os.windowsStart};
     const profiles=window.WINDOWS_DEVICES.map(d=>{const e=pick(d.id);return {monitor:e.model.monitorForm,host:e.model.hostForm};});
     const crt=pick('lenovo-win-101'),crtVertices=crt.model.screen.geometry.attributes.position.count;
     const modern=pick('lenovo-win-11-26h2'),modernModel={monitor:modern.model.monitorForm,host:modern.model.hostForm};
@@ -718,10 +718,11 @@ try {
     const shells=samples.map(([v,want])=>{modern.os.installFirmware('Windows',v);modern.os.state='home';modern.os.draw();return {version:v,actual:modern.os.windowsEra,want};});
     modern.os.installFirmware('Windows','Windows 11 26H2');modern.os.state='home';modern.os.windowsStart=false;modern.os.pointer('down',modern.os.W*.5,modern.os.H-12);modern.os.pointer('up',modern.os.W*.5,modern.os.H-12);const centeredStart=modern.os.windowsStart===true;
     modern.os.state='boot';modern.os.draw();
-    return {early,nt4,eight:eight.os.windowsEra,tilesOpenApp:eight.os.state==='app',tileApp:eight.os.windowsAppTitle,
+    return {early,nt4,eight:eight.os.windowsEra,eightBefore,eightAfter,tilesOpenApp:eight.os.state==='app',tileApp:eight.os.windowsAppTitle,
       monitorForms:new Set(profiles.map(p=>p.monitor)).size,hostForms:new Set(profiles.map(p=>p.host)).size,crtVertices,modernModel,
       shells,centeredStart,boot:modern.os.windowsBootEra};
   });
+  console.log('Windows era acceptance:',JSON.stringify(windowsEraAcceptance));
   assert.equal(windowsEraAcceptance.early,'w1','Windows 1.x must use its early desktop shell');
   assert.equal(windowsEraAcceptance.nt4,'nt4','Windows NT 4.0 must use its own classic workstation shell');
   assert.equal(windowsEraAcceptance.eight,'win8','Windows 8 must use its tile-first Start screen');
