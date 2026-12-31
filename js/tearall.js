@@ -2,7 +2,7 @@
   const T=window.THREE, canvas=document.querySelector('#stage canvas');
   if(!T||!canvas)return;
   const $=id=>document.getElementById(id);
-  const state={owner:null,mode:null,progress:0,display:null,screen:null,touch:[],camera:[],back:null,mouse:false,cursor:{x:0,y:0},cracks:null,originalScreenVisible:true};
+  const state={owner:null,mode:null,progress:0,display:null,screen:null,touch:[],camera:[],cameraOriginal:[],back:null,backOriginalVisible:true,mouse:false,cursor:{x:0,y:0},cracks:null,originalScreenVisible:true};
   const ray=new T.Raycaster(),ndc=new T.Vector2();
   const device=()=>window.museum?.current;
   const status=s=>{if($('tearLayerStatus'))$('tearLayerStatus').textContent=s;};
@@ -22,16 +22,18 @@
       state.screen=layerMesh(screen,'#9ba3ad',.22);state.screen.name='Peelable screen glass';e.model.root.add(state.screen);state.screen.position.z+=.11;state.screen.visible=false;
     }
     const back=e.model.backPlate;
-    if(back){state.back=layerMesh(back,'#8b929a',.2);state.back.name='Peelable rear cover film';e.model.root.add(state.back);state.back.position.z-=.08;state.back.visible=false;}
+    if(back){state.backOriginalVisible=back.visible;state.back=layerMesh(back,'#8b929a',.2);state.back.name='Peelable rear cover film';e.model.root.add(state.back);state.back.position.z-=.08;state.back.visible=false;}
     state.originalScreenVisible=screen?screen.visible:true;
     return true;
   }
   function reset(update=true){
     const e=state.owner;
     [state.display,state.screen,state.back,state.cracks,...state.camera].forEach(o=>{if(o?.parent)o.parent.remove(o);if(o?.geometry)o.geometry.dispose();if(o?.material)o.material.dispose();});
-    if(e?.model?.screen){e.model.screen.visible=true;if(state.screenMat)e.model.screen.material=state.screenMat;}
+    if(e?.model?.screen)e.model.screen.visible=true;
+    if(e?.model?.backPlate)e.model.backPlate.visible=state.backOriginalVisible;
+    state.cameraOriginal.forEach(([o,m])=>{if(o)o.material=m;});
     if(e?.os)e.os.cameraLensRemoved=false;
-    state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cracks=null;state.touch=[];state.mouse=false;
+    state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
     window.__tearAllTouchDisabled=null;
     if(update){status('所有层已恢复：显示、屏幕、触摸、摄像头镜片和后盖回到完整状态。');$('tearMouseToggle').textContent='鼠标：关闭';$('tearLayerProgress').style.width='0%';document.querySelectorAll('[data-tear-layer]').forEach(b=>b.classList.remove('active'));}
   }
@@ -73,7 +75,7 @@
     }else if(state.mode==='camera'){
       const cams=[];e.model.root.traverse(o=>{if(o.isMesh&&/camera|lens|镜头|摄像/i.test((o.name||'')+' '+(o.userData?.part||'')))cams.push(o);});
       state.camera=cams;
-      cams.forEach((o,i)=>{if(!o.userData.tearOriginalMat)o.userData.tearOriginalMat=o.material;o.material=new T.MeshBasicMaterial({color:'#000000'});});
+      cams.forEach((o,i)=>{if(!state.cameraOriginal.some(x=>x[0]===o))state.cameraOriginal.push([o,o.material]);o.material=new T.MeshBasicMaterial({color:'#000000'});});
       status('摄像头镜片已剥离 '+p+'%：镜头逐渐变黑，达到 100% 后相机画面为黑色。');
       if(p>=100)e.os.cameraLensRemoved=true;
     }else if(state.mode==='back'&&state.back){
