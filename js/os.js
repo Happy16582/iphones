@@ -2462,7 +2462,7 @@
     const g=this.g,W=this.W,H=this.H,scale=this.renderScale||S;
     g.save();g.setTransform(scale,0,0,scale,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
     const version=String(this.firmwareVersion||this.d.windowsRelease||'Windows 11'),lower=version.toLowerCase();
-    const year=lower.includes('nt 3.')?1994:lower.includes('1.0')?1985:lower.includes('2.')?1987:lower.includes('3.')?1992:lower.includes('95')?1995:lower.includes('98')?1998:lower.includes('2000')?2000:lower.includes('millennium')?2000:lower.includes('xp')?2001:lower.includes('vista')?2007:lower.includes('windows 7')?2009:lower.includes('windows 8')?2012:lower.includes('windows 10')?2015:2021;
+    const year=lower.includes('nt 3.')?1994:lower.includes('nt 4.0')?1996:lower.includes('1.0')?1985:lower.includes('2.')?1987:lower.includes('3.')?1992:lower.includes('95')?1995:lower.includes('98')?1998:lower.includes('2000')?2000:lower.includes('millennium')?2000:lower.includes('xp')?2001:lower.includes('vista')?2007:lower.includes('windows 7')?2009:lower.includes('windows 8')?2012:lower.includes('windows 10')?2015:2021;
     if(this.state==='boot'){
       this.windowsBootEra=year<1995?'dos-bootstrap':year<2007?'classic-nt-loader':year<2012?'aero-loader':year<2015?'metro-loader':'modern-loader';
       g.fillStyle=year<1995?'#000':year<2007?'#000':year<2015?'#061426':'#05080e';g.fillRect(0,0,W,H);
