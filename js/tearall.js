@@ -70,7 +70,7 @@
     state.touchTiles.forEach((tile,i)=>{tile.visible=state.mode==='touch'&&i>=Math.ceil(p/100*16);});
     $('tearLayerProgress').style.width=p+'%';
     if(state.display)state.display.visible=state.mode==='display'&&p>0;
-    if(state.screen)state.screen.visible=state.mode==='screen'&&p<100;
+    if(state.screen){state.screen.visible=state.mode==='screen'&&p<100;if(state.mode==='screen'){const remain=Math.max(.001,1-p/100);state.screen.scale.y=remain;state.screen.position.y=(screen?.position.y||0)-(1-remain)*(e.model.sh||e.d.dims[0]*.7)*.5;}}
     if(state.back)state.back.visible=state.mode==='back'&&p<100;
     if(state.mode==='display'&&state.display){
       state.display.visible=p>0;state.display.scale.y=Math.max(.001,p/100);state.display.position.y=(screen?.position.y||0)+(1-state.display.scale.y)*(e.model.sh||e.d.dims[0]*.7)*.5;
