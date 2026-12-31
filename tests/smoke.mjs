@@ -113,14 +113,15 @@ try {
     const reset=()=>document.querySelector('#tearLayerReset').click();
     clickLayer('display');pull();const displayPeels=state.display?.visible===true&&state.progress===10;reset();
     clickLayer('screen');for(let i=0;i<10;i++)pull();const screenRemoved=e.model.screen.visible===false&&state.cracks?.children.length>0;reset();
-    clickLayer('touch');pull();const touchDisabled=window.__tearAllTouchDisabled?.(e.model,e.model.screen,{x:5,y:5})===true;reset();
+    clickLayer('touch');pull();const touchDisabled=window.__tearAllTouchDisabled?.(e.model,e.model.screen,{x:5,y:5})===true;const touchVisual=state.touchTiles.length===16&&state.touchTiles.filter(tile=>tile.visible).length===14;reset();
     clickLayer('camera');for(let i=0;i<10;i++)pull();const cameraRemoved=state.camera.length>0&&e.os.cameraLensRemoved===true;reset();
     clickLayer('back');for(let i=0;i<10;i++)pull();const backRemoved=e.model.backPlate.visible===false;reset();
-    return {displayPeels,screenRemoved,touchDisabled,cameraRemoved,backRemoved,cameraRestored:!e.os.cameraLensRemoved&&state.camera.length===0,screenRestored:e.model.screen.visible,backRestored:e.model.backPlate.visible};
+    return {displayPeels,screenRemoved,touchDisabled,touchVisual,cameraRemoved,backRemoved,cameraRestored:!e.os.cameraLensRemoved&&state.camera.length===0,screenRestored:e.model.screen.visible,backRestored:e.model.backPlate.visible};
   });
   assert.equal(layerAcceptance.displayPeels,true,'Display coating must peel progressively');
   assert.equal(layerAcceptance.screenRemoved,true,'Screen glass must crack and disappear when fully peeled');
   assert.equal(layerAcceptance.touchDisabled,true,'Removed touch cells must stop responding');
+  assert.equal(layerAcceptance.touchVisual,true,'Touch layer tiles must visibly peel away in sync with disabled touch cells');
   assert.equal(layerAcceptance.cameraRemoved,true,'Camera lens geometry must be found and removal must disable camera');
   assert.equal(layerAcceptance.backRemoved,true,'Rear cover must disappear when fully peeled');
   assert.equal(layerAcceptance.cameraRestored,true,'Camera lens materials and camera state must restore');
