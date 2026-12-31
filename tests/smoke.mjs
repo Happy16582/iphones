@@ -113,6 +113,7 @@ try {
   assert.notEqual(outerBoot.state,'off','Vision Pro power button must boot visionOS without wearing the headset');
   assert.ok(outerBoot.brightness>0,'Booted visionOS must illuminate the outer display');
   await page.context().grantPermissions(['camera']);
+  await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480;const ctx=canvas.getContext('2d');ctx.fillStyle='#304b70';ctx.fillRect(0,0,640,480);window.__vpFakeCameraCanvas=canvas;const stream=canvas.captureStream(15);Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async constraints=>{window.__vpCameraConstraints=constraints;return stream;}});});
   await page.locator('#visionWear').click();
   console.log('Vision Pro enter debug:',JSON.stringify(await page.evaluate(()=>{const r=window.VisionProExperience.root;return {state:window.museum.current.os.state,isOn:window.museum.current.os.isOn(),active:window.VisionProExperience.active,rootHidden:r?.hidden??null,uiHidden:r?.querySelector('#vpUI')?.hidden??null,cameraError:r?.dataset?.cameraError||null};})));
   await page.waitForFunction(()=>{const r=window.VisionProExperience.root;return !!r&&!r.querySelector('#vpUI').hidden;},null,{timeout:18000});
