@@ -34,9 +34,9 @@ const windowsWindow={PHONES:[]};new Function('window',windowsSource)(windowsWind
 if(windowsWindow.WINDOWS_DEVICES?.length!==36)errors.push('Expected 36 Lenovo Windows workstations, found '+(windowsWindow.WINDOWS_DEVICES?.length||0));
 if(!windowsWindow.WINDOWS_DEVICES?.every(d=>d.windowsPC&&d.family==='windows-pc'&&d.monitorModel&&d.hostModel&&d.windowsRelease&&d.display?.pts?.length===2))errors.push('Windows workstation hardware records are incomplete');
 const wp=windowsWindow.WINDOWS_PHONE_DEVICES||[];
-if(wp.length!==14)errors.push('Expected 14 Windows Phone generation exhibits, found '+wp.length);
+if(wp.length!==15)errors.push('Expected 15 Windows Phone generation exhibits, found '+wp.length);
 if(!wp.every(d=>d.windowsPhone&&d.family==='windows-phone'&&d.museum==='windows'&&d.windowsRelease&&d.modelNumber&&d.display?.pts?.length===2))errors.push('Windows Phone hardware / OS records are incomplete');
-if(!['Windows Phone 7','Windows Phone 7.5','Windows Phone 8','Windows Phone 8.1','Windows 10 Mobile'].every(v=>wp.some(d=>d.windowsRelease===v)))errors.push('Windows Phone 7 through Windows 10 Mobile generations are incomplete');
+if(!['Windows Phone 7','Windows Phone 7.5','Windows Phone 7.8','Windows Phone 8','Windows Phone 8.1','Windows 10 Mobile'].every(v=>wp.some(d=>d.windowsRelease===v)))errors.push('Windows Phone 7 through Windows 10 Mobile generations are incomplete');
 const wpIds=wp.map(d=>d.id);if(new Set(wpIds).size!==wpIds.length)errors.push('Windows Phone IDs must be unique');
 const windowsIds=windowsWindow.WINDOWS_DEVICES?.map(d=>d.id)||[];
 if(new Set(windowsIds).size!==windowsIds.length)errors.push('Windows workstation IDs must be unique');
