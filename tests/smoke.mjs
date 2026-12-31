@@ -670,17 +670,20 @@ try {
   // Windows easter-egg museum: Lenovo desktop generations, interactive shell and bidirectional firmware compatibility.
   await page.locator('#museumBrandTitle').click();
   assert.equal(await page.evaluate(()=>window.museum.activeMuseum),'windows','One click on the Apple museum title must open Windows museum');
+  await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='lenovo-win-xp'),{noAnim:true}));
+  await clickSceneObject('Lenovo tower power');
+  await page.waitForFunction(()=>window.museum.current.os.state==='home',{timeout:8000});
+  await clickSceneObject('Lenovo monitor touch display');
   const windowsCatalogue=await page.evaluate(()=>{
     const all=window.WINDOWS_DEVICES||[],first=all.find(d=>d.id==='lenovo-win-101'),latest=all.find(d=>d.id==='lenovo-win-11-25h2');
-    const index=window.PHONES.findIndex(d=>d.id==='lenovo-win-xp');window.museum.select(index,{noAnim:true});
-    const e=window.museum.current;e.os.powerShort();e.os.tick(performance.now()+5000);
+    const e=window.museum.current;e.os.go('home');
     const screen=e.model.screen,power=e.model.powerButton;
     e.os.pointer('down',24,e.os.H-12);e.os.pointer('up',24,e.os.H-12);const startMenu=e.os.windowsStart===true;
     e.os.pointer('down',40,e.os.H-340);e.os.pointer('up',40,e.os.H-340);const startMenuApp=e.os.state==='app';
     e.os.pointer('down',e.os.W*.9,e.os.H*.2);e.os.pointer('up',e.os.W*.9,e.os.H*.2);
     e.os.pointer('down',e.os.W-20,e.os.H-12);e.os.pointer('up',e.os.W-20,e.os.H-12);
     e.os.pointer('down',24,40);e.os.pointer('up',24,40);const desktopApp=e.os.state==='app';
-    return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:e.os.state==='app'||e.os.state==='home',screen:!!screen&&e.model.isActiveScreen(screen),power:power?.userData?.part,startMenu,startMenuApp,desktopApp,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
+    return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:e.os.state==='home',screen:!!screen&&e.model.isActiveScreen(screen),power:power?.userData?.part,startMenu,startMenuApp,desktopApp,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
   });
   assert.equal(windowsCatalogue.count,20,'Windows museum must include 20 chronological workstation exhibits');
   assert.equal(windowsCatalogue.first,'Windows 1.01','The timeline must begin with Windows 1.01');
