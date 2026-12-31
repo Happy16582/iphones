@@ -32,7 +32,7 @@ function mount(host,d){
  const group=new T.Group();scene.add(group);
  const width=Math.max(.001,Number(d.width)||72)/1000,height=Math.max(.001,Number(d.height)||155)/1000,thick=Math.max(.0001,Number(d.thickness)||8.5)/1000;
  const radius=Math.max(0,Number(d.radius)||24)/1000,bezel=Math.max(0,Number(d.bezel)||2)/1000;
- const fold=!!d.fold,screenW=Math.max(.0001,width-2*bezel),screenH=Math.max(.0001,height-2*bezel);
+ const fold=!!d.fold,nonFullExtra=d.screenType==='nonfull'?width*.085:0,screenW=Math.max(.0001,width-2*bezel),screenH=Math.max(.0001,height-2*bezel-2*nonFullExtra);
  const frameColor=d.activeColor||d.colors?.[0]||'#303b50';
  const bodyMat=new T.MeshPhysicalMaterial({color:frameColor,metalness:.78,roughness:.24,clearcoat:1,clearcoatRoughness:.16});
  const backMat=new T.MeshPhysicalMaterial({color:frameColor,metalness:.28,roughness:.19,clearcoat:1});
@@ -68,7 +68,7 @@ function mount(host,d){
  if(d.powerButton!==false)sideBtn(height*.28,.014);
  if(d.volumeButtons!==false){sideBtn(height*.12,.022);sideBtn(height*.04,.022);}
  if(d.muteButton)sideBtn(-height*.05,.009);
- if(d.headphoneJack){const jack=new T.Mesh(new T.CylinderGeometry(.0018,.0018,.0015,20),new T.MeshStandardMaterial({color:'#050608'}));jack.rotation.x=Math.PI/2;jack.position.set(0,0,thick/2+.0008);group.add(jack);}
+ if(d.headphoneJack){const jack=new T.Mesh(new T.CylinderGeometry(.0018,.0018,.0018,24),new T.MeshStandardMaterial({color:'#050608',metalness:.35,roughness:.3}));jack.position.set(0,-height/2-.0005,0);group.add(jack);}
  if(d.clickWheel){const wheel=new T.Mesh(new T.TorusGeometry(Math.min(width,height)*.12,.0015,8,64),buttonMat);wheel.position.set(0,-height*.23,-thick/2-.001);group.add(wheel);const center=new T.Mesh(new T.CircleGeometry(Math.min(width,height)*.075,32),buttonMat);center.position.copy(wheel.position);center.position.z-=.0001;group.add(center);}
  if(d.legacyKeys){for(let row=0;row<4;row++)for(let col=0;col<3;col++){const k=new T.Mesh(new T.BoxGeometry(width*.16,.009,.002),buttonMat);k.position.set((col-1)*width*.2,-height*.22-row*.015,-thick/2-.001);group.add(k);}}
  if(d.pcKeys){for(let i=0;i<3;i++){const k=new T.Mesh(new T.BoxGeometry(.006,.012,.002),buttonMat);k.position.set((i-1)*.012,-height*.34,-thick/2-.001);group.add(k);}}
