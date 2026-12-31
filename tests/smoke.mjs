@@ -709,6 +709,33 @@ try {
   assert.equal(windowsCatalogue.slept,true,'Windows power control must sleep the workstation');
   assert.equal(windowsCatalogue.woke,true,'Windows power control must wake directly to the desktop');
   assert.deepEqual(windowsCatalogue.labTabs,['power','repair','drop','software','firmware'],'Windows museum must retain all shared lab features');
+  const windowsPhoneAcceptance=await page.evaluate(()=>{
+    const all=window.WINDOWS_PHONE_DEVICES||[],ids=['windows-phone-lumia-800','windows-phone-lumia-920','windows-phone-lumia-950','windows-phone-hp-elite-x3'];
+    const versions=[...new Set(all.map(d=>d.windowsRelease))];
+    const selected=window.PHONES.find(d=>d.id==='windows-phone-lumia-920'),idx=window.PHONES.indexOf(selected);
+    window.museum.select(idx,{noAnim:true});const e=window.museum.current;
+    e.os.go('home');e.os.draw();
+    const liveScreen=!!e.model.screen&&e.model.isActiveScreen(e.model.screen),nativeRuntime=e.os.isWindows&&e.os.isWindowsPhoneRuntime()&&e.os.windowsPhoneEra==='wp8';
+    e.os.pointer('down',e.os.W*.5,e.os.H*.2);e.os.pointer('up',e.os.W*.5,e.os.H*.2);
+    const tileLaunch=e.os.state==='app'&&e.os.windowsPhoneAppTitle==='联系人';
+    e.os.pointer('down',e.os.W*.5,e.os.H*.97);e.os.pointer('up',e.os.W*.5,e.os.H*.97);
+    const navBack=e.os.state==='home';
+    const modelRecords=ids.every(id=>all.some(d=>d.id===id));
+    const host=window.PHONES.find(d=>d.id==='iphone-15-pro'),h=new window.PhoneOS(host);
+    h.installFirmware('Windows','Windows Phone 8.1');
+    const crossFlash=h.isWindows&&h.isWindowsPhoneRuntime()&&h.windowsPhoneEra==='wp81';
+    return {count:all.length,versions,modelRecords,liveScreen,nativeRuntime,tileLaunch,navBack,crossFlash};
+  });
+  assert.equal(windowsPhoneAcceptance.count,14,'Windows Phone museum must include 14 hardware exhibits');
+  assert.deepEqual(windowsPhoneAcceptance.versions,['Windows Phone 7','Windows Phone 7.5','Windows Phone 8','Windows Phone 8.1','Windows 10 Mobile'],'Windows Phone must cover every major release generation');
+  assert.equal(windowsPhoneAcceptance.modelRecords,true,'Representative Lumia, HP and HTC-era Windows Phone hardware must be present');
+  assert.equal(windowsPhoneAcceptance.liveScreen,true,'Windows Phone must have a live touch display on its 3D handset');
+  assert.equal(windowsPhoneAcceptance.nativeRuntime,true,'Windows Phone hardware must boot its own era-specific Metro mobile shell');
+  assert.equal(windowsPhoneAcceptance.tileLaunch,true,'Windows Phone live tiles must open apps');
+  assert.equal(windowsPhoneAcceptance.navBack,true,'Windows Phone navigation must return from an app to Start');
+  assert.equal(windowsPhoneAcceptance.crossFlash,true,'Apple devices must be able to cross-flash the Windows Phone runtime');
+  console.log('Windows Phone acceptance passed: '+JSON.stringify(windowsPhoneAcceptance));
+
   await page.locator('[data-lab-tab="power"]').click();
   const windowsPowerLab=await page.evaluate(()=>({batteryDisabled:document.querySelector('#labBattery').disabled,wirelessDisabled:document.querySelector('#labWireless').disabled,charger:document.querySelector('#labChargerName').textContent}));
   assert.equal(windowsPowerLab.batteryDisabled,true,'A desktop workstation must not expose a phone battery slider');
@@ -878,7 +905,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 353-device catalogue including 52 Google Android, 36 Lenovo Windows workstations, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 367-device catalogue including 52 Google Android, 36 Lenovo Windows workstations and 14 Windows Phone handsets, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
