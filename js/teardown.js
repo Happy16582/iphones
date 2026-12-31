@@ -68,6 +68,61 @@
     if(current.model.osState&&current.os.state!==current.model.osState)current.os.go(current.model.osState);
     current=null;original=[];screenMeshes=[];screenBase=[];parts={};screws=[];flexes=[];removedBottom=new Set();removedShield=new Set();removedComponents=new Set();chassisParts=[];step=0;lighterGroup=null;lighterFlame=null;lighterOpen=false;lighterLit=false;burnMode=false;knifeGroup=null;knifeMode=false;cutHistory=[];cutMarks=[];burnHistory=[];burnEffects=[];
   }
+  function buildWindowsInternals(e){
+    const d=e.d,year=Number(d.year)||2000,host=e.model.hostForm||'thinkcentre-tower';
+    const dims=host==='horizontal-desktop'?[390,132,390]:host==='beige-tower'?[190,390,380]:host==='thinkcentre-tower'?[188,420,405]:host==='thinkcentre-m'?[178,390,365]:[190,260,250];
+    const [tw,th,td]=dims,tx=390,ty=host==='horizontal-desktop'?-270:-35,front=td/2+4;
+    const metal=mat('#aeb5bd',.82,.28),dark=mat('#171b20',.35,.4),pcb=mat('#185448',.35,.48),gold=mat('#c7a45f',.78,.24),psuMat=mat('#31363d',.45,.38),flex=mat('#c38b42',.24,.48),fanMat=mat('#22272d',.42,.34);
+    parts.towerBounds={x0:tx-tw*.62,x1:tx+tw*.62,y0:ty-th*.62,y1:ty+th*.62,z0:-td*.62,z1:td*.62+28,tw,th,td,tx,ty};
+    // Side access panel and its two service screws.
+    parts.sidePanel=makeBox(scene,'Lenovo tower removable side panel',2,th*.9,td*.88,tx-tw/2-5,ty,0,metal,2);parts.sidePanel.userData.component='sidePanel';parts.sidePanel.userData.base=parts.sidePanel.position.clone();
+    screws.push(makeScrew(scene,tx-tw/2-7,ty+th*.28,td*.28,.95),makeScrew(scene,tx-tw/2-7,ty-th*.28,td*.28,.95));
+    screws.forEach((s,i)=>s.name='Tower side-panel screw '+(i+1));
+    // Motherboard tray and internal frame.
+    const tray=makeBox(scene,'Lenovo motherboard tray',tw*.9,th*.88,3,tx,ty,td*.08,metal,2);tray.userData.component='frame';chassisParts.push(tray);
+    const rail=makeBox(scene,'PCIe expansion rail',tw*.78,5,5,tx,ty-th*.2,td*.13,metal,1);rail.userData.component='frame';chassisParts.push(rail);
+    // ATX motherboard assembly.
+    parts.board=new T.Group();parts.board.name='ATX motherboard';parts.board.position.set(tx-tw*.08,ty,td*.2);parts.board.userData.component='board';parts.board.userData.base=parts.board.position.clone();scene.add(parts.board);
+    makeBox(parts.board,'ATX motherboard PCB',tw*.68,th*.72,4,0,0,0,pcb,2);
+    makeBox(parts.board,'CPU socket',tw*.22,th*.2,3,0,th*.16,3,gold,1);
+    for(let i=0;i<4;i++)makeBox(parts.board,'DIMM memory slot '+(i+1),tw*.055,th*.34,2,-tw*.24+i*tw*.085,th*.02,3,dark,1);
+    for(let i=0;i<6;i++)makeBox(parts.board,'PCIe slot '+(i+1),tw*.38,4,2,tw*.08,-th*.2+i*th*.055,3,gold,1);
+    // Power supply with removable shielding and a real cable path to the board.
+    const psuX=tx+tw*.17,psuY=ty+th*.3,psuZ=td*.12;
+    parts.battery=new T.Group();parts.battery.name='ATX power supply';parts.battery.position.set(psuX,psuY,psuZ);parts.battery.userData.component='battery';parts.battery.userData.base=parts.battery.position.clone();scene.add(parts.battery);
+    makeBox(parts.battery,'ATX PSU metal housing',tw*.52,th*.22,td*.28,0,0,0,psuMat,3);
+    makeBox(parts.battery,'PSU fan grille',tw*.24,th*.14,3,0,0,td*.15,metal,1);
+    parts.shield=makeBox(scene,'PSU bay shield plate',tw*.62,th*.27,3,psuX,psuY,td*.31,metal,1);parts.shield.userData.component='shield';parts.shield.userData.base=parts.shield.position.clone();
+    parts.shieldScrews=[];for(let i=0;i<4;i++){const s=makeScrew(scene,psuX+(i%2?1:-1)*tw*.27,psuY+(i<2?1:-1)*th*.1,td*.34,.72);s.name='PSU shield screw '+(i+1);parts.shieldScrews.push(s);}
+    parts.batteryFlex=curveTube(scene,[[psuX,psuY-th*.1,td*.27],[tx,ty+th*.15,td*.3],[tx-tw*.15,ty+th*.1,td*.24]],1.5,gold);parts.batteryFlex.name='24-pin ATX power connector';parts.batteryFlex.userData.component='batteryFlex';
+    // Dedicated graphics card.
+    parts.camera=new T.Group();parts.camera.name='PCIe graphics card';parts.camera.position.set(tx+tw*.06,ty-th*.19,td*.25);parts.camera.userData.component='camera';parts.camera.userData.base=parts.camera.position.clone();scene.add(parts.camera);
+    makeBox(parts.camera,'Discrete GPU card PCB',tw*.72,th*.13,td*.12,0,0,0,pcb,2);
+    makeBox(parts.camera,'GPU heatsink',tw*.32,th*.08,td*.1,0,0,td*.08,metal,2);
+    // Cooling fan, storage drive and optical drive are independently removable.
+    parts.speaker=new T.Group();parts.speaker.name='Chassis cooling fan';parts.speaker.position.set(tx-tw*.22,ty-th*.29,td*.25);parts.speaker.userData.component='speaker';parts.speaker.userData.base=parts.speaker.position.clone();scene.add(parts.speaker);
+    const fan=new T.Mesh(new T.CylinderGeometry(th*.09,th*.09,8,32),fanMat);fan.rotation.x=Math.PI/2;parts.speaker.add(fan);
+    for(let i=0;i<7;i++){const blade=makeBox(parts.speaker,'Fan blade '+(i+1),th*.035,th*.14,2,Math.cos(i*Math.PI*2/7)*th*.055,Math.sin(i*Math.PI*2/7)*th*.055,6,metal,1);blade.rotation.z=i*Math.PI*2/7;}
+    parts.taptic=new T.Group();parts.taptic.name='SSD / HDD storage';parts.taptic.position.set(tx+tw*.24,ty-th*.34,td*.25);parts.taptic.userData.component='taptic';parts.taptic.userData.base=parts.taptic.position.clone();scene.add(parts.taptic);
+    makeBox(parts.taptic,'2.5 inch SATA SSD',tw*.32,th*.12,td*.12,0,0,0,mat('#202a33',.45,.3),2);
+    parts.port=new T.Group();parts.port.name='Optical drive module';parts.port.position.set(tx+tw*.18,ty+th*.2,td*.28);parts.port.userData.component='port';parts.port.userData.base=parts.port.position.clone();scene.add(parts.port);
+    makeBox(parts.port,'SATA optical drive',tw*.48,th*.1,td*.12,0,0,0,metal,2);
+    // Monitor video/power cable remains connected until step 3.
+    parts.screenFlex=curveTube(scene,[[-150,110,-50],[-40,60,-80],[tx-tw*.48,ty+th*.2,td*.2]],2.2,flex);parts.screenFlex.name='DisplayPort / HDMI monitor cable';parts.screenFlex.userData.component='screenFlex';
+    // Individually removable CPU, RAM, chipset, BIOS, network, audio and storage controllers.
+    parts.chips=new T.Group();parts.chips.name='Motherboard chip packages';parts.chips.position.copy(parts.board.position);parts.chips.position.z+=6;scene.add(parts.chips);
+    const defs=[
+      ['cpu','CPU processor',0,th*.16,tw*.19,th*.15,'#252b32'],
+      ['ram','DDR memory modules',-tw*.25,th*.0,tw*.07,th*.27,'#1d2730'],
+      ['chipset','Platform controller hub',tw*.22,th*.04,tw*.13,th*.11,'#3a4148'],
+      ['bios','UEFI BIOS flash',-tw*.22,-th*.2,tw*.1,th*.08,'#323c46'],
+      ['network','Ethernet controller',tw*.22,-th*.18,tw*.1,th*.08,'#384a42'],
+      ['audio','HD audio codec',0,-th*.25,tw*.1,th*.07,'#51463b'],
+      ['nvme','NVMe storage controller',tw*.04,-th*.08,tw*.11,th*.08,'#2d3740']
+    ];
+    parts.chipDefs=defs;parts.chipObjects={};
+    defs.forEach(([key,label,x,y,w,h,color])=>{const g=new T.Group();g.name=label;g.userData.component='chip:'+key;g.userData.chipKind=label;g.userData.chipLabel=label;g.position.set(x,y,0);parts.chips.add(g);const pkg=makeBox(g,label,w,h,3,0,0,0,mat(color,.45,.34),1);pkg.userData.component='chip:'+key;makeBox(g,'IC marking',w*.7,h*.6,.2,0,0,1.7,metal,1);parts.chipObjects[key]=g;});
+  }
   function build(e){
     clear();current=e;const model=e.model,d=e.d,[H,W,D]=d.dims;
     model.root.updateMatrixWorld(true);
@@ -80,6 +135,8 @@
     // Hide the monolithic exterior while retaining the active display surface.
     // Keep the complete factory exterior visible until the first teardown action.
     scene=new T.Group();scene.name='serviceable-internals';model.root.add(scene);
+    if(d.windowsPC){steps=windowsSteps;buildWindowsInternals(e);scene.visible=false;return;}
+    steps=phoneSteps;
     const chassis=mat('#343a42',.82,.38),steel=mat('#aeb5bd',.88,.26),dark=mat('#171b20',.35,.42),pcb=mat('#1c5547',.38,.52),gold=mat('#c5a15d',.75,.28),battery=mat('#252a31',.28,.42),shield=mat('#9ba3ac',.9,.3),flex=mat('#c38b42',.25,.48);
     const frame=makeBox(scene,'Internal mid-frame',W-2.6,H-2.6,1.4,0,0,0,chassis);
     parts.backCover=makeBox(scene,'Rear glass / back cover',W-1.2,H-1.2,.7,0,0,-1.55,mat('#343a43',.62,.24));parts.backCover.userData.component='backCover';
