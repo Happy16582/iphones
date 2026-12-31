@@ -26,7 +26,7 @@
     <div class="brand">
       <svg viewBox="0 0 24 24" class="logo"><path id="logoPath" fill="currentColor"/></svg>
       <div>
-        <h1>Apple 设备博物馆</h1>
+        <h1 id="museumBrandTitle" role="button" tabindex="0" title="彩蛋：单击标题进入 Windows 博物馆">Apple 设备博物馆</h1>
         <p>iPhone 全系列 + iPod 全系列 + iPad 四大系列 + Apple Watch 全系列 + Mac 历代产品 + Vision Pro</p>
       </div>
     </div>
@@ -52,6 +52,7 @@
       <button type="button" data-family="apple-tv">Apple TV</button>
       <button type="button" data-family="vision-pro">Vision Pro</button>
       <button type="button" data-family="google" id="googleCategory" hidden>Google / Nexus / Pixel</button>
+      <button type="button" data-family="windows" id="windowsCategory" hidden>Windows 联想工作站</button>
     </div>
     <section class="device-browser" id="deviceBrowser" hidden aria-live="polite"></section>
   </section>
@@ -191,6 +192,7 @@
   <script src="js/apple-tv-data.js"></script>
   <script src="js/vision-pro-data.js"></script>
   <script src="js/google-data.js"></script>
+  <script src="js/windows-data.js"></script>
   <script src="js/model.js"></script>
    <script src="js/android-kernel.js"></script>
   <script src="js/os.js"></script>
