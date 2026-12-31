@@ -33,6 +33,8 @@
     <nav class="modes">
       <button data-mode="focus" class="on">展品详情</button>
       <button data-mode="lineup">全家福<span class="long"> · 尺寸对比</span></button>
+      <button id="extraDevices" type="button">额外设备 · Android 博物馆</button>
+      <button id="backAppleMuseum" type="button" hidden>返回 Apple 博物馆</button>
       <button id="helpBtn" class="ghost" title="操作说明">?</button>
     </nav>
   </header>
@@ -49,6 +51,7 @@
       <button type="button" data-family="apple-watch">Apple Watch</button>
       <button type="button" data-family="apple-tv">Apple TV</button>
       <button type="button" data-family="vision-pro">Vision Pro</button>
+      <button type="button" data-family="google" id="googleCategory" hidden>Google / Nexus / Pixel</button>
     </div>
     <section class="device-browser" id="deviceBrowser" hidden aria-live="polite"></section>
   </section>
@@ -187,6 +190,7 @@
   <script src="js/mac-generations.js"></script>
   <script src="js/apple-tv-data.js"></script>
   <script src="js/vision-pro-data.js"></script>
+  <script src="js/google-data.js"></script>
   <script src="js/model.js"></script>
    <script src="js/android-kernel.js"></script>
   <script src="js/os.js"></script>
