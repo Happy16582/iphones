@@ -84,7 +84,7 @@ function setOptions(d){
 function selectedSource(){return firmwareCatalog().find(x=>x.id===$('fwSource').value)||null;}
 function status(s){$('fwLog').textContent=s}
 function record(d){return installed.get(d.id)||loadRecord(d.id)||{packages:[],bricked:false,jailbroken:false,version:d.os||'未知'}}
-function render(){const c=current(),d=c?.d,os=c?.os;if(!d)return;const s=record(d);$('fwDevice').textContent=d.name+' · '+typeOf(d)+' · 当前系统：'+(s.version||d.os||'未知');setOptions(d);drawPackages(d);window.__firmwareHomeFallback=!!(s.jailbroken&&os&&!os.hasHome&&s.systemFamily==='iOS'&&Number(os.osv)<10);const vol=$('bVolUp');if(vol&&window.__firmwareHomeFallback){vol.querySelector('span').textContent='长按：模拟 Home 键';vol.title='长按音量加：模拟主屏幕键'} }
+function render(){const c=current(),d=c?.d,os=c?.os;if(!d)return;const s=record(d);if(os&&s.packages?.length){os.museumSettingsApps=os.museumSettingsApps||[];for(const id of s.packages){const appId=id==='android22'?'iphoneandroid':id;const appName=id==='android22'?'iPhoneAndroid':id==='android17'?'Android 17 启动器':id==='terminal'?'终端':id;if(!os.museumSettingsApps.some(p=>p.id===appId))os.museumSettingsApps.push({id:appId,name:appName});}}$('fwDevice').textContent=d.name+' · '+typeOf(d)+' · 当前系统：'+(s.version||d.os||'未知');setOptions(d);drawPackages(d);window.__firmwareHomeFallback=!!(s.jailbroken&&os&&!os.hasHome&&s.systemFamily==='iOS'&&Number(os.osv)<10);const vol=$('bVolUp');if(vol&&window.__firmwareHomeFallback){vol.querySelector('span').textContent='长按：模拟 Home 键';vol.title='长按音量加：模拟主屏幕键'} }
 function drawPackages(d){
  const r=$('fwPackages'),s=record(d),v=s.version||d.os||'';
  const android22=eligibleAndroid(d,v);
@@ -104,7 +104,8 @@ function drawPackages(d){
    saveRecord(d.id,x);drawPackages(d);$('fwTerminal').textContent='iPhoneAndroid 已安装，可在设置 > 已安装的软件中打开。';return;
   }
   const os=osFor(d);if(!os){$('fwTerminal').textContent='请先打开该展品的设备模拟器。';return;}
-  const ver=id==='android22'?'2.2':'17';
+  if(id==='android22'){$('fwTerminal').textContent='iPhoneAndroid 已安装。请打开设备上的“设置”并点击 iPhoneAndroid 进入安装器。';return;}
+  const ver='17';
   if(os.setAndroidMode)os.setAndroidMode(ver);
   x.activeAndroid=ver;saveRecord(d.id,x);
   status('已切换到 Android '+ver+' 模拟系统。重启设备即可恢复原系统。');
