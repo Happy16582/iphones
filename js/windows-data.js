@@ -80,13 +80,13 @@
     ['idol-4s-windows','Alcatel Idol 4S with Windows 10','6071W',2016,'Windows 10 Mobile','5.5 英寸 AMOLED','1080 × 1920','Qualcomm Snapdragon 820','2.15 GHz 四核','4 GB','64 GB','玻璃背板 + 金属边框','#17191d','21 MP','W10M']
   ];
   const windowsPhoneDevices=phoneRows.map(([id,name,model,year,release,panel,res,chip,cpu,ram,storage,body,color,camera,era])=>{
-    const pts=res.split(' × ').map(Number),inch=Number((panel.match(/[0-9.]+/)||[])[0])||4.5;
+    const pts=res.split(' × ').map(Number),inch=Number((panel.match(/[0-9.]+/)||[])[0])||4.5,diag=inch*25.4,screenDiag=Math.hypot(pts[0],pts[1]),bodyH=Math.round(diag*pts[1]/screenDiag+34),bodyW=Math.round(diag*pts[0]/screenDiag+18);
     const colors=[{name:color==='#e6c928'||color==='#f0dc28'?'黄色':color==='#168c9b'?'青色':color==='#1687c8'?'蓝色':'深色',frame:color,back:color,front:'#080a0e'}];
     return {
       id:'windows-phone-'+id,name,nick:release+' · '+name,model,modelNumber:model,year,date:String(year)+'-10-01',
       family:'windows-phone',museum:'windows',windowsPhone:true,windowsRelease:release,windowsPhoneEra:era,
       os:release,osv:era==='WP7'?7:era==='WP8'?8:era==='WP81'?8.1:10,
-      dims:[Math.round(inch*25.4*1.95),Math.round(inch*25.4*1.02),9],weight:era==='W10M'?165:145,
+      dims:[bodyH,bodyW,9],weight:era==='W10M'?165:145,
       display:{inch,pts,res,ppi:era==='W10M'?560:252,tech:panel,r:era==='W10M'?7:5,y:0.5},
       colors,frameMat:'aluminumMatte',backMat:'plasticMatte',corner:era==='WP7'?8:5,exp:2,profile:'flat',
       front:{home:null,cam:null},rear:{lenses:[{mp:camera,aperture:'f/2.2'}]},
