@@ -357,6 +357,37 @@ try {
   assert.equal(appleTvAcceptance.renderer,true,'Apple TV must use its dedicated tvOS renderer');
   assert.equal(appleTvAcceptance.hasSetTopBox,true,'The exhibit must include separate set-top box, display and remote geometry');
 
+  // Android release-by-release acceptance: real historical profile map, launcher era selection,
+  // home/app-drawer navigation, app screens, notification shade gestures and physical cutout retention.
+  const androidAcceptance = await page.evaluate(() => {
+    const idx=window.PHONES.findIndex(d=>d.id==='iphone-18-pro');
+    window.museum.select(idx,{noAnim:true});
+    const os=window.museum.current.os;
+    const versions=['1.0','1.1','1.5','1.6','2.0','2.1','2.2','2.3','3.0','4.0','4.1','4.4','5.0','6.0','7.0','8.0','9','10','11','12','13','14','15','16','17','18 Beta 1'];
+    const profiles=versions.map(v=>{const k=new window.AndroidKernel(v,'acceptance-device');return {v,name:k.profile.name,api:k.profile.api,linux:k.profile.linux,runtime:k.profile.runtime};});
+    os.setAndroidMode('2.2');os.androidKernel=null;os.state='home';os.draw();
+    const froyoEra=os.androidEra==='legacy';
+    os.homeTap(os.W*.82,os.H-30);const drawer=os.androidPage==='drawer';
+    os.homeTap(os.W*.87,os.H*.36);const settings=os.androidScreen==='settings';
+    os.homeTap(os.W*.5,os.H-20);const backToHome=os.androidScreen===null;
+    os.androidShade=false;os.pointer('down',os.W*.5,8);os.pointer('up',os.W*.5,os.H*.5);const shade=os.androidShade===true;
+    os.androidShade=false;os.setAndroidMode('3.0');os.androidKernel=null;os.state='home';os.draw();const honeycomb=os.androidEra==='honeycomb'&&os.androidTablet===true;
+    os.setAndroidMode('12');os.androidKernel=null;os.state='home';os.draw();const materialYou=os.androidEra==='twelve';
+    const hardwareCutoutPreserved=!!os.notch||!!os.island||!!os.hole;
+    return {profileCount:profiles.length,uniqueApiLevels:new Set(profiles.map(p=>p.api)).size===profiles.length,profiles,froyoEra,drawer,settings,backToHome,shade,honeycomb,materialYou,hardwareCutoutPreserved};
+  });
+  assert.equal(androidAcceptance.profileCount,26,'Android 1.0 through 18 Beta 1 must each have a release profile');
+  assert.equal(androidAcceptance.uniqueApiLevels,true,'Android release profiles must not collapse into one generic kernel');
+  assert.equal(androidAcceptance.froyoEra,true,'Android 2.2 must resolve to the Froyo launcher');
+  assert.equal(androidAcceptance.drawer,true,'Android launcher must open its app drawer');
+  assert.equal(androidAcceptance.settings,true,'Android app drawer must open Settings');
+  assert.equal(androidAcceptance.backToHome,true,'Android navigation must return from Settings to the launcher');
+  assert.equal(androidAcceptance.shade,true,'Swipe down must open the Android notification shade');
+  assert.equal(androidAcceptance.honeycomb,true,'Android 3.x must expose the tablet-only Honeycomb interface');
+  assert.equal(androidAcceptance.materialYou,true,'Android 12 must use its Material You era renderer');
+  assert.equal(androidAcceptance.hardwareCutoutPreserved,true,'Cross-flashing must not erase physical camera cutout metadata');
+  console.log('Android release acceptance passed: '+JSON.stringify(androidAcceptance));
+
   // Mac platform acceptance: real canvas texture on the 3D display, independent macOS renderer,
   // family catalogue integrity, and keyboard/mouse-driven desktop actions.
   const macAcceptance = await page.evaluate(() => {
