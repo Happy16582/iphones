@@ -243,3 +243,6 @@ body.lineup .lab-panel{display:none}
 /* Vision Pro outer cover display and physical power control. */
 .stage.vision-pro-mode #bPower{display:flex!important}
 .stage.vision-pro-mode #visionWear{display:flex!important}
+
+/* Windows museum easter egg: Lenovo workstation exhibition atmosphere. */
+#museumBrandTitle{cursor:pointer;user-select:none}#museumBrandTitle:focus-visible{outline:2px solid #6aa9f4;outline-offset:5px;border-radius:4px}body.windows-museum .brand h1{color:#e5efff}body.windows-museum .brand .logo{color:#4d91e8}body.windows-museum .stage{background:radial-gradient(ellipse at 50% 36%,#23354c 0%,#101923 48%,#080b10 100%)}body.windows-museum .stage-glow{background:radial-gradient(ellipse at 50% 0%,rgba(70,133,210,.17),transparent 65%)}body.windows-museum .timeline{border-color:rgba(90,145,210,.2)}#windowsCategory[hidden]{display:none}body.windows-museum #views button{border-color:rgba(130,170,220,.24)}
