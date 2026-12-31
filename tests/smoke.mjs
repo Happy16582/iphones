@@ -114,7 +114,7 @@ try {
   assert.ok(outerBoot.brightness>0,'Booted visionOS must illuminate the outer display');
   await page.context().grantPermissions(['camera']);
   await page.locator('#visionWear').click();
-  console.log('Vision Pro enter debug:',JSON.stringify(await page.evaluate(()=>({state:window.museum.current.os.state,isOn:window.museum.current.os.isOn(),active:window.VisionProExperience.active,rootHidden:document.querySelector('#visionExperience').hidden,uiHidden:document.querySelector('#vpUI').hidden,cameraError:document.querySelector('#vpExperience').dataset.cameraError||null}))));
+  console.log('Vision Pro enter debug:',JSON.stringify(await page.evaluate(()=>({state:window.museum.current.os.state,isOn:window.museum.current.os.isOn(),active:window.VisionProExperience.active,rootHidden:document.querySelector('#visionExperience').hidden,uiHidden:document.querySelector('#vpUI').hidden,cameraError:document.querySelector('#visionExperience').dataset.cameraError||null}))));
   await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,null,{timeout:18000});
   const visionExperience=await page.evaluate(()=>({active:window.VisionProExperience.active,videoReady:document.querySelector('#vpPassthrough').videoWidth>0,cameraStatus:document.querySelector('#vpCameraStatus').textContent,bootHidden:document.querySelector('#vpBoot').hidden}));
   assert.equal(visionExperience.active,true,'Wear button should enter the Vision Pro experience');
