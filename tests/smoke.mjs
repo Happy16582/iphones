@@ -675,7 +675,7 @@ try {
   await page.waitForFunction(()=>window.museum.current.os.state==='home',{timeout:8000});
   await clickSceneObject('Lenovo monitor touch display');
   const windowsCatalogue=await page.evaluate(()=>{
-    const all=window.WINDOWS_DEVICES||[],first=all.find(d=>d.id==='lenovo-win-101'),latest=all.find(d=>d.id==='lenovo-win-11-25h2');
+    const all=window.WINDOWS_DEVICES||[],first=all.find(d=>d.id==='lenovo-win-101'),latest=all.find(d=>d.id==='lenovo-win-11-26h2');
     const e=window.museum.current;const screenOpenedApp=e.os.state==='app';e.os.go('home');
     const screen=e.model.screen,power=e.model.powerButton;
     e.os.pointer('down',24,e.os.H-12);e.os.pointer('up',24,e.os.H-12);const startMenu=e.os.windowsStart===true;
@@ -685,9 +685,9 @@ try {
     e.os.pointer('down',24,40);e.os.pointer('up',24,40);const desktopApp=e.os.state==='app';
     return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:e.os.state==='home',screen:!!screen&&e.model.isActiveScreen(screen),screenOpenedApp,power:power?.userData?.part,startMenu,startMenuApp,desktopApp,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
   });
-  assert.equal(windowsCatalogue.count,20,'Windows museum must include 20 chronological workstation exhibits');
+  assert.equal(windowsCatalogue.count,23,'Windows museum must include 20 chronological workstation exhibits');
   assert.equal(windowsCatalogue.first,'Windows 1.01','The timeline must begin with Windows 1.01');
-  assert.equal(windowsCatalogue.latest,'Windows 11 25H2','The timeline must include Windows 11 25H2');
+  assert.equal(windowsCatalogue.latest,'Windows 11 26H2','The timeline must include Windows 11 26H2');
   assert.ok(windowsCatalogue.monitorModels>=10&&windowsCatalogue.hosts>=10,'Monitor and host hardware must evolve across generations');
   assert.equal(windowsCatalogue.allLenovo,true,'Every Windows exhibit must contain a Lenovo display and host model');
   assert.equal(windowsCatalogue.isWindows,true,'Windows exhibits must boot the Windows runtime');
