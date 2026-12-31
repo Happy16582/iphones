@@ -47,14 +47,18 @@
    this.active=true;this.device=device;this.root.hidden=false;this.root.classList.add('vp-entering');
    const status=this.root.querySelector('#vpCameraStatus'),video=this.root.querySelector('#vpPassthrough'),fallback=this.root.querySelector('#vpCameraFallback');
    status.textContent='正在请求后置摄像头权限…';
-   let cameraReady=false;
+   let cameraReady=false,cameraTimer=null;
    try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('当前浏览器不支持摄像头访问');
-    const stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    this.cameraRequestExpired=false;
+    const request=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    request.then(lateStream=>{if(this.cameraRequestExpired||!this.active)lateStream.getTracks().forEach(t=>t.stop());}).catch(()=>{});
+    const timeout=new Promise((_,reject)=>{cameraTimer=setTimeout(()=>{this.cameraRequestExpired=true;reject(new Error('摄像头权限请求超时'));},4500);});
+    const stream=await Promise.race([request,timeout]);clearTimeout(cameraTimer);this.cameraRequestExpired=false;
     if(!this.active){stream.getTracks().forEach(t=>t.stop());return;}
     this.stream=stream;video.srcObject=stream;await video.play();cameraReady=true;fallback.hidden=true;status.textContent='后置摄像头已连接 · 实时环境透视';
    }catch(error){
-    this.stopCamera();fallback.hidden=false;status.textContent='摄像头未连接 · 使用模拟环境';this.root.dataset.cameraError=error?.name||'unavailable';
+    clearTimeout(cameraTimer);this.stopCamera();fallback.hidden=false;status.textContent='摄像头未连接 · 使用模拟环境';this.root.dataset.cameraError=error?.name||'unavailable';
    }
    if(!this.active)return;
    this.root.querySelector('#vpBoot').hidden=false;this.root.querySelector('#vpUI').hidden=true;
