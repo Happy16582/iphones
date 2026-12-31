@@ -83,11 +83,13 @@ try {
   const catalogueIntegrity = await page.evaluate(() => ({
     length: window.PHONES.length,
     missing: Array.from({ length: window.PHONES.length }, (_, i) => window.PHONES[i] ? null : i).filter(i => i !== null),
-    incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null)
+    incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null),
+    duplicateIds: window.PHONES.map(p=>p.id).filter((id,i,all)=>all.indexOf(id)!==i)
   }));
   assert.equal(catalogueIntegrity.length, 263, 'Catalogue must contain all 263 museum exhibits');
   assert.deepEqual(catalogueIntegrity.missing, [], 'Catalogue must not contain sparse or undefined entries');
   assert.deepEqual(catalogueIntegrity.incomplete, [], 'Every device needs a year, date, name, dimensions and color');
+  assert.deepEqual(catalogueIntegrity.duplicateIds, [], 'Every museum exhibit must have a unique stable ID');
 
   // Exercise every catalogue entry through the actual app selection path.
   const modelCount = await page.evaluate(() => {
@@ -627,9 +629,17 @@ try {
   await page.locator('#labPick').click();
   assert.match(await page.locator('#labDamageStatus').textContent(), /已捡起/);
 
+  // Mobile viewport sanity: the phone browser must not create horizontal page overflow.
+  await page.setViewportSize({width:390,height:844});
+  await page.waitForTimeout(250);
+  const mobileLayout=await page.evaluate(()=>({width:window.innerWidth,documentWidth:document.documentElement.scrollWidth,canvasWidth:document.querySelector('#stage canvas')?.getBoundingClientRect().width||0}));
+  assert.ok(mobileLayout.documentWidth<=mobileLayout.width+1,'Mobile layout must not overflow horizontally: '+JSON.stringify(mobileLayout));
+  assert.ok(mobileLayout.canvasWidth>0,'Mobile viewport must retain a visible 3D canvas');
+  await page.setViewportSize({width:1440,height:1000});
+
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 254-device catalogue including 118 Mac exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 263-device catalogue including 118 Mac exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
