@@ -67,7 +67,7 @@ const boot=document.createElement('div');boot.id='firmwareBoot';boot.hidden=true
 let busy=false,bootTimer=null;
 function current(){return window.museum?.current||null}
 function osFor(d){const c=current();return c&&c.d&&c.d.id===d.id?c.os:null}
-function typeOf(d){if(d.windowsPC||d.family==='windows-pc')return 'Windows';if(d.family==='mac')return 'macOS';if(d.family==='apple-tv')return 'tvOS';if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
+function typeOf(d){if(d.windowsPC||d.family==='windows-pc')return 'Windows';if(d.nativeAndroid||d.family==='google'||d.family==='google-tablet')return 'Android';if(d.family==='mac')return 'macOS';if(d.family==='apple-tv')return 'tvOS';if(d.family==='ipad')return 'iPadOS';if(d.family==='apple-watch')return 'watchOS';if(d.family?.startsWith('ipod-')&&d.family!=='ipod-touch')return 'iPod 固件';return 'iOS'}
 function touch(d){return d.family==='ipod-touch'}
 function defaultVersion(d){const s=String(d.os||'');const m=s.match(/(\d+(?:\.\d+)?)/);return m?m[1]:(d.family==='ipad'?'18.0':d.family==='apple-watch'?'11.0':'18.0')}
 function eligibleAndroid(d,v){const id=String(d.id||'').toLowerCase(),n=String(d.name||'').toLowerCase();return /iphone.*(4|5|5c|se|6|7|8|x|xs|11|12|13|14|15|16|17|18|duo)/.test(n)||/ipad.*(第一代|第二代|air|第九代|第十代|pro)/.test(n)||/apple watch.*(第一代|第二代|series 9)/.test(n)||/iphone-(4|5|5c|se1|6|7|8|x|xs|11|12|13|14|15|16|17|18|duo)|ipad-(1|2|air-1|9|10|pro)|watch-(s1|s2|s9)/.test(id)}
