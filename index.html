@@ -124,6 +124,17 @@
             <div class="tear-lighter-actions"><button id="tearKnifeMode" type="button" disabled>切割模式：关闭</button><button id="tearKnifeReset" type="button" disabled>修复切割网格</button><button id="tearKnifeRepair" type="button">修复菜刀 / 全部复原</button></div>
             <small id="tearKnifeStatus">修复按钮会按切割的逆序合并碎片，恢复原始网格；可连续切割同一碎片后再统一修复。</small>
           </div>
+          <div class="tear-everything">
+            <div class="tear-lighter-head"><strong>撕掉一切 · 分层实验</strong><span class="tear-hint">逐步剥离设备表面结构</span></div>
+            <div class="tear-everything-grid">
+              <button data-tear-layer="display">撕掉显示层</button><button data-tear-layer="screen">撕掉屏幕</button>
+              <button data-tear-layer="touch">撕掉触摸</button><button data-tear-layer="camera">撕掉摄像头镜片</button>
+              <button data-tear-layer="back">撕掉后盖</button>
+            </div>
+            <div class="tear-progress"><div id="tearLayerProgress"></div></div>
+            <div class="tear-lighter-actions"><button id="tearLayerPull">继续撕开</button><button id="tearLayerReset">恢复所有层</button><button id="tearMouseToggle">鼠标：关闭</button></div>
+            <small id="tearLayerStatus">选择一种层开始撕除。每次点击会逐步剥离，并即时改变设备外观或功能。</small>
+          </div>
           <p class="lab-note">屏幕抬起时由柔性排线连接并继续显示；执行断开排线步骤后才熄屏。内部组件按当前机身尺寸生成。</p>
         </section>
         <section class="lab-page" data-lab-page="software" hidden><div id="softwareLab"><div class="lab-status">正在读取当前设备的软件时代……</div></div></section>
@@ -179,6 +190,7 @@
   <script src="js/app.js"></script>
   <script type="module" src="js/lab.js"></script>
   <script type="module" src="js/teardown.js"></script>
+  <script type="module" src="js/tearall.js"></script>
   <script type="module" src="js/firmware.js"></script>
 </body>
 </html>
