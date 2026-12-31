@@ -104,8 +104,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if (!p.model.screen) return;
     state.owner = p; state.opened = true; state.screenZ = p.model.screen.position.z;
     p.model.screen.position.z += 9;
-    addCable(p);
-    $('labRepairStatus').textContent = '屏幕已抬起，排线仍连接，屏幕系统保持原状态。';
+    if(p.d.windowsPC){removeCable();const curve=new T.CatmullRomCurve3([new T.Vector3(-150,110,-45),new T.Vector3(-35,55,-95),new T.Vector3(210,15,-120),new T.Vector3(300,-35,-150)]);state.cableLine=new T.Mesh(new T.TubeGeometry(curve,40,1.8,8,false),new T.MeshStandardMaterial({color:'#8b929a',metalness:.35,roughness:.48}));state.cableLine.name='Lenovo monitor video cable';p.model.root.add(state.cableLine);}else addCable(p);
+    $('labRepairStatus').textContent = p.d.windowsPC?'显示器面板已抬起，视频线仍连接，主机保持运行。':'屏幕已抬起，排线仍连接，屏幕系统保持原状态。';
     toast('屏幕已抬起：排线仍连接');
   }
   $('labOpenScreen')?.addEventListener('click', openScreen);
