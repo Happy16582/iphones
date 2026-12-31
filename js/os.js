@@ -6,6 +6,24 @@
   const S = 2;
   const FONT = '-apple-system, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif';
   const F = (w, s) => `${w} ${s}px ${FONT}`;
+  // Draw the Apple mark as vector geometry: U+F8FF is a private-use glyph and
+  // is missing from many Android system fonts, so never depend on font fallback.
+  function drawAppleMark(g, cx, cy, size, color = '#fff') {
+    const k = size / 100;
+    g.save(); g.translate(cx, cy); g.scale(k, k); g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(3, 48); g.bezierCurveTo(3, 25, 20, 12, 37, 18);
+    g.bezierCurveTo(47, 22, 52, 22, 64, 17); g.bezierCurveTo(83, 10, 98, 26, 96, 45);
+    g.bezierCurveTo(94, 60, 82, 72, 77, 86); g.bezierCurveTo(72, 99, 61, 100, 50, 94);
+    g.bezierCurveTo(41, 90, 35, 91, 25, 96); g.bezierCurveTo(13, 101, 7, 88, 3, 75);
+    g.bezierCurveTo(-1, 65, 0, 55, 3, 48); g.closePath(); g.fill();
+    // Bite and leaf are cut/drawn explicitly to keep the mark crisp at any scale.
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(91, 46, 13, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'source-over'; g.beginPath();
+    g.moveTo(52, 14); g.bezierCurveTo(53, 1, 67, -7, 80, -5);
+    g.bezierCurveTo(79, 8, 68, 17, 52, 18); g.closePath(); g.fill();
+    g.restore();
+  }
   const rr = (g, x, y, w, h, r) => window.rrPath(g, x, y, w, h, r);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
@@ -531,10 +549,10 @@
     drawAppleTV(g){
       const W=this.W,H=this.H;g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#070b14';g.fillRect(0,0,W,H);
       if(this.state==='off'||this.state==='sleep'){g.restore();return;}
-      if(this.state==='boot'){g.fillStyle='#fff';g.font=F(500,64);g.textAlign='center';g.fillText('',W/2,H/2);g.restore();return;}
+      if(this.state==='boot'){drawAppleMark(g,W/2,H/2,76,'#fff');g.restore();return;}
       const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#101b34');grad.addColorStop(1,'#080b14');g.fillStyle=grad;g.fillRect(0,0,W,H);
-      g.fillStyle='#fff';g.font=F(600,30);g.textAlign='left';g.fillText('tv',54,58);g.font=F(400,15);g.fillStyle='#cbd3e5';g.fillText('现在就看',54,100);
-      const cards=[[' TV+','原创影视','#253b62'],['电影','精选影片','#70433d'],['电视节目','热门剧集','#42636a'],['音乐','聆听音乐','#7a4a78'],['照片','家庭共享','#46634a'],['App Store','更多精彩','#45516e']];
+      g.fillStyle='#fff';drawAppleMark(g,68,43,28,'#fff');g.font=F(600,30);g.textAlign='left';g.fillText('tv',91,58);g.font=F(400,15);g.fillStyle='#cbd3e5';g.fillText('现在就看',54,100);
+      const cards=[['Apple TV+','原创影视','#253b62'],['电影','精选影片','#70433d'],['电视节目','热门剧集','#42636a'],['音乐','聆听音乐','#7a4a78'],['照片','家庭共享','#46634a'],['App Store','更多精彩','#45516e']];
       cards.forEach((a,i)=>{const x=54+(i%3)*(W*.29),y=130+Math.floor(i/3)*145,w=W*.25,h=116;g.fillStyle=a[2];rr(g,x,y,w,h,13);g.fill();g.fillStyle='#fff';g.font=F(600,20);g.fillText(a[0],x+16,y+42);g.font=F(400,12);g.fillText(a[1],x+16,y+72);if(i===(this.tvSelected||0)){g.strokeStyle='#fff';g.lineWidth=4;rr(g,x-3,y-3,w+6,h+6,16);g.stroke();}});
       g.fillStyle='#aab4c8';g.font=F(400,12);g.fillText('遥控器：方向键选择 · 中央键打开 · 返回键回到主屏幕',54,H-28);
       if(this.tvPlaying){g.fillStyle='rgba(0,0,0,.88)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=F(600,28);g.textAlign='center';g.fillText(this.tvPlayingTitle||'正在播放',W/2,H/2);g.font=F(400,14);g.fillText('模拟播放 · 按返回键退出',W/2,H/2+42);}
@@ -577,7 +595,7 @@
       const W=this.W,H=this.H;g.fillStyle='rgba(0,0,0,.38)';g.fillRect(0,0,W,H);
       const w=Math.min(W*.58,440),h=170,x=(W-w)/2,y=(H-h)/2;
       g.fillStyle='rgba(245,246,249,.97)';rr(g,x,y,w,h,12);g.fill();
-      g.fillStyle='#252830';g.textAlign='center';g.font=F(600,16);g.fillText('',W/2,y+32);
+      g.fillStyle='#252830';drawAppleMark(g,W/2,y+25,22,'#fff');
       ['重新启动…','关机…','取消'].forEach((s,i)=>{g.fillStyle='#343943';g.font=F(400,13);g.fillText(s,W/2,y+68+i*32);});
     }
 
@@ -923,7 +941,7 @@
         for(let x=8;x<W-8;x+=3){const y=H*.57+Math.sin(x*.09+this.t*5)*((5+18*pulse)*Math.sin(Math.PI*x/W));if(x===8)g.moveTo(x,y);else g.lineTo(x,y);}g.stroke();
         text('我能帮你做什么？',W/2,H*.76,11,'#dce1e8',500);
       } else if(this.watchMode==='applePay'){
-        header('钱包');card(W*.08,H*.3,W*.84,H*.38,'#183c67');text(' Pay',W*.5,H*.42,19,'#fff',700);text('银行卡',W*.5,H*.54,11,'#dce7f5',500);text('靠近读卡器以付款',W*.5,H*.76,10,'#aeb4bd',500);
+        header('钱包');card(W*.08,H*.3,W*.84,H*.38,'#183c67');text('Apple Pay',W*.5,H*.42,19,'#fff',700);text('银行卡',W*.5,H*.54,11,'#dce7f5',500);text('靠近读卡器以付款',W*.5,H*.76,10,'#aeb4bd',500);
       } else if(this.watchMode==='emergency'){
         header('SOS 紧急联络');card(W*.1,H*.32,W*.8,H*.16,'#b51f2d');text('紧急 SOS',W*.5,H*.4,14,'#fff',700);card(W*.1,H*.54,W*.8,H*.16,'#30343b');text('医疗急救卡',W*.5,H*.62,12,'#fff',600);text('长按侧边按钮可取消',W*.5,H*.82,9,'#aeb4bd',500);
       } else if(this.watchMode==='siren'){
@@ -1397,7 +1415,7 @@
       g.fillRect(0,0,W,menuH);
       if(modern||liquid){g.fillStyle='rgba(255,255,255,.14)';g.fillRect(0,menuH-1,W,1);}
       g.fillStyle=classic||platinum?'#171717':'#fff';g.font=F(600,classic?12:13);g.textAlign='left';g.textBaseline='middle';
-      const menus=classic?'   文件   编辑   查找   特殊':platinum?'   文件   编辑   查看   标签   特殊':'   '+(this.state==='app'?this.macActiveApp||'Finder':'Finder')+'   文件   编辑   显示   前往   窗口   帮助';
+      const menus=classic?'Apple   文件   编辑   查找   特殊':platinum?'Apple   文件   编辑   查看   标签   特殊':'Apple   '+(this.state==='app'?this.macActiveApp||'Finder':'Finder')+'   文件   编辑   显示   前往   窗口   帮助';
       g.fillText(menus,10,menuH/2);
       g.textAlign='right';g.font=F(400,11);g.fillText((modern?'控制中心   ':'')+'Wi-Fi   ◉   '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),W-12,menuH/2);
       if(this.d.macDynamicIsland){
@@ -1529,7 +1547,7 @@
         g.fillStyle='#171717';g.font=F(700,Math.max(30,W*.06));g.fillText('☺',W/2,H*.35);
         g.font=F(600,Math.max(13,W*.022));g.fillText('Welcome to Macintosh',W/2,H*.47);
       }else{
-        g.fillStyle='#f5f5f7';g.font=F(700,Math.max(24,W*.045));g.fillText('',W/2,H*.36);
+        g.fillStyle='#f5f5f7';drawAppleMark(g,W/2,H*.36,Math.max(48,W*.08),'#f5f5f7');
         g.font=F(500,Math.max(13,W*.018));g.fillText(os,W/2,H*.48);
       }
       const bw=Math.min(W*.42,340),bh=classic?7:5,bx=(W-bw)/2,by=H*.59;
@@ -1544,7 +1562,7 @@
       g.fillText('正在关闭 Mac…',W/2,H*.52);
     }
     drawMacLock(g) {
-      const W=this.W,H=this.H,v=this.macVersionInfo(),grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,v.classic?'#777':'#203653');grad.addColorStop(1,v.classic?'#bbb':'#a47a91');g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle='rgba(15,18,26,.68)';rr(g,W*.31,H*.2,W*.38,H*.58,18);g.fill();g.fillStyle='#fff';g.font=F(300,42);g.textAlign='center';g.fillText('',W/2,H*.35);g.font=F(500,18);g.fillText(this.d.name,W/2,H*.47);g.font=F(400,12);g.fillText('点击登录以进入 '+v.raw,W/2,H*.56);g.fillStyle='#dce4ee';rr(g,W*.43,H*.63,W*.14,30,7);g.fill();g.fillStyle='#27313d';g.font=F(500,12);g.fillText('登录',W/2,H*.65+10);g.font=F(400,10);g.fillStyle='#fff';g.fillText(v.raw,W/2,H*.72);
+      const W=this.W,H=this.H,v=this.macVersionInfo(),grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,v.classic?'#777':'#203653');grad.addColorStop(1,v.classic?'#bbb':'#a47a91');g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle='rgba(15,18,26,.68)';rr(g,W*.31,H*.2,W*.38,H*.58,18);g.fill();g.fillStyle='#fff';g.font=F(300,42);g.textAlign='center';drawAppleMark(g,W/2,H*.35,58,'#fff');g.font=F(500,18);g.fillText(this.d.name,W/2,H*.47);g.font=F(400,12);g.fillText('点击登录以进入 '+v.raw,W/2,H*.56);g.fillStyle='#dce4ee';rr(g,W*.43,H*.63,W*.14,30,7);g.fill();g.fillStyle='#27313d';g.font=F(500,12);g.fillText('登录',W/2,H*.65+10);g.font=F(400,10);g.fillStyle='#fff';g.fillText(v.raw,W/2,H*.72);
     }
     drawHome(g) {
       const W = this.W, H = this.H, L = this.L, t = this.t;
