@@ -125,6 +125,18 @@ try {
   assert.equal(layerAcceptance.screenRestored,true,'Screen must restore after layer reset');
   assert.equal(layerAcceptance.backRestored,true,'Rear cover must restore after layer reset');
   console.log('Layer peeling acceptance passed: '+JSON.stringify(layerAcceptance));
+  const mouseAcceptance = await page.evaluate(() => {
+    const e=window.museum.current, state=window.__tearAllState, canvas=document.querySelector('#stage canvas');
+    window.__cam.updateMatrixWorld(true);e.model.screen.updateMatrixWorld(true);
+    const center=e.model.screen.getWorldPosition(new THREE.Vector3()).project(window.__cam),rect=canvas.getBoundingClientRect();
+    const coords=state.screenCoords({clientX:rect.left+(center.x+1)*rect.width/2,clientY:rect.top+(1-center.y)*rect.height/2});
+    document.querySelector('#tearMouseToggle').click();const enabled=window.__tearAllMouseActive===true;document.querySelector('#tearMouseToggle').click();
+    return {mapsToCenter:!!coords&&Math.abs(coords.x-e.os.W/2)<2&&Math.abs(coords.y-e.os.H/2)<2,enabled,disabled:window.__tearAllMouseActive===false};
+  });
+  assert.equal(mouseAcceptance.mapsToCenter,true,'Virtual mouse coordinates must map to the actual 3D screen, not the whole canvas');
+  assert.equal(mouseAcceptance.enabled,true,'Virtual mouse mode must enable input capture');
+  assert.equal(mouseAcceptance.disabled,true,'Virtual mouse mode must cleanly disable input capture');
+  console.log('Virtual mouse acceptance passed: '+JSON.stringify(mouseAcceptance));
   const catalogue = await page.evaluate(() => ({
     nonTouchIpods: window.PHONES.filter(p => p.family?.startsWith('ipod-') && p.family !== 'ipod-touch'),
     iphones: window.PHONES.filter(p => !p.family).length,
