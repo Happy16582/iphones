@@ -65,6 +65,11 @@ for (const id of ['labBattery','labCharge','labWireless','labDrain','labCharger'
 }
 if (!html.includes('src="js/lab.js"') || !html.includes('src="js/teardown.js"')) errors.push('Lab modules are not loaded by index.html');
 if (!html.includes('src="js/software.js"')) errors.push('Software catalogue module is not loaded by index.html');
+const softwareSource = read('js/software.js');
+const firmwareSource = read('js/firmware.js');
+if (!html.includes('clearMuseumSimulation') || !html.includes('iphoneMuseum')) errors.push('Museum simulation state must be cleared before app modules load');
+if (!softwareSource.includes("id==='virtualmachine'?{id:'virtualmachine',name:'虚拟机',type:'jailbreak'}") || !softwareSource.includes('if(list.includes(id)){d.os.openApp(id);return;}')) errors.push('Jailbreak and virtual machine install/open flow is incomplete');
+if (!firmwareSource.includes("osFor(d)?.installMuseumApp({id:'terminal',name:'终端'})") || !firmwareSource.includes("os.openApp('terminal')")) errors.push('Installed terminal package does not launch on second click');
 if (!data.includes('window.PHONES.push')) errors.push('iPod touch catalogue is not appended at runtime');
 
 if (errors.length) {
