@@ -2079,6 +2079,7 @@
   };
   PhoneOS.prototype.drawMuseumGame = function (g, k) {
     const app = window.MUSEUM_SOFTWARE_BY_ID && window.MUSEUM_SOFTWARE_BY_ID[k];
+    if (k === 'virtualmachine') { this.drawVirtualMachine(g); return true; }
     if (!app || app.type !== 'game') return false;
     const W=this.W,H=this.H,score=this.museumScores?.[k]||0,dark=this.osv<7;
     const bg=dark?'#17243a':'#101b32',accent=app.color||'#ffcc66';
@@ -2103,6 +2104,63 @@
     g.font=F(400,13);g.fillStyle='#d5deeb';g.fillText('点击游戏区域开始 / 继续游戏',W/2,bottom+51);
     this.statusBar(g,'#fff','app');
     return true;
+  };
+  NAMES.virtualmachine='虚拟机';
+  PhoneOS.prototype.drawVirtualMachine=function(g){
+    const W=this.W,H=this.H,vm=this.virtualMachine||(this.virtualMachine={page:'list',scroll:0,selected:null,progress:0,sourceFile:'kernel/main.c',source:{'kernel/main.c':'// Isolated virtual device kernel\\nvoid boot_device(void) {\\n  mount_system_volume();\\n  start_system_services();\\n  launch_home_screen();\\n}\\n','system/boot.cfg':'device.boot_animation = true;\\nsystem.read_only = false;\\n','ui/launcher.js':'function launchApp(name) {\\n  openVirtualApp(name);\\n}\\n'},editCount:0});
+    g.save();g.fillStyle='#10141d';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='left';g.font=F(700,22);g.fillText('虚拟机',18,38);g.font=F(400,11);g.fillStyle='#aeb8c7';g.fillText('独立设备模拟环境 · 与博物馆主设备隔离',18,58);
+    if(vm.page==='list'||vm.page==='downloading'){
+      g.fillStyle='#202938';rr(g,12,76,W-24,44,10);g.fill();g.fillStyle='#fff';g.font=F(500,12);g.fillText('选择要虚拟运行的博物馆设备',24,103);
+      const items=window.PHONES||[],start=vm.scroll||0,rows=Math.max(1,Math.floor((H-185)/43));
+      for(let n=0;n<rows;n++){const d=items[start+n];if(!d)break;const y=132+n*43;g.fillStyle=vm.selected===start+n?'#334966':'#202630';rr(g,12,y,W-24,37,8);g.fill();g.fillStyle='#fff';g.font=F(500,12);g.fillText(d.name,23,y+23);g.fillStyle='#9ca8b8';g.textAlign='right';g.font=F(400,10);g.fillText(d.os||d.family,W-24,y+23);g.textAlign='left';}
+      g.fillStyle='#c3cad5';g.font=F(400,10);g.fillText('上下滑动浏览 · 点击设备下载固件',18,H-48);
+      if(vm.page==='downloading'){g.fillStyle='rgba(0,0,0,.78)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font=F(700,19);g.fillText('正在下载设备固件',W/2,H*.43);g.font=F(400,13);g.fillText(vm.target?.name||'',W/2,H*.43+28);rr(g,W*.15,H*.53,W*.7,9,5);g.fillStyle='#3ddc84';rr(g,W*.15,H*.53,W*.7*vm.progress/100,9,5);g.fill();g.fillStyle='#d5dce5';g.font=F(500,12);g.fillText(Math.floor(vm.progress)+'% · 预计 15 秒',W/2,H*.53+32);}
+    }else if(vm.page==='running'&&vm.os){
+      const top=70,bottom=H-48,w=W-28,h=bottom-top,x=14;
+      vm.os.tick(Date.now());g.fillStyle='#000';g.fillRect(x,top,w,h);
+      const cv=vm.os.cv;if(cv&&cv.width>2&&cv.height>2){const scale=Math.min(w/cv.width,h/cv.height),dw=cv.width*scale,dh=cv.height*scale;g.drawImage(cv,x+(w-dw)/2,top+(h-dh)/2,dw,dh);}
+      g.fillStyle='rgba(15,18,24,.9)';rr(g,12,H-43,W-24,32,9);g.fill();g.fillStyle='#fff';g.font=F(500,11);g.fillText('返回列表',24,H-22);g.textAlign='right';g.fillText('编辑虚拟源码',W-24,H-22);g.textAlign='left';
+    }else if(vm.page==='source'){
+      g.fillStyle='#1b2431';rr(g,12,78,W-24,H-145,10);g.fill();g.fillStyle='#dbe5f0';g.font=F(600,13);g.fillText(vm.sourceFile,24,102);g.font=F(400,10);g.fillStyle='#9eacbd';g.fillText('仅虚拟设备副本 · 不会修改博物馆文件',24,122);
+      const lines=String(vm.source[vm.sourceFile]||'').split('\\n');g.fillStyle='#d7e1ec';g.font=F(400,11);lines.slice(0,Math.floor((H-190)/17)).forEach((line,i)=>g.fillText((i+1)+'  '+line.slice(0,Math.floor((W-65)/6)),24,151+i*17));
+      g.fillStyle='#3b4e68';rr(g,14,H-55,W-28,38,9);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=F(600,12);g.fillText('选择文件 / 编辑源码',W/2,H-31);
+    }
+    g.restore();
+  };
+  const vmBaseAppTap=PhoneOS.prototype.appTap;
+  PhoneOS.prototype.appTap=function(x,y){
+    if(this.app==='virtualmachine'){
+      const vm=this.virtualMachine||(this.virtualMachine={page:'list',scroll:0,sourceFile:'kernel/main.c',source:{'kernel/main.c':'// Isolated virtual device kernel\\nvoid boot_device(void) {\\n  mount_system_volume();\\n  start_system_services();\\n  launch_home_screen();\\n}\\n','system/boot.cfg':'device.boot_animation = true;\\nsystem.read_only = false;\\n','ui/launcher.js':'function launchApp(name) {\\n  openVirtualApp(name);\\n}\\n'},editCount:0});
+      if(vm.page==='running'&&y>this.H-55){if(x<this.W*.5){vm.page='list';vm.os=null;}else{vm.page='source';vm.sourceFile='kernel/main.c';}}
+      else if(vm.page==='source'&&y>this.H-70){const files=Object.keys(vm.source);const choice=window.prompt('选择源码文件：'+files.join(' / '),vm.sourceFile);if(choice&&Object.prototype.hasOwnProperty.call(vm.source,choice)){vm.sourceFile=choice;const edited=window.prompt('编辑 '+choice+'（仅修改虚拟副本）',vm.source[choice]);if(edited!==null){vm.source[choice]=edited;vm.editCount++;}}else if(choice){const edited=window.prompt('创建虚拟源码文件 '+choice,'// New virtual source file\\n');if(edited!==null){vm.source[choice]=edited;vm.sourceFile=choice;vm.editCount++;}}vm.page='running';}
+      else if(vm.page==='source'&&y<70){vm.page='running';}
+      else if(vm.page==='list'&&y>=132&&y<this.H-55){const idx=(vm.scroll||0)+Math.floor((y-132)/43),d=(window.PHONES||[])[idx];if(d){vm.selected=idx;vm.target=d;vm.page='downloading';vm.started=Date.now();vm.progress=0;}}
+      this.lastDraw=-1;this.dirtyOff=true;return;
+    }
+    return vmBaseAppTap.call(this,x,y);
+  };
+  const vmBasePointer=PhoneOS.prototype.pointer;
+  PhoneOS.prototype.pointer=function(type,x,y){
+    if(this.app==='virtualmachine'&&this.virtualMachine){
+      const vm=this.virtualMachine;
+      if(vm.page==='running'&&vm.os&&y<this.H-55&&y>65){const top=70,bottom=this.H-48,w=this.W-28,h=bottom-top,scale=Math.min(w/vm.os.W,h/vm.os.H),dw=vm.os.W*scale,dh=vm.os.H*scale,ox=14+(w-dw)/2,oy=top+(h-dh)/2;const px=(x-ox)/scale,py=(y-oy)/scale;if(type==='down'||type==='move'||type==='up'){vm.os.pointer(type,px,py);this.lastDraw=-1;this.dirtyOff=true;return;}}
+      if(type==='down'){this.vmPtr={x,y};return;}
+      if(type==='move'&&this.vmPtr){this.vmPtr.lastY=y;return;}
+      if(type==='up'&&this.vmPtr){const p=this.vmPtr;this.vmPtr=null;if(vm.page==='list'&&Math.abs(y-p.y)>18){const max=Math.max(0,(window.PHONES||[]).length-Math.max(1,Math.floor((this.H-185)/43)));vm.scroll=Math.max(0,Math.min(max,(vm.scroll||0)+Math.round((p.y-y)/43)));this.lastDraw=-1;this.dirtyOff=true;return;}if(Math.hypot(x-p.x,y-p.y)<12)this.appTap(x,y);return;}
+      return;
+    }
+    return vmBasePointer.call(this,type,x,y);
+  };
+  const vmBaseTick=PhoneOS.prototype.tick;
+  PhoneOS.prototype.tick=function(nowMs){
+    const changed=vmBaseTick.call(this,nowMs),vm=this.virtualMachine;
+    if(this.app==='virtualmachine'&&vm?.page==='downloading'){
+      vm.progress=Math.min(100,(Date.now()-vm.started)/150);
+      if(Date.now()-vm.started>=15000){vm.progress=100;vm.os=new PhoneOS(vm.target);vm.os.state='boot';vm.os.t0=Date.now()/1000;vm.os.t=vm.os.t0;vm.page='running';}
+      this.lastDraw=-1;this.dirtyOff=true;return true;
+    }
+    if(this.app==='virtualmachine'&&vm?.page==='running'&&vm.os){vm.os.tick(nowMs);this.lastDraw=-1;}
+    return changed;
   };
   const museumOriginalDrawApp=PhoneOS.prototype.drawApp;
   PhoneOS.prototype.drawApp=function(g,k){if(this.drawMuseumGame(g,k))return;return museumOriginalDrawApp.call(this,g,k);};
