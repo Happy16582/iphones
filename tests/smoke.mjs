@@ -706,12 +706,26 @@ try {
     const early=pick('lenovo-win-101').os.windowsEra;
     const nt4=pick('lenovo-win-nt4').os.windowsEra;
     const eight=pick('lenovo-win-8');eight.os.pointer('down',eight.os.W*.1,eight.os.H*.2);eight.os.pointer('up',eight.os.W*.1,eight.os.H*.2);
-    return {early,nt4,eight:eight.os.windowsEra,tilesOpenApp:eight.os.state==='app',tileApp:eight.os.windowsAppTitle};
+    const profiles=window.WINDOWS_DEVICES.map(d=>{const e=pick(d.id);return {monitor:e.model.monitorForm,host:e.model.hostForm};});
+    const crt=pick('lenovo-win-101'),crtVertices=crt.model.screen.geometry.attributes.position.count;
+    const modern=pick('lenovo-win-11-26h2'),modernModel={monitor:modern.model.monitorForm,host:modern.model.hostForm};
+    const samples=[['Windows 1.01','w1'],['Windows 2.0','w2'],['Windows 3.1','w3'],['Windows NT 3.1 Workstation','nt3'],['Windows NT 4.0 Workstation','nt4'],['Windows 95 OSR2','w95'],['Windows 98 Second Edition','w98'],['Windows Millennium Edition','wme'],['Windows 2000 Professional','w2000'],['Windows XP Professional SP3','xp'],['Windows Vista Ultimate','vista'],['Windows 7 Ultimate','win7'],['Windows 8 Pro','win8'],['Windows 10 Pro 22H2','win10'],['Windows 11 26H2','win11']];
+    const shells=samples.map(([v,want])=>{modern.os.installFirmware('Windows',v);modern.os.state='home';modern.os.draw();return {version:v,actual:modern.os.windowsEra,want};});
+    modern.os.installFirmware('Windows','Windows 11 26H2');modern.os.state='boot';modern.os.draw();
+    return {early,nt4,eight:eight.os.windowsEra,tilesOpenApp:eight.os.state==='app',tileApp:eight.os.windowsAppTitle,
+      monitorForms:new Set(profiles.map(p=>p.monitor)).size,hostForms:new Set(profiles.map(p=>p.host)).size,crtVertices,modernModel,
+      shells,boot:modern.os.windowsBootEra};
   });
   assert.equal(windowsEraAcceptance.early,'w1','Windows 1.x must use its early desktop shell');
   assert.equal(windowsEraAcceptance.nt4,'nt4','Windows NT 4.0 must use its own classic workstation shell');
   assert.equal(windowsEraAcceptance.eight,'win8','Windows 8 must use its tile-first Start screen');
   assert.equal(windowsEraAcceptance.tilesOpenApp,true,'Windows 8 Start tiles must launch apps');
+  assert.ok(windowsEraAcceptance.monitorForms>=5,'Lenovo monitor casing must change across CRT and four LCD eras');
+  assert.ok(windowsEraAcceptance.hostForms>=5,'Lenovo host casing must change from horizontal PC to Neo Ultra');
+  assert.ok(windowsEraAcceptance.crtVertices>=500,'CRT display glass must have a curved high-segment surface');
+  assert.deepEqual(windowsEraAcceptance.modernModel,{monitor:'nearless-lcd',host:'neo-ultra'},'Latest exhibit must use modern Lenovo display and compact host geometry');
+  assert.deepEqual(windowsEraAcceptance.shells.map(x=>x.actual),windowsEraAcceptance.shells.map(x=>x.want),'Every Windows family must use its era-specific shell: '+JSON.stringify(windowsEraAcceptance.shells));
+  assert.equal(windowsEraAcceptance.boot,'modern-loader','Windows 11 must use the modern boot sequence');
   const crossFlash=await page.evaluate(()=>{
     const apple=window.PHONES.find(d=>d.id==='iphone-15-pro'),appleIndex=window.PHONES.indexOf(apple);window.museum.select(appleIndex,{noAnim:true});const a=window.museum.current,originalOS=apple.os;
     a.os.installFirmware('Windows','Windows 11 25H2');const appleToWindows=a.os.isWindows;
