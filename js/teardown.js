@@ -44,6 +44,7 @@
   }
   function clear(){
     if(!current)return;
+    if(cutHistory.length)repairKnifeCuts();
     restoreScreenParent();
     if(scene){current.model.root.remove(scene);scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose()});scene=null;}
     for(const o of original)o.mesh.visible=o.visible;
@@ -368,7 +369,8 @@
     if(knifeMode&&current&&scene&&window.__cam){
       const r=canvas.getBoundingClientRect();pointer.x=((ev.clientX-r.left)/r.width)*2-1;pointer.y=-((ev.clientY-r.top)/r.height)*2+1;
       ray.setFromCamera(pointer,window.__cam);
-      const hits=ray.intersectObjects([scene,current.model.root],true).filter(h=>{let o=h.object;while(o&&o!==scene&&o!==current.model.root){if(!o.visible)return false;o=o.parent;}return !knifeGroup||!knifeGroup.getObjectById(h.object.id);});
+      current.model.root.updateMatrixWorld(true);window.__cam.updateMatrixWorld(true);
+      const hits=ray.intersectObject(current.model.root,true).filter(h=>{let o=h.object;while(o&&o!==current.model.root){if(!o.visible)return false;o=o.parent;}return !knifeGroup||!knifeGroup.getObjectById(h.object.id);});
       if(hits.length){cutAt(hits[0]);return;}
     }
     if(burnMode&&lighterLit&&current&&scene&&window.__cam){
