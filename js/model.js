@@ -1354,8 +1354,9 @@
     isActiveScreen(obj){return obj===this.screen;}
     viewDims(){return [this.H,this.W];}
     setFlash(){} setMute(){}
-    press(part){this.lastPressedPart=part||null;if(part==='power')this.powerDown=true;}
-    update(){
+    press(part){this.lastPressedPart=part||null;if(part==='power'){this.powerDown=true;this.powerDownUntil=performance.now()+145;}}
+    update(now=performance.now()){
+      if(this.powerDown&&now>=this.powerDownUntil)this.powerDown=false;
       if(this.screen.material){this.screen.material.opacity=this.os.brightness()>0?1:.06;this.screen.material.transparent=this.os.brightness()<=0;}
       if(this.powerButton)this.powerButton.position.z=this.powerButton.userData.base.z+(this.powerDown?-2:0);
       if(this.powerLedMesh)this.powerLedMesh.visible=this.os.isOn?.()===true;
