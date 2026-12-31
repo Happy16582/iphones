@@ -733,6 +733,23 @@ try {
   assert.deepEqual(windowsEraAcceptance.shells.map(x=>x.actual),windowsEraAcceptance.shells.map(x=>x.want),'Every Windows family must use its era-specific shell: '+JSON.stringify(windowsEraAcceptance.shells));
   assert.equal(windowsEraAcceptance.centeredStart,true,'Windows 11 centered Start button must respond to a touch');
   assert.equal(windowsEraAcceptance.boot,'modern-loader','Windows 11 must use the modern boot sequence');
+  await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='lenovo-win-xp'),{noAnim:true}));
+  await page.locator('[data-lab-tab="repair"]').click();
+  await page.locator('#tearNext').click();
+  const teardownStart=await page.evaluate(()=>({title:document.querySelector('#tearStepTitle').textContent,count:document.querySelector('#tearStepCount').textContent,disabled:document.querySelector('#tearNext').disabled,active:window.__teardownActive}));
+  assert.match(teardownStart.title,/侧板固定螺丝/,'Windows repair lab must start with PC case screws, not phone pentalobe screws');
+  assert.equal(teardownStart.disabled,true,'Windows teardown must require both case screws to be removed');
+  await clickSceneObject('Tower side-panel screw 1');
+  await clickSceneObject('Tower side-panel screw 2');
+  assert.equal(await page.locator('#tearNext').isDisabled(),false,'Removing both Lenovo case screws must unlock the next teardown step');
+  await page.locator('#tearNext').click();
+  const teardownOpen=await page.evaluate(()=>{const root=window.museum.current.model.root,scene=root.children.find(x=>x.name==='serviceable-internals'),panel=scene?.children.find(x=>x.name==='Lenovo tower removable side panel'),tray=scene?.children.find(x=>x.name==='Lenovo motherboard tray');return {title:document.querySelector('#tearStepTitle').textContent,sceneVisible:!!scene?.visible,panelVisible:!!panel?.visible,trayVisible:!!tray?.visible};});
+  assert.match(teardownOpen.title,/打开主机侧板/,'Windows teardown must expose the workstation interior after opening the case');
+  assert.equal(teardownOpen.sceneVisible,true,'Windows internal service scene must be visible');
+  assert.equal(teardownOpen.panelVisible,true,'The Lenovo side panel must be shown as a removable component');
+  assert.equal(teardownOpen.trayVisible,true,'The motherboard tray must be revealed');
+  await page.locator('#tearReset').click();
+
   const crossFlash=await page.evaluate(()=>{
     const apple=window.PHONES.find(d=>d.id==='iphone-15-pro'),appleIndex=window.PHONES.indexOf(apple);window.museum.select(appleIndex,{noAnim:true});const a=window.museum.current,originalOS=apple.os;
     a.os.installFirmware('Windows','Windows 11 25H2');const appleToWindows=a.os.isWindows;
