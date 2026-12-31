@@ -142,6 +142,7 @@
       // The installed OS family controls the screen runtime; the physical exhibit model remains unchanged.
       this.isMac = kind === 'macOS';
       this.isWindows = kind === 'Windows';
+      this.windowsStart=false;this.windowsAppTitle='';
       this.androidMode = null; this.androidOriginal = null; this.androidKernel?.shutdown?.(); this.androidKernel = null;
       this.isAppleTV = kind === 'tvOS';
       this.firmwareVersion = String(version || '未知');
@@ -2201,7 +2202,7 @@
       version: this.firmwareFamily ? (this.firmwareVersion || this.d.os || '未知') : (this.d.nativeAndroid ? (this.d.androidVersion || version) : (this.d.windowsPC ? (this.d.windowsRelease || this.d.os) : (this.firmwareVersion || this.d.os || '未知')))
     };
     this.androidMode = version || null;
-    this.isWindows=false;this.isMac=false;this.isAppleTV=false;
+    this.isWindows=false;this.isMac=false;this.isAppleTV=false;this.windowsStart=false;this.windowsAppTitle='';
     this.androidPage='home';this.androidScreen=null;this.androidShade=false;this.androidSettingSelected=0;this.androidPtr=null;
     this.androidBootAt = this.t;
     this.androidKernel = version && window.AndroidKernel ? new window.AndroidKernel(version, this.d.id) : null;
@@ -2359,7 +2360,7 @@
   PhoneOS.prototype.drawWindowsDesktop = function(g){
     const W=this.W,H=this.H,v=String(this.firmwareVersion||this.d.windowsRelease||this.d.os||'Windows 11'),lower=v.toLowerCase();
     const year=lower.includes('nt 3.51')?1995:lower.includes('nt 3.5')?1994:lower.includes('nt 3.1')?1993:lower.includes('nt 4.0')?1996:lower.includes('1.0')?1985:lower.includes('2.0')?1987:lower.includes('2.1')?1988:lower.includes('3.0')?1990:lower.includes('3.1')?1992:lower.includes('95')?1995:lower.includes('98')?1998:lower.includes('2000')?2000:lower.includes('millennium')?2000:lower.includes('xp')?2001:lower.includes('vista')?2007:lower.includes('windows 7')?2009:lower.includes('windows 8.1')?2013:lower.includes('windows 8')?2012:lower.includes('windows 10')?2015:2021;
-    const era=year<1990?'w1':year<1995?'w3':year<2001?'w9x':year<2007?'xp':year<2012?'aero':year<2015?'metro':'modern';
+    const era=lower.includes('nt 3.51')?'w3':year<1990?'w1':year<1995?'w3':year<2001?'w9x':year<2007?'xp':year<2012?'aero':year<2015?'metro':'modern';
     const colors={w1:['#c0c0c0','#101010','#000080'],w3:['#008080','#c0c0c0','#000080'],w9x:['#008080','#c0c0c0','#000080'],xp:['#245b9b','#75b8e8','#164d91'],aero:['#0c3156','#5bb6db','#122d59'],metro:['#542b83','#1b173b','#39235e'],modern:['#0759a6','#0a2445','#1167b6']}[era];
     const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,colors[0]);bg.addColorStop(1,colors[1]);g.fillStyle=bg;g.fillRect(0,0,W,H);
     if(era==='xp'){g.fillStyle='#72a9df';g.fillRect(0,H*.52,W,H*.48);g.fillStyle='#6b9e32';g.beginPath();g.moveTo(0,H*.78);g.bezierCurveTo(W*.2,H*.52,W*.35,H*.7,W*.52,H*.66);g.bezierCurveTo(W*.7,H*.53,W*.82,H*.7,W,H*.56);g.lineTo(W,H);g.lineTo(0,H);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(W*.78,H*.2,H*.12,0,Math.PI*2);g.fill();}
@@ -2369,13 +2370,18 @@
     const iconNames=era==='w1'?['MS-DOS Executive','Clipboard','Calendar']:['此电脑','浏览器','文档','回收站'];
     const iconColors=['#e7e7e7','#f2c94c','#69b8e8','#c6c6c6'];
     iconNames.forEach((name,i)=>{const x=18+(i%2)*Math.max(78,W*.095),y=era==='w1'?H*.22+i*H*.13:24+Math.floor(i/2)*Math.max(82,H*.15);g.fillStyle=iconColors[i%4];rr(g,x,y,34,31,5);g.fill();g.fillStyle='#1a2430';g.font='bold 17px Arial';g.fillText(['▣','🌐','▤','♻'][i%4],x+7,y+22);g.fillStyle='#fff';g.font=Math.max(10,H*.018)+'px Arial';g.textAlign='left';g.fillText(name,x-2,y+46);});
-    if(this.windowsStart){g.fillStyle=era==='w1'?'#c0c0c0':'rgba(20,28,42,.97)';rr(g,0,H- Math.min(H*.58,430),W*.42,Math.min(H*.58,430),8);g.fill();g.fillStyle=era==='w1'?'#111':'#fff';g.font='bold '+Math.max(13,H*.027)+'px Arial';g.fillText('开始',18,H- Math.min(H*.58,430)+30);['应用程序','文件资源管理器','设置','电源'].forEach((s,i)=>{g.font=Math.max(11,H*.022)+'px Arial';g.fillText(s,24,H-Math.min(H*.58,430)+76+i*42);});}
+    if(era==='w1'||era==='w3'){
+      g.fillStyle='#c0c0c0';g.fillRect(0,0,W,Math.max(24,H*.06));g.fillStyle='#111';g.font='bold '+Math.max(11,H*.025)+'px Arial';g.fillText(era==='w1'?'File   Edit   View   Special':'File   Options   Window   Help',10,Math.max(17,H*.043));
+      const x=W*.1,y=H*.14,w=W*.78,h=H*.65;g.fillStyle='#c0c0c0';g.fillRect(x,y,w,h);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x,y,w,h);g.fillStyle='#000080';g.fillRect(x,y,w,Math.max(24,H*.055));g.fillStyle='#fff';g.font='bold '+Math.max(12,H*.027)+'px Arial';g.fillText(era==='w1'?'MS-DOS Executive':'Program Manager',x+10,y+H*.038);
+      const groups=era==='w1'?['A:\\','C:\\','COMMAND.COM','CONTROL.EXE','NOTEPAD.EXE']:['Main','Accessories','Games','Applications'];groups.forEach((s,i)=>{const gx=x+24+(i%3)*w*.29,gy=y+H*.12+Math.floor(i/3)*H*.18;g.fillStyle='#e6e6e6';g.fillRect(gx,gy,w*.23,H*.13);g.strokeStyle='#555';g.strokeRect(gx,gy,w*.23,H*.13);g.fillStyle='#111';g.font=Math.max(10,H*.022)+'px Arial';g.fillText(s,gx+8,gy+H*.07);});
+    }
+    if(this.windowsStart){g.fillStyle='rgba(20,28,42,.97)';rr(g,0,H- Math.min(H*.58,430),W*.42,Math.min(H*.58,430),8);g.fill();g.fillStyle='#fff';g.font='bold '+Math.max(13,H*.027)+'px Arial';g.fillText('开始',18,H- Math.min(H*.58,430)+30);['应用程序','文件资源管理器','设置','电源'].forEach((s,i)=>{g.font=Math.max(11,H*.022)+'px Arial';g.fillText(s,24,H-Math.min(H*.58,430)+76+i*42);});}
     if(this.state==='app'){
       const x=W*.13,y=H*.12,w=W*.72,h=H*.72;g.fillStyle='rgba(0,0,0,.42)';g.fillRect(0,0,W,H);g.fillStyle=era==='w1'?'#c0c0c0':'#f2f3f5';rr(g,x,y,w,h,era==='w1'?0:8);g.fill();g.fillStyle=era==='w1'?'#000080':'#1559a6';g.fillRect(x,y,w,Math.max(25,H*.055));g.fillStyle='#fff';g.font='bold '+Math.max(12,H*.026)+'px Arial';g.fillText(this.windowsAppTitle||'文件资源管理器',x+14,y+H*.038);g.fillStyle='#e34b4b';rr(g,x+w-36,y+5,28,Math.max(18,H*.04),3);g.fill();g.fillStyle='#fff';g.fillText('×',x+w-29,y+H*.037);g.fillStyle='#242832';g.font=Math.max(12,H*.026)+'px Arial';g.fillText(this.windowsAppTitle==='浏览器'?'欢迎使用 Microsoft Edge':this.windowsAppTitle==='设置'?'系统 · 显示 · 网络 · 更新':this.windowsAppTitle==='终端'?'C:\\Users\\Museum>_':'此电脑   文档   下载   图片',x+22,y+H*.16);g.strokeStyle='#c8cbd0';g.strokeRect(x+12,y+H*.1,w-24,h-H*.16);
     }
-    const barH=Math.max(28,H*.065),barY=H-barH;g.fillStyle=era==='w1'||era==='w3'||era==='w9x'?'#c0c0c0':era==='xp'?'#2456a6':era==='aero'?'rgba(15,30,48,.82)':era==='metro'?'#15121c':'rgba(20,25,33,.88)';g.fillRect(0,barY,W,barH);
-    if(era==='w1'||era==='w3'||era==='w9x'){g.fillStyle='#111';g.font='bold '+Math.max(11,H*.024)+'px Arial';g.fillText('开始',12,barY+barH*.68);}else{g.fillStyle='#fff';g.font='bold '+Math.max(16,H*.032)+'px Arial';g.fillText('⊞',18,barY+barH*.7);}
-    g.fillStyle=era==='w1'?'#222':'#fff';g.font=Math.max(10,H*.02)+'px Arial';g.textAlign='right';g.fillText(new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),W-14,barY+barH*.66);g.textAlign='left';
+    if(era!=='w1'&&era!=='w3'){const barH=Math.max(28,H*.065),barY=H-barH;g.fillStyle=era==='w9x'?'#c0c0c0':era==='xp'?'#2456a6':era==='aero'?'rgba(15,30,48,.82)':era==='metro'?'#15121c':'rgba(20,25,33,.88)';g.fillRect(0,barY,W,barH);
+      if(era==='w9x'){g.fillStyle='#111';g.font='bold '+Math.max(11,H*.024)+'px Arial';g.fillText('开始',12,barY+barH*.68);}else{g.fillStyle='#fff';g.font='bold '+Math.max(16,H*.032)+'px Arial';g.fillText('⊞',18,barY+barH*.7);}
+      g.fillStyle='#fff';g.font=Math.max(10,H*.02)+'px Arial';g.textAlign='right';g.fillText(new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),W-14,barY+barH*.66);g.textAlign='left';}
   };
   PhoneOS.prototype.windowsPointer = function(type,x,y){
     const W=this.W,H=this.H,bar=H-Math.max(28,H*.065);
@@ -2383,7 +2389,7 @@
     if(type==='move'||!this.ptr)return;
     if(type==='up'){const p=this.ptr;this.ptr=null;if(Math.hypot(x-p.x0,y-p.y0)>12)return;
       if(this.state==='off'||this.state==='boot')return;
-      if(y>=bar){if(x<W*.14){this.windowsStart=!this.windowsStart;}else if(this.state==='app'){this.go('home');}else{this.windowsStart=false;} }
+      if(y>=bar){if(x<W*.14){this.windowsStart=!this.windowsStart;if(this.state==='app')this.go('home');}else if(this.state==='app'){this.go('home');}else{this.windowsStart=false;} }
       else if(this.windowsStart){const idx=Math.max(0,Math.min(3,Math.floor((y-(H-Math.min(H*.58,430)+48))/42)));const names=['应用程序','文件资源管理器','设置','电源'];this.windowsStart=false;if(idx===3)this.go('shutdown');else this.openApp(idx===2?'settings':idx===0?'store':'documents');this.windowsAppTitle=names[idx];}
       else if(this.state==='app'&&x>W*.82&&y<H*.25){this.go('home');}
       else if(this.state==='home'){const col=Math.max(0,Math.floor((x-18)/Math.max(78,W*.095))),row=Math.max(0,Math.floor((y-24)/Math.max(82,H*.15))),idx=row*2+col;const ids=['computer','browser','documents','recycle'];this.windowsAppTitle=['此电脑','浏览器','文档','回收站'][idx]||'文件资源管理器';this.openApp(ids[idx]||'computer');}
@@ -2391,7 +2397,7 @@
     }
   };
   const museumDrawBeforeWindows=PhoneOS.prototype.draw;
-  PhoneOS.prototype.draw=function(){if(!this.isWindows||this.androidMode)return museumDrawBeforeWindows.call(this);const g=this.g,W=this.W,H=this.H;g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);if(this.state==='boot'){g.fillStyle='#05080d';g.fillRect(0,0,W,H);const t=String(this.firmwareVersion||this.d.windowsRelease||'Windows');const cx=W/2,cy=H*.42,s=Math.min(W,H)*.13;[['#f35325',-1,-1],['#81bc06',1,-1],['#05a6f0',-1,1],['#ffba08',1,1]].forEach(([c,x,y])=>{g.fillStyle=c;g.fillRect(cx+x*s*.52,cy+y*s*.52,s*.46,s*.46);});g.fillStyle='#fff';g.font='500 '+Math.max(16,H*.045)+'px Segoe UI,Arial';g.textAlign='center';g.fillText(t,cx,H*.68);g.font=Math.max(10,H*.022)+'px Segoe UI,Arial';g.fillText('Lenovo · Windows museum virtual boot',cx,H*.74);g.textAlign='left';}else if(this.state==='shutdown'){g.fillStyle='#05080d';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=Math.max(16,H*.04)+'px Segoe UI';g.textAlign='center';g.fillText('正在关闭 Windows…',W/2,H/2);}else if(this.state==='off'||this.state==='sleep'){}else this.drawWindowsDesktop(g);g.restore();};
+  PhoneOS.prototype.draw=function(){if(!this.isWindows||this.androidMode)return museumDrawBeforeWindows.call(this);const g=this.g,W=this.W,H=this.H,scale=this.renderScale||S;g.save();g.setTransform(scale,0,0,scale,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);if(this.state==='boot'){g.fillStyle='#05080d';g.fillRect(0,0,W,H);const t=String(this.firmwareVersion||this.d.windowsRelease||'Windows');const cx=W/2,cy=H*.42,s=Math.min(W,H)*.13;[['#f35325',-1,-1],['#81bc06',1,-1],['#05a6f0',-1,1],['#ffba08',1,1]].forEach(([c,x,y])=>{g.fillStyle=c;g.fillRect(cx+x*s*.52,cy+y*s*.52,s*.46,s*.46);});g.fillStyle='#fff';g.font='500 '+Math.max(16,H*.045)+'px Segoe UI,Arial';g.textAlign='center';g.fillText(t,cx,H*.68);g.font=Math.max(10,H*.022)+'px Segoe UI,Arial';g.fillText('Lenovo · Windows museum virtual boot',cx,H*.74);g.textAlign='left';}else if(this.state==='shutdown'){g.fillStyle='#05080d';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=Math.max(16,H*.04)+'px Segoe UI';g.textAlign='center';g.fillText('正在关闭 Windows…',W/2,H/2);}else if(this.state==='off'||this.state==='sleep'){}else this.drawWindowsDesktop(g);g.restore();};
   const museumPointerBeforeWindows=PhoneOS.prototype.pointer;
   PhoneOS.prototype.pointer=function(type,x,y){if(this.isWindows&&!this.androidMode){this.windowsPointer(type,x,y);return;}return museumPointerBeforeWindows.call(this,type,x,y);};
 })();
