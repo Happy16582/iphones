@@ -40,7 +40,7 @@
   ];
   const devices=rows.map((r,i)=>{
     const [id,os,year,monitorModel,monitorName,chip,ram,storage,res,osFull,panel,hostModel]=r;
-    const old=year<2005,crt=/CRT|复刻/i.test(monitorModel||''),crtInch=Number((String(monitorModel).match(/CRT-(\\d+)/i)||[])[1]||17),w=crt?430:year<2015?520:610,h=crt?390:year<2015?330:365;
+    const old=year<2005,crt=/CRT|复刻/i.test(monitorModel||''),crtInch=Number((String(monitorModel).match(/CRT-(\d+)/i)||[])[1]||17),w=crt?430:year<2015?520:610,h=crt?390:year<2015?330:365;
     const pts=res.split(' × ').map(Number),num=Number(String(os).match(/\d+/)?.[0]||1);
     return {
       id:'lenovo-'+id,name:'联想 '+monitorName+' + '+hostModel,nick:os+' · Lenovo 联想桌面工作站',year:Number(year),date:String(year)+'-10-01',
