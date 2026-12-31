@@ -33,6 +33,11 @@ const windowsSource=read('js/windows-data.js');
 const windowsWindow={PHONES:[]};new Function('window',windowsSource)(windowsWindow);
 if(windowsWindow.WINDOWS_DEVICES?.length!==36)errors.push('Expected 36 Lenovo Windows workstations, found '+(windowsWindow.WINDOWS_DEVICES?.length||0));
 if(!windowsWindow.WINDOWS_DEVICES?.every(d=>d.windowsPC&&d.family==='windows-pc'&&d.monitorModel&&d.hostModel&&d.windowsRelease&&d.display?.pts?.length===2))errors.push('Windows workstation hardware records are incomplete');
+const wp=windowsWindow.WINDOWS_PHONE_DEVICES||[];
+if(wp.length!==14)errors.push('Expected 14 Windows Phone generation exhibits, found '+wp.length);
+if(!wp.every(d=>d.windowsPhone&&d.family==='windows-phone'&&d.museum==='windows'&&d.windowsRelease&&d.modelNumber&&d.display?.pts?.length===2))errors.push('Windows Phone hardware / OS records are incomplete');
+if(!['Windows Phone 7','Windows Phone 7.5','Windows Phone 8','Windows Phone 8.1','Windows 10 Mobile'].every(v=>wp.some(d=>d.windowsRelease===v)))errors.push('Windows Phone 7 through Windows 10 Mobile generations are incomplete');
+const wpIds=wp.map(d=>d.id);if(new Set(wpIds).size!==wpIds.length)errors.push('Windows Phone IDs must be unique');
 const windowsIds=windowsWindow.WINDOWS_DEVICES?.map(d=>d.id)||[];
 if(new Set(windowsIds).size!==windowsIds.length)errors.push('Windows workstation IDs must be unique');
 if(!windowsWindow.WINDOWS_DEVICES?.some(d=>d.windowsRelease?.includes('Windows NT 4.0'))||!windowsWindow.WINDOWS_DEVICES?.some(d=>d.windowsRelease==='Windows 11 26H2'))errors.push('Windows NT and current Windows 11 releases are missing');
@@ -40,7 +45,7 @@ if(!html.includes('src="js/windows-data.js"')||!ids.has('museumBrandTitle')||!id
 const appSource=read('js/app.js'),modelSource=read('js/model.js');
 if(!appSource.includes("brandTitle.addEventListener('click'")||!appSource.includes("switchMuseum('windows')")||!modelSource.includes('class WindowsWorkstationModel'))errors.push('Windows title easter egg or dedicated Lenovo workstation model is missing');
 const firmwareCheck=read('js/firmware.js');
-if(!firmwareCheck.includes("if(f==='windows-pc')return 'Windows'")||!firmwareCheck.includes("if(source.nativeAndroid||f==='google'||f==='google-tablet')return 'Android'"))errors.push('Windows / Android cross-platform firmware families are not available');
+if(!firmwareCheck.includes("if(f==='windows-pc'||f==='windows-phone')return 'Windows'")||!firmwareCheck.includes("if(source.nativeAndroid||f==='google'||f==='google-tablet')return 'Android'"))errors.push('Windows / Android cross-platform firmware families are not available');
 const data = read('js/data.js');
 const phoneCount = [...data.matchAll(/\bid:\s*'([^']+)'/g)].length;
 if (phoneCount !== 27) errors.push('Expected 27 base iPhone records, found ' + phoneCount);
@@ -99,4 +104,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices and 36 Lenovo Windows workstations.');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices, 36 Lenovo Windows workstations and 14 Windows Phone devices.');
