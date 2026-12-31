@@ -100,6 +100,31 @@ try {
     return window.PHONES.length;
   });
   assert.equal(modelCount, 263);
+
+  // Layer-peeling acceptance: every layer must affect the live model and restore cleanly.
+  const layerAcceptance = await page.evaluate(() => {
+    const index=window.PHONES.findIndex(d=>d.id==='iphone-15-pro');
+    window.museum.select(index,{noAnim:true});
+    const e=window.museum.current, state=window.__tearAllState;
+    const clickLayer=name=>document.querySelector('[data-tear-layer="'+name+'"]').click();
+    const pull=()=>document.querySelector('#tearLayerPull').click();
+    const reset=()=>document.querySelector('#tearLayerReset').click();
+    clickLayer('display');pull();const displayPeels=state.display?.visible===true&&state.progress===10;reset();
+    clickLayer('screen');for(let i=0;i<10;i++)pull();const screenRemoved=e.model.screen.visible===false&&state.cracks?.children.length>0;reset();
+    clickLayer('touch');pull();const touchDisabled=window.__tearAllTouchDisabled?.(e.model,e.model.screen,{x:5,y:5})===true;reset();
+    clickLayer('camera');for(let i=0;i<10;i++)pull();const cameraRemoved=state.camera.length>0&&e.os.cameraLensRemoved===true;reset();
+    clickLayer('back');for(let i=0;i<10;i++)pull();const backRemoved=e.model.backPlate.visible===false;reset();
+    return {displayPeels,screenRemoved,touchDisabled,cameraRemoved,backRemoved,cameraRestored:!e.os.cameraLensRemoved&&state.camera.length===0,screenRestored:e.model.screen.visible,backRestored:e.model.backPlate.visible};
+  });
+  assert.equal(layerAcceptance.displayPeels,true,'Display coating must peel progressively');
+  assert.equal(layerAcceptance.screenRemoved,true,'Screen glass must crack and disappear when fully peeled');
+  assert.equal(layerAcceptance.touchDisabled,true,'Removed touch cells must stop responding');
+  assert.equal(layerAcceptance.cameraRemoved,true,'Camera lens geometry must be found and removal must disable camera');
+  assert.equal(layerAcceptance.backRemoved,true,'Rear cover must disappear when fully peeled');
+  assert.equal(layerAcceptance.cameraRestored,true,'Camera lens materials and camera state must restore');
+  assert.equal(layerAcceptance.screenRestored,true,'Screen must restore after layer reset');
+  assert.equal(layerAcceptance.backRestored,true,'Rear cover must restore after layer reset');
+  console.log('Layer peeling acceptance passed: '+JSON.stringify(layerAcceptance));
   const catalogue = await page.evaluate(() => ({
     nonTouchIpods: window.PHONES.filter(p => p.family?.startsWith('ipod-') && p.family !== 'ipod-touch'),
     iphones: window.PHONES.filter(p => !p.family).length,
