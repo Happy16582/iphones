@@ -2197,8 +2197,8 @@
   const museumNativeDraw = PhoneOS.prototype.draw;
   PhoneOS.prototype.setAndroidMode = function(version) {
     if (version && !this.androidMode) this.androidOriginal = {
-      family: this.d.nativeAndroid ? 'Android' : (this.d.windowsPC ? 'Windows' : (this.firmwareFamily || (this.d.family === 'mac' ? 'macOS' : this.d.family === 'apple-tv' ? 'tvOS' : this.d.family === 'ipad' ? 'iPadOS' : this.d.family === 'apple-watch' ? 'watchOS' : 'iOS'))),
-      version: this.d.nativeAndroid ? (this.d.androidVersion || version) : (this.d.windowsPC ? (this.d.windowsRelease || this.d.os) : (this.firmwareVersion || this.d.os || '未知'))
+      family: this.firmwareFamily || (this.d.nativeAndroid ? 'Android' : (this.d.windowsPC ? 'Windows' : (this.d.family === 'mac' ? 'macOS' : this.d.family === 'apple-tv' ? 'tvOS' : this.d.family === 'ipad' ? 'iPadOS' : this.d.family === 'apple-watch' ? 'watchOS' : 'iOS'))),
+      version: this.firmwareFamily ? (this.firmwareVersion || this.d.os || '未知') : (this.d.nativeAndroid ? (this.d.androidVersion || version) : (this.d.windowsPC ? (this.d.windowsRelease || this.d.os) : (this.firmwareVersion || this.d.os || '未知')))
     };
     this.androidMode = version || null;
     this.isWindows=false;this.isMac=false;this.isAppleTV=false;
@@ -2220,7 +2220,7 @@
       this.androidKernel = null;
       this.androidMode = null;
       this.androidOriginal = null;
-      if (this.d.nativeAndroid) { this.setAndroidMode(original.version); return; }
+      if (this.d.nativeAndroid && original.family === 'Android') { this.setAndroidMode(original.version); return; }
       this.installFirmware(original.family, original.version);
     }
     return museumNativeGo.call(this, state);
