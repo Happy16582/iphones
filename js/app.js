@@ -152,7 +152,7 @@
   function fitView(v, anim = true) {
     const D = viewDist();
     controls.maxDistance = cur.d.mac ? 40 : 9;
-    const dirs = { front: [0, 0.02, 1], back: [0, 0.02, -1], side: [1, 0.02, 0.0001], three: [0.45, 0.14, 0.88], bottom: [0.0001, -0.92, 0.4] };
+    const dirs = { front: [0, 0.02, 1], back: [0, 0.02, -1], side: [1, 0.02, 0.0001], three: cur.d.windowsPC ? [0.12, 0.14, 0.98] : [0.45, 0.14, 0.88], bottom: [0.0001, -0.92, 0.4] };
     const dv = new T.Vector3(...dirs[v]).normalize().multiplyScalar(v === 'bottom' ? D * 0.55 : D);
     const to = dv;
     document.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
