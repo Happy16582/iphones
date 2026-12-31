@@ -34,6 +34,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tl-year::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .tl-item { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; padding: 8px 10px; border-radius: 10px; transition: background .15s; }
 .tl-item:hover { background: rgba(255,255,255,0.05); }
+.tl-virtual-machine { margin: 0 0 10px; border: 1px solid rgba(100,170,255,.28); background: linear-gradient(110deg,rgba(45,91,145,.22),rgba(255,255,255,.025)); }
+.tl-virtual-machine .sil { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; color:#a9d5ff; background:#203d5c; font-size:16px; box-shadow:none; }
+.tl-virtual-machine .sil::after { display:none; }
+.tl-virtual-machine .sub { color:#8fb7dc; }
 .tl-item.on { background: rgba(255,255,255,0.1); }
 .tl-item .sil { width: 16px; height: 28px; border-radius: 4px; flex: none; position: relative; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2); }
 .tl-item .sil::after { content: ''; position: absolute; inset: 3px 2px; border-radius: 2px; background: #000; }
