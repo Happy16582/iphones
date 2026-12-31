@@ -145,19 +145,19 @@
   function viewDist() {
     const [hm, wm] = cur.model.viewDims(), h = hm * 0.01, w = wm * 0.01;
     const aspect = camera.aspect, tanV = Math.tan(T.MathUtils.degToRad(camera.fov / 2));
-    if(cur.d.mac){const fitH=h/(2*tanV),fitW=w/(2*tanV*Math.max(.25,aspect));return Math.max(fitH,fitW)*1.12;}
+    if(cur.d.mac||cur.d.windowsPC){const fitH=h/(2*tanV),fitW=w/(2*tanV*Math.max(.25,aspect));return Math.max(fitH,fitW)*1.12;}
     const byH = (h / 0.56) / 2 / tanV, byW = (w * 1.6 / 0.8) / 2 / (tanV * aspect);
     return Math.max(byH, byW);
   }
   function fitView(v, anim = true) {
     const D = viewDist();
-    controls.maxDistance = cur.d.mac ? 40 : 9;
+    controls.maxDistance = (cur.d.mac||cur.d.windowsPC) ? 40 : 9;
     const dirs = { front: [0, 0.02, 1], back: [0, 0.02, -1], side: [1, 0.02, 0.0001], three: cur.d.windowsPC ? [0.12, 0.14, 0.98] : [0.45, 0.14, 0.88], bottom: [0.0001, -0.92, 0.4] };
     const dv = new T.Vector3(...dirs[v]).normalize().multiplyScalar(v === 'bottom' ? D * 0.55 : D);
     const to = dv;
     document.querySelectorAll('#views [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
     let tgt;
-    if(cur.d.mac){cur.model.group.updateMatrixWorld(true);tgt=new T.Box3().setFromObject(cur.model.group).getCenter(new T.Vector3());}
+    if(cur.d.mac||cur.d.windowsPC){cur.model.group.updateMatrixWorld(true);tgt=new T.Box3().setFromObject(cur.model.group).getCenter(new T.Vector3());}
     else tgt=new T.Vector3(0, -cur.d.dims[0] * 0.01 * 0.1, 0);
     to.add(tgt);
     if (!anim) { camera.position.copy(to); controls.target.copy(tgt); return; }
@@ -194,11 +194,11 @@
       x += w / 2;
       lineupRoot.add(e.model.group);
       let baseY=d.dims[0]*0.01/2,labelY=d.dims[0]*0.01+0.12;
-      if(d.mac){e.model.group.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(e.model.group);baseY=-bounds.min.y;labelY=baseY+bounds.max.y+0.12;}
+      if(d.mac||d.windowsPC){e.model.group.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(e.model.group);baseY=-bounds.min.y;labelY=baseY+bounds.max.y+0.12;}
       e.model.group.position.set(x, baseY, 0);
       e.model.group.rotation.set(0, lineupFlip ? Math.PI : 0, 0);
       const el = document.createElement('div'); el.className = 'lbl';
-      el.innerHTML = `<b>${d.name}</b><span>${d.year} · ${d.mac?(d.macDimensionsText||'Mac'):d.dims[0]+' mm'}</span>`;
+      el.innerHTML = `<b>${d.name}</b><span>${d.year} · ${d.mac?(d.macDimensionsText||'Mac'):d.windowsPC?(d.monitorModel+' · '+d.hostModel):d.dims[0]+' mm'}</span>`;
       labelsEl.appendChild(el);
       lineupItems.push({ e, x, el, labelY });
       x += w / 2 + 0.24;
@@ -342,7 +342,7 @@
     }
     const hit = ray.intersectObject(cur.model.group, true)[0];
     const p = hit && partOf(hit.object), part = p && p.userData.part;
-    if(cur.d.mac&&part==='screen'&&cur.os.isOn()&&cur.model.isActiveScreen(p)){const pt=screenPt(cur.model,ray.ray);if(pt)cur.os.pointer('move',pt.x,pt.y);}
+    if((cur.d.mac||cur.d.windowsPC)&&part==='screen'&&cur.os.isOn()&&cur.model.isActiveScreen(p)){const pt=screenPt(cur.model,ray.ray);if(pt)cur.os.pointer('move',pt.x,pt.y);}
     const show = part && part !== 'body' && (part !== 'screen' || (cur.os.isOn() && cur.model.isActiveScreen(p)));
     cvs.style.cursor = show ? 'pointer' : 'grab';
     if (show) {
@@ -645,7 +645,7 @@
 
   window.addEventListener('keydown', ev => {
     if (ev.target.tagName === 'INPUT') return;
-    if (mode === 'focus' && cur?.d?.mac && cur.os.macKey(ev.key, !!(ev.metaKey || ev.ctrlKey), !!ev.shiftKey)) { ev.preventDefault(); return; }
+    if (mode === 'focus' && cur?.d?.mac && !cur?.d?.windowsPC && cur.os.macKey(ev.key, !!(ev.metaKey || ev.ctrlKey), !!ev.shiftKey)) { ev.preventDefault(); return; }
     if (mode === 'lineup') {
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { lineupTarget = T.MathUtils.clamp(lineupTarget + (ev.key === 'ArrowRight' ? 0.9 : -0.9), lineupMin, lineupMax); syncRange(); }
       return;
