@@ -54,7 +54,7 @@
     if(!this.active)return;
     this.root.classList.remove('vp-booting');this.root.querySelector('#vpBoot').hidden=true;this.root.querySelector('#vpUI').hidden=false;
     this.root.querySelector('#vpDate').textContent=this.device?.os||'visionOS';
-    this.root.querySelector('#vpCameraStatus').textContent=cameraReady?'后置摄像头实时透视':'摄像头不可用 · 模拟透视模式';
+    if(cameraReady){fallback.hidden=true;this.root.querySelector('#vpCameraStatus').textContent='后置摄像头实时透视';}else{fallback.hidden=false;this.root.querySelector('#vpCameraStatus').textContent='摄像头未连接 · 模拟透视模式';}
    },3200);
    try{
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('当前浏览器不支持摄像头访问');
