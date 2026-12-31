@@ -133,6 +133,7 @@
     if (!opts.keepView) fitView('three', !opts.noAnim);
     const loc = e.d.mac ? 'Mac 电源键' : (e.d.buttons.power === 'top' ? '顶部右侧的睡眠/唤醒键' : '右侧的侧边按钮');
     if (e.d.fold) toast('点「展开 / 合上」开合 iPhone Duo，点侧边按钮开机');
+    else if (e.d.visionPro) toast('点击「戴上 Vision Pro」申请摄像头权限并进入空间体验');
     else if (!e.os.isOn()) toast(e.d.mac ? '点击 Mac 机身电源键，或下方「Mac 电源键」开机' : `点击机身${loc}，或下方「电源键」开机`);
   }
 
@@ -452,7 +453,7 @@
   function updateControls() {
     if (!cur) return;
     const os = cur.os, d = cur.d;
-    $('#stateText').textContent = os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state));
+    $('#stateText').textContent = d.visionPro ? (window.VisionProExperience?.active ? '空间体验中' : '待佩戴') : (os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state)));
     $('#stateDot').classList.toggle('on', os.state !== 'off');
     $('#stage').classList.toggle('vision-pro-mode',!!d.visionPro);
     $('#visionWear').hidden=!d.visionPro;
