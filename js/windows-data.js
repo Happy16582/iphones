@@ -67,6 +67,7 @@
     ['samsung-focus','Samsung Focus','SGH-i917',2010,'Windows Phone 7','4.0 英寸 Super AMOLED','480 × 800','Qualcomm Snapdragon S1 QSD8250','1 GHz 单核','512 MB','8 GB','黑色塑料一体机身','#16191d','5 MP','WP7'],
     ['htc-hd7','HTC HD7','T9292',2010,'Windows Phone 7','4.3 英寸 S-LCD','480 × 800','Qualcomm Snapdragon S1 QSD8250','1 GHz 单核','576 MB','8 GB','黑色金属 / 塑料机身','#202329','5 MP','WP7'],
     ['lumia-800','Nokia Lumia 800','RM-801',2011,'Windows Phone 7.5','3.7 英寸 AMOLED ClearBlack','480 × 800','Qualcomm Snapdragon S2 MSM8255','1.4 GHz 单核','512 MB','16 GB','聚碳酸酯一体成型机身','#168c9b','8 MP','WP7'],
+    ['lumia-510','Nokia Lumia 510','RM-889',2012,'Windows Phone 7.8','4.0 英寸 TFT LCD','480 × 800','Qualcomm Snapdragon S1 MSM7227A','800 MHz 单核','256 MB','4 GB','彩色聚碳酸酯机身','#20a5a5','5 MP','WP78'],
     ['lumia-900','Nokia Lumia 900','RM-823',2012,'Windows Phone 7.5','4.3 英寸 AMOLED ClearBlack','480 × 800','Qualcomm Snapdragon S2 APQ8055','1.4 GHz 单核','512 MB','16 GB','聚碳酸酯机身','#168c9b','8 MP','WP7'],
     ['lumia-920','Nokia Lumia 920','RM-821',2012,'Windows Phone 8','4.5 英寸 IPS PureMotion HD+','768 × 1280','Qualcomm Snapdragon S4 Plus MSM8960','1.5 GHz 双核','1 GB','32 GB','彩色聚碳酸酯机身','#e6c928','8.7 MP PureView','WP8'],
     ['lumia-1020','Nokia Lumia 1020','RM-875',2013,'Windows Phone 8','4.5 英寸 AMOLED','768 × 1280','Qualcomm Snapdragon S4 Plus','1.5 GHz 双核','2 GB','32 GB','聚碳酸酯机身 / 圆形相机凸台','#f0dc28','41 MP PureView','WP8'],
