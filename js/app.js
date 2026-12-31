@@ -120,6 +120,7 @@
   function select(i, opts = {}) {
     curIdx = (i + PH.length) % PH.length;
     const e = entry(curIdx);
+    if (cur && cur !== e && window.VisionProExperience?.active) { window.VisionProExperience.exit(); const vb=$('#visionWear'); if(vb){vb.querySelector('span').textContent='戴上 Vision Pro';vb.querySelector('b').textContent='◉';} }
     if (cur && cur !== e && window.__tearAllReset) window.__tearAllReset();
     if (cur && cur !== e && cur.model.group.parent === holder) holder.remove(cur.model.group);
     cur = e;
@@ -422,6 +423,12 @@
 
   // HTML 控制条
   const bPower = $('#bPower');
+  $('#visionWear').addEventListener('click', async () => {
+    const vp=window.VisionProExperience;if(!cur?.d.visionPro||!vp)return;
+    const btn=$('#visionWear');
+    if(vp.active){vp.exit();btn.querySelector('span').textContent='戴上 Vision Pro';btn.querySelector('b').textContent='◉';}
+    else{btn.querySelector('span').textContent='正在戴上…';btn.querySelector('b').textContent='◌';await vp.enter(cur.d);if(vp.active){btn.querySelector('span').textContent='摘下 Vision Pro';btn.querySelector('b').textContent='↗';}else{btn.querySelector('span').textContent='戴上 Vision Pro';btn.querySelector('b').textContent='◉';}}
+  });
   bPower.addEventListener('pointerdown', ev => { bPower.setPointerCapture(ev.pointerId); bPower.classList.add('down'); powerDown(); });
   bPower.addEventListener('pointerup', () => { bPower.classList.remove('down'); powerUp(); });
   const bHome = $('#bHome'), bVolUp = $('#bVolUp');
@@ -447,6 +454,9 @@
     const os = cur.os, d = cur.d;
     $('#stateText').textContent = os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state));
     $('#stateDot').classList.toggle('on', os.state !== 'off');
+    $('#visionWear').hidden=!d.visionPro;
+    if(d.visionPro){$('#visionWear').querySelector('span').textContent=window.VisionProExperience?.active?'摘下 Vision Pro':'戴上 Vision Pro';$('#visionWear').querySelector('b').textContent=window.VisionProExperience?.active?'↗':'◉';}
+    ['bPower','bHome','bVolUp','bVolDown','bMute','bCam','bFold','bUnlock'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=!!d.visionPro;});
     $('#bPowerLabel').textContent = d.mac ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮');
     const hb = $('#bHome'), assistant = assistantKind(); hb.querySelector('b').textContent = os.hasHome ? '◯' : '⌃'; hb.querySelector('span').textContent = assistant === 'siri-home' ? '主屏幕 / 长按 Siri' : (os.hasHome ? '主屏幕' : '上滑回主屏');
     const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : (assistant === 'firmware-home' ? '音量 + / 长按模拟 Home' : '音量 +'));
@@ -462,8 +472,9 @@
   }
 
   // ---------- 设备搜索与家族分类 ----------
-  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV'};
+  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV','vision-pro':'Vision Pro'};
   function deviceFamily(d) {
+    if(d.family==='vision-pro'||d.visionPro)return 'vision-pro';
     if(d.family==='apple-tv')return 'apple-tv';
     if(d.family==='mac'||d.mac)return 'mac';
     if(d.family==='ipad')return 'ipad';
@@ -480,7 +491,7 @@
     let lastYear=null,items='';
     for(const {d,i} of list){
       if(d.year!==lastYear){items+=`<div class="device-browser-year">${d.year}</div>`;lastYear=d.year;}
-      items+=`<button type="button" class="device-result" data-device-index="${i}"><span class="device-result-icon">${deviceFamily(d)==='apple-tv'?'▣':deviceFamily(d)==='mac'?'▰':deviceFamily(d)==='apple-watch'?'◫':deviceFamily(d)==='ipad'?'▯':deviceFamily(d)==='ipod'?'◉':'▯'}</span><span><b>${d.name}</b><small>${d.date||d.year} · ${FAMILY_LABELS[deviceFamily(d)]}</small></span><span class="device-result-arrow">›</span></button>`;
+      items+=`<button type="button" class="device-result" data-device-index="${i}"><span class="device-result-icon">${deviceFamily(d)==='apple-tv'?'▣':deviceFamily(d)==='mac'?'▰':deviceFamily(d)==='apple-watch'?'◫':deviceFamily(d)==='vision-pro'?'◉':deviceFamily(d)==='ipad'?'▯':deviceFamily(d)==='ipod'?'◉':'▯'}</span><span><b>${d.name}</b><small>${d.date||d.year} · ${FAMILY_LABELS[deviceFamily(d)]}</small></span><span class="device-result-arrow">›</span></button>`;
     }
     panel.innerHTML=`<div class="device-browser-head"><div><b>${title}</b><small>${list.length} 款设备 · 按发布时间排列</small></div><button type="button" id="closeDeviceBrowser" aria-label="关闭">×</button></div><div class="device-browser-list">${items||'<p class="device-empty">没有找到匹配的设备，请尝试其他名称。</p>'}</div>`;
     panel.hidden=false;
@@ -535,10 +546,13 @@
     const d = cur.d, el = $('#info'), ci = cur.colorIdx;
     const [h, w, dp] = d.dims;
     const rows = [
-      ['上市日期', d.date.replace(/-/g, ' / ')], ['首发系统', d.os], ['屏幕', `${d.display.inch} 英寸 ${d.display.tech}`], ['分辨率', `${d.display.res} 像素，${d.display.ppi} ppi`],
+      ['上市日期', d.date.replace(/-/g, ' / ')], ['首发系统', d.os], ['屏幕', d.visionPro?d.display.tech:`${d.display.inch} 英寸 ${d.display.tech}`], ['分辨率', d.visionPro?d.display.res:`${d.display.res} 像素，${d.display.ppi} ppi`],
       ['芯片', d.chip], ['运行内存', d.ram], ['存储容量', d.storage], ['后置相机', d.camera], ['前置相机', d.frontCamera],
       ['尺寸', d.mac?(d.macDimensionsText||`${h} × ${w} × ${dp} mm`):`${h} × ${w} × ${dp} mm`], ['重量', `${d.weight} g`], ['材质', d.material], ['接口', d.connector], ['网络', d.watch?(d.watchHasGPS?(d.watchConnectivity==='cellular'?'GPS + Cellular':'GPS'):'蓝牙 / Wi‑Fi（依赖 iPhone）'):d.network], ['首发价格', d.price]
     ];
+    if(d.visionPro){
+      rows.push(['Apple 型号',d.model],['空间显示',d.display.tech],['芯片架构',d.chip],['环境感知',d.sensors],['头带',d.band],['输入方式','眼动追踪、手势与语音（网页中以触控 / 鼠标模拟）'],['环境透视','浏览器申请后置摄像头权限，实时显示本机摄像头画面'],['本展品范围','3D 外观、启动动画与 visionOS 风格空间界面模拟；非真实 visionOS 固件']);
+    }
     if(d.watch){
       rows.push(
         ['Apple 型号（当前款）',d.watchModel],
