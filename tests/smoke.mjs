@@ -348,7 +348,7 @@ try {
   const appleTvAcceptance=await page.evaluate(()=>{
     const devices=window.PHONES.filter(d=>d.family==='apple-tv');
     const idx=window.PHONES.findIndex(d=>d.id==='appletv-4k-4-2026');window.museum.select(idx,{noAnim:true});
-    const e=window.museum.current;e.os.powerOn();e.os.go('home');e.os.tick(performance.now());
+    const e=window.museum.current;e.os.go('home');e.os.tick(performance.now());
     return {count:devices.length,screen:!!e.model.screen&&!!e.model.screen.material.map,texture:e.model.screen?.material?.map?.image===e.os.cv,renderer:e.os.isAppleTV,hasSetTopBox:e.model.root.children.length>4};
   });
   assert.equal(appleTvAcceptance.count,9,'All nine Apple TV generations must be catalogued');
