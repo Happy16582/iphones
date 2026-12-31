@@ -84,6 +84,14 @@ try {
   await page.locator('#phoneStudioOpen').click();
   assert.equal(await page.locator('#phoneStudio').evaluate(el=>el.classList.contains('open')),true,'Phone creator should open as an independent studio');
   await page.waitForSelector('#ps3DPreview canvas',{timeout:12000});
+  assert.ok(await page.locator('#psAppearanceDevice option').count()>20,'Appearance picker should list museum devices');
+  await page.locator('#psAppearanceDevice').selectOption({label:/iPhone 4 ·/});
+  await page.locator('#psApplyAppearance').click();
+  const appearance=await page.evaluate(()=>({width:document.querySelector('#psWidth').value,height:document.querySelector('#psHeight').value,jack:document.querySelector('#psHeadphoneJack').checked,template:document.querySelector('#psAppearanceDevice').value}));
+  assert.equal(Number(appearance.width),58.6,'Appearance template should copy museum device width');
+  assert.equal(Number(appearance.height),115.2,'Appearance template should copy museum device height');
+  assert.equal(appearance.jack,true,'Appearance template should copy the museum device headphone jack');
+  assert.ok(appearance.template,'Appearance template id should be retained');
   const studio3D=await page.locator('#ps3DPreview canvas').evaluate(el=>({width:el.width,height:el.height}));
   assert.ok(studio3D.width>0&&studio3D.height>0,'Phone creator must render a real Three.js 3D canvas');
   await page.locator('[data-ps-tab="system"]').click();
