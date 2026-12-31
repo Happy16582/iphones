@@ -2360,29 +2360,86 @@
   // Windows desktop shell: version-specific boot branding, desktop, taskbar, start menu and window interactions.
   PhoneOS.prototype.drawWindowsDesktop = function(g){
     const W=this.W,H=this.H,v=String(this.firmwareVersion||this.d.windowsRelease||this.d.os||'Windows 11'),lower=v.toLowerCase();
-    const year=lower.includes('nt 3.51')?1995:lower.includes('nt 3.5')?1994:lower.includes('nt 3.1')?1993:lower.includes('nt 4.0')?1996:lower.includes('1.0')?1985:lower.includes('2.0')?1987:lower.includes('2.1')?1988:lower.includes('3.0')?1990:lower.includes('3.1')?1992:lower.includes('95')?1995:lower.includes('98')?1998:lower.includes('2000')?2000:lower.includes('millennium')?2000:lower.includes('xp')?2001:lower.includes('vista')?2007:lower.includes('windows 7')?2009:lower.includes('windows 8.1')?2013:lower.includes('windows 8')?2012:lower.includes('windows 10')?2015:2021;
-    const era=lower.includes('nt 3.51')?'w3':year<1990?'w1':year<1995?'w3':year<2001?'w9x':year<2007?'xp':year<2012?'aero':year<2015?'metro':'modern';
-    const colors={w1:['#c0c0c0','#101010','#000080'],w3:['#008080','#c0c0c0','#000080'],w9x:['#008080','#c0c0c0','#000080'],xp:['#245b9b','#75b8e8','#164d91'],aero:['#0c3156','#5bb6db','#122d59'],metro:['#542b83','#1b173b','#39235e'],modern:['#0759a6','#0a2445','#1167b6']}[era];
-    const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,colors[0]);bg.addColorStop(1,colors[1]);g.fillStyle=bg;g.fillRect(0,0,W,H);
-    if(era==='xp'){g.fillStyle='#72a9df';g.fillRect(0,H*.52,W,H*.48);g.fillStyle='#6b9e32';g.beginPath();g.moveTo(0,H*.78);g.bezierCurveTo(W*.2,H*.52,W*.35,H*.7,W*.52,H*.66);g.bezierCurveTo(W*.7,H*.53,W*.82,H*.7,W,H*.56);g.lineTo(W,H);g.lineTo(0,H);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(W*.78,H*.2,H*.12,0,Math.PI*2);g.fill();}
-    if(era==='aero'||era==='modern'){g.save();g.globalAlpha=.3;for(let i=0;i<5;i++){g.strokeStyle=i%2?'#80d5ff':'#d8f5ff';g.lineWidth=H*.035;g.beginPath();g.ellipse(W*.56,H*.55,W*(.2+i*.055),H*(.12+i*.035),-.45,0,Math.PI*2);g.stroke();}g.restore();}
-    if(era==='metro'){g.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<5;i++)g.fillRect(W*.62+i*W*.07,H*.16,W*.065,H*.13);}
-    if(era==='w1'){g.fillStyle='#fff';g.font='bold '+Math.max(12,H*.035)+'px Arial';g.fillText('MS-DOS Executive',12,28);}
-    const iconNames=era==='w1'?['MS-DOS Executive','Clipboard','Calendar']:['此电脑','浏览器','文档','回收站'];
-    const iconColors=['#e7e7e7','#f2c94c','#69b8e8','#c6c6c6'];
-    iconNames.forEach((name,i)=>{const x=18+(i%2)*Math.max(78,W*.095),y=era==='w1'?H*.22+i*H*.13:24+Math.floor(i/2)*Math.max(82,H*.15);g.fillStyle=iconColors[i%4];rr(g,x,y,34,31,5);g.fill();g.fillStyle='#1a2430';g.font='bold 17px Arial';g.fillText(['▣','🌐','▤','♻'][i%4],x+7,y+22);g.fillStyle='#fff';g.font=Math.max(10,H*.018)+'px Arial';g.textAlign='left';g.fillText(name,x-2,y+46);});
-    if(era==='w1'||era==='w3'){
-      g.fillStyle='#c0c0c0';g.fillRect(0,0,W,Math.max(24,H*.06));g.fillStyle='#111';g.font='bold '+Math.max(11,H*.025)+'px Arial';g.fillText(era==='w1'?'File   Edit   View   Special':'File   Options   Window   Help',10,Math.max(17,H*.043));
-      const x=W*.1,y=H*.14,w=W*.78,h=H*.65;g.fillStyle='#c0c0c0';g.fillRect(x,y,w,h);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x,y,w,h);g.fillStyle='#000080';g.fillRect(x,y,w,Math.max(24,H*.055));g.fillStyle='#fff';g.font='bold '+Math.max(12,H*.027)+'px Arial';g.fillText(era==='w1'?'MS-DOS Executive':'Program Manager',x+10,y+H*.038);
-      const groups=era==='w1'?['A:\\','C:\\','COMMAND.COM','CONTROL.EXE','NOTEPAD.EXE']:['Main','Accessories','Games','Applications'];groups.forEach((s,i)=>{const gx=x+24+(i%3)*w*.29,gy=y+H*.12+Math.floor(i/3)*H*.18;g.fillStyle='#e6e6e6';g.fillRect(gx,gy,w*.23,H*.13);g.strokeStyle='#555';g.strokeRect(gx,gy,w*.23,H*.13);g.fillStyle='#111';g.font=Math.max(10,H*.022)+'px Arial';g.fillText(s,gx+8,gy+H*.07);});
+    const era=lower.includes('nt 3.')?'nt3':lower.includes('1.0')?'w1':lower.includes('2.')?'w2':lower.includes('3.')?'w3':
+      lower.includes('windows 95')?'w95':lower.includes('windows 98')?'w98':lower.includes('millennium')?'wme':
+      lower.includes('windows 2000')?'w2000':lower.includes('xp')?'xp':lower.includes('vista')?'vista':
+      lower.includes('windows 7')?'win7':lower.includes('windows 8')?'win8':lower.includes('windows 10')?'win10':'win11';
+    this.windowsEra=era;
+    const palettes={
+      w1:['#c0c0c0','#a7a7a7','#000080'],w2:['#c0c0c0','#d4d4d4','#000080'],w3:['#008080','#c0c0c0','#000080'],nt3:['#008080','#b8b8b8','#000080'],
+      w95:['#008080','#008080','#000080'],w98:['#087e86','#087e86','#173b8d'],wme:['#2a6f9d','#183d75','#1d4d91'],w2000:['#008080','#008080','#001b58'],
+      xp:['#245b9b','#75b8e8','#164d91'],vista:['#0c3156','#5bb6db','#122d59'],win7:['#123b66','#42a8ce','#0c2b50'],
+      win8:['#542b83','#1b173b','#39235e'],win10:['#0759a6','#0a2445','#1167b6'],win11:['#152d50','#0b1426','#2478c9']
+    };
+    const colors=palettes[era],bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,colors[0]);bg.addColorStop(1,colors[1]);g.fillStyle=bg;g.fillRect(0,0,W,H);
+    if(era==='xp'){
+      g.fillStyle='#72a9df';g.fillRect(0,H*.48,W,H*.52);g.fillStyle='#6b9e32';g.beginPath();g.moveTo(0,H*.78);g.bezierCurveTo(W*.2,H*.52,W*.35,H*.7,W*.52,H*.66);g.bezierCurveTo(W*.7,H*.53,W*.82,H*.7,W,H*.56);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+      g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.arc(W*.78,H*.2,H*.12,0,Math.PI*2);g.fill();
+    }else if(era==='vista'||era==='win7'){
+      g.save();g.globalAlpha=.42;for(let i=0;i<8;i++){g.strokeStyle=i%2?'#80d5ff':'#d8f5ff';g.lineWidth=H*.025;g.beginPath();g.ellipse(W*.57,H*.55,W*(.19+i*.055),H*(.1+i*.025),-.5,0,Math.PI*2);g.stroke();}g.restore();
+      g.fillStyle='rgba(210,245,255,.1)';g.fillRect(0,H*.88,W,H*.12);
+    }else if(era==='win11'){
+      const bloom=g.createRadialGradient(W*.56,H*.42,2,W*.56,H*.42,W*.48);bloom.addColorStop(0,'rgba(66,160,255,.7)');bloom.addColorStop(.45,'rgba(39,104,197,.22)');bloom.addColorStop(1,'rgba(5,14,32,0)');g.fillStyle=bloom;g.fillRect(0,0,W,H);
+      g.save();g.translate(W*.56,H*.48);g.rotate(-.36);for(let i=0;i<4;i++){g.fillStyle=['rgba(91,182,255,.23)','rgba(33,118,220,.25)','rgba(118,196,255,.18)','rgba(27,82,173,.2)'][i];g.beginPath();g.ellipse(0,0,W*(.16+i*.035),H*(.12+i*.03),i*.18,0,Math.PI*2);g.fill();}g.restore();
+    }else if(era==='win8'){
+      g.fillStyle='#1c1c1c';g.fillRect(0,0,W,H);
+      const tiles=[['邮件','#1687c9'],['日历','#0873ad'],['照片','#6b9b40'],['天气','#1478a8'],['桌面','#4d4d4d'],['商店','#6a3f9d'],['消息','#008b79'],['视频','#a34b38']];
+      tiles.forEach((t,i)=>{const col=i%3,row=Math.floor(i/3),x=W*.08+col*W*.23,y=H*.13+row*H*.18;g.fillStyle=t[1];g.fillRect(x,y,W*.2,H*.15);g.fillStyle='#fff';g.font=Math.max(10,H*.022)+'px Segoe UI';g.fillText(t[0],x+9,y+H*.09);});
+      g.fillStyle='#fff';g.font=Math.max(18,H*.045)+'px Segoe UI';g.fillText('开始',W*.08,H*.09);
+    }else if(era==='win10'){
+      const glow=g.createRadialGradient(W*.55,H*.45,2,W*.55,H*.45,W*.5);glow.addColorStop(0,'rgba(52,154,255,.38)');glow.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=glow;g.fillRect(0,0,W,H);
+      g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=H*.012;g.strokeRect(W*.18,H*.25,W*.34,H*.45);
     }
-    if(this.windowsStart){g.fillStyle='rgba(20,28,42,.97)';rr(g,0,H- Math.min(H*.58,430),W*.42,Math.min(H*.58,430),8);g.fill();g.fillStyle='#fff';g.font='bold '+Math.max(13,H*.027)+'px Arial';g.fillText('开始',18,H- Math.min(H*.58,430)+30);['应用程序','文件资源管理器','设置','电源'].forEach((s,i)=>{g.font=Math.max(11,H*.022)+'px Arial';g.fillText(s,24,H-Math.min(H*.58,430)+76+i*42);});}
+    const classic=era==='w1'||era==='w2'||era==='w3'||era==='nt3';
+    const icons=era==='w1'?['MS-DOS Executive','Clipboard','Calendar']:classic?['Program Manager','File Manager','Control Panel','Accessories']:['此电脑','浏览器','文档','回收站'];
+    if(!['win8'].includes(era))icons.forEach((name,i)=>{
+      const x=18+(i%2)*Math.max(78,W*.095),y=24+Math.floor(i/2)*Math.max(82,H*.15);
+      g.fillStyle=['#e7e7e7','#f2c94c','#69b8e8','#c6c6c6'][i%4];rr(g,x,y,34,31,4);g.fill();
+      g.fillStyle='#1a2430';g.font='bold 17px Arial';g.fillText(['▣','🌐','▤','♻'][i%4],x+7,y+22);
+      g.fillStyle='#fff';g.font=Math.max(10,H*.018)+'px Arial';g.fillText(name,x-2,y+46);
+    });
+    if(classic){
+      g.fillStyle='#c0c0c0';g.fillRect(0,0,W,Math.max(24,H*.06));g.fillStyle='#111';g.font='bold '+Math.max(11,H*.025)+'px Arial';
+      g.fillText(era==='w1'?'File   Edit   View   Special':'File   Options   Window   Help',10,Math.max(17,H*.043));
+      const x=W*.1,y=H*.14,w=W*.78,h=H*.65;g.fillStyle='#c0c0c0';g.fillRect(x,y,w,h);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(x,y,w,h);
+      g.fillStyle='#000080';g.fillRect(x,y,w,Math.max(24,H*.055));g.fillStyle='#fff';g.font='bold '+Math.max(12,H*.027)+'px Arial';
+      g.fillText(era==='w1'?'MS-DOS Executive':era==='w2'?'Windows 2.x · Overlapping windows':'Program Manager',x+10,y+H*.038);
+      const groups=era==='w1'?['A:\\','C:\\','COMMAND.COM','CONTROL.EXE','NOTEPAD.EXE']:['Main','Accessories','Games','Applications'];
+      groups.forEach((s,i)=>{const gx=x+24+(i%3)*w*.29,gy=y+H*.12+Math.floor(i/3)*H*.18;g.fillStyle='#e6e6e6';g.fillRect(gx,gy,w*.23,H*.13);g.strokeStyle='#555';g.strokeRect(gx,gy,w*.23,H*.13);g.fillStyle='#111';g.font=Math.max(10,H*.022)+'px Arial';g.fillText(s,gx+8,gy+H*.07);});
+      if(era==='w2'){g.fillStyle='#d7d7d7';g.fillRect(W*.48,H*.36,W*.38,H*.3);g.strokeStyle='#fff';g.strokeRect(W*.48,H*.36,W*.38,H*.3);g.fillStyle='#000080';g.fillRect(W*.48,H*.36,W*.38,H*.05);g.fillStyle='#fff';g.fillText('Calculator',W*.5,H*.4);}
+    }
+    if(era==='win8'&&this.state!=='app'){
+      // Windows 8/8.1 retain the tile-first Start screen instead of a classic desktop taskbar.
+    }else{
+      const barH=Math.max(28,H*.065),barY=H-barH;
+      g.fillStyle=classic||era==='w95'||era==='w98'||era==='w2000'?'#c0c0c0':era==='wme'?'#1d5e9b':era==='xp'?'#2456a6':era==='vista'||era==='win7'?'rgba(15,30,48,.76)':era==='win10'?'rgba(20,27,37,.95)':'rgba(20,25,33,.88)';
+      g.fillRect(0,barY,W,barH);
+      if(classic||era==='w95'||era==='w98'||era==='w2000'||era==='wme'){
+        g.fillStyle='#111';g.font='bold '+Math.max(11,H*.024)+'px Arial';g.fillText('开始',12,barY+barH*.68);
+        g.fillStyle='#fff';g.strokeStyle='#555';g.strokeRect(8,barY+3,W*.13,barH-6);
+      }else if(era==='win11'){
+        g.fillStyle='#fff';g.font='bold '+Math.max(16,H*.032)+'px Segoe UI';g.textAlign='center';g.fillText('⊞',W*.5,barY+barH*.7);g.textAlign='left';
+      }else{
+        g.fillStyle='#fff';g.font='bold '+Math.max(16,H*.032)+'px Segoe UI';g.fillText('⊞',18,barY+barH*.7);
+      }
+      g.fillStyle=era==='w1'?'#222':'#fff';g.font=Math.max(10,H*.02)+'px Arial';g.textAlign='right';g.fillText(new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),W-14,barY+barH*.66);g.textAlign='left';
+    }
+    if(this.windowsStart){
+      const h=Math.min(H*.62,430),classicStart=classic||era==='w95'||era==='w98'||era==='w2000'||era==='wme';
+      g.fillStyle=classicStart?'#c0c0c0':'rgba(20,28,42,.97)';rr(g,era==='win11'?W*.28:0,H-h,era==='win11'?W*.44:W*.42,h,classicStart?0:8);g.fill();
+      g.fillStyle=classicStart?'#111':'#fff';g.font='bold '+Math.max(13,H*.027)+'px Arial';g.fillText('开始',era==='win11'?W*.31:18,H-h+30);
+      ['应用程序','文件资源管理器','设置','电源'].forEach((s,i)=>{g.font=Math.max(11,H*.022)+'px Arial';g.fillText(s,(era==='win11'?W*.31:24),H-h+76+i*42);});
+    }
     if(this.state==='app'){
-      const x=W*.13,y=H*.12,w=W*.72,h=H*.72;g.fillStyle='rgba(0,0,0,.42)';g.fillRect(0,0,W,H);g.fillStyle=era==='w1'?'#c0c0c0':'#f2f3f5';rr(g,x,y,w,h,era==='w1'?0:8);g.fill();g.fillStyle=era==='w1'?'#000080':'#1559a6';g.fillRect(x,y,w,Math.max(25,H*.055));g.fillStyle='#fff';g.font='bold '+Math.max(12,H*.026)+'px Arial';g.fillText(this.windowsAppTitle||'文件资源管理器',x+14,y+H*.038);g.fillStyle='#e34b4b';rr(g,x+w-36,y+5,28,Math.max(18,H*.04),3);g.fill();g.fillStyle='#fff';g.fillText('×',x+w-29,y+H*.037);g.fillStyle='#242832';g.font=Math.max(12,H*.026)+'px Arial';g.fillText(this.windowsAppTitle==='浏览器'?'欢迎使用 Microsoft Edge':this.windowsAppTitle==='设置'?'系统 · 显示 · 网络 · 更新':this.windowsAppTitle==='终端'?'C:\\Users\\Museum>_':'此电脑   文档   下载   图片',x+22,y+H*.16);g.strokeStyle='#c8cbd0';g.strokeRect(x+12,y+H*.1,w-24,h-H*.16);
+      const x=W*.13,y=H*.12,w=W*.72,h=H*.72;g.fillStyle='rgba(0,0,0,.42)';g.fillRect(0,0,W,H);
+      g.fillStyle=classic?'#c0c0c0':'#f2f3f5';rr(g,x,y,w,h,classic?0:8);g.fill();
+      g.fillStyle=classic?'#000080':'#1559a6';g.fillRect(x,y,w,Math.max(25,H*.055));g.fillStyle='#fff';
+      g.font='bold '+Math.max(12,H*.026)+'px Arial';g.fillText(this.windowsAppTitle||'文件资源管理器',x+14,y+H*.038);
+      g.fillStyle='#e34b4b';rr(g,x+w-36,y+5,28,Math.max(18,H*.04),3);g.fill();g.fillStyle='#fff';g.fillText('×',x+w-29,y+H*.037);
+      g.fillStyle='#242832';g.font=Math.max(12,H*.026)+'px Arial';
+      g.fillText(this.windowsAppTitle==='浏览器'?'欢迎使用 Microsoft Edge':this.windowsAppTitle==='设置'?'系统 · 显示 · 网络 · 更新':this.windowsAppTitle==='终端'?'C:\\\\Users\\\\Museum>_':'此电脑   文档   下载   图片',x+22,y+H*.16);
+      g.strokeStyle='#c8cbd0';g.strokeRect(x+12,y+H*.1,w-24,h-H*.16);
     }
-    if(era!=='w1'&&era!=='w3'){const barH=Math.max(28,H*.065),barY=H-barH;g.fillStyle=era==='w9x'?'#c0c0c0':era==='xp'?'#2456a6':era==='aero'?'rgba(15,30,48,.82)':era==='metro'?'#15121c':'rgba(20,25,33,.88)';g.fillRect(0,barY,W,barH);
-      if(era==='w9x'){g.fillStyle='#111';g.font='bold '+Math.max(11,H*.024)+'px Arial';g.fillText('开始',12,barY+barH*.68);}else{g.fillStyle='#fff';g.font='bold '+Math.max(16,H*.032)+'px Arial';g.fillText('⊞',18,barY+barH*.7);}
-      g.fillStyle='#fff';g.font=Math.max(10,H*.02)+'px Arial';g.textAlign='right';g.fillText(new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}),W-14,barY+barH*.66);g.textAlign='left';}
   };
   PhoneOS.prototype.windowsPointer = function(type,x,y){
     const W=this.W,H=this.H,bar=H-Math.max(28,H*.065);
