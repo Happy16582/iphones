@@ -197,6 +197,10 @@
     let textFill = '#' + shade(base, light ? -0.28 : 0.3).getHexString();
     let logoS = 13, logoY = H * b.logoY;
 
+    if (b.style === 'google') {
+      const grad=g.createLinearGradient(W*.36,logoY-8,W*.64,logoY+8);grad.addColorStop(0,'#4285f4');grad.addColorStop(.28,'#34a853');grad.addColorStop(.52,'#fbbc05');grad.addColorStop(.76,'#ea4335');grad.addColorStop(1,'#4285f4');
+      g.fillStyle=grad;g.font='700 18px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('G',W/2,logoY);txt(g,'Google',W/2,H*.66,4.2,'#'+shade(base,light?-0.28:0.3).getHexString(),600);txt(g,'Model '+(d.modelNumber||''),W/2,H*.92,1.15,'#'+shade(base,light?-0.24:0.28).getHexString(),400);return tex(cv);
+    }
     if (b.style === 'ipad') {
       drawApple(g, W / 2, logoY, 17, logoFill);
       txt(g, 'iPad', W / 2, H * 0.64, 5.2, textFill, 500);
