@@ -248,6 +248,7 @@
     if (part === 'screen') {
       const touchPt = screenPt(cur.model, ray.ray);
       if (window.__labTouchDisabled && window.__labTouchDisabled(cur.model, p, touchPt)) { toast('该区域触摸层已损坏，无法响应'); return; }
+      if (window.__tearAllTouchDisabled && window.__tearAllTouchDisabled(cur.model, p, touchPt)) { toast('该区域触摸层已被撕掉，请使用鼠标操作'); return; }
       const os = cur.os;
       if (!cur.model.isActiveScreen(p)) return;
       if (os.state === 'sleep' && !os.hasHome) { os.go('lock'); controls.enabled = false; drag = { type: 'none' }; return; }
