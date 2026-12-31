@@ -2383,7 +2383,7 @@
       g.save();g.translate(W*.56,H*.48);g.rotate(-.36);for(let i=0;i<4;i++){g.fillStyle=['rgba(91,182,255,.23)','rgba(33,118,220,.25)','rgba(118,196,255,.18)','rgba(27,82,173,.2)'][i];g.beginPath();g.ellipse(0,0,W*(.16+i*.035),H*(.12+i*.03),i*.18,0,Math.PI*2);g.fill();}g.restore();
     }else if(era==='win8'){
       g.fillStyle='#1c1c1c';g.fillRect(0,0,W,H);
-      const tiles=[['邮件','#1687c9'],['日历','#0873ad'],['照片','#6b9b40'],['天气','#1478a8'],['桌面','#4d4d4d'],['商店','#6a3f9d'],['消息','#008b79'],['视频','#a34b38']];
+      const tiles=[['浏览器','#1687c9'],['文件','#0873ad'],['照片','#6b9b40'],['设置','#1478a8'],['此电脑','#4d4d4d'],['商店','#6a3f9d'],['音乐','#008b79'],['终端','#a34b38']];
       tiles.forEach((t,i)=>{const col=i%3,row=Math.floor(i/3),x=W*.08+col*W*.23,y=H*.13+row*H*.18;g.fillStyle=t[1];g.fillRect(x,y,W*.2,H*.15);g.fillStyle='#fff';g.font=Math.max(10,H*.022)+'px Segoe UI';g.fillText(t[0],x+9,y+H*.09);});
       g.fillStyle='#fff';g.font=Math.max(18,H*.045)+'px Segoe UI';g.fillText('开始',W*.08,H*.09);
     }else if(era==='win10'){
@@ -2452,7 +2452,7 @@
       if(y>=bar){const startHit=this.windowsEra==='win11'?(x>W*.42&&x<W*.58):x<W*.14;if(startHit){this.windowsStart=!this.windowsStart;if(this.state==='app')this.go('home');}else if(this.state==='app'){this.go('home');}else{this.windowsStart=false;} }
       else if(this.windowsStart){const idx=Math.max(0,Math.min(3,Math.floor((y-(H-Math.min(H*.58,430)+48))/42)));const names=['应用程序','文件资源管理器','设置','电源'];this.windowsStart=false;if(idx===3)this.go('shutdown');else this.openApp(idx===2?'settings':idx===0?'store':'documents');this.windowsAppTitle=names[idx];}
       else if(this.state==='app'&&x>W*.82&&y<H*.25){this.go('home');}
-      else if(this.state==='home'){if(this.windowsEra==='win8'){const col=Math.max(0,Math.min(2,Math.floor((x-W*.08)/(W*.23)))),row=Math.max(0,Math.floor((y-H*.13)/(H*.18))),idx=row*3+col,ids=['messages','calendar','photos','weather','computer','store','messages','movies'];this.windowsAppTitle=['邮件','日历','照片','天气','桌面','商店','消息','视频'][idx]||'应用';this.openApp(ids[idx]||'store');}else{const col=Math.max(0,Math.floor((x-18)/Math.max(78,W*.095))),row=Math.max(0,Math.floor((y-24)/Math.max(82,H*.15))),idx=row*2+col;const ids=['computer','browser','documents','recycle'];this.windowsAppTitle=['此电脑','浏览器','文档','回收站'][idx]||'文件资源管理器';this.openApp(ids[idx]||'computer');}}
+      else if(this.state==='home'){if(this.windowsEra==='win8'){const col=Math.max(0,Math.min(2,Math.floor((x-W*.08)/(W*.23)))),row=Math.max(0,Math.floor((y-H*.13)/(H*.18))),idx=row*3+col,ids=['browser','documents','photos','settings','computer','store','music','terminal'];this.windowsAppTitle=['浏览器','文件','照片','设置','此电脑','商店','音乐','终端'][idx]||'商店';this.openApp(ids[idx]||'store');}else{const col=Math.max(0,Math.floor((x-18)/Math.max(78,W*.095))),row=Math.max(0,Math.floor((y-24)/Math.max(82,H*.15))),idx=row*2+col;const ids=['computer','browser','documents','recycle'];this.windowsAppTitle=['此电脑','浏览器','文档','回收站'][idx]||'文件资源管理器';this.openApp(ids[idx]||'computer');}}
       this.dirtyOff=true;this.lastDraw=-1;this.emit();
     }
   };
