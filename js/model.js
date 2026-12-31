@@ -759,7 +759,7 @@
 
     lens(L, x, y, surf, M) {
       const grp = new T.Group(); grp.position.set(x, y, surf); this.root.add(grp);
-      const cyl = (rad, h, mat, z) => { const g = new T.CylinderGeometry(rad, rad, h, 56); g.rotateX(Math.PI / 2); const m = new T.Mesh(g, mat); m.position.z = z; grp.add(m); this.disposables.push(g); return m; };
+      const cyl = (rad, h, mat, z) => { const g = new T.CylinderGeometry(rad, rad, h, 56); g.rotateX(Math.PI / 2); const m = new T.Mesh(g, mat); m.name = 'Camera lens element'; m.userData.part = 'camera-lens'; m.position.z = z; grp.add(m); this.disposables.push(g); return m; };
       const d = L.d;
       if (L.flush) {
         cyl(d / 2, 0.14, M.ringDark, -0.04); cyl(d / 2 * 0.72, 0.16, M.lensGlass, -0.06); cyl(d * 0.14, 0.17, M.iris, -0.07);
