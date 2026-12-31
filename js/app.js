@@ -120,6 +120,7 @@
   function select(i, opts = {}) {
     curIdx = (i + PH.length) % PH.length;
     const e = entry(curIdx);
+    if (cur && cur !== e && window.__tearAllReset) window.__tearAllReset();
     if (cur && cur !== e && cur.model.group.parent === holder) holder.remove(cur.model.group);
     cur = e;
     clearTimeout(heldActionTimer); heldActionPart = null; heldActionFired = false;
