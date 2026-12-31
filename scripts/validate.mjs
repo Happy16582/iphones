@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
+for (const file of ['js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -24,6 +24,11 @@ for (const file of ['js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
   }
 }
 
+const googleSource=read('js/google-data.js');
+const googleWindow={PHONES:[]};new Function('window',googleSource)(googleWindow);
+if(googleWindow.GOOGLE_DEVICES?.length!==52)errors.push('Expected 52 Google Nexus / Pixel devices, found '+(googleWindow.GOOGLE_DEVICES?.length||0));
+if(!html.includes('src="js/google-data.js"')||!ids.has('extraDevices')||!ids.has('backAppleMuseum')||!ids.has('googleCategory'))errors.push('Google Android museum entry, navigation or catalogue loading is missing');
+if(!googleWindow.GOOGLE_DEVICES?.some(d=>d.id==='pixel-11-pro-fold'&&d.fold?.inner&&d.fold?.outer))errors.push('Pixel 11 Pro Fold outer/inner display record is missing');
 const data = read('js/data.js');
 const phoneCount = [...data.matchAll(/\bid:\s*'([^']+)'/g)].length;
 if (phoneCount !== 27) errors.push('Expected 27 base iPhone records, found ' + phoneCount);
