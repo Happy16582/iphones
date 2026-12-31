@@ -72,7 +72,7 @@
   }
   stopCamera(){if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}const v=this.root?.querySelector('#vpPassthrough');if(v)v.srcObject=null;}
   exit(){
-   if(!this.active)return;this.active=false;clearTimeout(this.bootTimer);this.stopCamera();this.root.hidden=true;this.root.classList.remove('vp-entering','vp-booting');this.root.querySelector('#vpWindow').hidden=true;this.root.querySelector('#vpUI').hidden=true;this.root.querySelector('#vpBoot').hidden=false;this.mode='home';const btn=document.querySelector('#visionWear');if(btn){btn.querySelector('span').textContent='戴上 Vision Pro';btn.querySelector('b').textContent='◉';}
+   if(!this.active)return;this.active=false;clearTimeout(this.bootTimer);this.stopCamera();const selected=window.museum?.current;if(selected?.d?.visionPro&&selected.os.state==='sleep')selected.os.go('home');this.root.hidden=true;this.root.classList.remove('vp-entering','vp-booting');this.root.querySelector('#vpWindow').hidden=true;this.root.querySelector('#vpUI').hidden=true;this.root.querySelector('#vpBoot').hidden=false;this.mode='home';const btn=document.querySelector('#visionWear');if(btn){btn.querySelector('span').textContent='戴上 Vision Pro';btn.querySelector('b').textContent='◉';}
   }
   openApp(id){
    if(!this.active||this.root.querySelector('#vpUI').hidden)return;
