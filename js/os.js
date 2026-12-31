@@ -64,7 +64,7 @@
       this.state = 'off'; this.t0 = 0; this.t = 0;
       this.muted = false; this.vol = 0.5; this.hud = null; this.flashlight = false;
       this.drag = null; this.knob = 0; this.lockDX = 0; this.lockDY = 0;
-      this.apps = this.isMac ? {grid:['finder','safari','mail','calendar','photos','music','settings','terminal','messages','preview','maps','facetime'],dock:['finder','safari','mail','photos']} : appLists(this.osv, this.modern);
+      this.apps = this.isAppleTV ? {grid:['tvplus','movies','shows','music','photos','appstore','settings','computers'],dock:['tvplus','movies','shows','music']} : (this.isMac ? {grid:['finder','safari','mail','calendar','photos','music','settings','terminal','messages','preview','maps','facetime'],dock:['finder','safari','mail','photos']} : appLists(this.osv, this.modern));
       if (d.family === 'ipad') {
         this.apps.grid = this.apps.grid.filter(k => k !== 'phone');
         this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
@@ -112,6 +112,7 @@
       this.firmwareFamily = kind;
       // The installed OS family controls the screen runtime; the physical exhibit model remains unchanged.
       this.isMac = kind === 'macOS';
+      this.isAppleTV = kind === 'tvOS';
       this.firmwareVersion = String(version || '未知');
       this.firmwareMajor = major;
       this.firmwareMinor = minor;
@@ -125,7 +126,7 @@
       this.lockStyle = this.skeuo ? 'slider' : (this.osv < 10 ? 'swipe' : (this.hasHome ? 'press' : 'faceid'));
       this.watchApp = false; this.watchMode = 'face'; this.watchFaceEdit = false;
       this.watchApps = this.watchAppCatalog();
-      this.apps = this.isMac ? {grid:['finder','safari','mail','calendar','photos','music','settings','terminal','messages','preview','maps','facetime'],dock:['finder','safari','mail','photos']} : appLists(this.osv, this.modern);
+      this.apps = this.isAppleTV ? {grid:['tvplus','movies','shows','music','photos','appstore','settings','computers'],dock:['tvplus','movies','shows','music']} : (this.isMac ? {grid:['finder','safari','mail','calendar','photos','music','settings','terminal','messages','preview','maps','facetime'],dock:['finder','safari','mail','photos']} : appLists(this.osv, this.modern));
       if (kind === 'iPadOS' || this.d.family === 'ipad') {
         this.apps.grid = this.apps.grid.filter(k => k !== 'phone');
         this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
@@ -522,9 +523,9 @@
     appleTVTap(x,y){
       if(this.state==='off'||this.state==='sleep'){this.powerOn();return;}
       if(this.tvPlaying){this.tvPlaying=false;this.go('home');return;}
-      const col=Math.max(0,Math.min(2,Math.floor((x-54)/(this.W*.29)))),row=y<260?0:1;
+      const col=Math.max(0,Math.min(2,Math.floor((x-54)/(this.W*.29)))),row=y<275?0:1;
       this.tvSelected=row*3+col;
-      if(y<260&&x>54&&x<this.W*.9){this.tvPlaying=true;this.tvPlayingTitle=['Apple TV+ 原创内容','电影','电视节目','音乐','照片','App Store'][this.tvSelected];}
+      if(y>=130&&y<405&&x>54&&x<this.W*.9){this.tvPlaying=true;this.tvPlayingTitle=['Apple TV+ 原创内容','电影','电视节目','音乐','照片','App Store'][this.tvSelected];}
       this.dirtyOff=true;this.lastDraw=-1;
     }
     drawAppleTV(g){
