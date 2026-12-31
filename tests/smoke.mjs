@@ -685,7 +685,7 @@ try {
     e.os.pointer('down',24,40);e.os.pointer('up',24,40);const desktopApp=e.os.state==='app';e.os.go('home');e.os.powerShort();const slept=e.os.state==='sleep';e.os.powerShort();const woke=e.os.state==='home';
     return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:desktopBooted,screen:!!screen&&e.model.isActiveScreen(screen),screenOpenedApp,power:power?.userData?.part,startMenu,startMenuApp,desktopApp,slept,woke,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
   });
-  assert.equal(windowsCatalogue.count,36,'Windows museum must include 27 chronological workstation exhibits');
+  assert.equal(windowsCatalogue.count,36,'Windows museum must include 36 chronological workstation exhibits');
   assert.equal(windowsCatalogue.first,'Windows 1.01','The timeline must begin with Windows 1.01');
   assert.equal(windowsCatalogue.latest,'Windows 11 26H2','The timeline must include Windows 11 26H2');
   assert.ok(windowsCatalogue.monitorModels>=10&&windowsCatalogue.hosts>=10,'Monitor and host hardware must evolve across generations');
