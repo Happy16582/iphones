@@ -64,7 +64,7 @@ try {
   assert.equal(resetState.firmware,null,'Reload must clear installed firmware package records');
   assert.equal(resetState.session,null,'Reload must clear museum session records');
   assert.ok(!resetState.lab || JSON.parse(resetState.lab).damage?.seed===undefined,'Reload must remove prior damage even when the lab leaves an empty store key absent');
-  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 317, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 337, null, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -72,7 +72,7 @@ try {
       ' consoleErrors=' + JSON.stringify(consoleErrors) + ' failedRequests=' + JSON.stringify(failedRequests));
   });
   await page.waitForSelector('#stage canvas', { timeout: 15000 });
-  await page.waitForFunction(() => window.__lab, { timeout: 30000 }).catch(() => {
+  await page.waitForFunction(() => window.__lab, null, { timeout: 30000 }).catch(() => {
     throw new Error('Repair lab module did not initialize. pageErrors=' + JSON.stringify(pageErrors) +
       ' consoleErrors=' + JSON.stringify(consoleErrors) + ' failedRequests=' + JSON.stringify(failedRequests));
   });
@@ -448,7 +448,7 @@ try {
 
   // Check model-specific battery persistence and wired / wireless charging UI.
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-18-pro'), { noAnim: true }));
-  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone 18 Pro' && document.querySelector('#labWireless')?.disabled === false, { timeout: 5000 }).catch(async () => {
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone 18 Pro' && document.querySelector('#labWireless')?.disabled === false, null, { timeout: 5000 }).catch(async () => {
     throw new Error('Qi charging should be enabled for iPhone 18 Pro: ' + JSON.stringify(await page.evaluate(() => ({ name: document.querySelector('#labPhoneName')?.textContent, disabled: document.querySelector('#labWireless')?.disabled, family: window.museum.current?.d.family, year: window.museum.current?.d.year }))));
   });
   assert.equal(await page.locator('#labWireless').isEnabled(), true);
@@ -466,9 +466,9 @@ try {
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-air'), { noAnim: true }));
-  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone Air', { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone Air', null, { timeout: 5000 });
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-18-pro'), { noAnim: true }));
-  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone 18 Pro', { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('#labPhoneName')?.textContent === 'iPhone 18 Pro', null, { timeout: 5000 });
   const batteryPersistence = await page.evaluate(() => ({ battery: window.__lab.battery, device: window.museum.current.d.id, label: document.querySelector('#labBatteryText')?.textContent }));
   assert.equal(batteryPersistence.battery, 68, 'Battery level should persist when returning to the same model: ' + JSON.stringify(batteryPersistence));
 
@@ -569,10 +569,10 @@ try {
   });
   await page.locator('[data-lab-tab="software"]').click();
   await page.locator('#jbAction').click();
-  await page.waitForFunction(() => document.querySelector('#jbAction')?.textContent.includes('恢复原厂'), {timeout:8000});
+  await page.waitForFunction(() => document.querySelector('#jbAction')?.textContent.includes('恢复原厂'), null, {timeout:8000});
   const vmInstall=page.locator('[data-install="virtualmachine"]');
   await vmInstall.click();
-  await page.waitForFunction(() => document.querySelector('[data-install="virtualmachine"]')?.textContent.includes('已安装'), {timeout:3000});
+  await page.waitForFunction(() => document.querySelector('[data-install="virtualmachine"]')?.textContent.includes('已安装'), null, {timeout:3000});
   const vmInstalledLabel=(await page.locator('[data-install="virtualmachine"]').textContent()).trim();
   await page.locator('[data-install="virtualmachine"]').click();
   const vmLaunch=await page.evaluate(()=>window.museum.current.os.app);
@@ -580,7 +580,7 @@ try {
   assert.equal(vmLaunch,'virtualmachine','Second tap on the installed virtual machine must launch it');
   const cydia=page.locator('[data-install="cydia"]');
   await cydia.click();
-  await page.waitForFunction(() => document.querySelector('[data-install="cydia"]')?.textContent.includes('已安装'), {timeout:3000});
+  await page.waitForFunction(() => document.querySelector('[data-install="cydia"]')?.textContent.includes('已安装'), null, {timeout:3000});
   await page.locator('[data-install="cydia"]').click();
   const cydiaLaunch=await page.evaluate(()=>window.museum.current.os.app);
   assert.equal(cydiaLaunch,'cydia','Installed jailbreak packages must launch on the second tap');
@@ -715,7 +715,7 @@ try {
   });
   for(const [key,value] of Object.entries(crossFlash))assert.equal(value,true,'Cross-platform firmware test failed: '+key);
   await page.locator('[data-lab-tab="firmware"]').click();
-  await page.waitForFunction(()=>document.querySelector('#fwSource option[value="lenovo-win-11-26h2"]')&&document.querySelector('#fwSource option[value="android-release-17"]'),{timeout:10000});
+  await page.waitForFunction(()=>document.querySelector('#fwSource option[value="lenovo-win-11-26h2"]')&&document.querySelector('#fwSource option[value="android-release-17"]'), null,{timeout:10000});
   const flashChoices=await page.evaluate(()=>({windows:!!document.querySelector('#fwSource option[value="lenovo-win-11-26h2"]'),android:!!document.querySelector('#fwSource option[value="android-release-17"]'),note:document.querySelector('#fwCompatibility')?.textContent||''}));
   assert.equal(flashChoices.windows,true,'Windows 11 26H2 must be available in the cross-flash catalogue');
   assert.equal(flashChoices.android,true,'Android 17 must be available in the cross-flash catalogue');
@@ -779,7 +779,7 @@ try {
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await page.locator('#labDrop').click();
-  await page.waitForFunction(() => !document.querySelector('#labDamageStatus').textContent.includes('正在下落'), { timeout: 12000 });
+  await page.waitForFunction(() => !document.querySelector('#labDamageStatus').textContent.includes('正在下落'), null, { timeout: 12000 });
   assert.equal(await page.evaluate(() => window.__labPhysicsActive), true, 'Landed phone should stay paused until picked up');
   await page.locator('#labPick').click();
   assert.match(await page.locator('#labDamageStatus').textContent(), /已捡起/);
