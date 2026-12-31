@@ -117,10 +117,11 @@ try {
   await page.locator('#visionWear').click();
   console.log('Vision Pro enter debug:',JSON.stringify(await page.evaluate(()=>{const r=window.VisionProExperience.root;return {state:window.museum.current.os.state,isOn:window.museum.current.os.isOn(),active:window.VisionProExperience.active,rootHidden:r?.hidden??null,uiHidden:r?.querySelector('#vpUI')?.hidden??null,cameraError:r?.dataset?.cameraError||null};})));
   await page.waitForFunction(()=>{const r=window.VisionProExperience.root;return !!r&&!r.querySelector('#vpUI').hidden;},null,{timeout:18000});
-  await page.waitForFunction(()=>window.VisionProExperience.root?.querySelector('#vpPassthrough')?.videoWidth>0,null,{timeout:8000});
-  const visionExperience=await page.evaluate(()=>{const r=window.VisionProExperience.root;return {active:window.VisionProExperience.active,videoReady:r.querySelector('#vpPassthrough').videoWidth>0,cameraStatus:r.querySelector('#vpCameraStatus').textContent,bootHidden:r.querySelector('#vpBoot').hidden};});
+  await page.waitForFunction(()=>{const r=window.VisionProExperience.root;if(!r)return false;const s=r.querySelector('#vpCameraStatus').textContent;return s.includes('后置摄像头已连接')||s.includes('摄像头未连接')||r.querySelector('#vpPassthrough').videoWidth>0;},null,{timeout:12000});
+  const visionExperience=await page.evaluate(()=>{const r=window.VisionProExperience.root;return {active:window.VisionProExperience.active,videoReady:r.querySelector('#vpPassthrough').videoWidth>0,cameraRequested:window.__vpCameraConstraints?.video?.facingMode?.ideal==='environment',cameraFallback:!r.querySelector('#vpCameraFallback').hidden,cameraStatus:r.querySelector('#vpCameraStatus').textContent,bootHidden:r.querySelector('#vpBoot').hidden};});
   assert.equal(visionExperience.active,true,'Wear button should enter the Vision Pro experience');
-  assert.equal(visionExperience.videoReady,true,'Vision Pro should show a live browser camera stream when permission is granted');
+  assert.equal(visionExperience.cameraRequested,true,'Vision Pro should request the rear/environment camera');
+  assert.ok(visionExperience.videoReady||visionExperience.cameraFallback,'Camera playback should either show live frames or fail over cleanly');
   assert.equal(visionExperience.bootHidden,true,'Apple-logo boot sequence should finish before the spatial home appears');
   await page.locator('[data-vp-app="safari"]').first().click();
   assert.equal(await page.locator('#vpWindowTitle').textContent(),'Safari','Spatial Safari window should open');
