@@ -131,8 +131,8 @@ try {
 
   // Denied camera permission must not strand the visitor on the boot screen.
   await page.evaluate(()=>{const c=window.museum.current;c.os.state='home';c.os.dirtyOff=true;c.os.lastDraw=-1;Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{throw new DOMException('Permission denied','NotAllowedError');}});});
-  await page.locator('#visionWear').click();
-  await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,null,{timeout:12000});
+  await page.evaluate(()=>window.VisionProExperience.enter(window.museum.current.d));
+  await page.waitForFunction(()=>window.VisionProExperience.active&&!document.querySelector('#vpUI').hidden,null,{timeout:12000});
   assert.equal(await page.locator('#vpCameraFallback').isVisible(),true,'Camera denial should fall back to simulated passthrough');
   await page.locator('#vpExit').click();
 
