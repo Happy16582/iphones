@@ -1338,10 +1338,12 @@
       const keyboardY=host==='horizontal-desktop'?-445:-245,keyboardW=year<2005?380:310,keyboardD=year<2005?132:100;
       this.box(keyboardW,year<2005?20:13,keyboardD,25,keyboardY,142,keyBody,5);
       const cols=year<2005?16:17,rows=year<2005?5:5,capW=year<2005?16:13,capD=year<2005?14:10;
-      for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+      const capGeo=new T.BoxGeometry(capW,2,capD),keyCount=cols*rows,keys=new T.InstancedMesh(capGeo,keyTop,keyCount),keyDummy=new T.Object3D();
+      let keyIndex=0;for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
         const x=25-keyboardW*.43+col*(keyboardW*.86/(cols-1)),y=keyboardY+12-row*3.2,z=142-keyboardD*.42+row*(keyboardD*.82/(rows-1));
-        this.box(capW,2,capD,x,y,z,keyTop,1);
+        keyDummy.position.set(x,y,z);keyDummy.updateMatrix();keys.setMatrixAt(keyIndex++,keyDummy.matrix);
       }
+      keys.instanceMatrix.needsUpdate=true;keys.name='Lenovo keyboard keycaps';this.root.add(keys);this.disposables.push(capGeo);this.parts.push(keys);this.keyboardKeys=keys;
       const mouseMat=this.mat(year<2005?'#c6c1b5':'#34383e',.18,.36),mouseGeo=new T.SphereGeometry(year<2005?27:23,20,12);
       const mouse=new T.Mesh(mouseGeo,mouseMat);mouse.scale.set(.72,1,.9);mouse.position.set(260,keyboardY+7,145);this.root.add(mouse);this.disposables.push(mouseGeo);
       // Visible cable bundle links the workstation tower to its display and input devices.
