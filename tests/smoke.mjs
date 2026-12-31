@@ -170,7 +170,11 @@ try {
   assert.equal(visionPower.screen,true,'Vision Pro outer visor must contain a display surface');
   assert.equal(visionPower.active,true,'Vision Pro outer display must be touch-interactive');
   await page.locator('#bPower').click();
-  await page.waitForFunction(()=>['home','lock'].includes(window.museum.current.os.state),null,{timeout:12000});
+  const visionPowerTap=await page.evaluate(()=>window.museum.current.os.state);
+  assert.notEqual(visionPowerTap,'off','Vision Pro physical power button must start the boot sequence');
+  // Advance the simulated OS clock deterministically; browser RAF throttling must not make the boot test flaky.
+  await page.evaluate(()=>window.museum.current.os.tick(performance.now()+5000));
+  await page.waitForFunction(()=>['home','lock'].includes(window.museum.current.os.state),null,{timeout:3000});
   const outerBoot=await page.evaluate(()=>({state:window.museum.current.os.state,brightness:window.museum.current.os.brightness()}));
   assert.notEqual(outerBoot.state,'off','Vision Pro power button must boot visionOS without wearing the headset');
   assert.ok(outerBoot.brightness>0,'Booted visionOS must illuminate the outer display');
