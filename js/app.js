@@ -454,6 +454,7 @@
     const os = cur.os, d = cur.d;
     $('#stateText').textContent = os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state));
     $('#stateDot').classList.toggle('on', os.state !== 'off');
+    $('#stage').classList.toggle('vision-pro-mode',!!d.visionPro);
     $('#visionWear').hidden=!d.visionPro;
     if(d.visionPro){$('#visionWear').querySelector('span').textContent=window.VisionProExperience?.active?'摘下 Vision Pro':'戴上 Vision Pro';$('#visionWear').querySelector('b').textContent=window.VisionProExperience?.active?'↗':'◉';}
     ['bPower','bHome','bVolUp','bVolDown','bMute','bCam','bFold','bUnlock'].forEach(id=>{const el=$('#'+id);if(el)el.hidden=!!d.visionPro;});
