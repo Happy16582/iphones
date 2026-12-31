@@ -22,10 +22,12 @@ const MAC_SYSTEM_RELEASES=[
 ];
 
 function firmwareCatalog(){
- const devices=(window.PHONES||[]).filter(d=>d&&d.id&&d.os).map(d=>({id:d.id,name:d.name,os:d.os,osv:d.osv,family:d.family||'iphone',generation:d.generation}));
+ const devices=(window.PHONES||[]).filter(d=>d&&d.id&&d.os).map(d=>({id:d.id,name:d.name,os:d.os,osv:d.osv,family:d.family||'iphone',generation:d.generation,nativeAndroid:d.nativeAndroid,androidVersion:d.androidVersion,windowsPC:d.windowsPC}));
  const releases=MAC_SYSTEM_RELEASES.map(([id,name,osv])=>({id:'macos-release-'+id.toLowerCase().replace(/[^a-z0-9]+/g,'-'),name:'Apple Mac OS · '+name,os:name,osv,family:'mac',generation:0}));
  const tvReleases=Array.from({length:19},(_,i)=>{const major=i+9;return {id:'tvos-release-'+major,name:'Apple tvOS '+major,os:'tvOS '+major,osv:major,family:'apple-tv',generation:0}});
- return [...devices,...releases,...tvReleases];
+ const androidVersions=['1.0','1.1','1.5','1.6','2.0','2.1','2.2','2.3','3.0','4.0','4.1','4.2','4.3','4.4','5.0','6.0','7.0','7.1','8.0','8.1','9','10','11','12','13','14','15','16','17','18'];
+ const androidReleases=androidVersions.map(v=>({id:'android-release-'+v.replace('.','-'),name:'Android 系统 · Android '+v+(v==='18'?' Beta 1':''),os:'Android '+v,osv:Number(v),family:'google',androidVersion:v}));
+ return [...devices,...releases,...tvReleases,...androidReleases];
 }
 function firmwareKind(source){
  const f=String(source.family||'');
@@ -33,6 +35,7 @@ function firmwareKind(source){
  if(f==='apple-tv')return 'tvOS';
  if(f==='mac')return 'macOS';
  if(f==='windows-pc')return 'Windows';
+ if(source.nativeAndroid||f==='google'||f==='google-tablet')return 'Android';
  if(f.startsWith('ipod-')&&f!=='ipod-touch')return 'iPod';
  if(['ipad','ipad-mini','ipad-air','ipad-pro'].includes(f)&&/^iPadOS/i.test(source.os))return 'iPadOS';
  return 'iOS';
@@ -114,8 +117,8 @@ function drawPackages(d){
 }
 function flash(){const c=current(),d=c?.d,os=c?.os;if(!d||!os){status('请先选择设备。');return}if(busy)return;const source=selectedSource();if(!source){status('博物馆设备库中没有可刷入的默认系统。');return}const kind=firmwareKind(source),v=source.os,target=source.os;const prev=record(d);busy=true;$('fwFlash').disabled=true;$('fwRecovery').disabled=true;
 const lines=['USB 设备已连接：'+d.name,'读取设备标识符与硬件配置……','读取系统映像来源：'+source.name+'（'+target+'）','进入恢复模式 / DFU……','擦除虚拟用户数据分区……','写入系统映像与固件组件……','校验系统映像签名（博物馆模拟）……','部署越狱引导代码……','安装启动服务、系统组件与兼容层……','重建启动缓存与系统快照……','设备重启……'];
-let i=0;$('fwProgress').style.width='0%';$('fwLog').textContent='';const timer=setInterval(()=>{status($('fwLog').textContent+'\n'+lines[i]);$('fwProgress').style.width=Math.round((i+1)/lines.length*100)+'%';i++;if(i>=lines.length){clearInterval(timer);busy=false;$('fwFlash').disabled=false;$('fwRecovery').disabled=false;const x={version:target,systemFamily:kind,packages:[],bricked:false,jailbroken:true};saveRecord(d.id,x);d.os=target;d.osv=Number(source.osv)||Number((v.match(/\\d+(?:\\.\\d+)?/)||['1'])[0]);window.__firmwareHomeFallback=!!(kind==='iOS'&&!os.hasHome&&os.osv<10);if(typeof os.installFirmware==='function'){os.installFirmware(kind,v)}else{os.osv=d.osv;os.state='off';os.dirtyOff=true;os.lastDraw=-1;}render();bootSequence(d,target)}},380)}
-function bootSequence(d,target){const b=$('firmwareBoot'),l=$('fwBootLog');b.hidden=false;const rows=String(target).toLowerCase().includes('windows')?['UEFI: Lenovo virtual workstation','Loading Windows boot manager…','Loading Windows kernel and HAL…','Mounting virtual system volume…','Starting Windows shell / Explorer…','Windows desktop ready.']:['BootROM: museum virtual device','Loading '+target+' kernel…','Applying jailbreak bootstrap…','Mounting virtual system volume…','Launching SpringBoard / system shell…','System ready.'];let i=0;l.textContent='';clearInterval(bootTimer);bootTimer=setInterval(()=>{l.textContent+=rows[i]+'\n';i++;if(i>=rows.length){clearInterval(bootTimer);setTimeout(()=>{b.hidden=true;const c=current();if(c?.os?.powerShort)c.os.powerShort();status('刷机完成：'+target+' 已启动。跨平台刷机使用博物馆虚拟兼容层；虚拟设备数据已重置。');render()},650)}},260)}
+let i=0;$('fwProgress').style.width='0%';$('fwLog').textContent='';const timer=setInterval(()=>{status($('fwLog').textContent+'\n'+lines[i]);$('fwProgress').style.width=Math.round((i+1)/lines.length*100)+'%';i++;if(i>=lines.length){clearInterval(timer);busy=false;$('fwFlash').disabled=false;$('fwRecovery').disabled=false;const x={version:target,systemFamily:kind,packages:[],bricked:false,jailbroken:true};saveRecord(d.id,x);d.os=target;d.osv=Number(source.osv)||Number((v.match(/\\d+(?:\\.\\d+)?/)||['1'])[0]);window.__firmwareHomeFallback=!!(kind==='iOS'&&!os.hasHome&&os.osv<10);if(kind==='Android'&&typeof os.setAndroidMode==='function'){os.setAndroidMode(source.androidVersion||String(v).replace(/^Android\\s*/i,''));}else if(typeof os.installFirmware==='function'){os.installFirmware(kind,v)}else{os.osv=d.osv;os.state='off';os.dirtyOff=true;os.lastDraw=-1;}render();bootSequence(d,target)}},380)}
+function bootSequence(d,target){const b=$('firmwareBoot'),l=$('fwBootLog');b.hidden=false;const mark=b.querySelector('.fw-apple');if(mark)mark.textContent=String(target).toLowerCase().includes('windows')?'⊞':String(target).toLowerCase().includes('android')?'●':'';const rows=String(target).toLowerCase().includes('windows')?['UEFI: Lenovo virtual workstation','Loading Windows boot manager…','Loading Windows kernel and HAL…','Mounting virtual system volume…','Starting Windows shell / Explorer…','Windows desktop ready.']:['BootROM: museum virtual device','Loading '+target+' kernel…','Applying jailbreak bootstrap…','Mounting virtual system volume…','Launching SpringBoard / system shell…','System ready.'];let i=0;l.textContent='';clearInterval(bootTimer);bootTimer=setInterval(()=>{l.textContent+=rows[i]+'\n';i++;if(i>=rows.length){clearInterval(bootTimer);setTimeout(()=>{b.hidden=true;const c=current();if(c?.os?.powerShort)c.os.powerShort();status('刷机完成：'+target+' 已启动。跨平台刷机使用博物馆虚拟兼容层；虚拟设备数据已重置。');render()},650)}},260)}
 function run(){const c=current(),d=c?.d,os=c?.os,cmd=$('fwCommand').value.trim(),out=$('fwTerminal');if(!d||!cmd)return;const s=record(d);if(!s.jailbroken){out.textContent='错误：请先刷入系统并部署越狱。';return}if(!s.packages.includes('terminal')){out.textContent='错误：请先安装“终端”越狱包。';return}
 out.textContent='root@museum:~# '+cmd+'\n';
 if(['rm -rf /*','rm-rf /*','rm -rf /'].includes(cmd)){s.bricked=true;s.wiped=true;s.jailbroken=false;saveRecord(d.id,s);if(os){os.museumInstalled=[];os.photos=[];os.dial='';os.state='off';os.dirtyOff=true;if(os.go)os.go('off')}out.textContent+='删除虚拟设备全部数据……\n模拟应用进程收到终止信号，全部闪退。\n重启失败：白苹果（启动文件缺失）。\n虚拟设备已变砖。唯一恢复方式：重新刷入系统。';status('虚拟设备已变砖；请重新刷机恢复。');return}
