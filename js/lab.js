@@ -30,6 +30,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   function rememberOS(p) { if (state.osBeforeRepair === null) state.osBeforeRepair = p.os.state; }
   function updatePower() {
     const p = phone(); if (!p?.d) return;
+    if(p.d.windowsPC){$('labBatteryText').textContent=state.batteryOut?'PSU 已拆':'AC';$('labBattery').value=state.batteryOut?0:100;$('labBattery').disabled=true;$('labChargerName').textContent='Lenovo 交流电源线 · ATX PSU';$('labChargeState').textContent=state.batteryOut?'ATX 电源已拆下 · 主机断电':state.charging?'已连接 · 外接交流电源线':'待机 · 内置 ATX 电源';$('labWireless').disabled=true;$('labCharge').disabled=!!state.batteryOut;$('labWireless').title='台式工作站不支持 Qi / MagSafe 无线充电';$('labCharge').title=state.charging?'断开交流电源':'连接交流电源';$('labCharger').classList.toggle('charging',state.charging);$('labPlug').textContent=state.charging?'🔌':'⚡';p.os.acConnected=!state.batteryOut&&!(!state.charging&&p.os.acConnected===false);return;}
+    $('labBattery').disabled=false;
     if ((p.d.family === 'ipad' || p.d.family === 'ipod-touch') && state.chargeMode === 'wireless') { state.charging = false; state.chargeMode = 'wired'; removeWireless(); }
     $('labBatteryText').textContent = Math.round(state.battery) + '%';
     $('labBattery').value = state.battery;
@@ -64,7 +66,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     removeCable();removeWireless();
     const [h,w,d] = p.d.dims;
     const y = -h * .48, z = d / 2 + .8;
-    const points = [
+    const points = p.d.windowsPC?[new T.Vector3(390,-35,-d*.48),new T.Vector3(410,-140,-d*.55),new T.Vector3(510,-210,-d*.62),new T.Vector3(610,-230,-d*.68)]:[
       new T.Vector3(0,y,z), new T.Vector3(0,y-5,z+3),
       new T.Vector3(9,y-12,z+7), new T.Vector3(18,y-18,z+7)
     ];
@@ -116,6 +118,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   $('labOpenBack')?.addEventListener('click', () => {
     const p = phone(); if (!p || state.back) return;
     rememberOS(p);
+    if(p.d.windowsPC){state.owner=p;state.back=true;$('labRepairStatus').textContent='主机服务侧板已解锁。可在拆机实验室进一步拆出 ATX 电源、主板、显卡、散热和存储组件。';toast('联想主机服务侧板已打开');return;}
     const back = p.model.backPlate;
     if (back) {
       state.backMesh = back; back.visible = false;
@@ -134,6 +137,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   $('labRemoveBattery')?.addEventListener('click', () => {
     const p = phone(); if (!p) return;
     if (!state.back) $('labOpenBack').click();
+    if(p.d.windowsPC){const psu=new T.Mesh(new T.BoxGeometry(120,68,110),new T.MeshStandardMaterial({color:'#333941',metalness:.55,roughness:.38}));psu.name='Removed Lenovo ATX power supply';psu.position.set(430,70,80);p.model.root.add(psu);state.batteryMesh=psu;state.batteryOut=true;state.charging=false;p.os.acConnected=false;p.os.go('off');updatePower();$('labRepairStatus').textContent='ATX 电源模块已取出，主机断电。装回电源并重新接入交流电才能启动。';toast('ATX 电源已取出');return;}
     if (state.batteryMesh) { state.batteryMesh.position.z -= 12; state.batteryMesh.position.x += p.d.dims[1]*.35; }
     state.batteryOut = true; state.charging = false; p.os.go('off'); updatePower();
     $('labRepairStatus').textContent = '电池已取出；当前设备已断电，装回电池后才能供电。';
@@ -150,14 +154,15 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     updatePower();
   });
   $('labCharge').addEventListener('click', () => {
-    const p = phone(); if (state.batteryOut) { toast('电池已拆下，不能充电'); return; }
+    const p = phone(); if (state.batteryOut) { toast(p.d.windowsPC?'ATX 电源已拆下，不能接通':'电池已拆下，不能充电'); return; }
     state.charging = !(state.charging && state.chargeMode==='wired');
     state.chargeMode='wired';
+    if(p.d.windowsPC){p.os.acConnected=state.charging;if(state.charging){addCable(p);if(['off','shutdown'].includes(p.os.state))p.os.powerShort();}else{removeCable();if(p.os.isOn())p.os.go('off');}updatePower();toast(state.charging?'已接入 Lenovo 交流电源':'已断开交流电源，主机断电');return;}
     if (state.charging) {addCable(p);if((state.damage?.items||[]).some(x=>x.key==='batteryDead'||x.key==='batteryBurnt')&&state.battery>0&&!p.os.isOn())p.os.go('on');} else removeCable();
     updatePower(); toast(state.charging ? '已连接 ' + portName(p.d) + ' 充电线' : '已拔下充电器');
   });
   $('labWireless').addEventListener('click', () => {
-    const p=phone();if(state.batteryOut){toast('电池已拆下，不能充电');return;}
+    const p=phone();if(p.d.windowsPC){toast('台式工作站不支持无线充电');return;}if(state.batteryOut){toast('电池已拆下，不能充电');return;}
     if(p.d.year<2017){toast('此机型不支持无线充电');return;}
     state.charging=!(state.charging&&state.chargeMode==='wireless');
     state.chargeMode='wireless';
@@ -165,6 +170,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     updatePower();toast(state.charging?'已放置在 Qi / MagSafe 无线充电器上':'已停止无线充电');
   });
   $('labDrain').addEventListener('click', () => {
+    const p=phone();if(p.d.windowsPC){state.charging=false;p.os.acConnected=false;removeCable();if(p.os.isOn())p.os.go('off');updatePower();toast('已模拟交流电源中断，工作站断电');return;}
     state.battery = Math.max(0,state.battery-20); saveBattery();
     if (!state.battery && phone().os.isOn()) phone().os.go('off');
     updatePower(); toast('已模拟 20% 电量消耗');
