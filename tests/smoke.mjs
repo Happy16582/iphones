@@ -395,6 +395,20 @@ try {
   assert.equal(androidAcceptance.hardwareCutoutPreserved,true,'Cross-flashing must not erase physical camera cutout metadata');
   console.log('Android release acceptance passed: '+JSON.stringify(androidAcceptance));
 
+  // The main museum timeline exposes a VM shortcut that detects the currently selected exhibit.
+  await page.evaluate(() => window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-15-pro'),{noAnim:true}));
+  await page.locator('.tl-virtual-machine').click();
+  const detectedFromTimeline=await page.evaluate(()=>{
+    const host=window.museum.current,vm=host.os.virtualMachine;
+    const detected=host.os.app==='virtualmachine'&&vm.page==='detected'&&vm.target?.id===host.d.id;
+    host.os.appTap(host.os.W/2,240);
+    return {detected,target:vm.target?.id,page:vm.page};
+  });
+  assert.equal(detectedFromTimeline.detected,true,'Main timeline VM shortcut must detect the currently selected device');
+  assert.equal(detectedFromTimeline.page,'downloading','Starting from detected device must begin its virtual firmware download');
+  assert.equal(detectedFromTimeline.target,'iphone-15-pro','VM must boot the selected museum exhibit, not a default device');
+  console.log('Timeline virtual machine detection passed: '+JSON.stringify(detectedFromTimeline));
+
   // Virtual machine acceptance: the downloadable app installs to the home screen,
   // exposes the full museum catalogue, downloads firmware for 15 seconds, boots a
   // separate PhoneOS instance, forwards touch input, and keeps source edits private.
