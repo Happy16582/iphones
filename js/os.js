@@ -2360,13 +2360,13 @@
   // Windows desktop shell: version-specific boot branding, desktop, taskbar, start menu and window interactions.
   PhoneOS.prototype.drawWindowsDesktop = function(g){
     const W=this.W,H=this.H,v=String(this.firmwareVersion||this.d.windowsRelease||this.d.os||'Windows 11'),lower=v.toLowerCase();
-    const era=lower.includes('nt 3.')?'nt3':lower.includes('1.0')?'w1':lower.includes('2.')?'w2':lower.includes('3.')?'w3':
+    const era=lower.includes('nt 4.0')?'nt4':lower.includes('nt 3.')?'nt3':lower.includes('1.0')?'w1':lower.includes('2.')?'w2':lower.includes('3.')?'w3':
       lower.includes('windows 95')?'w95':lower.includes('windows 98')?'w98':lower.includes('millennium')?'wme':
       lower.includes('windows 2000')?'w2000':lower.includes('xp')?'xp':lower.includes('vista')?'vista':
       lower.includes('windows 7')?'win7':lower.includes('windows 8')?'win8':lower.includes('windows 10')?'win10':'win11';
     this.windowsEra=era;
     const palettes={
-      w1:['#c0c0c0','#a7a7a7','#000080'],w2:['#c0c0c0','#d4d4d4','#000080'],w3:['#008080','#c0c0c0','#000080'],nt3:['#008080','#b8b8b8','#000080'],
+      w1:['#c0c0c0','#a7a7a7','#000080'],w2:['#c0c0c0','#d4d4d4','#000080'],w3:['#008080','#c0c0c0','#000080'],nt3:['#008080','#b8b8b8','#000080'],nt4:['#008080','#c0c0c0','#000080'],
       w95:['#008080','#008080','#000080'],w98:['#087e86','#087e86','#173b8d'],wme:['#2a6f9d','#183d75','#1d4d91'],w2000:['#008080','#008080','#001b58'],
       xp:['#245b9b','#75b8e8','#164d91'],vista:['#0c3156','#5bb6db','#122d59'],win7:['#123b66','#42a8ce','#0c2b50'],
       win8:['#542b83','#1b173b','#39235e'],win10:['#0759a6','#0a2445','#1167b6'],win11:['#152d50','#0b1426','#2478c9']
@@ -2412,9 +2412,9 @@
       // Windows 8/8.1 retain the tile-first Start screen instead of a classic desktop taskbar.
     }else{
       const barH=Math.max(28,H*.065),barY=H-barH;
-      g.fillStyle=classic||era==='w95'||era==='w98'||era==='w2000'?'#c0c0c0':era==='wme'?'#1d5e9b':era==='xp'?'#2456a6':era==='vista'||era==='win7'?'rgba(15,30,48,.76)':era==='win10'?'rgba(20,27,37,.95)':'rgba(20,25,33,.88)';
+      g.fillStyle=classic||era==='nt4'||era==='w95'||era==='w98'||era==='w2000'?'#c0c0c0':era==='wme'?'#1d5e9b':era==='xp'?'#2456a6':era==='vista'||era==='win7'?'rgba(15,30,48,.76)':era==='win10'?'rgba(20,27,37,.95)':'rgba(20,25,33,.88)';
       g.fillRect(0,barY,W,barH);
-      if(classic||era==='w95'||era==='w98'||era==='w2000'||era==='wme'){
+      if(classic||era==='nt4'||era==='w95'||era==='w98'||era==='w2000'||era==='wme'){
         g.fillStyle='#111';g.font='bold '+Math.max(11,H*.024)+'px Arial';g.fillText('开始',12,barY+barH*.68);
         g.fillStyle='#fff';g.strokeStyle='#555';g.strokeRect(8,barY+3,W*.13,barH-6);
       }else if(era==='win11'){
@@ -2450,7 +2450,7 @@
       if(y>=bar){if(x<W*.14){this.windowsStart=!this.windowsStart;if(this.state==='app')this.go('home');}else if(this.state==='app'){this.go('home');}else{this.windowsStart=false;} }
       else if(this.windowsStart){const idx=Math.max(0,Math.min(3,Math.floor((y-(H-Math.min(H*.58,430)+48))/42)));const names=['应用程序','文件资源管理器','设置','电源'];this.windowsStart=false;if(idx===3)this.go('shutdown');else this.openApp(idx===2?'settings':idx===0?'store':'documents');this.windowsAppTitle=names[idx];}
       else if(this.state==='app'&&x>W*.82&&y<H*.25){this.go('home');}
-      else if(this.state==='home'){const col=Math.max(0,Math.floor((x-18)/Math.max(78,W*.095))),row=Math.max(0,Math.floor((y-24)/Math.max(82,H*.15))),idx=row*2+col;const ids=['computer','browser','documents','recycle'];this.windowsAppTitle=['此电脑','浏览器','文档','回收站'][idx]||'文件资源管理器';this.openApp(ids[idx]||'computer');}
+      else if(this.state==='home'){if(this.windowsEra==='win8'){const col=Math.max(0,Math.min(2,Math.floor((x-W*.08)/(W*.23)))),row=Math.max(0,Math.floor((y-H*.13)/(H*.18))),idx=row*3+col,ids=['messages','calendar','photos','weather','computer','store','messages','movies'];this.windowsAppTitle=['邮件','日历','照片','天气','桌面','商店','消息','视频'][idx]||'应用';this.openApp(ids[idx]||'store');}else{const col=Math.max(0,Math.floor((x-18)/Math.max(78,W*.095))),row=Math.max(0,Math.floor((y-24)/Math.max(82,H*.15))),idx=row*2+col;const ids=['computer','browser','documents','recycle'];this.windowsAppTitle=['此电脑','浏览器','文档','回收站'][idx]||'文件资源管理器';this.openApp(ids[idx]||'computer');}}
       this.dirtyOff=true;this.lastDraw=-1;this.emit();
     }
   };
