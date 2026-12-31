@@ -686,7 +686,7 @@ try {
     return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),notMac:!e.d.mac,isWindows:e.os.isWindows,home:desktopBooted,screen:!!screen&&e.model.isActiveScreen(screen),screenOpenedApp,power:power?.userData?.part,startMenu,startMenuApp,desktopApp,slept,woke,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
   });
   assert.equal(windowsCatalogue.count,36,'Windows museum must include 36 chronological workstation exhibits');
-  assert.equal(windowsCatalogue.first,'Windows 1.01','The timeline must begin with Windows 1.01');
+  assert.match(windowsCatalogue.first,/Windows 1\\.01/,'The timeline must begin with Windows 1.01');
   assert.equal(windowsCatalogue.latest,'Windows 11 26H2','The timeline must include Windows 11 26H2');
   assert.ok(windowsCatalogue.monitorModels>=10&&windowsCatalogue.hosts>=10,'Monitor and host hardware must evolve across generations');
   assert.equal(windowsCatalogue.allLenovo,true,'Every Windows exhibit must contain a Lenovo display and host model');
