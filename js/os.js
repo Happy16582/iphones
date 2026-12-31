@@ -24,6 +24,15 @@
     g.bezierCurveTo(79, 8, 68, 17, 52, 18); g.closePath(); g.fill();
     g.restore();
   }
+  function drawAndroidMark(g,cx,cy,size,color='#3ddc84'){
+    const k=size/100;g.save();g.translate(cx,cy);g.scale(k,k);g.fillStyle=color;
+    g.beginPath();g.moveTo(-36,-18);g.arc(0,-18,36,Math.PI,0);g.lineTo(36,18);g.lineTo(-36,18);g.closePath();g.fill();
+    g.beginPath();g.moveTo(-34,-17);g.lineTo(-34,27);g.quadraticCurveTo(-34,35,-26,35);g.lineTo(-21,35);g.lineTo(-21,49);g.quadraticCurveTo(-21,57,-13,57);g.quadraticCurveTo(-5,57,-5,49);g.lineTo(-5,35);g.lineTo(5,35);g.lineTo(5,49);g.quadraticCurveTo(5,57,13,57);g.quadraticCurveTo(21,57,21,49);g.lineTo(21,35);g.lineTo(26,35);g.quadraticCurveTo(34,35,34,27);g.lineTo(34,-17);g.closePath();g.fill();
+    g.strokeStyle=color;g.lineWidth=6;g.lineCap='round';g.beginPath();g.moveTo(-24,-42);g.lineTo(-38,-60);g.moveTo(24,-42);g.lineTo(38,-60);g.stroke();
+    g.fillStyle='#102318';g.beginPath();g.arc(-13,-23,4,0,Math.PI*2);g.arc(13,-23,4,0,Math.PI*2);g.fill();
+    g.beginPath();g.moveTo(-43,-12);g.lineTo(-43,22);g.moveTo(43,-12);g.lineTo(43,22);g.stroke();
+    g.restore();
+  }
   const rr = (g, x, y, w, h, r) => window.rrPath(g, x, y, w, h, r);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const ease = t => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
@@ -2165,8 +2174,8 @@
     const cutout=()=>{if(this.state!=='boot'&&this.state!=='shutdown'&&typeof this.drawCutout==='function')this.drawCutout(g);};
     g.save();g.setTransform(S,0,0,S,0,0);
     if(this.state==='off'||this.state==='sleep'){g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.restore();return;}
-    if(this.state==='boot'&&this.t-this.androidBootAt<2.2){const p=Math.max(0,(this.t-this.androidBootAt)/2.2);g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.save();g.globalAlpha=1-p;drawAppleMark(g,W/2,H*.48-p*H*.32,Math.max(30,W*.19)*(1-p*.45),'#fff');g.restore();g.save();g.globalAlpha=Math.max(0,(p-.22)/.78);g.fillStyle='#3ddc84';g.textAlign='center';g.font=F(700,Math.min(52,W*.16));g.fillText('android',W/2,H*.53);g.restore();cutout();g.restore();return;}
-    if(this.androidKernel){this.androidKernel.tick(16);if(this.androidKernel.state==='booting'){const st=this.androidKernel.stats();g.fillStyle='#101820';g.fillRect(0,0,W,H);g.fillStyle='#3ddc84';g.font=F(700,Math.min(48,W*.14));g.textAlign='center';g.fillText('android',W/2,H*.38);g.fillStyle='#dce3e8';g.font=F(400,12);g.fillText('Linux '+this.androidKernel.profile.linux,W/2,H*.47);g.fillText('正在启动 '+this.androidKernel.profile.name,W/2,H*.53);rounded(W*.18,H*.59,W*.64,7,4,'rgba(255,255,255,.16)');rounded(W*.18,H*.59,W*.64*st.bootProgress/100,7,4,'#3ddc84');cutout();g.restore();return;}if(this.androidKernel.state==='running'&&this.state==='boot')this.state='home';}
+    if(this.state==='boot'&&this.t-this.androidBootAt<2.2){const p=Math.max(0,(this.t-this.androidBootAt)/2.2);g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.save();g.globalAlpha=1-p;drawAppleMark(g,W/2,H*.48-p*H*.32,Math.max(30,W*.19)*(1-p*.45),'#fff');g.restore();g.save();g.globalAlpha=Math.max(0,(p-.22)/.78);drawAndroidMark(g,W/2,H*.53,Math.min(92,W*.28),'#3ddc84');g.restore();cutout();g.restore();return;}
+    if(this.androidKernel){this.androidKernel.tick(16);if(this.androidKernel.state==='booting'){const st=this.androidKernel.stats();g.fillStyle='#101820';g.fillRect(0,0,W,H);drawAndroidMark(g,W/2,H*.38,Math.min(82,W*.25),'#3ddc84');g.fillStyle='#dce3e8';g.font=F(400,12);g.fillText('Linux '+this.androidKernel.profile.linux,W/2,H*.47);g.fillText('正在启动 '+this.androidKernel.profile.name,W/2,H*.53);rounded(W*.18,H*.59,W*.64,7,4,'rgba(255,255,255,.16)');rounded(W*.18,H*.59,W*.64*st.bootProgress/100,7,4,'#3ddc84');cutout();g.restore();return;}if(this.androidKernel.state==='running'&&this.state==='boot')this.state='home';}
     if(this.state==='lock'){const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,wallTop);grad.addColorStop(1,wallBottom);g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font=F(300,Math.min(76,W*.2));g.fillText('9:41',W/2,H*.34);g.font=F(500,15);g.fillText('星期三 · 12月31日',W/2,H*.39);g.font=F(400,12);g.fillText('向上滑动解锁',W/2,H*.88);cutout();g.restore();return;}
     if(this.androidShade){g.fillStyle='#101820';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='left';g.font=F(500,18);g.fillText('13:26  ·  '+(this.androidKernel?.profile.name||'Android'),20,42);const tiles=era==='early'||era==='legacy'?['Wi-Fi','蓝牙','GPS','静音']:['Internet','Bluetooth','勿扰','手电筒','自动旋转','省电'];tiles.forEach((t,i)=>{const cols=tablet?3:2,c=i%cols,r=Math.floor(i/cols),x=16+c*(W-32)/cols,y=70+r*62;rounded(x,y,(W-48)/cols,48,era==='twelve'||materialYou?24:8,i===0?accent:'#344451');g.fillStyle='#fff';g.font=F(500,11);g.textAlign='center';g.fillText(t,x+(W-48)/cols/2,y+29);});rounded(18,H-70,W-36,42,22,'#344451');g.fillStyle='#fff';g.textAlign='center';g.font=F(500,12);g.fillText('点击或上滑关闭通知面板',W/2,H-44);cutout();g.restore();return;}
     if(this.androidScreen){
