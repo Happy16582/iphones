@@ -816,8 +816,9 @@ try {
   for(const [key,value] of Object.entries(crossFlash))assert.equal(value,true,'Cross-platform firmware test failed: '+key);
   await page.locator('[data-lab-tab="firmware"]').click();
   await page.waitForFunction(()=>document.querySelector('#fwSource option[value="lenovo-win-11-26h2"]')&&document.querySelector('#fwSource option[value="android-release-17"]'), null,{timeout:10000});
-  const flashChoices=await page.evaluate(()=>({windows:!!document.querySelector('#fwSource option[value="lenovo-win-11-26h2"]'),android:!!document.querySelector('#fwSource option[value="android-release-17"]'),note:document.querySelector('#fwCompatibility')?.textContent||''}));
+  const flashChoices=await page.evaluate(()=>({windows:!!document.querySelector('#fwSource option[value="lenovo-win-11-26h2"]'),windowsPhone:!!document.querySelector('#fwSource option[value="windows-phone-lumia-920"]'),android:!!document.querySelector('#fwSource option[value="android-release-17"]'),note:document.querySelector('#fwCompatibility')?.textContent||''}));
   assert.equal(flashChoices.windows,true,'Windows 11 26H2 must be available in the cross-flash catalogue');
+  assert.equal(flashChoices.windowsPhone,true,'Windows Phone 8.1 firmware must be available to cross-flash other devices');
   assert.equal(flashChoices.android,true,'Android 17 must be available in the cross-flash catalogue');
   assert.match(flashChoices.note,/Windows.*Android|Android.*Windows/,'Firmware centre must explain cross-platform compatibility');
   await page.selectOption('#fwSource','lenovo-win-11-26h2');
