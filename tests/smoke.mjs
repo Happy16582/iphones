@@ -782,7 +782,7 @@ try {
     window.museum.select(idx,{noAnim:true});const e=window.museum.current;
     e.os.go('home');e.os.draw();
     const liveScreen=!!e.model.screen&&e.model.isActiveScreen(e.model.screen),nativeRuntime=e.os.isWindows&&e.os.isWindowsPhoneRuntime()&&e.os.windowsPhoneEra==='wp8';
-    e.os.pointer('down',e.os.W*.5,e.os.H*.2);e.os.pointer('up',e.os.W*.5,e.os.H*.2);
+    e.os.pointer('down',e.os.W*.75,e.os.H*.2);e.os.pointer('up',e.os.W*.75,e.os.H*.2);
     const tileLaunch=e.os.state==='app'&&e.os.windowsPhoneAppTitle==='联系人';
     e.os.pointer('down',e.os.W*.5,e.os.H*.97);e.os.pointer('up',e.os.W*.5,e.os.H*.97);
     const navBack=e.os.state==='home';
