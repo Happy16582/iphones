@@ -6,17 +6,38 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 class AndroidKernel {
  constructor(release,deviceId){
   this.release=String(release);this.deviceId=deviceId||'museum-device';
-  this.profile=this.release==='2.2'?{
-   name:'Froyo',linux:'2.6.32',init:'init.rc',fs:'YAFFS2 / ext3',runtime:'Dalvik VM',
-   ram:256*1024*1024,storage:1024*1024*1024,cores:1,api:8,
-   services:['servicemanager','vold','netd','surfaceflinger','mediaserver','zygote','system_server'],
-   drivers:['display','touchscreen','keypad','battery','wifi','radio','camera','audio','usb']
-  }:{
-   name:'Android 17',linux:'6.12 (virtual profile)',init:'first-stage init + init.rc',fs:'EROFS / F2FS',runtime:'ART',
-   ram:8*1024*1024*1024,storage:128*1024*1024*1024,cores:8,api:37,
-   services:['servicemanager','hwservicemanager','vold','netd','surfaceflinger','audioserver','cameraserver','zygote','system_server','statsd','tombstoned','keystore2','healthd'],
-   drivers:['display','touchscreen','input','battery','wifi','radio','camera','audio','usb','bluetooth','sensors','vibrator','thermal','gpu']
+  const profiles={
+   '1.0':['Base 1.0','2.6.25','Dalvik VM',192,512,1,1],
+   '1.1':['Base 1.1','2.6.25','Dalvik VM',192,512,1,2],
+   '1.5':['Cupcake','2.6.27','Dalvik VM',192,512,1,3],
+   '1.6':['Donut','2.6.29','Dalvik VM',256,1024,1,4],
+   '2.0':['Eclair','2.6.29','Dalvik VM',256,1024,1,5],
+   '2.1':['Eclair','2.6.29','Dalvik VM',256,1024,1,7],
+   '2.2':['Froyo','2.6.32','Dalvik VM',256,1024,1,8],
+   '2.3':['Gingerbread','2.6.35','Dalvik VM',512,2048,1,9],
+   '3.0':['Honeycomb','2.6.36','Dalvik VM',1024,8192,2,11],
+   '4.0':['Ice Cream Sandwich','3.0.1','Dalvik VM',1024,8192,2,14],
+   '4.1':['Jelly Bean','3.0.31','Dalvik VM',1024,8192,2,16],
+   '4.4':['KitKat','3.4','Dalvik VM',1024,8192,4,19],
+   '5.0':['Lollipop','3.4','ART',2048,16384,4,21],
+   '6.0':['Marshmallow','3.10','ART',2048,32768,4,23],
+   '7.0':['Nougat','3.18','ART',3072,32768,4,24],
+   '8.0':['Oreo','4.4','ART',4096,65536,4,26],
+   '9':['Pie','4.9','ART',4096,65536,4,28],
+   '10':['Android 10','4.14','ART',4096,65536,8,29],
+   '11':['Android 11','4.19','ART',6144,131072,8,30],
+   '12':['Android 12','5.4','ART',6144,131072,8,31],
+   '13':['Tiramisu','5.10','ART',8192,131072,8,33],
+   '14':['Upside Down Cake','5.15','ART',8192,131072,8,34],
+   '15':['Vanilla Ice Cream','6.1','ART',8192,131072,8,35],
+   '16':['Baklava','6.6','ART',8192,131072,8,36],
+   '17':['Cinnamon Bun','6.12','ART',8192,131072,8,37],
+   '18':['Android 18 Beta 1','6.15-virtual','ART',12288,262144,8,38]
   };
+  const key=Object.keys(profiles).sort((a,b)=>b.length-a.length).find(k=>this.release===k||this.release.startsWith(k+' '))||'17';
+  const p=profiles[key];
+  this.profile={name:p[0],linux:p[1],init:key==='2.2'?'init.rc':'first-stage init + init.rc',fs:Number(key.split('.')[0])>=10?'EROFS / F2FS':key==='2.2'?'YAFFS2 / ext3':'ext4 / F2FS',runtime:p[2],ram:p[3]*1024*1024,storage:p[4]*1024*1024,cores:p[5],api:p[6],services:['servicemanager','vold','netd','surfaceflinger','mediaserver','zygote','system_server','audioserver'],drivers:['display','touchscreen','keypad','battery','wifi','radio','camera','audio','usb','bluetooth','sensors','vibrator','gpu']};
+
   this.state='off';this.clock=0;this.pid=1;this.processes=new Map();this.services=new Map();
   this.files=new Map();this.permissions=new Map();this.drivers=new Map();this.events=[];
   this.memory={total:this.profile.ram,used:0,allocations:new Map()};
