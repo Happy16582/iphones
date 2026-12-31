@@ -60,6 +60,45 @@
       macBodyThickness:16,macDimensionsText:'联想显示器 '+monitorModel+' + '+hostModel
     };
   });
+
+  // Windows Phone 全代：WP7 / WP7.5 / WP7.8 / WP8 / WP8.1 / Windows 10 Mobile。
+  // 每款保留对应年代的真实机型、屏幕、芯片与外观参数；运行独立的 Metro 手机界面。
+  const phoneRows=[
+    ['samsung-focus','Samsung Focus','SGH-i917',2010,'Windows Phone 7','4.0 英寸 Super AMOLED','480 × 800','Qualcomm Snapdragon S1 QSD8250','1 GHz 单核','512 MB','8 GB','黑色塑料一体机身','#16191d','5 MP','WP7'],
+    ['htc-hd7','HTC HD7','T9292',2010,'Windows Phone 7','4.3 英寸 S-LCD','480 × 800','Qualcomm Snapdragon S1 QSD8250','1 GHz 单核','576 MB','8 GB','黑色金属 / 塑料机身','#202329','5 MP','WP7'],
+    ['lumia-800','Nokia Lumia 800','RM-801',2011,'Windows Phone 7.5','3.7 英寸 AMOLED ClearBlack','480 × 800','Qualcomm Snapdragon S2 MSM8255','1.4 GHz 单核','512 MB','16 GB','聚碳酸酯一体成型机身','#168c9b','8 MP','WP7'],
+    ['lumia-900','Nokia Lumia 900','RM-823',2012,'Windows Phone 7.5','4.3 英寸 AMOLED ClearBlack','480 × 800','Qualcomm Snapdragon S2 APQ8055','1.4 GHz 单核','512 MB','16 GB','聚碳酸酯机身','#168c9b','8 MP','WP7'],
+    ['lumia-920','Nokia Lumia 920','RM-821',2012,'Windows Phone 8','4.5 英寸 IPS PureMotion HD+','768 × 1280','Qualcomm Snapdragon S4 Plus MSM8960','1.5 GHz 双核','1 GB','32 GB','彩色聚碳酸酯机身','#e6c928','8.7 MP PureView','WP8'],
+    ['lumia-1020','Nokia Lumia 1020','RM-875',2013,'Windows Phone 8','4.5 英寸 AMOLED','768 × 1280','Qualcomm Snapdragon S4 Plus','1.5 GHz 双核','2 GB','32 GB','聚碳酸酯机身 / 圆形相机凸台','#f0dc28','41 MP PureView','WP8'],
+    ['lumia-1520','Nokia Lumia 1520','RM-937',2013,'Windows Phone 8','6.0 英寸 IPS ClearBlack','1080 × 1920','Qualcomm Snapdragon 800','2.2 GHz 四核','2 GB','32 GB','聚碳酸酯大屏机身','#e7cf27','20 MP PureView','WP8'],
+    ['lumia-930','Nokia Lumia 930','RM-1045',2014,'Windows Phone 8.1','5.0 英寸 AMOLED ClearBlack','1080 × 1920','Qualcomm Snapdragon 800','2.2 GHz 四核','2 GB','32 GB','金属边框 + 聚碳酸酯背盖','#72a84a','20 MP PureView','WP81'],
+    ['lumia-640-xl','Microsoft Lumia 640 XL','RM-1062',2015,'Windows Phone 8.1','5.7 英寸 IPS ClearBlack','720 × 1280','Qualcomm Snapdragon 400','1.2 GHz 四核','1 GB','8 GB','可拆卸彩色聚碳酸酯后盖','#1687c8','13 MP','WP81'],
+    ['lumia-550','Microsoft Lumia 550','RM-1127',2015,'Windows 10 Mobile','4.7 英寸 IPS LCD','720 × 1280','Qualcomm Snapdragon 210','1.1 GHz 四核','1 GB','8 GB','可拆卸聚碳酸酯后盖','#24272b','5 MP','W10M'],
+    ['lumia-950','Microsoft Lumia 950','RM-1104',2015,'Windows 10 Mobile','5.2 英寸 AMOLED','1440 × 2560','Qualcomm Snapdragon 808','1.8 GHz 六核','3 GB','32 GB','聚碳酸酯可拆卸后盖','#202329','20 MP PureView','W10M'],
+    ['lumia-950-xl','Microsoft Lumia 950 XL','RM-1085',2015,'Windows 10 Mobile','5.7 英寸 AMOLED','1440 × 2560','Qualcomm Snapdragon 810','2.0 GHz 八核','3 GB','32 GB','聚碳酸酯可拆卸后盖','#202329','20 MP PureView','W10M'],
+    ['hp-elite-x3','HP Elite x3','V1M10',2016,'Windows 10 Mobile','5.96 英寸 AMOLED','1440 × 2560','Qualcomm Snapdragon 820','2.15 GHz 四核','4 GB','64 GB','金属边框 / 玻璃背板','#34383d','16 MP','W10M'],
+    ['idol-4s-windows','Alcatel Idol 4S with Windows 10','6071W',2016,'Windows 10 Mobile','5.5 英寸 AMOLED','1080 × 1920','Qualcomm Snapdragon 820','2.15 GHz 四核','4 GB','64 GB','玻璃背板 + 金属边框','#17191d','21 MP','W10M']
+  ];
+  const windowsPhoneDevices=phoneRows.map(([id,name,model,year,release,panel,res,chip,cpu,ram,storage,body,color,camera,era])=>{
+    const pts=res.split(' × ').map(Number),inch=Number((panel.match(/[0-9.]+/)||[])[0])||4.5;
+    const colors=[{name:color==='#e6c928'||color==='#f0dc28'?'黄色':color==='#168c9b'?'青色':color==='#1687c8'?'蓝色':'深色',frame:color,back:color,front:'#080a0e'}];
+    return {
+      id:'windows-phone-'+id,name,nick:release+' · '+name,model,modelNumber:model,year,date:String(year)+'-10-01',
+      family:'windows-phone',museum:'windows',windowsPhone:true,windowsRelease:release,windowsPhoneEra:era,
+      os:release,osv:era==='WP7'?7:era==='WP8'?8:era==='WP81'?8.1:10,
+      dims:[Math.round(inch*25.4*1.95),Math.round(inch*25.4*1.02),9],weight:era==='W10M'?165:145,
+      display:{inch,pts,res,ppi:era==='W10M'?560:252,tech:panel,r:era==='W10M'?7:5,y:0.5},
+      colors,frameMat:'aluminumMatte',backMat:'plasticMatte',corner:era==='WP7'?8:5,exp:2,profile:'flat',
+      front:{home:null,cam:null},rear:{lenses:[{mp:camera,aperture:'f/2.2'}]},
+      buttons:{power:'side',vol:true,mute:false},connector:year<2013?'Micro-USB':'Micro-USB 2.0',network:'Wi-Fi 802.11 b/g/n · Bluetooth · 3G / 4G LTE',
+      material:body,camera,frontCamera:'前置摄像头（依型号）',chip,cpu,ram,storage,
+      tagline:release+' 时代的 Windows Phone 触屏手机。',price:'年代配置模拟',
+      intro:[name+'（'+model+'）是 Windows Phone 手机博物馆展品。','系统采用对应年代的 Windows Phone Metro 磁贴界面，保留该代硬件比例、屏幕与按键布局。'],
+      highlights:['型号：'+model,'原生系统：'+release,'处理器：'+chip+' · '+cpu,'内存：'+ram,'存储：'+storage,'显示屏：'+panel+' · '+res,'主摄像头：'+camera],
+      windowsPhonePanel:panel,windowsPhoneResolution:res,windowsPhoneCpu:chip,windowsPhoneRam:ram,windowsPhoneStorage:storage
+    };
+  });
+  window.WINDOWS_PHONE_DEVICES=windowsPhoneDevices;
   window.WINDOWS_DEVICES=devices;
-  window.PHONES.push(...devices);
+  window.PHONES.push(...devices,...windowsPhoneDevices);
 })();
