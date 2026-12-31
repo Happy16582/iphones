@@ -101,6 +101,7 @@
         this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
         if (d.generation === 1 && !this.apps.grid.includes('itunes')) this.apps.grid.push('itunes');
       }
+      if (d.family === 'google-tablet') { this.apps.grid=this.apps.grid.filter(k=>k!=='phone');this.apps.dock=this.apps.dock.filter(k=>k!=='phone'); }
       this.calc = { disp: '0', acc: null, op: null, fresh: true };
       this.photos = []; this.dial = ''; this.playing = true; this.musicT = 0;
       this.lastDraw = -1; this.dirtyOff = true;
@@ -2193,8 +2194,8 @@
   const museumNativeDraw = PhoneOS.prototype.draw;
   PhoneOS.prototype.setAndroidMode = function(version) {
     if (version && !this.androidMode) this.androidOriginal = {
-      family: this.firmwareFamily || (this.d.family === 'ipad' ? 'iPadOS' : this.d.family === 'apple-watch' ? 'watchOS' : 'iOS'),
-      version: this.firmwareVersion || this.d.os || '未知'
+      family: this.d.nativeAndroid ? 'Android' : (this.firmwareFamily || (this.d.family === 'ipad' ? 'iPadOS' : this.d.family === 'apple-watch' ? 'watchOS' : 'iOS')),
+      version: this.d.nativeAndroid ? (this.d.androidVersion || version) : (this.firmwareVersion || this.d.os || '未知')
     };
     this.androidMode = version || null;
     this.androidPage='home';this.androidScreen=null;this.androidShade=false;this.androidSettingSelected=0;this.androidPtr=null;
@@ -2215,6 +2216,7 @@
       this.androidKernel = null;
       this.androidMode = null;
       this.androidOriginal = null;
+      if (this.d.nativeAndroid) { this.setAndroidMode(original.version); return; }
       this.installFirmware(original.family, original.version);
     }
     return museumNativeGo.call(this, state);
@@ -2224,7 +2226,7 @@
     const g=this.g,W=this.W,H=this.H,v=String(this.androidMode),n=Number.parseFloat(v)||2;
     const release=v==='18 Beta 1'?'18':v;
     const era=n<1.5?'early':n<2.3?'legacy':n<3?'ginger':n<4?'honeycomb':n<4.1?'ics':n<4.4?'jellybean':n<5?'kitkat':n<6?'lollipop':n<7?'marshmallow':n<8?'nougat':n<9?'oreo':n<10?'pie':n<11?'ten':n<12?'eleven':n<13?'twelve':n<14?'thirteen':n<15?'fourteen':n<16?'fifteen':n<17?'sixteen':n<18?'seventeen':'eighteen';
-    const tablet=this.d.family==='ipad'||n>=3&&n<4;
+    const tablet=this.d.family==='ipad'||this.d.family==='google-tablet'||n>=3&&n<4;
     const early=n<1.5;
     this.androidEra=era;this.androidTablet=tablet;
     const froyo=n>=2.2&&n<2.3,ginger=n>=2.3&&n<3,honey=n>=3&&n<4,ics=n>=4&&n<4.1,jelly=n>=4.1&&n<4.4,kitkat=n>=4.4&&n<5,lollipop=n>=5&&n<6,marsh=n>=6&&n<7,nougat=n>=7&&n<8,oreo=n>=8&&n<9,pie=n>=9&&n<10,materialYou=n>=12;
