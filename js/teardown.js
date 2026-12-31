@@ -370,7 +370,7 @@
     if(step<4)restoreScreenParent();
     if(step>=4&&!screenDetached){
       current.model.root.updateMatrixWorld(true);screenMeshes.forEach(m=>scene.attach(m));
-      screenMeshes.forEach(m=>{m.position.x+=current.d.dims[1]*1.25;m.position.z+=12;m.visible=true;});screenDetached=true;
+      screenMeshes.forEach(m=>{m.position.x+=current.d.dims[1]*.95;m.position.z+=12;m.visible=true;});screenDetached=true;
     }
     screenMeshes.forEach(m=>m.visible=screenDetached||step<4&&!removedComponents.has('screenFlex'));
     show(parts.sidePanel,step>=2);
