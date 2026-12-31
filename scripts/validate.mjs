@@ -93,6 +93,13 @@ if (!html.includes('data-family="vision-pro"') || !html.includes('id="visionWear
 if (!html.includes('src="js/vision-pro-data.js"') || !html.includes('src="js/vision-pro.js"')) errors.push('Vision Pro hardware or spatial-experience module is not loaded');
 if (!read('js/model.js').includes('class VisionProModel') || !read('js/vision-pro.js').includes("facingMode:{ideal:'environment'}")) errors.push('Dedicated Vision Pro model or rear-camera passthrough is missing');
 if (!html.includes('src="js/software.js"')) errors.push('Software catalogue module is not loaded by index.html');
+const studioSource=read('js/phone-studio.js'),studioCss=read('css/phone-studio.css');
+if(!html.includes('id="phoneStudioOpen"')||!html.includes('src="js/phone-studio.js"')||!html.includes('href="css/phone-studio.css"'))errors.push('Independent phone creator entry point or assets are missing');
+for(const id of ['psName','psWidth','psHeight','psChip','psResolution','psSystem','psCameraCount','psUltra','psFold','psRadius','psDynamic','psVolume','psMute','psCamX','psCamY','psBrand','psLogo','psWallpaper','psSavePhone','psCloneSystem','psSystemName','psSystemHTML','psSystemJS','psSystemCSS','psSystemIcon','psAppName','psAppCode','psAppCSS','psAppIcon','psPhoneList'])if(!studioSource.includes('id="'+id+'"'))errors.push('Phone creator is missing control #'+id);
+if(!studioSource.includes('window.PhoneStudio={open,close')||!studioSource.includes('state.phones.push(p)')||!studioSource.includes('state.customSystems.push(s)'))errors.push('Phone creator independent in-memory collections are incomplete');
+if(!studioSource.includes('sandbox="allow-scripts"')||!studioSource.includes('baseSnapshot')||!studioSource.includes('makeSrcdoc'))errors.push('Custom OS copy or isolated software runtime is incomplete');
+if(!studioSource.includes('canvas.toDataURL')||!studioSource.includes('accept="image/*"')||!studioSource.includes('data-remove-color'))errors.push('Graphical icon, image import, or multi-colour editing is incomplete');
+if(!studioCss.includes('.phone-studio.open')||!studioCss.includes('@media(max-width:760px)'))errors.push('Phone creator responsive studio styling is missing');
 const softwareSource = read('js/software.js');
 const firmwareSource = read('js/firmware.js');
 if (!html.includes('clearMuseumSimulation') || !html.includes('iphoneMuseum')) errors.push('Museum simulation state must be cleared before app modules load');
@@ -104,4 +111,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices, 36 Lenovo Windows workstations and 14 Windows Phone devices.');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices, 36 Lenovo Windows workstations and 15 Windows Phone devices, plus the independent custom phone studio.');
