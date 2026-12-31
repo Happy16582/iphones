@@ -2109,7 +2109,17 @@
   PhoneOS.prototype.drawVirtualMachine=function(g){
     const W=this.W,H=this.H,vm=this.virtualMachine||(this.virtualMachine={page:'list',scroll:0,selected:null,progress:0,sourceFile:'kernel/main.c',source:{'kernel/main.c':'// Isolated virtual device kernel\\nvoid boot_device(void) {\\n  mount_system_volume();\\n  start_system_services();\\n  launch_home_screen();\\n}\\n','system/boot.cfg':'device.boot_animation = true;\\nsystem.read_only = false;\\n','ui/launcher.js':'function launchApp(name) {\\n  openVirtualApp(name);\\n}\\n'},editCount:0});
     g.save();g.fillStyle='#10141d';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='left';g.font=F(700,22);g.fillText('虚拟机',18,38);g.font=F(400,11);g.fillStyle='#aeb8c7';g.fillText('独立设备模拟环境 · 与博物馆主设备隔离',18,58);
-    if(vm.page==='list'||vm.page==='downloading'){
+    if(vm.page==='detected'){
+      const d=vm.target||this.d;vm.target=d;
+      g.fillStyle='#202938';rr(g,14,88,W-28,190,16);g.fill();
+      g.fillStyle='#8fc7ff';g.font=F(600,11);g.fillText('已检测到当前选中的设备',28,116);
+      g.fillStyle='#fff';g.font=F(700,19);g.fillText(d.name||'当前设备',28,151);
+      g.fillStyle='#b7c3d2';g.font=F(400,11);g.fillText((d.model||d.id||'')+' · '+(d.os||d.family||'Apple 设备'),28,174);
+      g.fillText('将以独立虚拟设备启动，不会替换当前设备。',28,199);
+      g.fillStyle='#2469a8';rr(g,22,222,W-44,42,10);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=F(700,13);g.fillText('启动这台设备的虚拟机',W/2,248);
+      g.fillStyle='#303b4b';rr(g,22,278,W-44,36,9);g.fill();g.fillStyle='#dce5ef';g.font=F(500,11);g.fillText('从博物馆选择另一台设备',W/2,301);g.textAlign='left';
+      g.fillStyle='#9ca8b8';g.font=F(400,10);g.fillText('检测来源：当前展厅选中的设备',20,H-48);
+    }else if(vm.page==='list'||vm.page==='downloading'){
       g.fillStyle='#202938';rr(g,12,76,W-24,44,10);g.fill();g.fillStyle='#fff';g.font=F(500,12);g.fillText('选择要虚拟运行的博物馆设备',24,103);
       const items=window.PHONES||[],start=vm.scroll||0,rows=Math.max(1,Math.floor((H-185)/43));
       for(let n=0;n<rows;n++){const d=items[start+n];if(!d)break;const y=132+n*43;g.fillStyle=vm.selected===start+n?'#334966':'#202630';rr(g,12,y,W-24,37,8);g.fill();g.fillStyle='#fff';g.font=F(500,12);g.fillText(d.name,23,y+23);g.fillStyle='#9ca8b8';g.textAlign='right';g.font=F(400,10);g.fillText(d.os||d.family,W-24,y+23);g.textAlign='left';}
@@ -2131,7 +2141,9 @@
   PhoneOS.prototype.appTap=function(x,y){
     if(this.app==='virtualmachine'){
       const vm=this.virtualMachine||(this.virtualMachine={page:'list',scroll:0,sourceFile:'kernel/main.c',source:{'kernel/main.c':'// Isolated virtual device kernel\\nvoid boot_device(void) {\\n  mount_system_volume();\\n  start_system_services();\\n  launch_home_screen();\\n}\\n','system/boot.cfg':'device.boot_animation = true;\\nsystem.read_only = false;\\n','ui/launcher.js':'function launchApp(name) {\\n  openVirtualApp(name);\\n}\\n'},editCount:0});
-      if(vm.page==='running'&&y>this.H-55){if(x<this.W*.5){vm.page='list';vm.os=null;}else{vm.page='source';vm.sourceFile='kernel/main.c';}}
+      if(vm.page==='detected'&&y>=215&&y<=270){vm.target=this.d;vm.selected=(window.PHONES||[]).findIndex(d=>d.id===this.d.id);vm.page='downloading';vm.started=Date.now();vm.progress=0;}
+      else if(vm.page==='detected'&&y>270&&y<=325){vm.page='list';vm.scroll=0;}
+      else if(vm.page==='running'&&y>this.H-55){if(x<this.W*.5){vm.page='detected';vm.os=null;}else{vm.page='source';vm.sourceFile='kernel/main.c';}}
       else if(vm.page==='source'&&y>this.H-70){const files=Object.keys(vm.source);const choice=window.prompt('选择源码文件：'+files.join(' / '),vm.sourceFile);if(choice&&Object.prototype.hasOwnProperty.call(vm.source,choice)){vm.sourceFile=choice;const edited=window.prompt('编辑 '+choice+'（仅修改虚拟副本）',vm.source[choice]);if(edited!==null){vm.source[choice]=edited;vm.editCount++;}}else if(choice){const edited=window.prompt('创建虚拟源码文件 '+choice,'// New virtual source file\\n');if(edited!==null){vm.source[choice]=edited;vm.sourceFile=choice;vm.editCount++;}}vm.page='running';}
       else if(vm.page==='source'&&y<70){vm.page='running';}
       else if(vm.page==='list'&&y>=132&&y<this.H-55){const idx=(vm.scroll||0)+Math.floor((y-132)/43),d=(window.PHONES||[])[idx];if(d){vm.selected=idx;vm.target=d;vm.page='downloading';vm.started=Date.now();vm.progress=0;}}
