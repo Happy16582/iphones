@@ -368,7 +368,7 @@ try {
     os.setAndroidMode('2.2');os.androidKernel=null;os.state='home';os.draw();
     const froyoEra=os.androidEra==='legacy';
     os.homeTap(os.W*.82,os.H-30);const drawer=os.androidPage==='drawer';
-    os.homeTap(os.W*.87,os.H*.36);const settings=os.androidScreen==='settings';
+    os.homeTap(os.W*.87,os.H*.35+89);const settings=os.androidScreen==='settings';
     os.homeTap(os.W*.5,os.H-20);const backToHome=os.androidScreen===null;
     os.androidShade=false;os.pointer('down',os.W*.5,8);os.pointer('up',os.W*.5,os.H*.5);const shade=os.androidShade===true;
     os.androidShade=false;os.setAndroidMode('3.0');os.androidKernel=null;os.state='home';os.draw();const honeycomb=os.androidEra==='honeycomb'&&os.androidTablet===true;
