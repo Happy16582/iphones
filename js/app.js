@@ -506,7 +506,7 @@
   function openDeviceBrowser(family, query='') {
     const panel=$('#deviceBrowser');
     const q=String(query||'').trim().toLocaleLowerCase();
-    const list=PH.map((d,i)=>({d,i})).filter(({d})=>isVisibleDevice(d)&&(family==='all'||deviceFamily(d)===family)&&(!q||[d.name,d.id,d.model,d.year,d.date,FAMILY_LABELS[deviceFamily(d)]].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>a.d.year-b.d.year||a.d.name.localeCompare(b.d.name,'zh'));
+    const list=PH.map((d,i)=>({d,i})).filter(({d})=>isVisibleDevice(d)&&(family==='all'||deviceFamily(d)===family)&&(!q||[d.name,d.id,d.model,d.year,d.date,d.monitorModel,d.hostModel,d.cpu,d.ram,d.storage,d.windowsRelease,d.os,FAMILY_LABELS[deviceFamily(d)]].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>a.d.year-b.d.year||a.d.name.localeCompare(b.d.name,'zh'));
     const title=q?'搜索结果':(FAMILY_LABELS[family]||'设备');
     let lastYear=null,items='';
     for(const {d,i} of list){
