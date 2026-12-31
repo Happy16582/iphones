@@ -530,7 +530,7 @@
 
   function sizeSVG(d) {
     const ref = PH.find(x=>activeMuseum==='android'?x.museum==='android'&&x.family===d.family:activeMuseum==='windows'?x.museum==='windows':x.museum!=='android'&&x.museum!=='windows'&&x.id==='iphone')||PH[0], k = 1.55, pad = 14;
-    const items = [[ref, '初代 iPhone'], [d, d.name]];
+    const items = [[ref, activeMuseum==='windows'?'首代 Windows 工作站':activeMuseum==='android'?'首代 Android 设备':'初代 iPhone'], [d, d.name]];
     const maxH = Math.max(...items.map(([p]) => p.dims[0]));
     const totalW = items.reduce((s, [p]) => s + p.dims[1], 0) * k + pad * 3 + 30;
     let x = pad, out = '';
@@ -595,7 +595,7 @@
       <div class="sec">技术规格</div>
       <table class="specs">${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
       <div class="sec">实物尺寸对比（等比例）</div>
-      <div class="sizecmp">${sizeSVG(d)}<p>${d.name} 与${activeMuseum==='android'?'该系列首代设备':'初代 iPhone'}尺寸对比；高度差 ${(h-sizeReference.dims[0]).toFixed(1)} mm，厚度差 ${(dp-sizeReference.dims[2]).toFixed(2)} mm</p></div>
+      <div class="sizecmp">${sizeSVG(d)}<p>${d.name} 与${activeMuseum==='android'?'该系列首代设备':activeMuseum==='windows'?'首代 Windows 工作站':'初代 iPhone'}尺寸对比；高度差 ${(h-sizeReference.dims[0]).toFixed(1)} mm，厚度差 ${(dp-sizeReference.dims[2]).toFixed(2)} mm</p></div>
       <div class="nav2">
         <button ${prev ? '' : 'disabled'} data-go="${prevIndex===null?curIdx:prevIndex}"><small>← 上一件</small>${prev ? prev.name : '—'}</button>
         <button ${next ? '' : 'disabled'} data-go="${nextIndex===null?curIdx:nextIndex}"><small>下一件 →</small>${next ? next.name : '—'}</button>
