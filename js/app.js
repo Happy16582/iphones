@@ -494,14 +494,14 @@
   function renderTimeline() {
     const el = $('#timeline');
     if (!el.dataset.built) {
-      let html = '', lastY = 0;
+      let html = '<button class="tl-item tl-virtual-machine" data-action="virtualmachine"><span class="sil">▣</span><span><div class="nm">虚拟机</div><div class="sub">检测当前选中设备 · 启动独立模拟</div></span></button>', lastY = 0;
       PH.map((d, i) => ({d, i})).sort((a, b) => a.d.year - b.d.year || a.d.name.localeCompare(b.d.name, 'zh')).forEach(({d, i}) => {
         if (d.year !== lastY) { html += `<div class="tl-year">${d.year}</div>`; lastY = d.year; }
         const c = d.colors[0];
         html += `<button class="tl-item" data-i="${i}"><span class="sil" style="background:${c.frame}"></span><span><div class="nm">${d.name}</div><div class="sub">${d.date.slice(0, 7).replace('-', '年')}月</div></span></button>`;
       });
       el.innerHTML = html; el.dataset.built = 1;
-      el.addEventListener('click', ev => { const b = ev.target.closest('.tl-item'); if (!b) return; const i = +b.dataset.i; if (mode === 'lineup') exitLineup(i); else if (i !== curIdx) select(i); });
+      el.addEventListener('click', ev => { const b = ev.target.closest('.tl-item'); if (!b) return; if(b.dataset.action==='virtualmachine'){if(!cur)return toast('请先选择一台博物馆设备');cur.os.installMuseumApp({id:'virtualmachine',name:'虚拟机'});cur.os.virtualMachine={...(cur.os.virtualMachine||{}),page:'detected',scroll:0,selected:cur.i,target:cur.d,progress:0};cur.os.openApp('virtualmachine');return;} const i = +b.dataset.i; if (mode === 'lineup') exitLineup(i); else if (i !== curIdx) select(i); });
     }
     el.querySelectorAll('.tl-item').forEach(b => b.classList.toggle('on', +b.dataset.i === curIdx));
     const on = el.querySelector('.tl-item.on'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
