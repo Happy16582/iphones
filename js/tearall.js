@@ -29,10 +29,11 @@
   }
   function reset(update=true){
     const e=state.owner;
-    [state.display,state.screen,state.back,state.cracks,...state.camera].forEach(o=>{if(o?.parent)o.parent.remove(o);if(o?.geometry)o.geometry.dispose();if(o?.material)o.material.dispose();});
+    [state.display,state.screen,state.back].forEach(o=>{if(o?.parent)o.parent.remove(o);if(o?.geometry)o.geometry.dispose();if(o?.material)o.material.dispose();});
+    if(state.cracks){state.cracks.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});if(state.cracks.parent)state.cracks.parent.remove(state.cracks);}
     if(e?.model?.screen)e.model.screen.visible=true;
     if(e?.model?.backPlate)e.model.backPlate.visible=state.backOriginalVisible;
-    state.cameraOriginal.forEach(([o,m])=>{if(o)o.material=m;});
+    state.cameraOriginal.forEach(([o,m])=>{if(o){if(o.material&&o.material!==m){const list=Array.isArray(o.material)?o.material:[o.material];list.forEach(mat=>mat?.dispose());}o.material=m;}});
     if(e?.os)e.os.cameraLensRemoved=false;
     window.__tearAllMouseActive=false;cursor.hidden=true;state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cameraOriginal=[];state.cracks=null;state.touch=[];state.mouse=false;
     window.__tearAllTouchDisabled=null;
@@ -76,9 +77,9 @@
     }else if(state.mode==='camera'){
       const cams=[];e.model.root.traverse(o=>{if(o.isMesh&&/camera|lens|镜头|摄像/i.test((o.name||'')+' '+(o.userData?.part||'')))cams.push(o);});
       state.camera=cams;
-      cams.forEach((o,i)=>{if(!state.cameraOriginal.some(x=>x[0]===o))state.cameraOriginal.push([o,o.material]);o.material=new T.MeshBasicMaterial({color:'#000000'});});
+      cams.forEach((o,i)=>{if(!state.cameraOriginal.some(x=>x[0]===o))state.cameraOriginal.push([o,o.material]);const dark=new T.MeshBasicMaterial({color:'#000000',transparent:true,opacity:Math.max(.12,p/100)});o.material=dark;});
       status('摄像头镜片已剥离 '+p+'%：镜头逐渐变黑，达到 100% 后相机画面为黑色。');
-      if(p>=100)e.os.cameraLensRemoved=true;
+      if(p>=100)e.os.cameraLensRemoved=true;else e.os.cameraLensRemoved=false;
     }else if(state.mode==='back'&&state.back){
       state.back.visible=p<100;state.back.position.z=(e.model.backPlate?.position.z||0)-.08-p*.04;
       if(p>=100&&e.model.backPlate)e.model.backPlate.visible=false;
@@ -88,7 +89,6 @@
   }
   function drawMouse(){
     const e=device();if(!e||!state.mouse)return;
-    const g=e.os.g,cv=e.os.cv;if(!g||!cv)return;
     e.os.dirtyOff=true;e.os.lastDraw=-1;
   }
   document.querySelectorAll('[data-tear-layer]').forEach(btn=>btn.addEventListener('click',()=>{
