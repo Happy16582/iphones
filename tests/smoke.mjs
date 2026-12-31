@@ -749,6 +749,10 @@ try {
   assert.match(flashChoices.note,/Windows.*Android|Android.*Windows/,'Firmware centre must explain cross-platform compatibility');
   await page.selectOption('#fwSource','lenovo-win-11-26h2');
   await page.locator('#fwFlash').click();
+  await page.waitForFunction(()=>document.querySelector('#firmwareBoot')&&!document.querySelector('#firmwareBoot').hidden,null,{timeout:15000});
+  await page.waitForFunction(()=>document.querySelector('#fwBootLog')?.textContent.includes('Windows Boot Manager'),null,{timeout:5000});
+  const windowsBootLog=await page.locator('#fwBootLog').textContent();
+  assert.match(windowsBootLog,/Windows Boot Manager|UEFI/,'Windows 11 must use its own UEFI boot sequence');
   await page.waitForFunction(()=>window.museum.current.os.isWindows,null,{timeout:15000});
   await page.waitForFunction(()=>window.museum.current.os.state==='home',null,{timeout:15000});
   const actualFlash=await page.evaluate(()=>({isWindows:window.museum.current.os.isWindows,version:window.museum.current.os.firmwareVersion,state:window.museum.current.os.state}));
