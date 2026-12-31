@@ -1,0 +1,123 @@
+(() => {
+  const T=window.THREE, canvas=document.querySelector('#stage canvas');
+  if(!T||!canvas)return;
+  const $=id=>document.getElementById(id);
+  const state={owner:null,mode:null,progress:0,display:null,screen:null,touch:[],camera:[],back:null,mouse:false,cursor:{x:0,y:0},cracks:null,originalScreenVisible:true};
+  const ray=new T.Raycaster(),ndc=new T.Vector2();
+  const device=()=>window.museum?.current;
+  const status=s=>{if($('tearLayerStatus'))$('tearLayerStatus').textContent=s;};
+  const getScreen=()=>device()?.model?.screen||null;
+  function cleanupOwner(){if(state.owner&&state.owner!==device())reset(false);}
+  function layerMesh(src,color,opacity=1){
+    const m=new T.Mesh(src.geometry.clone(),new T.MeshBasicMaterial({color,transparent:opacity<1,opacity,side:T.DoubleSide,depthWrite:opacity>=1}));
+    m.position.copy(src.position);m.quaternion.copy(src.quaternion);m.scale.copy(src.scale);m.renderOrder=(src.renderOrder||0)+3;return m;
+  }
+  function ensure(){
+    const e=device();if(!e?.model)return false;
+    if(state.owner===e)return true;
+    reset(false);state.owner=e;
+    const screen=getScreen();
+    if(screen){
+      state.display=layerMesh(screen,'#ffffff',1);state.display.name='Peelable white display coating';e.model.root.add(state.display);state.display.position.z+=.075;
+      state.screen=layerMesh(screen,'#9ba3ad',.22);state.screen.name='Peelable screen glass';e.model.root.add(state.screen);state.screen.position.z+=.11;
+    }
+    const back=e.model.backPlate;
+    if(back){state.back=layerMesh(back,'#8b929a',.2);state.back.name='Peelable rear cover film';e.model.root.add(state.back);state.back.position.z-=.08;}
+    state.originalScreenVisible=screen?screen.visible:true;
+    return true;
+  }
+  function reset(update=true){
+    const e=state.owner;
+    [state.display,state.screen,state.back,state.cracks,...state.camera].forEach(o=>{if(o?.parent)o.parent.remove(o);if(o?.geometry)o.geometry.dispose();if(o?.material)o.material.dispose();});
+    if(e?.model?.screen){e.model.screen.visible=true;if(state.screenMat)e.model.screen.material=state.screenMat;}
+    state.owner=null;state.mode=null;state.progress=0;state.display=null;state.screen=null;state.back=null;state.camera=[];state.cracks=null;state.touch=[];state.mouse=false;
+    window.__tearAllTouchDisabled=null;
+    if(update){status('所有层已恢复：显示、屏幕、触摸、摄像头镜片和后盖回到完整状态。');$('tearMouseToggle').textContent='鼠标：关闭';$('tearLayerProgress').style.width='0%';document.querySelectorAll('[data-tear-layer]').forEach(b=>b.classList.remove('active'));}
+  }
+  function makeCracks(){
+    if(state.cracks)return;
+    const e=device(),s=getScreen();if(!e||!s)return;
+    const group=new T.Group();group.name='Progressive screen cracks';group.position.copy(s.position);group.position.z+=.16;e.model.root.add(group);
+    const w=e.model.sw||e.d.dims[1]*.75,h=e.model.sh||e.d.dims[0]*.7;
+    const mat=new T.LineBasicMaterial({color:'#dce8f5',transparent:true,opacity:.9});
+    for(let n=0;n<18;n++){
+      const x=(Math.sin(n*12.37)*.42)*w,y=(Math.cos(n*7.11)*.42)*h;
+      const pts=[new T.Vector3(x,y,0)];
+      let px=x,py=y;
+      for(let j=0;j<5;j++){px+=(Math.sin(n*4+j*9.1))*.12*w;py+=(Math.cos(n*3+j*5.7))*.1*h;pts.push(new T.Vector3(px,py,0));}
+      group.add(new T.Line(new T.BufferGeometry().setFromPoints(pts),mat));
+    }
+    state.cracks=group;
+  }
+  function applyProgress(){
+    const e=device();if(!e||!ensure())return;
+    const p=state.progress,screen=getScreen();
+    $('tearLayerProgress').style.width=p+'%';
+    if(state.mode==='display'&&state.display){
+      state.display.visible=p<100;state.display.scale.y=Math.max(.001,1-p/100);state.display.position.y=(screen?.position.y||0)+(state.display.scale.y-1)*(e.model.sh||e.d.dims[0]*.7)*.5;
+      status(p>=100?'显示层已完整取下：屏幕下方的显示面重新露出，系统仍在运行。':'显示层剥离 '+p+'%：白色覆盖膜逐渐缩小，设备系统仍可继续操作。');
+    }else if(state.mode==='screen'&&screen){
+      if(p>=25)makeCracks();
+      if(state.cracks)state.cracks.children.forEach((line,i)=>{line.visible=p>=25+i%5*12;});
+      if(p>=100){screen.visible=false;if(state.cracks)state.cracks.visible=false;}
+      status(p>=100?'屏幕玻璃已碎裂并取下：显示面板已暴露，系统仍运行但没有实体屏幕。':'屏幕撕除 '+p+'%：裂纹正在逐渐增多。');
+    }else if(state.mode==='touch'){
+      const count=Math.ceil(p/10),w=(e.model.sw||e.d.dims[1]*.75),h=(e.model.sh||e.d.dims[0]*.7);
+      state.touch=Array.from({length:count},(_,i)=>({x:-w/2+(i%4)*w/4,y:-h/2+Math.floor(i/4)*h/4,w:w/4,h:h/4}));
+      window.__tearAllTouchDisabled=(model,mesh,pt)=>model===e.model&&state.mode==='touch'&&state.touch.some(r=>pt&&pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h);
+      status('触摸层已剥离 '+p+'%：灰色区域无法触摸；开启鼠标后可用右键点击、按住拖动，滚轮滚动。');
+    }else if(state.mode==='camera'){
+      const cams=[];e.model.root.traverse(o=>{if(o.isMesh&&/camera|lens|镜头|摄像/i.test((o.name||'')+' '+(o.userData?.part||'')))cams.push(o);});
+      state.camera=cams;
+      cams.forEach((o,i)=>{if(!o.userData.tearOriginalMat)o.userData.tearOriginalMat=o.material;o.material=new T.MeshBasicMaterial({color:'#000000'});});
+      status('摄像头镜片已剥离 '+p+'%：镜头逐渐变黑，达到 100% 后相机画面为黑色。');
+      if(p>=100)e.os.cameraLensRemoved=true;
+    }else if(state.mode==='back'&&state.back){
+      state.back.visible=p<100;state.back.position.z=(e.model.backPlate?.position.z||0)-.08-p*.04;
+      if(p>=100&&e.model.backPlate)e.model.backPlate.visible=false;
+      status(p>=100?'后盖已完全取下：内部结构暴露。':'后盖剥离 '+p+'%：后盖逐渐翘起并离开机身。');
+    }
+    if(state.mouse)drawMouse();
+  }
+  function drawMouse(){
+    const e=device();if(!e||!state.mouse)return;
+    const g=e.os.g,cv=e.os.cv;if(!g||!cv)return;
+    e.os.dirtyOff=true;e.os.lastDraw=-1;
+  }
+  document.querySelectorAll('[data-tear-layer]').forEach(btn=>btn.addEventListener('click',()=>{
+    if(!ensure())return;
+    state.mode=btn.dataset.tearLayer;state.progress=0;
+    document.querySelectorAll('[data-tear-layer]').forEach(b=>b.classList.toggle('active',b===btn));
+    if(state.mode==='touch')window.__tearAllTouchDisabled=()=>false;
+    applyProgress();
+    status('已选择'+btn.textContent+'。点击「继续撕开」逐步剥离。');
+  }));
+  $('tearLayerPull')?.addEventListener('click',()=>{
+    if(!ensure()||!state.mode){status('请先选择要撕掉的层。');return;}
+    state.progress=Math.min(100,state.progress+10);applyProgress();
+  });
+  $('tearLayerReset')?.addEventListener('click',()=>reset(true));
+  $('tearMouseToggle')?.addEventListener('click',()=>{
+    if(!ensure())return;state.mouse=!state.mouse;$('tearMouseToggle').textContent='鼠标：'+(state.mouse?'开启':'关闭');
+    status(state.mouse?'鼠标已开启：右键点击模拟触摸；按住右键并移动模拟滑动；左键退出当前软件；滚轮模拟页面滚动。':'鼠标已关闭。');
+  });
+  canvas.addEventListener('contextmenu',ev=>{if(state.mouse){ev.preventDefault();}});
+  canvas.addEventListener('pointerdown',ev=>{
+    if(!state.mouse||!device()||!state.owner)return;
+    if(ev.button===0){const e=device();if(e.os.state==='app')e.os.go('home');else e.os.go('home');ev.preventDefault();return;}
+    if(ev.button===2){ev.preventDefault();const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*(device().os.W),y=(ev.clientY-r.top)/r.height*(device().os.H);device().os.pointer('down',x,y);state.cursor={x,y};}
+  },true);
+  canvas.addEventListener('pointermove',ev=>{
+    if(!state.mouse||!ev.buttons||!(ev.buttons&2))return;
+    const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*device().os.W,y=(ev.clientY-r.top)/r.height*device().os.H;
+    device().os.pointer('move',x,y);state.cursor={x,y};
+  },true);
+  canvas.addEventListener('pointerup',ev=>{
+    if(!state.mouse||ev.button!==2)return;
+    const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*device().os.W,y=(ev.clientY-r.top)/r.height*device().os.H;
+    device().os.pointer('up',x,y);
+  },true);
+  canvas.addEventListener('wheel',ev=>{if(!state.mouse)return;ev.preventDefault();const e=device();e.os.pointer('down',e.os.W*.5,e.os.H*.7);e.os.pointer('move',e.os.W*.5,e.os.H*.7-(ev.deltaY>0?80:-80));e.os.pointer('up',e.os.W*.5,e.os.H*.7-(ev.deltaY>0?80:-80));},{capture:true,passive:false});
+  const obs=new MutationObserver(()=>cleanupOwner());obs.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.__tearAllReset=()=>reset(true);
+})();
