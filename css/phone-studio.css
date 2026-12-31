@@ -17,3 +17,7 @@
 .ps-3d-hint{font-size:12px;color:#9ca8bb;text-align:center}
 .ps-field input[type=number]{width:100%;min-width:0;box-sizing:border-box}
 @media(max-width:760px){.ps-3d-stage{min-height:470px}.ps-3d-preview{height:430px;min-height:430px}.ps-preview-wrap{position:relative;top:auto}}
+
+.ps-live-os{width:min(100%,420px);margin:12px auto;background:#080a10;border:1px solid #454b59;border-radius:24px;padding:12px;box-sizing:border-box;box-shadow:0 18px 50px #0008}
+.ps-live-os canvas{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:12px;touch-action:none;background:#05070b}
+#psAppearanceDevice{width:100%}
