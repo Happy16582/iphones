@@ -79,6 +79,19 @@ try {
   const canvas = await page.locator('#stage canvas').evaluate(el => ({ width: el.width, height: el.height }));
   assert.ok(canvas.width > 0 && canvas.height > 0, 'Three.js canvas should have a drawable size');
 
+  // Every catalogue family must be reachable from the visible category navigation.
+  await page.locator('[data-family="apple-tv"]').click();
+  const appleTvCategory = await page.evaluate(() => ({
+    active: document.querySelector('[data-family="apple-tv"]')?.classList.contains('active'),
+    count: document.querySelectorAll('#deviceBrowser [data-device-index]').length,
+    title: document.querySelector('#deviceBrowser .device-browser-head b')?.textContent
+  }));
+  assert.equal(appleTvCategory.active, true, 'Apple TV category should become active');
+  assert.equal(appleTvCategory.count, 9, 'Apple TV category should list all nine generations');
+  assert.equal(appleTvCategory.title, 'Apple TV', 'Apple TV category should have the correct heading');
+  await page.locator('#deviceBrowser [data-device-index="0"]').click();
+
+
   // Reject sparse catalogue slots and incomplete records before exercising the renderer.
   const catalogueIntegrity = await page.evaluate(() => ({
     length: window.PHONES.length,
