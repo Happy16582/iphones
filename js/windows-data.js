@@ -90,7 +90,7 @@
       dims:[bodyH,bodyW,9],weight:era==='W10M'?165:145,
       display:{inch,pts,res,ppi:era==='W10M'?560:252,tech:panel,r:era==='W10M'?7:5,y:0.5},
       colors,frameMat:'aluminumMatte',backMat:'plasticMatte',corner:era==='WP7'?8:5,exp:2,profile:'flat',
-      front:{home:null,cam:null},rear:{lenses:[{mp:camera,aperture:'f/2.2'}]},
+      front:{home:null,cam:null},back:{style:'plain',logoY:.48},rear:{lenses:[{mp:camera,aperture:'f/2.2'}]},
       buttons:{power:'side',vol:true,mute:false},connector:year<2013?'Micro-USB':'Micro-USB 2.0',network:'Wi-Fi 802.11 b/g/n · Bluetooth · 3G / 4G LTE',
       material:body,camera,frontCamera:'前置摄像头（依型号）',chip,cpu,ram,storage,
       tagline:release+' 时代的 Windows Phone 触屏手机。',price:'年代配置模拟',
