@@ -458,7 +458,7 @@
   function updateControls() {
     if (!cur) return;
     const os = cur.os, d = cur.d;
-    $('#stateText').textContent = d.windowsPC||os.isWindows ? ('Windows '+(os.state==='off'?'已关机':os.state==='boot'?'正在启动…':os.state==='home'?'桌面':os.state==='app'?'应用窗口':os.state==='shutdown'?'正在关机…':os.state)) : (d.visionPro ? (window.VisionProExperience?.active ? '空间体验中' : (os.state==='off'?'已关机':os.state==='boot'?'正在启动 visionOS…':os.state==='sleep'?'显示屏睡眠':os.state==='lock'?'visionOS 锁定屏幕':os.state==='app'?'visionOS App':'visionOS 桌面（未佩戴）')) : (os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state)));
+    $('#stateText').textContent = os.isWindows ? ('Windows '+(os.state==='off'?'已关机':os.state==='boot'?'正在启动…':os.state==='home'?'桌面':os.state==='app'?'应用窗口':os.state==='shutdown'?'正在关机…':os.state)) : (d.visionPro ? (window.VisionProExperience?.active ? '空间体验中' : (os.state==='off'?'已关机':os.state==='boot'?'正在启动 visionOS…':os.state==='sleep'?'显示屏睡眠':os.state==='lock'?'visionOS 锁定屏幕':os.state==='app'?'visionOS App':'visionOS 桌面（未佩戴）')) : (os.isMac ? (os.state === 'app' ? '正在使用「' + (os.macActiveApp || 'Finder') + '」' : ({off:'已关机',boot:'正在启动 macOS',lock:'Mac 登录窗口',home:'macOS 桌面',sleep:'显示器睡眠',shutdown:'正在关闭 Mac',powermenu:'电源选项'}[os.state] || os.state)) : (os.state === 'app' ? '正在使用「' + ({ calc: '计算器', camera: '相机', clock: '时钟', photos: '照片', settings: '设置', notes: '备忘录', weather: '天气', messages: '信息', phone: '电话', music: '音乐', ipod: 'iPod', safari: 'Safari', maps: '地图' }[os.app] || 'App') + '」' : (STATE_TXT[os.state] || os.state)));
     $('#stateDot').classList.toggle('on', os.state !== 'off');
     $('#stage').classList.toggle('vision-pro-mode',!!d.visionPro);
     $('#visionWear').hidden=!d.visionPro;
@@ -467,7 +467,7 @@
     if(os.isWindows){$('#bHome').hidden=true;$('#bUnlock').hidden=true;}
     $('#bPower').hidden=false;
     if(d.visionPro){$('#bPowerLabel').textContent='Vision Pro 电源';$('#bPower').title='单击：开机 / 唤醒 / 锁屏；长按：关机';}else $('#bPower').title='单击：开机 / 锁屏；长按：关机菜单';
-    $('#bPowerLabel').textContent = (d.windowsPC||os.isWindows) ? 'Windows 主机电源' : (d.mac&&!d.windowsPC ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮'));
+    $('#bPowerLabel').textContent = os.isWindows ? 'Windows 主机电源' : (d.mac&&!d.windowsPC ? 'Mac 电源键' : (d.buttons.power === 'top' ? '睡眠/唤醒' : '侧边按钮'));
     const hb = $('#bHome'), assistant = assistantKind(); hb.querySelector('b').textContent = os.hasHome ? '◯' : '⌃'; hb.querySelector('span').textContent = assistant === 'siri-home' ? '主屏幕 / 长按 Siri' : (os.hasHome ? '主屏幕' : '上滑回主屏');
     const volUpBtn = $('#bVolUp'); volUpBtn.querySelector('span').textContent = assistant === 'siri-volume' ? '音量 + / 长按 Siri' : (assistant === 'apple-ai' ? '音量 + / 长按 Apple AI' : (assistant === 'firmware-home' ? '音量 + / 长按模拟 Home' : '音量 +'));
     volUpBtn.title = assistant === 'siri-volume' ? '短按：音量增加；长按：Siri' : (assistant === 'apple-ai' ? '短按：音量增加；长按：Apple AI' : '音量增加');
