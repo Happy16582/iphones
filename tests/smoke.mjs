@@ -135,6 +135,8 @@ try {
   await page.locator('#psPhoneRuntime #psBackRuntime').click();
   await page.locator('#psPhoneRuntime #psVolumeUp').click();
   assert.match(await page.locator('#psRuntimeHud').textContent(),/60%/,'Custom phone volume interface must respond to controls');
+  await page.locator('#psPhoneRuntime #psDynamicToggle').click();
+  assert.match(await page.locator('#psRuntimeHud').textContent(),/灵动岛/,'Custom dynamic-island interaction must respond to touch');
   await page.locator('[data-ps-tab="collection"]').click();
   await page.locator('#psClose').click();
   assert.equal(await page.locator('#phoneStudio').evaluate(el=>el.classList.contains('open')),false,'Creator studio must close cleanly');
