@@ -353,7 +353,7 @@
   function powerDown() {
     cur.model.press('power'); longFired = false;
     clearTimeout(powerTimer);
-    powerTimer = setTimeout(() => { longFired = true; if (cur.os.isOn()) { cur.os.powerLong(); toast('滑动滑块即可关机'); } }, 850);
+    powerTimer = setTimeout(() => { longFired = true; if (cur.os.isOn()) { const androidExit=!!cur.os.androidMode; cur.os.powerLong(); toast(androidExit ? '正在退出 Android，恢复原系统…' : '滑动滑块即可关机'); } }, 850);
   }
   function powerUp() {
     clearTimeout(powerTimer);
