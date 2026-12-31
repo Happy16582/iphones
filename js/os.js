@@ -2144,8 +2144,8 @@
     const g=this.g,W=this.W,H=this.H,v=String(this.androidMode),n=Number.parseFloat(v)||2;
     const release=v==='18 Beta 1'?'18':v;
     const era=n<1.5?'early':n<2.3?'legacy':n<3?'ginger':n<4?'honeycomb':n<4.1?'ics':n<4.4?'jellybean':n<5?'kitkat':n<6?'lollipop':n<7?'marshmallow':n<8?'nougat':n<9?'oreo':n<10?'pie':n<11?'ten':n<12?'eleven':n<13?'twelve':n<14?'thirteen':n<15?'fourteen':n<16?'fifteen':n<17?'sixteen':n<18?'seventeen':'eighteen';
-    this.androidEra=era;this.androidTablet=tablet;
     const tablet=this.d.family==='ipad'||n>=3&&n<4;
+    this.androidEra=era;this.androidTablet=tablet;
     const froyo=n>=2.2&&n<2.3,ginger=n>=2.3&&n<3,honey=n>=3&&n<4,ics=n>=4&&n<4.1,jelly=n>=4.1&&n<4.4,kitkat=n>=4.4&&n<5,lollipop=n>=5&&n<6,marsh=n>=6&&n<7,nougat=n>=7&&n<8,oreo=n>=8&&n<9,pie=n>=9&&n<10,materialYou=n>=12;
     const palette={
       early:['#526d8c','#263b56','#a7c7e8','#e5edf5'],legacy:['#405c73','#1d2c3d','#7da3b8','#dce8ef'],
