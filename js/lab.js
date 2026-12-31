@@ -84,6 +84,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if (!owner) return;
     const p = owner;
     if (state.opened && p.model.screen && state.screenZ !== null) p.model.screen.position.z = state.screenZ;
+    if(state.screenVisible!==undefined&&state.screenVisible!==null&&p.model.screen)p.model.screen.visible=state.screenVisible;state.screenVisible=null;
     p.model.teardownDisconnected = false;
     removeCable();removeWireless();
     if (state.detachedBack && state.detachedBack.parent) state.detachedBack.parent.remove(state.detachedBack);
@@ -93,6 +94,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     state.screenZ = null; state.backMesh = null; state.detachedBack = null; state.batteryMesh = null;
     const restoreOS = state.osBeforeRepair;
     state.osBeforeRepair = null;
+    if(p.d.windowsPC)p.os.acConnected=true;
     if (restoreOS && state.battery > 0 && p.os.state !== restoreOS) p.os.go(restoreOS);
     updatePower();
   }
@@ -110,7 +112,9 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   $('labDisconnect')?.addEventListener('click', () => {
     const p = phone(); if (!p) return;
     if (!state.opened) openScreen();
-    rememberOS(p); state.cable = false; p.model.teardownDisconnected = true; p.os.go('off');
+    rememberOS(p); state.cable = false;
+    if(p.d.windowsPC){state.screenVisible=p.model.screen?.visible??true;if(p.model.screen)p.model.screen.visible=false;$('labRepairStatus').textContent='显示器视频/供电连接已断开；主机仍在运行。';toast('显示器已与主机断开');return;}
+    p.model.teardownDisconnected = true; p.os.go('off');
     if (state.cableLine) state.cableLine.material.color.set('#777777');
     $('labRepairStatus').textContent = '屏幕排线已断开，显示屏熄灭。';
     toast('屏幕排线已断开');
@@ -144,7 +148,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     toast('电池已取出');
   });
   $('labRestore')?.addEventListener('click', () => {
-    restore(phone()); $('labRepairStatus').textContent = '快速维修复原完成：屏幕、后盖与电池已恢复。';
+    const p=phone();restore(p);$('labRepairStatus').textContent=p?.d?.windowsPC?'快速维修复原完成：显示器连接、机箱侧板与 ATX 电源已恢复。':'快速维修复原完成：屏幕、后盖与电池已恢复。';
     toast('已装回并复原');
   });
 
