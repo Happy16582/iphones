@@ -2449,7 +2449,7 @@
     if(type==='move'||!this.ptr)return;
     if(type==='up'){const p=this.ptr;this.ptr=null;if(Math.hypot(x-p.x0,y-p.y0)>12)return;
       if(this.state==='off'||this.state==='boot')return;
-      if(y>=bar){if(x<W*.14){this.windowsStart=!this.windowsStart;if(this.state==='app')this.go('home');}else if(this.state==='app'){this.go('home');}else{this.windowsStart=false;} }
+      if(y>=bar){const startHit=this.windowsEra==='win11'?(x>W*.42&&x<W*.58):x<W*.14;if(startHit){this.windowsStart=!this.windowsStart;if(this.state==='app')this.go('home');}else if(this.state==='app'){this.go('home');}else{this.windowsStart=false;} }
       else if(this.windowsStart){const idx=Math.max(0,Math.min(3,Math.floor((y-(H-Math.min(H*.58,430)+48))/42)));const names=['应用程序','文件资源管理器','设置','电源'];this.windowsStart=false;if(idx===3)this.go('shutdown');else this.openApp(idx===2?'settings':idx===0?'store':'documents');this.windowsAppTitle=names[idx];}
       else if(this.state==='app'&&x>W*.82&&y<H*.25){this.go('home');}
       else if(this.state==='home'){if(this.windowsEra==='win8'){const col=Math.max(0,Math.min(2,Math.floor((x-W*.08)/(W*.23)))),row=Math.max(0,Math.floor((y-H*.13)/(H*.18))),idx=row*3+col,ids=['messages','calendar','photos','weather','computer','store','messages','movies'];this.windowsAppTitle=['邮件','日历','照片','天气','桌面','商店','消息','视频'][idx]||'应用';this.openApp(ids[idx]||'store');}else{const col=Math.max(0,Math.floor((x-18)/Math.max(78,W*.095))),row=Math.max(0,Math.floor((y-24)/Math.max(82,H*.15))),idx=row*2+col;const ids=['computer','browser','documents','recycle'];this.windowsAppTitle=['此电脑','浏览器','文档','回收站'][idx]||'文件资源管理器';this.openApp(ids[idx]||'computer');}}
