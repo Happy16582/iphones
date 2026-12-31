@@ -143,6 +143,23 @@ try {
   assert.equal(mouseAcceptance.enabled,true,'Virtual mouse mode must enable input capture');
   assert.equal(mouseAcceptance.disabled,true,'Virtual mouse mode must cleanly disable input capture');
   console.log('Virtual mouse acceptance passed: '+JSON.stringify(mouseAcceptance));
+
+  const screenGeometryAcceptance=await page.evaluate(()=>{
+    const ids=['appletv-4k-3-2022',window.PHONES.find(d=>d.family==='mac')?.id];
+    const results=[];
+    for(const id of ids){
+      const index=window.PHONES.findIndex(d=>d.id===id);if(index<0)continue;
+      window.museum.select(index,{noAnim:true});
+      const e=window.museum.current,state=window.__tearAllState;
+      document.querySelector('[data-tear-layer="touch"]').click();document.querySelector('#tearLayerPull').click();
+      results.push({id,width:state.screenWidth,height:state.screenHeight,tiles:state.touchTiles.length,valid:state.screenWidth>0&&state.screenHeight>0&&state.touchTiles.length===16&&state.touchTiles.every(tile=>tile.geometry.parameters.width>0&&tile.geometry.parameters.height>0)});
+      document.querySelector('#tearLayerReset').click();
+    }
+    return results;
+  });
+  assert.equal(screenGeometryAcceptance.length,2,'Apple TV and Mac screen geometries must both be tested');
+  assert.ok(screenGeometryAcceptance.every(x=>x.valid),'Non-phone screen layer geometry must be finite and usable: '+JSON.stringify(screenGeometryAcceptance));
+  console.log('Cross-device layer geometry passed: '+JSON.stringify(screenGeometryAcceptance));
   const catalogue = await page.evaluate(() => ({
     nonTouchIpods: window.PHONES.filter(p => p.family?.startsWith('ipod-') && p.family !== 'ipod-touch'),
     iphones: window.PHONES.filter(p => !p.family).length,
