@@ -1213,40 +1213,153 @@
 
 
   class WindowsWorkstationModel {
-    constructor(d,ci,os){this.data=d;this.colorIdx=ci;this.os=os;this.group=new T.Group();this.root=new T.Group();this.root.scale.setScalar(.01);this.group.add(this.root);this.disposables=[];this.parts=[];this.powerDown=false;this.build();}
+    constructor(d,ci,os){
+      this.data=d;this.colorIdx=ci;this.os=os;this.group=new T.Group();this.root=new T.Group();
+      this.root.scale.setScalar(.01);this.group.add(this.root);this.disposables=[];this.parts=[];
+      this.powerDown=false;this.build();
+    }
     mat(color,metal=.12,rough=.42){const m=new T.MeshStandardMaterial({color,metalness:metal,roughness:rough});this.disposables.push(m);return m;}
-    box(w,h,dep,x,y,z,mat,r=0){let geo;if(r){const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);geo=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:Math.min(r*.18,dep*.12),bevelThickness:Math.min(r*.18,dep*.12)});geo.translate(0,0,-dep/2);}else geo=new T.BoxGeometry(w,h,dep);const mesh=new T.Mesh(geo,mat);mesh.position.set(x,y,z);this.root.add(mesh);this.disposables.push(geo);return mesh;}
+    box(w,h,dep,x,y,z,mat,r=0){
+      let geo;
+      if(r){
+        const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);
+        s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);
+        s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);
+        s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);
+        s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);
+        geo=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:Math.min(r*.18,dep*.12),bevelThickness:Math.min(r*.18,dep*.12)});
+        geo.translate(0,0,-dep/2);
+      }else geo=new T.BoxGeometry(w,h,dep);
+      const mesh=new T.Mesh(geo,mat);mesh.position.set(x,y,z);this.root.add(mesh);this.disposables.push(geo);return mesh;
+    }
+    cable(points,color='#24272b',radius=2){
+      const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
+      const geo=new T.TubeGeometry(curve,28,radius,7,false),mat=this.mat(color,.12,.5),mesh=new T.Mesh(geo,mat);
+      this.root.add(mesh);return mesh;
+    }
     build(){
-      const d=this.data,old=d.year<2004,crt=/CRT|复刻/i.test(d.monitorModel||''),body=this.mat(d.colors[this.colorIdx].frame,old?.08:.42,old?.62:.32),dark=this.mat('#111318',.18,.3),bezel=this.mat(crt?'#c9c4b7':'#171a1f',old?.05:.25,.48),stand=this.mat(crt?'#aaa596':'#3a3e44',.25,.36),key=this.mat('#25282d',.1,.55),silver=this.mat('#b9bdc3',.55,.28);
-      const mw=crt?450:d.year<2015?520:610,mh=crt?360:d.year<2015?330:365,mz=crt?105:48,mx=-125,my=95;
-      if(crt){const shell=this.box(mw,mh,mz,mx,my,-18,body,24);this.box(mw*.9,mh*.84,12,mx,my,43,bezel,18);}
-      else {this.box(mw,mh,mz,mx,my,0,body,10);this.box(mw*.91,mh*.82,5,mx,my+5,mz/2+2,bezel,6);}
-      const sw=mw*(crt?.79:.89),sh=sw*(d.display.pts[1]/d.display.pts[0]),screenGeo=new T.PlaneGeometry(sw,sh),screenMat=new T.MeshBasicMaterial({map:this.os.texture,color:0xffffff,side:T.DoubleSide});
-      this.disposables.push(screenGeo,screenMat);this.screen=new T.Mesh(screenGeo,screenMat);this.screen.position.set(mx,my+8,crt?50:mz/2+5);this.screen.userData.part='screen';this.screen.name='Lenovo monitor touch display';this.root.add(this.screen);this.parts.push(this.screen);
-      const badgeCanvas=document.createElement('canvas');badgeCanvas.width=256;badgeCanvas.height=64;const badgeCtx=badgeCanvas.getContext('2d');badgeCtx.clearRect(0,0,256,64);badgeCtx.fillStyle='#b9bec6';badgeCtx.font='bold 34px Arial';badgeCtx.textBaseline='middle';badgeCtx.fillText('Lenovo',8,33);const badgeTexture=new T.CanvasTexture(badgeCanvas);badgeTexture.encoding=T.sRGBEncoding;const badgeMat=new T.MeshBasicMaterial({map:badgeTexture,transparent:true,depthWrite:false});const badgeGeo=new T.PlaneGeometry(54,14);const badgeMesh=new T.Mesh(badgeGeo,badgeMat);badgeMesh.position.set(mx-mw*.32,my-mh*.46,crt?50:mz/2+6);this.root.add(badgeMesh);this.disposables.push(badgeTexture,badgeMat,badgeGeo);
-      if(!crt){this.box(46,120,42,mx,my-mh/2-56,0,stand,5);this.box(210,18,150,mx,my-mh/2-122,10,stand,8);}
-      else {this.box(185,38,180,mx,my-mh/2-35,8,body,7);}
-      // ThinkVision-era bezel controls, indicator and brand badge.
-      this.box(44,7,3,mx+mw*.34,my-mh*.47,mz/2+4,dark,2);
-      for(let i=0;i<4;i++){const m=new T.Mesh(new T.CylinderGeometry(3,3,2,16),i===3?this.mat('#58b77a',.1,.3):silver);m.rotation.x=Math.PI/2;m.position.set(mx+mw*.31+i*10,my-mh*.47-13,mz/2+5);this.root.add(m);this.disposables.push(m.geometry);}
-      // Tower case changes in silhouette with the period: beige horizontal-era, then black vertical workstation.
-      const horizontal=d.year<1995,tw=horizontal?390:crt?185:190,th=horizontal?135:crt?360:430,td=horizontal?390:crt?390:430,tx=horizontal?-125:390,ty=horizontal?-280:-25;
-      this.box(tw,th,td,tx,ty,0,body,crt?10:7);
-      const frontZ=td/2+2;this.box(tw*.78,th*.9,5,tx,ty,frontZ,dark,crt?6:3);
-      if(d.year<2001){this.box(tw*.58,th*.42,9,tx,ty+th*.2,frontZ+4,bezel,4);this.box(tw*.35,8,5,tx,ty+th*.04,frontZ+8,silver,2);}
-      else {for(let i=0;i<12;i++)this.box(tw*.42,2,2,tx,ty+th*.31-i*10,frontZ+5,dark,1);this.box(tw*.5,4,3,tx,ty-th*.18,frontZ+5,silver,1);}
-      const pgeo=new T.CylinderGeometry(10,10,5,24),pmat=this.mat('#24282d',.3,.25);this.powerButton=new T.Mesh(pgeo,pmat);this.powerButton.rotation.x=Math.PI/2;this.powerButton.name='Lenovo tower power';this.powerButton.position.set(tx+tw*.29,ty-th*.39,frontZ+7);this.powerButton.userData={part:'power',base:this.powerButton.position.clone(),press:{axis:new T.Vector3(0,0,-1),depth:2}};this.root.add(this.powerButton);this.disposables.push(pgeo);
-      const led=this.mat('#4ccf91',.1,.3);this.box(5,5,3,tx-tw*.29,ty-th*.39,frontZ+7,led,2);
-      // Full keyboard and mouse make the exhibit read as a complete desktop station.
-      const keyboardY=horizontal?-430:-245;this.box(horizontal?360:300,14,112,30,keyboardY,130,key,5);for(let row=0;row<5;row++)for(let col=0;col<15;col++)this.box(15,2,12,-108+col*19,keyboardY+10-row*4,90+row*19,silver,1);
-      const mouse=this.mat('#34383e',.2,.34),mgeo=new T.SphereGeometry(25,20,12);const mm=new T.Mesh(mgeo,mouse);mm.scale.set(.72,1,.9);mm.position.set(245,keyboardY+6,130);this.root.add(mm);this.disposables.push(mgeo);
-      this.H=horizontal?mh+400:th+mh+150;this.W=tw+mw+160;this.D=Math.max(td,mz)+160;
+      const d=this.data,year=Number(d.year)||1985,crt=/CRT|复刻/i.test(d.monitorModel||'');
+      const lcdEra=year<2007?'early-lcd':year<2013?'wide-lcd':year<2020?'business-lcd':'nearless-lcd';
+      this.monitorForm=crt?'convex-crt':lcdEra;
+      this.hostForm=year<1992?'horizontal-desktop':year<2005?'beige-tower':year<2015?'thinkcentre-tower':year<2023?'thinkcentre-m':'neo-ultra';
+      const old=year<2005,frameColor=d.colors?.[this.colorIdx]?.frame||'#25282d';
+      const body=this.mat(frameColor,old?.06:.38,old?.64:.34),dark=this.mat('#111318',.18,.32);
+      const bezel=this.mat(crt?'#c9c4b7':year<2013?'#292b2e':'#171a1f',old?.04:.22,.48);
+      const stand=this.mat(crt?'#aaa596':year<2007?'#33363a':'#3a3e44',.22,.38);
+      const keyBody=this.mat(old?'#c4c0b4':'#25282d',.08,.56),keyTop=this.mat(old?'#e1ded4':'#aeb4bd',.12,.46);
+      const silver=this.mat('#aeb4bc',.52,.3),mx=-150,my=110;
+      const inch=Number(d.display?.inch)||24,aspect=(d.display?.pts?.[0]||16)/(d.display?.pts?.[1]||9);
+      const mw=crt?450:Math.max(365,Math.min(625,inch*22.2)),mh=crt?355:mw/aspect;
+      const mz=crt?112:year<2007?76:year<2013?58:year<2020?43:31;
+      const bezelScale=crt?.81:year<2007?.84:year<2013?.88:year<2020?.92:.955;
+      const sw=mw*bezelScale,sh=sw/aspect;
+      if(crt){
+        this.box(mw,mh,mz,mx,my,-17,body,27);
+        this.box(mw*.92,mh*.87,15,mx,my,38,bezel,22);
+        this.box(mw*.76,mh*.13,8,mx,my-mh*.39,48,body,5);
+        // CRT glass has a subtle convex face rather than a flat LCD plane.
+      }else{
+        this.box(mw,mh,mz,mx,my,0,body,year<2007?12:year<2013?8:5);
+        this.box(mw*.965,mh*.94,5,mx,my+2,mz/2+2,bezel,year<2013?6:3);
+        if(year>=2019)this.box(mw*.98,mh*.018,2,mx,my+mh*.475,mz/2+4,dark,1);
+      }
+      const screenGeo=new T.PlaneGeometry(sw,sh,crt?28:1,crt?20:1);
+      if(crt){
+        const pos=screenGeo.attributes.position;
+        for(let i=0;i<pos.count;i++){
+          const x=pos.getX(i)/(sw/2),y=pos.getY(i)/(sh/2);
+          pos.setZ(i,7.5*Math.max(0,1-x*x)*Math.max(0,1-y*y));
+        }
+        pos.needsUpdate=true;screenGeo.computeVertexNormals();
+      }
+      const screenMat=new T.MeshBasicMaterial({map:this.os.texture,color:0xffffff,side:T.DoubleSide});
+      this.disposables.push(screenGeo,screenMat);this.screen=new T.Mesh(screenGeo,screenMat);
+      this.screen.position.set(mx,my+5,crt?48:mz/2+5);this.screen.userData.part='screen';
+      this.screen.name='Lenovo monitor touch display';this.root.add(this.screen);this.parts.push(this.screen);
+      // Lenovo badge and era-specific on-screen-display controls.
+      const badgeCanvas=document.createElement('canvas');badgeCanvas.width=256;badgeCanvas.height=64;
+      const badgeCtx=badgeCanvas.getContext('2d');badgeCtx.clearRect(0,0,256,64);
+      badgeCtx.fillStyle=crt?'#5c5b55':'#aeb5bf';badgeCtx.font='bold 34px Arial';badgeCtx.textBaseline='middle';badgeCtx.fillText('Lenovo',8,33);
+      const badgeTexture=new T.CanvasTexture(badgeCanvas);badgeTexture.encoding=T.sRGBEncoding;
+      const badgeMat=new T.MeshBasicMaterial({map:badgeTexture,transparent:true,depthWrite:false});
+      const badgeGeo=new T.PlaneGeometry(54,14),badge=new T.Mesh(badgeGeo,badgeMat);
+      badge.position.set(mx-mw*.32,my-mh*.465,crt?49:mz/2+6);this.root.add(badge);
+      this.disposables.push(badgeTexture,badgeMat,badgeGeo);
+      if(crt){
+        for(let i=0;i<13;i++)this.box(3,mh*.42,2,mx-mw*.44+i*8,my, -mz/2-1,dark,1);
+        for(let i=0;i<4;i++){const btn=new T.Mesh(new T.CylinderGeometry(4,4,3,16),silver);btn.rotation.x=Math.PI/2;btn.position.set(mx+mw*.29+i*11,my-mh*.43,51);this.root.add(btn);this.disposables.push(btn.geometry);}
+        this.box(190,32,176,mx,my-mh/2-37,8,body,8);
+      }else{
+        const stemH=year<2007?84:year<2013?108:year<2020?122:112;
+        this.box(year<2013?54:38,stemH,year<2007?48:34,mx,my-mh/2-stemH/2-3,0,stand,year<2013?5:3);
+        const baseW=year<2007?235:year<2013?245:year<2020?260:275;
+        this.box(baseW,15,year<2013?170:155,mx,my-mh/2-stemH-14,12,stand,year<2013?8:5);
+        if(year>=2019){this.box(mw*.97,3,2,mx,my-mh*.49,mz/2+5,dark,1);}
+        for(let i=0;i<5;i++)this.box(2,3,2,mx+mw*.34+i*5,my-mh*.47,mz/2+5,silver,1);
+      }
+      // Rear I/O strip changes from VGA-era connectors to DisplayPort / HDMI / USB-C.
+      const rearZ=-(mz/2+5),ports=year<2004?['VGA','PS/2']:year<2013?['VGA','DVI','USB']:year<2020?['DP','HDMI','USB']:['DP','HDMI','USB-C'];
+      ports.forEach((p,i)=>{
+        const w=p==='VGA'?22:16,h=p==='VGA'?14:10;
+        this.box(w,h,4,mx-mw*.25+i*31,my-mh*.27,rearZ,dark,2);
+      });
+      // Lenovo desktop host: horizontal beige desktop, full tower, ThinkCentre tower, then compact Neo Ultra.
+      const host=this.hostForm;
+      const dims=host==='horizontal-desktop'?[390,132,390]:host==='beige-tower'?[190,390,380]:host==='thinkcentre-tower'?[188,420,405]:host==='thinkcentre-m'?[178,390,365]:[190,260,250];
+      const [tw,th,td]=dims,tx=390,ty=host==='horizontal-desktop'?-270:-35;
+      const hostMat=this.mat(year<2015?'#b9b4a7':'#24282e',year<2015?.04:.42,.55);
+      this.box(tw,th,td,tx,ty,0,hostMat,host==='neo-ultra'?10:host==='horizontal-desktop'?12:7);
+      const frontZ=td/2+3;
+      this.box(tw*.83,th*.92,5,tx,ty,frontZ,dark,host==='horizontal-desktop'?5:3);
+      if(host==='horizontal-desktop'){
+        this.box(tw*.62,th*.25,7,tx,ty+th*.2,frontZ+4,bezel,2);
+        this.box(tw*.44,7,5,tx,ty-th*.05,frontZ+8,silver,1);
+        this.box(18,18,5,tx+tw*.31,ty-th*.05,frontZ+8,silver,2);
+      }else if(year<2005){
+        this.box(tw*.62,th*.13,8,tx,ty+th*.31,frontZ+4,bezel,2);
+        this.box(tw*.38,th*.07,6,tx,ty+th*.16,frontZ+8,silver,2);
+        this.box(tw*.18,th*.045,5,tx,ty+th*.03,frontZ+8,silver,2);
+        this.box(tw*.12,th*.04,4,tx,ty-th*.12,frontZ+8,silver,1);
+      }else{
+        const ventRows=host==='neo-ultra'?9:14;
+        for(let i=0;i<ventRows;i++)this.box(tw*.54,2,2,tx,ty+th*.29-i*(host==='neo-ultra'?9:10),frontZ+5,dark,1);
+        if(host==='neo-ultra'){this.box(tw*.68,th*.17,7,tx,ty-th*.25,frontZ+7,hostMat,3);}
+        else this.box(tw*.48,5,3,tx,ty-th*.34,frontZ+7,silver,1);
+      }
+      const pgeo=new T.CylinderGeometry(host==='neo-ultra'?8:10,host==='neo-ultra'?8:10,5,24);
+      const pmat=this.mat('#25292e',.3,.25);this.powerLed=this.mat('#4ccf91',.1,.3);
+      this.powerButton=new T.Mesh(pgeo,pmat);this.powerButton.rotation.x=Math.PI/2;
+      this.powerButton.name='Lenovo tower power';
+      this.powerButton.position.set(tx+tw*.29,ty-th*.39,frontZ+8);
+      this.powerButton.userData={part:'power',base:this.powerButton.position.clone(),press:{axis:new T.Vector3(0,0,-1),depth:2}};
+      this.root.add(this.powerButton);this.disposables.push(pgeo);
+      const ledGeo=new T.CircleGeometry(4,20),ledMesh=new T.Mesh(ledGeo,this.powerLed);ledMesh.position.set(tx-tw*.29,ty-th*.39,frontZ+7);this.root.add(ledMesh);this.parts.push(ledMesh);this.powerLedMesh=ledMesh;this.disposables.push(ledGeo);
+      // Keyboard generations: tall beige mechanical caps become compact dark low-profile keys.
+      const keyboardY=host==='horizontal-desktop'?-445:-245,keyboardW=year<2005?380:310,keyboardD=year<2005?132:100;
+      this.box(keyboardW,year<2005?20:13,keyboardD,25,keyboardY,142,keyBody,5);
+      const cols=year<2005?16:17,rows=year<2005?5:5,capW=year<2005?16:13,capD=year<2005?14:10;
+      for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+        const x=25-keyboardW*.43+col*(keyboardW*.86/(cols-1)),y=keyboardY+12-row*3.2,z=142-keyboardD*.42+row*(keyboardD*.82/(rows-1));
+        this.box(capW,2,capD,x,y,z,keyTop,1);
+      }
+      const mouseMat=this.mat(year<2005?'#c6c1b5':'#34383e',.18,.36),mouseGeo=new T.SphereGeometry(year<2005?27:23,20,12);
+      const mouse=new T.Mesh(mouseGeo,mouseMat);mouse.scale.set(.72,1,.9);mouse.position.set(260,keyboardY+7,145);this.root.add(mouse);this.disposables.push(mouseGeo);
+      // Visible cable bundle links the workstation tower to its display and input devices.
+      this.cable([[tx-tw*.48,ty,0],[tx-80,ty+45,-20],[mx+mw*.42,my-mh*.28,-25],[mx+mw*.35,my-mh*.34,rearZ]],year<2010?'#c5c0b4':'#292d33',2.2);
+      this.cable([[tx-tw*.48,ty-th*.25,0],[250,-210,80],[100,-300,135]],year<2005?'#c5c0b4':'#292d33',1.7);
+      this.H=Math.max(mh+470,th+420);this.W=mw+tw+220;this.D=Math.max(td,mz)+210;
     }
     isActiveScreen(obj){return obj===this.screen;}
     viewDims(){return [this.H,this.W];}
-    setFlash(){} setMute(){} press(part){this.lastPressedPart=part||null;if(part==='power')this.powerDown=true;}
-    update(){if(this.screen.material){this.screen.material.opacity=this.os.brightness()>0?1:.06;this.screen.material.transparent=this.os.brightness()<=0;}if(this.powerButton)this.powerButton.position.z=this.powerButton.userData.base.z+(this.powerDown? -2:0);}
-    stepPress(){} dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
+    setFlash(){} setMute(){}
+    press(part){this.lastPressedPart=part||null;if(part==='power')this.powerDown=true;}
+    update(){
+      if(this.screen.material){this.screen.material.opacity=this.os.brightness()>0?1:.06;this.screen.material.transparent=this.os.brightness()<=0;}
+      if(this.powerButton)this.powerButton.position.z=this.powerButton.userData.base.z+(this.powerDown?-2:0);
+      if(this.powerLedMesh)this.powerLedMesh.visible=this.os.isOn?.()===true;
+    }
+    stepPress(){}
+    dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
   }
 
   window.createPhoneModel = (d, ci, os) => d.visionPro ? new VisionProModel(d,ci,os) : (d.windowsPC ? new WindowsWorkstationModel(d,ci,os) : (d.mac ? new MacModel(d, ci, os) : (d.fold ? new FoldPhoneModel(d, ci, os) : new PhoneModel(d, ci, os))));
