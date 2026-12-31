@@ -81,7 +81,7 @@
       this.disp = 'outer';
       this.applyDisplay(d.fold ? d.fold.outer : d.display);
       // Keep high-resolution Mac canvases memory-safe on mobile GPUs while preserving native panel aspect ratios.
-      this.renderScale = this.isMac ? Math.min(S, 2048 / Math.max(this.W, this.H)) : S;
+      this.renderScale = (this.isMac||this.isWindows) ? Math.min(S, 2048 / Math.max(this.W, this.H)) : S;
       this.modern = !this.hasHome;
       this.lockStyle = this.skeuo ? 'slider' : (this.osv < 10 ? 'swipe' : (this.hasHome ? 'press' : 'faceid'));
       this.cv = document.createElement('canvas');
@@ -2293,7 +2293,7 @@
   const baseDrawForMuseumApps = PhoneOS.prototype.draw;
   PhoneOS.prototype.draw = function() {
     if (this.app === 'settings' && this.museumSettingsApps?.length) {
-      const g=this.g,W=this.W,H=this.H;g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#f2f2f7';g.fillRect(0,0,W,H);g.fillStyle='#17171b';g.font=F(700,25);g.textAlign='left';g.fillText('设置',22,48);g.fillStyle='#888';g.font=F(600,11);g.fillText('已安装的软件',22,83);
+      const g=this.g,W=this.W,H=this.H,scale=this.renderScale||S;g.save();g.setTransform(scale,0,0,scale,0,0);g.fillStyle='#f2f2f7';g.fillRect(0,0,W,H);g.fillStyle='#17171b';g.font=F(700,25);g.textAlign='left';g.fillText('设置',22,48);g.fillStyle='#888';g.font=F(600,11);g.fillText('已安装的软件',22,83);
       this.museumSettingsApps.forEach((p,i)=>{const y=105+i*62;g.fillStyle='#fff';rr(g,14,y,W-28,52,11);g.fill();g.fillStyle='#16161a';g.font=F(600,15);g.fillText(p.name,30,y+23);g.fillStyle='#888';g.font=F(400,10);g.fillText('已安装 · 点击打开',30,y+40);g.font=F(500,20);g.fillText('›',W-36,y+32);});g.restore();return;
     }
     if (this.app === 'iphoneandroid') {
@@ -2356,7 +2356,8 @@
 
   // Windows desktop shell: version-specific boot branding, desktop, taskbar, start menu and window interactions.
   PhoneOS.prototype.drawWindowsDesktop = function(g){
-    const W=this.W,H=this.H,v=String(this.firmwareVersion||this.d.windowsRelease||this.d.os||'Windows 11'),year=Number(this.d.year)||2021;
+    const W=this.W,H=this.H,v=String(this.firmwareVersion||this.d.windowsRelease||this.d.os||'Windows 11'),lower=v.toLowerCase();
+    const year=lower.includes('1.0')?1985:lower.includes('2.0')?1987:lower.includes('2.1')?1988:lower.includes('3.0')?1990:lower.includes('3.1')?1992:lower.includes('95')?1995:lower.includes('98')?1998:lower.includes('nt 3')?1993:lower.includes('2000')?2000:lower.includes('me')?2000:lower.includes('xp')?2001:lower.includes('vista')?2007:lower.includes('windows 7')?2009:lower.includes('windows 8.1')?2013:lower.includes('windows 8')?2012:lower.includes('windows 10')?2015:2021;
     const era=year<1990?'w1':year<1995?'w3':year<2001?'w9x':year<2007?'xp':year<2012?'aero':year<2015?'metro':'modern';
     const colors={w1:['#c0c0c0','#101010','#000080'],w3:['#008080','#c0c0c0','#000080'],w9x:['#008080','#c0c0c0','#000080'],xp:['#245b9b','#75b8e8','#164d91'],aero:['#0c3156','#5bb6db','#122d59'],metro:['#542b83','#1b173b','#39235e'],modern:['#0759a6','#0a2445','#1167b6']}[era];
     const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,colors[0]);bg.addColorStop(1,colors[1]);g.fillStyle=bg;g.fillRect(0,0,W,H);
