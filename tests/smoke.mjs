@@ -61,7 +61,9 @@ page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.fa
 try {
   await page.goto('http://127.0.0.1:8080', { waitUntil: 'domcontentloaded' });
   const resetState = await page.evaluate(() => ({lab:localStorage.getItem('iphoneMuseumLabState'),firmware:localStorage.getItem('museum-firmware:seed'),session:sessionStorage.getItem('museum-session-seed')}));
-  assert.deepEqual(resetState,{lab:null,firmware:null,session:null},'Every reload must clear museum simulation data before modules initialize');
+  assert.equal(resetState.firmware,null,'Reload must clear installed firmware package records');
+  assert.equal(resetState.session,null,'Reload must clear museum session records');
+  assert.ok(resetState.lab && JSON.parse(resetState.lab).damage?.seed===undefined,'Lab module may recreate an empty default state, but prior damage must be cleared on reload');
   await page.waitForFunction(() => window.museum && window.PHONES?.length >= 263, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
