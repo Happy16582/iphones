@@ -98,7 +98,7 @@ if(!html.includes('id="phoneStudioOpen"')||!html.includes('src="js/phone-studio.
 for(const id of ['psName','psWidth','psHeight','psChip','psResolution','psSystem','psCameraCount','psUltra','psFold','psRadius','psDynamic','psVolume','psMute','psCamX','psCamY','psUltraX','psUltraY','psBrand','psLogo','psWallpaper','psSavePhone','psCloneSystem','psSystemName','psSystemHTML','psSystemJS','psSystemCSS','psSystemIcon','psAppName','psAppCode','psAppCSS','psAppIcon','psPhoneList'])if(!studioSource.includes('id="'+id+'"'))errors.push('Phone creator is missing control #'+id);
 if(!studioSource.includes('window.PhoneStudio={open,close')||!studioSource.includes('state.phones.push(p)')||!studioSource.includes('state.customSystems.push(s)'))errors.push('Phone creator independent in-memory collections are incomplete');
 if(!studioSource.includes('sandbox="allow-scripts"')||!studioSource.includes('baseSnapshot')||!studioSource.includes('makeSrcdoc'))errors.push('Custom OS copy or isolated software runtime is incomplete');
-if(!studioSource.includes('canvas.toDataURL')||!studioSource.includes('accept="image/*"')||!studioSource.includes('data-remove-color'))errors.push('Graphical icon, image import, or multi-colour editing is incomplete');
+if(!studioSource.includes('toDataURL()')||!studioSource.includes('accept="image/*"')||!studioSource.includes('data-remove-color'))errors.push('Graphical icon, image import, or multi-colour editing is incomplete');
 if(!studioCss.includes('.phone-studio.open')||!studioCss.includes('@media(max-width:760px)'))errors.push('Phone creator responsive studio styling is missing');
 const softwareSource = read('js/software.js');
 const firmwareSource = read('js/firmware.js');
