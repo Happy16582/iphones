@@ -120,6 +120,12 @@ try {
   assert.equal(studioPhone.phone.ultraX,42,'Ultra-wide camera horizontal position must be retained');
   assert.equal(studioPhone.phone.ultraY,18,'Ultra-wide camera vertical position must be retained');
   assert.equal(studioPhone.phone.apps.length,1,'Phone must receive the apps from its custom system');
+  await page.locator('#psEditPhone').click();
+  await page.locator('#psBrand').fill('Studio Brand');
+  await page.locator('#psSavePhone').click();
+  const editedStudioPhone=await page.evaluate(()=>({count:window.PhoneStudio.phones.length,brand:window.PhoneStudio.phones[0].brand}));
+  assert.equal(editedStudioPhone.count,1,'Editing a created phone must update it instead of duplicating it');
+  assert.equal(editedStudioPhone.brand,'Studio Brand','Phone editor must save updated brand details');
   await page.locator('#psPowerOn').click();
   const studioRuntime=await page.evaluate(()=>({iframe:!!document.querySelector('#psPhoneRuntime iframe'),sandbox:document.querySelector('#psPhoneRuntime iframe')?.getAttribute('sandbox')||''}));
   assert.equal(studioRuntime.iframe,true,'Custom OS must boot in its own preview sandbox');
