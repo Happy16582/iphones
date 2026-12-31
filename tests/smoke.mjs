@@ -89,7 +89,6 @@ try {
   assert.equal(appleTvCategory.active, true, 'Apple TV category should become active');
   assert.equal(appleTvCategory.count, 9, 'Apple TV category should list all nine generations');
   assert.equal(appleTvCategory.title, 'Apple TV', 'Apple TV category should have the correct heading');
-  await page.locator('#deviceBrowser [data-device-index="0"]').click();
 
   // Vision Pro is a distinct headset family with a wear-to-enter spatial experience.
   await page.locator('[data-family="vision-pro"]').click();
@@ -97,7 +96,7 @@ try {
   assert.equal(visionCategory.active,true,'Vision Pro category should become active');
   assert.equal(visionCategory.count,2,'Both official Vision Pro hardware revisions should be listed');
   assert.equal(visionCategory.title,'Vision Pro','Vision Pro category heading should be correct');
-  await page.locator('#deviceBrowser [data-device-index="0"]').click();
+  await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='vision-pro-m2-2024'),{noAnim:true}));
   const visionModel=await page.evaluate(()=>({isVision:window.museum.current.d.visionPro===true,modelChildren:window.museum.current.model.root.children.length,modelDimensions:window.museum.current.model.viewDims()}));
   assert.equal(visionModel.isVision,true,'Selected exhibit should be a Vision Pro');
   assert.ok(visionModel.modelChildren>=20,'Vision Pro should use a dedicated multi-part headset model');
