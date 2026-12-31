@@ -6,6 +6,11 @@ const browser = await chromium.launch({
   args: ['--no-sandbox','--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage']
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+await page.addInitScript(() => {
+  localStorage.setItem('iphoneMuseumLabState', JSON.stringify({damage:{seed:{broken:true}}}));
+  localStorage.setItem('museum-firmware:seed', JSON.stringify({packages:['cydia']}));
+  sessionStorage.setItem('museum-session-seed', 'must clear');
+});
 const pageErrors = [], consoleErrors = [], failedRequests = [];
 async function clickSceneObject(name) {
   const panelVisible = await page.locator('#labPanel').isVisible();
@@ -55,6 +60,8 @@ page.on('requestfailed', req => failedRequests.push(req.url() + ' :: ' + (req.fa
 
 try {
   await page.goto('http://127.0.0.1:8080', { waitUntil: 'domcontentloaded' });
+  const resetState = await page.evaluate(() => ({lab:localStorage.getItem('iphoneMuseumLabState'),firmware:localStorage.getItem('museum-firmware:seed'),session:sessionStorage.getItem('museum-session-seed')}));
+  assert.deepEqual(resetState,{lab:null,firmware:null,session:null},'Every reload must clear museum simulation data before modules initialize');
   await page.waitForFunction(() => window.museum && window.PHONES?.length >= 263, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
@@ -418,6 +425,33 @@ try {
   assert.equal(virtualMachineAcceptance.sourceIsolated,true,'Virtual source edits must remain private to the virtual machine');
   assert.equal(virtualMachineAcceptance.render,true,'Virtual machine must provide its own screen renderer');
   console.log('Virtual machine acceptance passed: '+JSON.stringify(virtualMachineAcceptance));
+
+  // Real software-lab flow: jailbreak packages and the virtual machine must switch
+  // from Install to Installed · Open, then launch on the second tap.
+  await page.evaluate(() => {
+    const i=window.PHONES.findIndex(d=>d.id==='iphone-15-pro');
+    window.museum.select(i,{noAnim:true});
+    window.museum.current.os.go('home');
+  });
+  await page.locator('[data-lab-tab="software"]').click();
+  await page.locator('#jbAction').click();
+  await page.waitForFunction(() => document.querySelector('#jbAction')?.textContent.includes('恢复原厂'), {timeout:8000});
+  const vmInstall=page.locator('[data-install="virtualmachine"]');
+  await vmInstall.click();
+  await page.waitForFunction(() => document.querySelector('[data-install="virtualmachine"]')?.textContent.includes('已安装'), {timeout:3000});
+  const vmInstalledLabel=(await page.locator('[data-install="virtualmachine"]').textContent()).trim();
+  await page.locator('[data-install="virtualmachine"]').click();
+  const vmLaunch=await page.evaluate(()=>window.museum.current.os.app);
+  assert.match(vmInstalledLabel,/已安装.*打开/,'Virtual machine install button must show installed/open after installation');
+  assert.equal(vmLaunch,'virtualmachine','Second tap on the installed virtual machine must launch it');
+  const cydia=page.locator('[data-install="cydia"]');
+  await cydia.click();
+  await page.waitForFunction(() => document.querySelector('[data-install="cydia"]')?.textContent.includes('已安装'), {timeout:3000});
+  await page.locator('[data-install="cydia"]').click();
+  const cydiaLaunch=await page.evaluate(()=>window.museum.current.os.app);
+  assert.equal(cydiaLaunch,'cydia','Installed jailbreak packages must launch on the second tap');
+  console.log('Install/open acceptance passed: virtual machine and jailbreak packages.');
+
 
 
   // Mac platform acceptance: real canvas texture on the 3D display, independent macOS renderer,
