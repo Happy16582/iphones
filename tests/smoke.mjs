@@ -64,7 +64,7 @@ try {
   assert.equal(resetState.firmware,null,'Reload must clear installed firmware package records');
   assert.equal(resetState.session,null,'Reload must clear museum session records');
   assert.ok(!resetState.lab || JSON.parse(resetState.lab).damage?.seed===undefined,'Reload must remove prior damage even when the lab leaves an empty store key absent');
-  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 265, { timeout: 30000 }).catch(async () => {
+  await page.waitForFunction(() => window.museum && window.PHONES?.length >= 317, { timeout: 30000 }).catch(async () => {
     throw new Error('Museum scene did not initialize. globals=' + JSON.stringify(await page.evaluate(() => ({
       three: !!window.THREE, phones: window.PHONES?.length || 0, museum: !!window.museum,
       stage: !!document.querySelector('#stage'), scripts: [...document.scripts].map(x => ({src:x.src, ready:!!x.dataset.loaded}))
@@ -143,7 +143,7 @@ try {
     incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null),
     duplicateIds: window.PHONES.map(p=>p.id).filter((id,i,all)=>all.indexOf(id)!==i)
   }));
-  assert.equal(catalogueIntegrity.length, 265, 'Catalogue must contain all 265 museum exhibits including both Vision Pro revisions');
+  assert.equal(catalogueIntegrity.length, 317, 'Catalogue must contain all Apple and Google museum exhibits');
   assert.deepEqual(catalogueIntegrity.missing, [], 'Catalogue must not contain sparse or undefined entries');
   assert.deepEqual(catalogueIntegrity.incomplete, [], 'Every device needs a year, date, name, dimensions and color');
   assert.deepEqual(catalogueIntegrity.duplicateIds, [], 'Every museum exhibit must have a unique stable ID');
@@ -158,7 +158,7 @@ try {
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 265, 'All 265 exhibits must build a selectable model');
+  assert.equal(modelCount, 317, 'All 317 Apple and Google exhibits must build a selectable model');
 
   // Layer-peeling acceptance: every layer must affect the live model and restore cleanly.
   const layerAcceptance = await page.evaluate(() => {
@@ -647,6 +647,24 @@ try {
   assert.equal(macAcceptance.proledDynamicIsland,true,'2026 PROLED XDR MacBook Pro must expose its real native panel resolution and interactive Dynamic Island');
   console.log('Mac acceptance passed: '+JSON.stringify(macAcceptance));
 
+  // Google Android museum: Nexus-to-Pixel generations, native Android boot, touch and shared lab.
+  await page.locator('#extraDevices').click();
+  const googleCatalogue=await page.evaluate(()=>{
+    const all=window.GOOGLE_DEVICES||[],nexus=all.filter(d=>d.id.startsWith('nexus')||d.id==='galaxy-nexus'),pixels=all.filter(d=>d.id.startsWith('pixel-'));
+    const target=all.find(d=>d.id==='pixel-11-pro-fold'),idx=window.PHONES.findIndex(d=>d.id==='pixel-11');window.museum.select(idx,{noAnim:true});
+    const c=window.museum.current;c.os.go('home');c.os.tick(performance.now());const nativeAndroid=c.os.androidMode==='17'&&c.os.androidKernel?.profile?.name==='Cinnamon Bun';
+    const screen=!!c.model.screen&&c.model.isActiveScreen(c.model.screen);c.os.homeTap(c.os.W*.82,c.os.H-30);const drawer=c.os.androidPage==='drawer';
+    return {count:all.length,nexus:nexus.length,pixels:pixels.length,nativeAndroid,screen,drawer,fold:!!target?.fold?.inner,hasTablet:all.some(d=>d.family==='google-tablet'),hasPixel11:!!target,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
+  });
+  assert.equal(googleCatalogue.count,52,'Google Android museum must contain 52 curated Nexus and Pixel devices');
+  assert.ok(googleCatalogue.nexus>=8,'Nexus phone history must be represented');assert.ok(googleCatalogue.pixels>=35,'Pixel phones through 2026 must be represented');
+  assert.equal(googleCatalogue.nativeAndroid,true,'Google exhibits must boot their own Android profile');assert.equal(googleCatalogue.screen,true,'Google device must have a touchable 3D screen');assert.equal(googleCatalogue.drawer,true,'Android launcher must open its app drawer');
+  assert.deepEqual(googleCatalogue.labTabs,['power','repair','drop','software','firmware'],'Google museum must expose all Apple museum experiment categories');
+  assert.equal(googleCatalogue.fold,true,'Pixel Fold models must contain inner/outer display metadata');assert.equal(googleCatalogue.hasTablet,true,'Google tablets must be included');assert.equal(googleCatalogue.hasPixel11,true,'2026 Pixel 11 Pro Fold must be included');
+  const googleSearch=await page.evaluate(()=>{document.querySelector('#deviceSearch').value='Pixel 11';document.querySelector('#deviceSearch').dispatchEvent(new Event('input',{bubbles:true}));return document.querySelectorAll('#deviceBrowser .device-result').length;});assert.ok(googleSearch>=4,'Google museum search must filter its own catalogue');
+  await page.locator('#backAppleMuseum').click();assert.equal(await page.evaluate(()=>window.museum.activeMuseum),'apple','Back navigation must restore Apple museum');
+  await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-15-pro'),{noAnim:true}));
+
   // Complete all ten teardown stages using actual 3D raycast clicks.
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-15-pro'), { noAnim: true }));
   await page.locator('[data-lab-tab="repair"]').click();
@@ -717,7 +735,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 265-device catalogue including 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 317-device catalogue including 52 Google Android, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
