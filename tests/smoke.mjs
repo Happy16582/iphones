@@ -737,7 +737,7 @@ try {
     const shells=samples.map(([v,want])=>{modern.os.installFirmware('Windows',v);modern.os.state='home';modern.os.draw();return {version:v,actual:modern.os.windowsEra,want};});
     modern.os.installFirmware('Windows','Windows 11 26H2');modern.os.state='home';modern.os.windowsStart=false;modern.os.pointer('down',modern.os.W*.5,modern.os.H-12);modern.os.pointer('up',modern.os.W*.5,modern.os.H-12);const centeredStart=modern.os.windowsStart===true;
     modern.os.state='boot';modern.os.draw();
-    return {early,nt4,eight:eight.os.windowsEra,eightBefore,eightAfter,tilesOpenApp:eight.os.state==='app',tileApp:eight.os.windowsAppTitle,
+    return {early,nt4,eight:eight.os.windowsEra,eightBefore,eightAfter,tilesOpenApp:eightAfter.state==='app',tileApp:eightAfter.title,
       monitorForms:new Set(profiles.map(p=>p.monitor)).size,hostForms:new Set(profiles.map(p=>p.host)).size,crtVertices,modernModel,
       shells,centeredStart,boot:modern.os.windowsBootEra};
   });
