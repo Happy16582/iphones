@@ -2201,6 +2201,7 @@
       version: this.d.nativeAndroid ? (this.d.androidVersion || version) : (this.d.windowsPC ? (this.d.windowsRelease || this.d.os) : (this.firmwareVersion || this.d.os || '未知'))
     };
     this.androidMode = version || null;
+    this.isWindows=false;this.isMac=false;this.isAppleTV=false;
     this.androidPage='home';this.androidScreen=null;this.androidShade=false;this.androidSettingSelected=0;this.androidPtr=null;
     this.androidBootAt = this.t;
     this.androidKernel = version && window.AndroidKernel ? new window.AndroidKernel(version, this.d.id) : null;
