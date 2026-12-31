@@ -52,12 +52,15 @@
 
   // ---------- 展品缓存 ----------
   const cache = {};
-  let cur = null, curIdx = 0, mode = 'focus';
+  let cur = null, curIdx = 0, mode = 'focus', activeMuseum = 'apple';
+  const visibleIndices=()=>PH.map((d,i)=>({d,i})).filter(x=>activeMuseum==='android'?x.d.museum==='android':x.d.museum!=='android').map(x=>x.i);
+  const isVisibleDevice=d=>activeMuseum==='android'?d.museum==='android':d.museum!=='android';
   function entry(i) {
     const d = PH[i];
     let e = cache[d.id];
     if (!e) {
       const os = new PhoneOS(d);
+      if(d.nativeAndroid)os.setAndroidMode(d.androidVersion);
       if(d.watchBands?.length)d.watchBandStyle=d.watchBands[0].id;
       e = cache[d.id] = { d, i, os, colorIdx: 0, bandIdx: 0, model: null };
       os.colorFrontWhite = d.colors[0].front === 'white';
@@ -186,7 +189,7 @@
     controls.enabled = false;
     labelsEl.innerHTML = '';
     let x = 0; lineupItems = [];
-    PH.flatMap((d, i) => d ? [{ d, i }] : []).sort((a, b) => a.d.year - b.d.year || a.i - b.i).forEach(({ d, i }) => {
+    PH.flatMap((d, i) => d && isVisibleDevice(d) ? [{ d, i }] : []).sort((a, b) => a.d.year - b.d.year || a.i - b.i).forEach(({ d, i }) => {
       const e = entry(i), w = e.model.viewDims()[1] * 0.01;
       x += w / 2;
       lineupRoot.add(e.model.group);
@@ -478,8 +481,9 @@
   }
 
   // ---------- 设备搜索与家族分类 ----------
-  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV','vision-pro':'Vision Pro'};
+  const FAMILY_LABELS = {all:'全部设备',iphone:'iPhone',ipod:'iPod', 'ipod-touch':'iPod touch',ipad:'iPad',mac:'Mac','apple-watch':'Apple Watch','apple-tv':'Apple TV','vision-pro':'Vision Pro',google:'Google / Nexus / Pixel'};
   function deviceFamily(d) {
+    if(d.museum==='android'||d.family==='google'||d.family==='google-tablet')return 'google';
     if(d.family==='vision-pro'||d.visionPro)return 'vision-pro';
     if(d.family==='apple-tv')return 'apple-tv';
     if(d.family==='mac'||d.mac)return 'mac';
@@ -492,7 +496,7 @@
   function openDeviceBrowser(family, query='') {
     const panel=$('#deviceBrowser');
     const q=String(query||'').trim().toLocaleLowerCase();
-    const list=PH.map((d,i)=>({d,i})).filter(({d})=>(family==='all'||deviceFamily(d)===family)&&(!q||[d.name,d.id,d.model,d.year,d.date,FAMILY_LABELS[deviceFamily(d)]].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>a.d.year-b.d.year||a.d.name.localeCompare(b.d.name,'zh'));
+    const list=PH.map((d,i)=>({d,i})).filter(({d})=>isVisibleDevice(d)&&(family==='all'||deviceFamily(d)===family)&&(!q||[d.name,d.id,d.model,d.year,d.date,FAMILY_LABELS[deviceFamily(d)]].join(' ').toLocaleLowerCase().includes(q))).sort((a,b)=>a.d.year-b.d.year||a.d.name.localeCompare(b.d.name,'zh'));
     const title=q?'搜索结果':(FAMILY_LABELS[family]||'设备');
     let lastYear=null,items='';
     for(const {d,i} of list){
@@ -506,6 +510,7 @@
   }
   function setupDeviceExplorer() {
     const input=$('#deviceSearch'),clear=$('#clearDeviceSearch'),panel=$('#deviceBrowser');
+    $('#googleCategory').hidden=activeMuseum!=='android';
     $('#deviceCategories').addEventListener('click',ev=>{const b=ev.target.closest('[data-family]');if(!b)return;$('#deviceCategories').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));input.value='';openDeviceBrowser(b.dataset.family);});
     input.addEventListener('input',()=>{clear.hidden=!input.value;$('#deviceCategories').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.family==='all'));openDeviceBrowser('all',input.value);if(!input.value)panel.hidden=true;});
     clear.addEventListener('click',()=>{input.value='';clear.hidden=true;panel.hidden=true;input.focus();});
@@ -514,23 +519,15 @@
 
   // ---------- 界面 ----------
   function renderTimeline() {
-    const el = $('#timeline');
-    if (!el.dataset.built) {
-      let html = '<button class="tl-item tl-virtual-machine" data-action="virtualmachine"><span class="sil">▣</span><span><div class="nm">虚拟机</div><div class="sub">检测当前选中设备 · 启动独立模拟</div></span></button>', lastY = 0;
-      PH.map((d, i) => ({d, i})).sort((a, b) => a.d.year - b.d.year || a.d.name.localeCompare(b.d.name, 'zh')).forEach(({d, i}) => {
-        if (d.year !== lastY) { html += `<div class="tl-year">${d.year}</div>`; lastY = d.year; }
-        const c = d.colors[0];
-        html += `<button class="tl-item" data-i="${i}"><span class="sil" style="background:${c.frame}"></span><span><div class="nm">${d.name}</div><div class="sub">${d.date.slice(0, 7).replace('-', '年')}月</div></span></button>`;
-      });
-      el.innerHTML = html; el.dataset.built = 1;
-      el.addEventListener('click', ev => { const b = ev.target.closest('.tl-item'); if (!b) return; if(b.dataset.action==='virtualmachine'){if(!cur)return toast('请先选择一台博物馆设备');cur.os.installMuseumApp({id:'virtualmachine',name:'虚拟机'});cur.os.virtualMachine={...(cur.os.virtualMachine||{}),page:'detected',scroll:0,selected:cur.i,target:cur.d,progress:0};cur.os.openApp('virtualmachine');return;} const i = +b.dataset.i; if (mode === 'lineup') exitLineup(i); else if (i !== curIdx) select(i); });
-    }
-    el.querySelectorAll('.tl-item').forEach(b => b.classList.toggle('on', +b.dataset.i === curIdx));
-    const on = el.querySelector('.tl-item.on'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    const el=$('#timeline'),devices=PH.map((d,i)=>({d,i})).filter(x=>isVisibleDevice(x.d)).sort((a,b)=>a.d.year-b.d.year||a.d.name.localeCompare(b.d.name,'zh'));
+    let html='<button class="tl-item tl-virtual-machine" data-action="virtualmachine"><span class="sil">▣</span><span><div class="nm">虚拟机</div><div class="sub">检测当前选中设备 · 启动独立模拟</div></span></button>',lastY=0;
+    devices.forEach(({d,i})=>{if(d.year!==lastY){html+='<div class="tl-year">'+d.year+'</div>';lastY=d.year;}const color=d.colors[0];html+='<button class="tl-item" data-i="'+i+'"><span class="sil" style="background:'+color.frame+'"></span><span><div class="nm">'+d.name+'</div><div class="sub">'+d.date.slice(0,7).replace('-','年')+'月</div></span></button>';});
+    el.innerHTML=html;el.onclick=ev=>{const b=ev.target.closest('.tl-item');if(!b)return;if(b.dataset.action==='virtualmachine'){if(!cur)return toast('请先选择一台博物馆设备');cur.os.installMuseumApp({id:'virtualmachine',name:'虚拟机'});cur.os.virtualMachine={...(cur.os.virtualMachine||{}),page:'detected',scroll:0,selected:cur.i,target:cur.d,progress:0};cur.os.openApp('virtualmachine');return;}const i=+b.dataset.i;if(mode==='lineup')exitLineup(i);else if(i!==curIdx)select(i);};
+    el.querySelectorAll('.tl-item[data-i]').forEach(b=>b.classList.toggle('on',+b.dataset.i===curIdx));const on=el.querySelector('.tl-item.on');on&&on.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});
   }
 
   function sizeSVG(d) {
-    const ref = PH[0], k = 1.55, pad = 14;
+    const ref = PH.find(x=>activeMuseum==='android'?x.museum==='android'&&x.family===d.family:x.museum!=='android'&&x.id==='iphone')||PH[0], k = 1.55, pad = 14;
     const items = [[ref, '初代 iPhone'], [d, d.name]];
     const maxH = Math.max(...items.map(([p]) => p.dims[0]));
     const totalW = items.reduce((s, [p]) => s + p.dims[1], 0) * k + pad * 3 + 30;
@@ -578,9 +575,9 @@
       );
     }
     if (d.specOverride) rows.forEach(r => { if (d.specOverride[r[0]]) r[1] = d.specOverride[r[0]]; });
-    const prev = PH[curIdx - 1], next = PH[curIdx + 1];
+    const visible=visibleIndices(),pos=visible.indexOf(curIdx),prevIndex=pos>0?visible[pos-1]:null,nextIndex=pos>=0&&pos<visible.length-1?visible[pos+1]:null,prev=prevIndex===null?null:PH[prevIndex],next=nextIndex===null?null:PH[nextIndex];
     el.innerHTML = `
-      <div class="i-year">${d.year} · 第 ${curIdx + 1} 号展品</div>
+      <div class="i-year">${d.year} · ${activeMuseum==='android'?'Android 博物馆':'Apple 博物馆'} · 第 ${Math.max(0,visibleIndices().indexOf(curIdx)+1)} 号展品</div>
       <h2>${d.nick || d.name}</h2>
       <p class="tagline">${d.tagline}</p>
       <div class="colors">${d.colors.map((c, i) => `<button class="sw ${i === ci ? 'on' : ''}" data-ci="${i}" title="${c.name}" style="background:linear-gradient(135deg, ${c.back} 55%, ${c.frame} 56%)"></button>`).join('')}</div>
@@ -594,10 +591,10 @@
       <div class="sec">实物尺寸对比（等比例）</div>
       <div class="sizecmp">${sizeSVG(d)}<p>${d.name} 比初代 iPhone ${h >= 115 ? '高 ' + (h - 115).toFixed(1) + ' mm' : ''}，${dp < 11.6 ? '薄 ' + (11.6 - dp).toFixed(2) + ' mm' : '厚 ' + (dp - 11.6).toFixed(2) + ' mm'}</p></div>
       <div class="nav2">
-        <button ${prev ? '' : 'disabled'} data-go="${curIdx - 1}"><small>← 上一件</small>${prev ? prev.name : '—'}</button>
-        <button ${next ? '' : 'disabled'} data-go="${curIdx + 1}"><small>下一件 →</small>${next ? next.name : '—'}</button>
+        <button ${prev ? '' : 'disabled'} data-go="${prevIndex===null?curIdx:prevIndex}"><small>← 上一件</small>${prev ? prev.name : '—'}</button>
+        <button ${next ? '' : 'disabled'} data-go="${nextIndex===null?curIdx:nextIndex}"><small>下一件 →</small>${next ? next.name : '—'}</button>
       </div>
-      <p class="src">建模依据：Apple 官方技术规格与公开外观资料。机身以毫米为单位按比例程序化重建；并非 Apple 原厂 CAD，未有官方尺寸依据的曲面、内部结构与细节仍属近似模型。</p>`;
+      <p class="src">${activeMuseum==='android'?'建模依据：Google 官方产品资料与公开技术规格。机身以毫米为单位按比例程序化重建；不是 Google 原厂 CAD。Android 系统为可交互网页模拟环境，并非真实 Android 固件。':'建模依据：Apple 官方技术规格与公开外观资料。机身以毫米为单位按比例程序化重建；并非 Apple 原厂 CAD，未有官方尺寸依据的曲面、内部结构与细节仍属近似模型。'}</p>`;
     el.classList.remove('fade'); void el.offsetWidth; el.classList.add('fade');
     el.scrollTop = 0;
   }
@@ -651,6 +648,16 @@
 
   setupDeviceExplorer();
 
+  function switchMuseum(kind) {
+    if(kind===activeMuseum)return;if(mode==='lineup')exitLineup(curIdx);if(window.VisionProExperience?.active)window.VisionProExperience.exit();
+    activeMuseum=kind;document.body.classList.toggle('android-museum',kind==='android');$('.brand h1').textContent=kind==='android'?'Google Android 设备博物馆':'Apple 设备博物馆';
+    $('.brand p').textContent=kind==='android'?'Nexus 全系列 + Pixel 全系列 · Android 手机 / 折叠屏 / 平板':'iPhone 全系列 + iPod 全系列 + iPad + Apple Watch + Mac + Apple TV + Vision Pro';
+    $('#extraDevices').hidden=kind==='android';$('#backAppleMuseum').hidden=kind!=='android';$('#googleCategory').hidden=kind!=='android';$('#deviceSearch').value='';$('#clearDeviceSearch').hidden=true;$('#deviceBrowser').hidden=true;
+    $('#deviceCategories').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.family==='all'));
+    const target=kind==='android'?PH.findIndex(d=>d.id==='nexus-one'):PH.findIndex(d=>d.id==='iphone');renderTimeline();select(Math.max(0,target),{noAnim:true});toast(kind==='android'?'已进入 Google Android 博物馆':'已返回 Apple 设备博物馆');
+  }
+  $('#extraDevices').addEventListener('click',()=>switchMuseum('android'));$('#backAppleMuseum').addEventListener('click',()=>switchMuseum('apple'));
+
   // ---------- 尺寸与循环 ----------
   function resize() {
     const r = stage.getBoundingClientRect();
@@ -696,7 +703,7 @@
     renderer.render(scene, camera);
   }
 
-  window.museum = { get current() { return cur; }, select, fitView }; window.__cam = camera;
+  window.museum = { get current() { return cur; }, select, fitView, switchMuseum, get activeMuseum(){return activeMuseum;} }; window.__cam = camera;
   select(0, { noAnim: false });
   requestAnimationFrame(loop);
   setTimeout(() => { $('#loading').style.opacity = 0; }, 300);
