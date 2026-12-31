@@ -213,7 +213,7 @@ body.lineup .lab-panel{display:none}
 .vp-experience[hidden]{display:none}
 .vp-passthrough,.vp-camera-fallback,.vp-vignette{position:absolute;inset:0;width:100%;height:100%}
 .vp-passthrough{object-fit:cover;background:#111;transform:scaleX(1)}
-.vp-camera-fallback{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:radial-gradient(ellipse at 48% 42%,#62778a 0,#344655 30%,#131b26 72%,#080a10 100%);color:#fff}
+.vp-camera-fallback[hidden]{display:none}.vp-camera-fallback{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:radial-gradient(ellipse at 48% 42%,#62778a 0,#344655 30%,#131b26 72%,#080a10 100%);color:#fff}
 .vp-camera-fallback[hidden]{display:none}.vp-fallback-mark{font-size:70px;opacity:.7}.vp-camera-fallback span{color:#d2d8e0;font-size:13px}
 .vp-vignette{pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.38) 100%);z-index:1}
 .vp-boot{position:absolute;z-index:4;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:28px;background:rgba(0,0,0,.94);backdrop-filter:blur(28px);transition:opacity .5s}
