@@ -41,7 +41,10 @@
    window.addEventListener('pagehide',()=>this.stopCamera());
   }
   async enter(device){
-   if(this.active)return;this.active=true;this.device=device;this.root.hidden=false;this.root.classList.add('vp-entering');
+   if(this.active)return;
+   const selected=window.museum?.current;
+   if(selected?.d?.visionPro&& !selected.os.isOn())return;
+   this.active=true;this.device=device;this.root.hidden=false;this.root.classList.add('vp-entering');
    const status=this.root.querySelector('#vpCameraStatus'),video=this.root.querySelector('#vpPassthrough'),fallback=this.root.querySelector('#vpCameraFallback');
    status.textContent='正在请求后置摄像头权限…';
    let cameraReady=false;
