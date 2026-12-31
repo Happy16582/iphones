@@ -721,10 +721,11 @@ try {
     e.os.pointer('down',e.os.W*.5,e.os.H*.97);e.os.pointer('up',e.os.W*.5,e.os.H*.97);
     const navBack=e.os.state==='home';
     const modelRecords=ids.every(id=>all.some(d=>d.id===id));
+    const legacy=window.PHONES.find(d=>d.id==='windows-phone-lumia-510');window.museum.select(window.PHONES.indexOf(legacy),{noAnim:true});const legacyOS=window.museum.current.os;legacyOS.go('home');legacyOS.draw();const wp78Era=legacyOS.windowsPhoneEra;
     const host=window.PHONES.find(d=>d.id==='iphone-15-pro'),h=new window.PhoneOS(host);
     h.installFirmware('Windows','Windows Phone 8.1');h.go('home');h.draw();
     const crossFlash=h.isWindows&&h.isWindowsPhoneRuntime()&&h.windowsPhoneEra==='wp81';
-    return {count:all.length,versions,modelRecords,liveScreen,nativeRuntime,tileLaunch,navBack,crossFlash};
+    return {count:all.length,versions,modelRecords,liveScreen,nativeRuntime,tileLaunch,navBack,wp78Era,crossFlash};
   });
   assert.equal(windowsPhoneAcceptance.count,15,'Windows Phone museum must include 15 hardware exhibits');
   assert.deepEqual(windowsPhoneAcceptance.versions,['Windows Phone 7','Windows Phone 7.5','Windows Phone 7.8','Windows Phone 8','Windows Phone 8.1','Windows 10 Mobile'],'Windows Phone must cover every major release generation');
@@ -733,6 +734,7 @@ try {
   assert.equal(windowsPhoneAcceptance.nativeRuntime,true,'Windows Phone hardware must boot its own era-specific Metro mobile shell');
   assert.equal(windowsPhoneAcceptance.tileLaunch,true,'Windows Phone live tiles must open apps');
   assert.equal(windowsPhoneAcceptance.navBack,true,'Windows Phone navigation must return from an app to Start');
+  assert.equal(windowsPhoneAcceptance.wp78Era,'wp78','Windows Phone 7.8 must not be mistaken for Windows Phone 8');
   assert.equal(windowsPhoneAcceptance.crossFlash,true,'Apple devices must be able to cross-flash the Windows Phone runtime');
   console.log('Windows Phone acceptance passed: '+JSON.stringify(windowsPhoneAcceptance));
 
