@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const browser = await chromium.launch({
   headless: true,
-  args: ['--no-sandbox','--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage']
+  args: ['--no-sandbox','--enable-webgl','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']
 });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 await page.addInitScript(() => {
@@ -91,6 +91,33 @@ try {
   assert.equal(appleTvCategory.title, 'Apple TV', 'Apple TV category should have the correct heading');
   await page.locator('#deviceBrowser [data-device-index="0"]').click();
 
+  // Vision Pro is a distinct headset family with a wear-to-enter spatial experience.
+  await page.locator('[data-family="vision-pro"]').click();
+  const visionCategory=await page.evaluate(()=>({active:document.querySelector('[data-family="vision-pro"]')?.classList.contains('active'),count:document.querySelectorAll('#deviceBrowser [data-device-index]').length,title:document.querySelector('#deviceBrowser .device-browser-head b')?.textContent}));
+  assert.equal(visionCategory.active,true,'Vision Pro category should become active');
+  assert.equal(visionCategory.count,2,'Both official Vision Pro hardware revisions should be listed');
+  assert.equal(visionCategory.title,'Vision Pro','Vision Pro category heading should be correct');
+  await page.locator('#deviceBrowser [data-device-index="0"]').click();
+  const visionModel=await page.evaluate(()=>({isVision:window.museum.current.d.visionPro===true,modelChildren:window.museum.current.model.root.children.length,modelDimensions:window.museum.current.model.viewDims()}));
+  assert.equal(visionModel.isVision,true,'Selected exhibit should be a Vision Pro');
+  assert.ok(visionModel.modelChildren>=20,'Vision Pro should use a dedicated multi-part headset model');
+  assert.deepEqual(visionModel.modelDimensions,[105,155],'Vision Pro model should expose headset-scale view dimensions');
+  assert.equal(await page.locator('#visionWear').isVisible(),true,'Wear button should appear for Vision Pro');
+  await page.context().grantPermissions(['camera']);
+  await page.locator('#visionWear').click();
+  await page.waitForFunction(()=>!document.querySelector('#vpUI').hidden,{timeout:12000});
+  const visionExperience=await page.evaluate(()=>({active:window.VisionProExperience.active,videoReady:document.querySelector('#vpPassthrough').videoWidth>0,cameraStatus:document.querySelector('#vpCameraStatus').textContent,bootHidden:document.querySelector('#vpBoot').hidden}));
+  assert.equal(visionExperience.active,true,'Wear button should enter the Vision Pro experience');
+  assert.equal(visionExperience.videoReady,true,'Vision Pro should show a live browser camera stream when permission is granted');
+  assert.equal(visionExperience.bootHidden,true,'Apple-logo boot sequence should finish before the spatial home appears');
+  await page.locator('[data-vp-app="safari"]').first().click();
+  assert.equal(await page.locator('#vpWindowTitle').textContent(),'Safari','Spatial Safari window should open');
+  await page.locator('#vpWindowClose').click();
+  await page.locator('#vpExit').click();
+  const visionExit=await page.evaluate(()=>({active:window.VisionProExperience.active,hidden:document.querySelector('#visionExperience').hidden,tracks:window.VisionProExperience.stream?.getTracks().length||0}));
+  assert.equal(visionExit.active,false,'Taking off Vision Pro should exit the spatial experience');
+  assert.equal(visionExit.hidden,true,'Taking off Vision Pro should hide the immersive interface');
+  assert.equal(visionExit.tracks,0,'Taking off Vision Pro should stop camera tracks');
 
   // Reject sparse catalogue slots and incomplete records before exercising the renderer.
   const catalogueIntegrity = await page.evaluate(() => ({
@@ -99,7 +126,7 @@ try {
     incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null),
     duplicateIds: window.PHONES.map(p=>p.id).filter((id,i,all)=>all.indexOf(id)!==i)
   }));
-  assert.equal(catalogueIntegrity.length, 263, 'Catalogue must contain all 263 museum exhibits');
+  assert.equal(catalogueIntegrity.length, 265, 'Catalogue must contain all 265 museum exhibits including both Vision Pro revisions');
   assert.deepEqual(catalogueIntegrity.missing, [], 'Catalogue must not contain sparse or undefined entries');
   assert.deepEqual(catalogueIntegrity.incomplete, [], 'Every device needs a year, date, name, dimensions and color');
   assert.deepEqual(catalogueIntegrity.duplicateIds, [], 'Every museum exhibit must have a unique stable ID');
@@ -673,7 +700,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 263-device catalogue including 118 Mac exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 265-device catalogue including 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
