@@ -56,7 +56,8 @@
     constructor(d) {
       this.d = d;
       this.isMac = d.family === 'mac';
-      this.isWindows = !!d.windowsPC;
+      this.isWindows = !!(d.windowsPC||d.windowsPhone);
+      this.windowsPhoneMode=!!d.windowsPhone;this.windowsPhoneAppTitle='';this.windowsPhoneScroll=0;
       this.windowsStart=false;this.windowsAppTitle='';
       this.isAppleTV = d.family === 'apple-tv';
       this.osv = d.osv;
@@ -143,6 +144,8 @@
       // The installed OS family controls the screen runtime; the physical exhibit model remains unchanged.
       this.isMac = kind === 'macOS';
       this.isWindows = kind === 'Windows';
+      this.windowsPhoneMode=kind==='Windows'&&(/Windows Phone|Windows 10 Mobile/i.test(String(version||''))||!!this.d.windowsPhone);
+      this.windowsPhoneAppTitle='';this.windowsPhoneScroll=0;
       this.windowsStart=false;this.windowsAppTitle='';
       this.androidMode = null; this.androidOriginal = null; this.androidKernel?.shutdown?.(); this.androidKernel = null;
       this.isAppleTV = kind === 'tvOS';
@@ -2360,6 +2363,7 @@
   // Windows desktop shell: version-specific boot branding, desktop, taskbar, start menu and window interactions.
   PhoneOS.prototype.drawWindowsDesktop = function(g){
     const W=this.W,H=this.H,v=String(this.firmwareVersion||this.d.windowsRelease||this.d.os||'Windows 11'),lower=v.toLowerCase();
+    if(this.isWindowsPhoneRuntime()){this.drawWindowsPhoneShell(g,v);return;}
     const era=lower.includes('nt 4.0')?'nt4':lower.includes('nt 3.')?'nt3':lower.includes('1.0')?'w1':lower.includes('2.')?'w2':lower.includes('3.')?'w3':
       lower.includes('windows 95')?'w95':lower.includes('windows 98')?'w98':lower.includes('millennium')?'wme':
       lower.includes('windows 2000')?'w2000':lower.includes('xp')?'xp':lower.includes('vista')?'vista':
@@ -2443,6 +2447,33 @@
       g.strokeStyle='#c8cbd0';g.strokeRect(x+12,y+H*.1,w-24,h-H*.16);
     }
   };
+  PhoneOS.prototype.isWindowsPhoneRuntime=function(){const v=String(this.firmwareVersion||this.d.windowsRelease||this.d.os||'').toLowerCase();return !!this.windowsPhoneMode||!!this.d.windowsPhone||v.includes('windows phone')||v.includes('windows 10 mobile');};
+  PhoneOS.prototype.drawWindowsPhoneShell=function(g,version){
+    const W=this.W,H=this.H,v=String(version||this.d.windowsRelease||'Windows Phone 8.1').toLowerCase();
+    const era=v.includes('windows 10')?'w10m':v.includes('8.1')?'wp81':v.includes('8')?'wp8':v.includes('7.8')?'wp78':v.includes('7.5')?'wp75':'wp7';
+    this.windowsPhoneEra=era;const accent=era==='w10m'?'#0078d7':'#00a6d6';g.fillStyle='#000';g.fillRect(0,0,W,H);
+    if(this.state==='boot'){g.fillStyle='#fff';g.textAlign='center';g.font='bold '+Math.max(22,W*.12)+'px Segoe UI';g.fillText('⊞',W/2,H*.43);g.font=Math.max(11,W*.045)+'px Segoe UI';g.fillText(era==='w10m'?'Microsoft Lumia':'Windows Phone',W/2,H*.53);for(let i=0;i<5;i++){g.fillStyle='rgba(255,255,255,'+(.22+i*.13)+')';g.beginPath();g.arc(W*.36+i*W*.07,H*.62,Math.max(2,W*.009),0,Math.PI*2);g.fill();}g.textAlign='left';return;}
+    if(this.state==='off'||this.state==='sleep')return;
+    if(this.state==='shutdown'){g.fillStyle='#fff';g.textAlign='center';g.font=Math.max(14,W*.05)+'px Segoe UI';g.fillText('正在关闭手机…',W/2,H*.5);g.textAlign='left';return;}
+    if(this.state==='lock'){const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,accent);grad.addColorStop(1,'#18243b');g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='left';g.font='300 '+Math.max(34,W*.16)+'px Segoe UI Light';g.fillText('9:41',W*.09,H*.25);g.font=Math.max(12,W*.045)+'px Segoe UI';g.fillText('星期三 · 12月31日',W*.1,H*.29);g.textAlign='center';g.fillText('向上滑动以解锁',W/2,H*.91);g.textAlign='left';return;}
+    if(this.state==='app'){g.fillStyle='#fff';g.textAlign='left';g.font='300 '+Math.max(20,W*.085)+'px Segoe UI Light';g.fillText(this.windowsPhoneAppTitle||'应用',W*.08,H*.16);g.fillStyle=accent;g.fillRect(W*.08,H*.23,W*.84,2);g.fillStyle='#ddd';g.font=Math.max(12,W*.042)+'px Segoe UI';const lines=this.windowsPhoneAppTitle==='设置'?['系统','主题','Wi-Fi','蓝牙','帐户','更新和安全']:this.windowsPhoneAppTitle==='照片'?['相机胶卷','相册','收藏夹']:['Windows Phone','应用内容','触摸以继续'];lines.forEach((line,i)=>{g.fillText(line,W*.1,H*(.32+i*.075));g.strokeStyle='#333';g.beginPath();g.moveTo(W*.08,H*(.35+i*.075));g.lineTo(W*.92,H*(.35+i*.075));g.stroke();});g.textAlign='center';g.fillStyle='#888';g.fillText('◁           ○           ▢',W/2,H*.965);g.textAlign='left';return;}
+    const tiles=[['电话','#1687c8','☎'],['联系人','#7b4aa8','♙'],['短信','#008a78','✉'],['Internet Explorer','#0876bc','e'],['照片','#8a4c9f','▧'],['商店','#087c72','▣'],['设置','#555b63','⚙'],['Office','#c54b32','O'],['地图','#397f9c','⌖'],['音乐','#a33b72','♫'],['日历','#2863a5','31'],['Xbox','#4d8a39','X']];
+    if(era==='wp7'||era==='wp75'||era==='wp78')tiles.splice(8,4);
+    const margin=W*.07,gap=W*.025,tw=(W-margin*2-gap)/2,th=Math.min(H*.14,tw*.82),top=H*.12;
+    g.fillStyle='#fff';g.textAlign='left';g.font='300 '+Math.max(24,W*.105)+'px Segoe UI Light';g.fillText('start',margin,H*.09);g.fillStyle='#aaa';g.font=Math.max(9,W*.032)+'px Segoe UI';g.fillText(era==='w10m'?'Windows 10 Mobile':era.toUpperCase().replace('WP','Windows Phone '),margin,H*.115);
+    tiles.forEach((tile,i)=>{const x=margin+(i%2)*(tw+gap),y=top+Math.floor(i/2)*(th+gap)-this.windowsPhoneScroll;if(y>H||y+th<top)return;g.fillStyle=tile[1];g.fillRect(x,y,tw,th);g.fillStyle='#fff';g.font=Math.max(18,tw*.26)+'px Segoe UI';g.fillText(tile[2],x+tw*.09,y+th*.48);g.font=Math.max(9,W*.035)+'px Segoe UI';g.fillText(tile[0],x+tw*.09,y+th*.83);});
+    g.fillStyle='#888';g.textAlign='center';g.font=Math.max(9,W*.032)+'px Segoe UI';g.fillText('◁             ○             ▢',W/2,H*.97);g.textAlign='left';
+  };
+  PhoneOS.prototype.windowsPhonePointer=function(type,x,y){
+    const W=this.W,H=this.H;if(type==='down'){this.ptr={x0:x,y0:y};return;}if(type!=='up'||!this.ptr)return;const p=this.ptr;this.ptr=null;
+    if(Math.abs(y-p.y0)>24){this.windowsPhoneScroll=Math.max(0,this.windowsPhoneScroll+p.y0-y);this.draw();return;}
+    if(['off','boot','shutdown'].includes(this.state))return;
+    if(this.state==='lock'){this.go('home');this.draw();return;}
+    if(y>H*.925){if(this.state==='app')this.go('home');else if(this.state==='home')this.go('lock');this.draw();return;}
+    if(this.state==='app'){if(x>W*.78&&y<H*.14)this.go('home');this.draw();return;}
+    if(this.state==='home'){const margin=W*.07,gap=W*.025,tw=(W-margin*2-gap)/2,th=Math.min(H*.14,tw*.82),col=Math.max(0,Math.min(1,Math.floor((x-margin)/(tw+gap)))),row=Math.max(0,Math.floor((y-H*.12+this.windowsPhoneScroll)/(th+gap))),idx=row*2+col,names=['电话','联系人','短信','Internet Explorer','照片','商店','设置','Office','地图','音乐','日历','Xbox'],ids=['phone','contacts','messages','browser','photos','store','settings','office','maps','music','calendar','xbox'];this.windowsPhoneAppTitle=names[idx]||'应用';this.openApp(ids[idx]||'store');}
+    this.dirtyOff=true;this.lastDraw=-1;this.emit();this.draw();
+  };
   PhoneOS.prototype.windowsPointer = function(type,x,y){
     const W=this.W,H=this.H,bar=H-Math.max(28,H*.065);
     if(type==='down'){this.ptr={x0:x,y0:y};return;}
@@ -2494,5 +2525,5 @@
     g.restore();
   };
   const museumPointerBeforeWindows=PhoneOS.prototype.pointer;
-  PhoneOS.prototype.pointer=function(type,x,y){if(this.isWindows&&!this.androidMode){this.windowsPointer(type,x,y);return;}return museumPointerBeforeWindows.call(this,type,x,y);};
+  PhoneOS.prototype.pointer=function(type,x,y){if(this.isWindows&&!this.androidMode){if(this.isWindowsPhoneRuntime())this.windowsPhonePointer(type,x,y);else this.windowsPointer(type,x,y);return;}return museumPointerBeforeWindows.call(this,type,x,y);};
 })();
