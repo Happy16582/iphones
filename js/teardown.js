@@ -2,7 +2,7 @@
   const $=id=>document.getElementById(id), panel=$('labPanel');
   if(!panel||!window.museum||!window.THREE)return;
   const T=window.THREE;
-  const steps=[
+  const phoneSteps=[
     {title:'拆卸底部固定螺丝',detail:'先卸下充电接口两侧的底部固定螺丝，显示屏组件仍保持闭合。'},
     {title:'加热并抬起显示屏',detail:'沿屏幕边缘松开防水胶，再从侧边抬起显示屏。柔性排线仍连接，系统画面继续显示。'},
     {title:'断开显示屏排线',detail:'先断开电池供电保护，再拆开显示屏连接器。排线断开后屏幕熄灭。'},
@@ -14,6 +14,20 @@
     {title:'拆卸底部模组',detail:'取出扬声器、Taptic Engine 与充电接口排线。'},
     {title:'主板芯片级拆解',detail:'逐颗拆下逻辑板上的处理器、内存、闪存、电源管理、基带、射频与连接芯片；取出的芯片会独立悬浮展示，可旋转观察。'}
   ];
+  const windowsSteps=[
+    {title:'拆卸联想主机侧板固定螺丝',detail:'先卸下主机侧板的两颗固定螺丝，显示器与机箱外壳保持完整。'},
+    {title:'打开主机侧板并检查内部',detail:'移开侧板，露出主板托盘、CPU散热器、内存插槽、显卡、电源与风道。'},
+    {title:'断开显示器连接线',detail:'断开显示器与主机之间的视频线和电源线，显示器与主机分离。'},
+    {title:'取下显示器面板',detail:'从显示器边框中取出液晶/CRT显示组件，露出显示器控制板和内部支架。'},
+    {title:'拆卸电源仓屏蔽盖',detail:'卸下电源仓屏蔽盖的四颗螺丝，露出 ATX 电源与主供电线。'},
+    {title:'断开 ATX 主供电线',detail:'断开主板 24-pin 与 CPU EPS 供电线，切断主板供电。'},
+    {title:'取出 ATX 电源',detail:'取出电源模块，检查风扇、变压器、电容与供电线束。'},
+    {title:'拆卸主板与独立显卡',detail:'卸下主板固定件与 PCIe 显卡，检查 CPU 插槽、内存槽与扩展接口。'},
+    {title:'拆卸风扇与存储设备',detail:'依次取下机箱风扇、SSD/HDD 与光驱，观察散热和数据连接方式。'},
+    {title:'主板芯片级拆解',detail:'逐颗取下 CPU、内存、芯片组、BIOS、网卡、音频与 NVMe 控制器等独立封装。'}
+  ];
+  let steps=phoneSteps;
+
   let current=null,step=0,scene=null,screenMeshes=[],screenBase=[],original=[],parts={},screws=[],flexes=[],removedBottom=new Set(),removedShield=new Set(),removedComponents=new Set(),chassisParts=[],screenDetached=false;
   let lighterGroup=null,lighterFlame=null,lighterOpen=false,lighterLit=false,burnMode=false,burnEffects=[];
   let knifeGroup=null,knifeMode=false,cutMarks=[],cutHistory=[],burnHistory=[],teardownDown=null;
