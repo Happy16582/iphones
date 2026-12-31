@@ -2140,62 +2140,65 @@
   };
   PhoneOS.prototype.draw = function() {
     if (!this.androidMode) return museumNativeDraw.call(this);
-    const g=this.g,W=this.W,H=this.H,SCALE=S;
-    g.save(); g.setTransform(SCALE,0,0,SCALE,0,0);
-    const v=this.androidMode;
-    if(this.state==='boot'&&this.t-this.androidBootAt<2.2){const p=Math.max(0,(this.t-this.androidBootAt)/2.2);g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.save();g.globalAlpha=1-p;drawAppleMark(g,W/2,H*.48-p*H*.32,Math.max(30,W*.19)*(1-p*.45),'#fff');g.restore();g.save();g.globalAlpha=Math.max(0,(p-.22)/.78);g.fillStyle='#3ddc84';g.textAlign='center';g.font=F(700,Math.min(52,W*.16));g.fillText('android',W/2,H*.53);g.restore();if(typeof this.drawCutout==='function')this.drawCutout(g);g.restore();return;}
+    const g=this.g,W=this.W,H=this.H,v=String(this.androidMode),n=Number.parseFloat(v)||2;
+    const release=v==='18 Beta 1'?'18':v;
+    const era=n<1.5?'early':n<2.3?'legacy':n<3?'ginger':n<4?'honeycomb':n<4.1?'ics':n<4.4?'jellybean':n<5?'kitkat':n<6?'lollipop':n<7?'marshmallow':n<8?'nougat':n<9?'oreo':n<10?'pie':n<11?'ten':n<12?'eleven':n<13?'twelve':n<14?'thirteen':n<15?'fourteen':n<16?'fifteen':n<17?'sixteen':n<18?'seventeen':'eighteen';
+    const tablet=this.d.family==='ipad'||n>=3&&n<4;
+    const froyo=n>=2.2&&n<2.3,ginger=n>=2.3&&n<3,honey=n>=3&&n<4,ics=n>=4&&n<4.1,jelly=n>=4.1&&n<4.4,kitkat=n>=4.4&&n<5,lollipop=n>=5&&n<6,marsh=n>=6&&n<7,nougat=n>=7&&n<8,oreo=n>=8&&n<9,pie=n>=9&&n<10,materialYou=n>=12;
+    const palette={
+      early:['#526d8c','#263b56','#a7c7e8','#e5edf5'],legacy:['#405c73','#1d2c3d','#7da3b8','#dce8ef'],
+      ginger:['#202328','#11151a','#a4b1b8','#f0f1f2'],honeycomb:['#071725','#0b2e49','#18a7d8','#dceefa'],
+      ics:['#07141e','#142a3b','#33b5e5','#e8f6ff'],jellybean:['#111b24','#243847','#33b5e5','#f4f8fa'],
+      kitkat:['#d9e0e4','#f4f5f6','#55a86b','#263238'],lollipop:['#e8e8e8','#fafafa','#009688','#212121'],
+      marshmallow:['#e8e8e8','#fafafa','#00a896','#252525'],nougat:['#dce6ec','#f7f9fa','#4285f4','#202124'],
+      oreo:['#d9e5ec','#f7f9fb','#4285f4','#202124'],pie:['#dce8f1','#f7f9fb','#5c6bc0','#202124'],
+      ten:['#d8e3ef','#f5f7fa','#4285f4','#202124'],eleven:['#dbe5f2','#f5f7fb','#4285f4','#202124'],
+      twelve:['#d4dff1','#e9edf8','#6d79bd','#20212a'],thirteen:['#d4dff1','#e9edf8','#6d79bd','#20212a'],
+      fourteen:['#d2def0','#e9edf8','#6478bd','#20212a'],fifteen:['#d3dff1','#edf0fa','#6678bd','#20212a'],
+      sixteen:['#d0def2','#edf1fa','#6679c2','#20212a'],seventeen:['#d0def2','#edf1fa','#6479c4','#20212a'],eighteen:['#cbdafa','#e9edff','#697bd1','#20212a']
+    }[era]||['#273e54','#718a92','#65a86b','#fff'];
+    const [wallTop,wallBottom,accent,ink]=palette;
+    const rounded=(x,y,w,h,r,fill)=>{g.fillStyle=fill;rr(g,x,y,w,h,r);g.fill();};
+    const icon=(x,y,size,label,color,symbol)=>{const radius=early||froyo||ginger?4:size*.23;rounded(x,y,size,size,radius,color);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font=F(700,size*.43);g.fillText(symbol,x+size/2,y+size*.51);g.textBaseline='alphabetic';if(label){g.fillStyle=era==='lollipop'||era==='marshmallow'||era==='nougat'||era==='oreo'||era==='pie'||materialYou?'#fff':'#f3f5f6';g.font=F(500,Math.max(8,Math.min(11,size*.2)));g.fillText(label,x+size/2,y+size+13);}};
+    const cutout=()=>{if(this.state!=='boot'&&this.state!=='shutdown'&&typeof this.drawCutout==='function')this.drawCutout(g);};
+    g.save();g.setTransform(S,0,0,S,0,0);
     if(this.state==='off'||this.state==='sleep'){g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.restore();return;}
-    const kernel=this.androidKernel;
-    if(kernel){
-      kernel.tick(16);
-      if(kernel.state==='booting'){
-        const st=kernel.stats();
-        g.fillStyle='#101820';g.fillRect(0,0,W,H);g.fillStyle='#3ddc84';g.font=F(700,Math.min(48,W*.14));g.textAlign='center';g.textBaseline='middle';g.fillText('android',W/2,H*.38);
-        g.fillStyle='#dce3e8';g.font=F(400,12);g.fillText('Linux '+kernel.profile.linux,W/2,H*.47);
-        g.fillText('启动阶段：'+st.bootStage,W/2,H*.53);
-        g.fillStyle='rgba(255,255,255,.16)';rr(g,W*.18,H*.59,W*.64,7,4);g.fill();
-        g.fillStyle='#3ddc84';rr(g,W*.18,H*.59,W*.64*st.bootProgress/100,7,4);g.fill();
-        g.font=F(500,11);g.fillText('正在初始化内核与 Android 系统服务 '+st.bootProgress+'%',W/2,H*.64);
-        g.restore();return;
-      }
-      if(kernel.state==='running'&&this.state==='boot')this.state='home';
+    if(this.state==='boot'&&this.t-this.androidBootAt<2.2){const p=Math.max(0,(this.t-this.androidBootAt)/2.2);g.fillStyle='#05070b';g.fillRect(0,0,W,H);g.save();g.globalAlpha=1-p;drawAppleMark(g,W/2,H*.48-p*H*.32,Math.max(30,W*.19)*(1-p*.45),'#fff');g.restore();g.save();g.globalAlpha=Math.max(0,(p-.22)/.78);g.fillStyle='#3ddc84';g.textAlign='center';g.font=F(700,Math.min(52,W*.16));g.fillText('android',W/2,H*.53);g.restore();cutout();g.restore();return;}
+    if(this.androidKernel){this.androidKernel.tick(16);if(this.androidKernel.state==='booting'){const st=this.androidKernel.stats();g.fillStyle='#101820';g.fillRect(0,0,W,H);g.fillStyle='#3ddc84';g.font=F(700,Math.min(48,W*.14));g.textAlign='center';g.fillText('android',W/2,H*.38);g.fillStyle='#dce3e8';g.font=F(400,12);g.fillText('Linux '+this.androidKernel.profile.linux,W/2,H*.47);g.fillText('正在启动 '+this.androidKernel.profile.name,W/2,H*.53);rounded(W*.18,H*.59,W*.64,7,4,'rgba(255,255,255,.16)');rounded(W*.18,H*.59,W*.64*st.bootProgress/100,7,4,'#3ddc84');cutout();g.restore();return;}if(this.androidKernel.state==='running'&&this.state==='boot')this.state='home';}
+    if(this.state==='lock'){const grad=g.createLinearGradient(0,0,W,H);grad.addColorStop(0,wallTop);grad.addColorStop(1,wallBottom);g.fillStyle=grad;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font=F(300,Math.min(76,W*.2));g.fillText('9:41',W/2,H*.34);g.font=F(500,15);g.fillText('星期三 · 12月31日',W/2,H*.39);g.font=F(400,12);g.fillText('向上滑动解锁',W/2,H*.88);cutout();g.restore();return;}
+    if(this.androidShade){g.fillStyle='#101820';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='left';g.font=F(500,18);g.fillText('13:26  ·  '+(this.androidKernel?.profile.name||'Android'),20,42);const tiles=era==='early'||era==='legacy'?['Wi-Fi','蓝牙','GPS','静音']:['Internet','Bluetooth','勿扰','手电筒','自动旋转','省电'];tiles.forEach((t,i)=>{const cols=tablet?3:2,c=i%cols,r=Math.floor(i/cols),x=16+c*(W-32)/cols,y=70+r*62;rounded(x,y,(W-48)/cols,48,era==='twelve'||materialYou?24:8,i===0?accent:'#344451');g.fillStyle='#fff';g.font=F(500,11);g.textAlign='center';g.fillText(t,x+(W-48)/cols/2,y+29);});rounded(18,H-70,W-36,42,22,'#344451');g.fillStyle='#fff';g.textAlign='center';g.font=F(500,12);g.fillText('点击或上滑关闭通知面板',W/2,H-44);cutout();g.restore();return;}
+    if(this.androidScreen){
+      g.fillStyle=era==='early'||froyo||ginger||honey||ics?'#111820':'#f4f5f7';g.fillRect(0,0,W,H);
+      const dark=era==='early'||froyo||ginger||honey||ics;g.fillStyle=dark?'#202a33':'#fff';g.fillRect(0,0,W,Math.max(52,H*.105));g.fillStyle=dark?'#fff':'#202124';g.textAlign='left';g.font=F(600,18);g.fillText(this.androidScreen==='settings'?'设置':this.androidScreen==='phone'?'电话':this.androidScreen==='messages'?'信息':this.androidScreen==='camera'?'相机':this.androidScreen==='browser'?'浏览器':this.androidScreen==='photos'?'图库':this.androidScreen==='music'?'音乐':'应用',18,34);
+      if(this.androidScreen==='settings'){const rows=['无线和网络','设备','显示','声音','存储','电池','应用','位置','安全','系统','关于手机'];rows.forEach((t,i)=>{const y=H*.14+i*48;if(y>H-70)return;g.fillStyle=dark?'#263541':'#fff';g.fillRect(12,y,W-24,43);g.fillStyle=dark?'#33b5e5':'#5f6368';g.font=F(500,13);g.fillText('●',25,y+25);g.fillStyle=dark?'#fff':'#202124';g.font=F(500,13);g.fillText(t,52,y+25);});}
+      else{g.fillStyle=dark?'#eaf1f5':'#202124';g.textAlign='center';g.font=F(400,14);g.fillText(this.androidScreen==='phone'?'拨号盘':this.androidScreen==='messages'?'没有对话':this.androidScreen==='camera'?'相机预览':this.androidScreen==='browser'?'搜索或输入网址':this.androidScreen==='photos'?'没有照片':'正在播放',W/2,H*.45);}
+      g.fillStyle=dark?'#050b10':'#e5e7eb';g.fillRect(0,H-42,W,42);g.fillStyle=dark?'#d5e0e7':'#5f6368';g.textAlign='center';g.font=F(400,17);g.fillText(honey?'◀       ●       ▣':early||froyo||ginger?'菜单       主页       返回':'◁          ○          ▢',W/2,H-15);cutout();g.restore();return;
     }
-    const major=Number.parseInt(v,10)||2;
-    const oldFroyo=major<=2, holo=major>=3&&major<=4, material=major>=5&&major<=8, pixel=major>=9&&major<=12, you=major>=13;
-    const wallpaper=g.createLinearGradient(0,0,W,H);
-    if(oldFroyo){wallpaper.addColorStop(0,'#273e54');wallpaper.addColorStop(.45,'#718a92');wallpaper.addColorStop(1,'#1b2a36');}
-    else if(holo){wallpaper.addColorStop(0,'#071b2a');wallpaper.addColorStop(.55,'#0b4160');wallpaper.addColorStop(1,'#071522');}
-    else if(material){wallpaper.addColorStop(0,'#ef6b45');wallpaper.addColorStop(.48,'#a83f75');wallpaper.addColorStop(1,'#263d78');}
-    else if(pixel){wallpaper.addColorStop(0,'#d8e6f4');wallpaper.addColorStop(.48,'#729bb8');wallpaper.addColorStop(1,'#314e78');}
-    else {wallpaper.addColorStop(0,'#c8d8ff');wallpaper.addColorStop(.48,'#8a9be9');wallpaper.addColorStop(1,'#574e91');}
-    g.fillStyle=wallpaper;g.fillRect(0,0,W,H);
-    if(you){g.globalAlpha=.14;g.fillStyle='#fff';g.beginPath();g.arc(W*.78,H*.32,W*.36,0,Math.PI*2);g.fill();g.globalAlpha=1;}
-    const statusH=oldFroyo?23:26;
-    g.fillStyle=oldFroyo?'rgba(20,28,35,.9)':holo?'#06121c':material?'rgba(20,20,20,.18)':you?'rgba(40,42,62,.18)':'rgba(28,42,60,.25)';
-    g.fillRect(0,0,W,statusH);
-    g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.font=F(600,oldFroyo?11:12);
-    g.fillText(oldFroyo?'19:47':major<5?'12:45':'13:26',12,statusH/2);
-    g.textAlign='right';g.font=F(500,10);g.fillText('4G  ▮▮▮  ▰',W-12,statusH/2);
-    const items=oldFroyo?
-      [['电话','#65a86b','☎'],['短信','#4d8ab7','✉'],['浏览器','#c7d6d8','◎'],['相机','#66727a','◉'],['设置','#84949d','⚙'],['图库','#a64d5d','▣'],['音乐','#b27c3a','♫'],['应用','#536d9a','▦']]:
-      holo?
-      [['Phone','#1597c4','☎'],['People','#1687ad','●'],['Browser','#0b91b8','◎'],['Camera','#1685aa','◉'],['Settings','#176b91','⚙'],['Gallery','#1687ad','▣'],['Music','#0a8eb8','♫'],['Apps','#1b779c','⋮']]:
-      [['电话','#36a66b','☎'],['短信','#438de0','✉'],['Chrome','#e8eef8','◉'],['相机','#596b84','◉'],['设置','#718096','⚙'],['照片','#d65e78','▣'],['音乐','#e7a43b','♫'],['应用','#7769c8','▦']];
-    const sz=Math.min(oldFroyo?48:54,(W-56)/4),gap=(W-4*sz)/5,top=H*(oldFroyo?.27:.24);
-    items.forEach((it,i)=>{const x=gap+(i%4)*(sz+gap),y=top+Math.floor(i/4)*(sz+43);
-      if(you||pixel){g.fillStyle=you?'rgba(255,255,255,.82)':'rgba(255,255,255,.9)';g.beginPath();g.arc(x+sz/2,y+sz/2,sz*.52,0,Math.PI*2);g.fill();g.fillStyle=it[1];g.beginPath();g.arc(x+sz/2,y+sz/2,sz*.38,0,Math.PI*2);g.fill();}
-      else{g.fillStyle=it[1];rr(g,x,y,sz,sz,oldFroyo?5:material?sz*.22:7);g.fill();}
-      g.fillStyle=(you||pixel)?'#fff':'#fff';g.font=F(700,sz*.42);g.textAlign='center';g.fillText(it[2],x+sz/2,y+sz*.57);
-      g.font=F(500,10);g.fillText(it[0],x+sz/2,y+sz+15);
-    });
-    const navY=H-(oldFroyo?38:42);
-    if(oldFroyo){g.fillStyle='rgba(12,18,24,.92)';g.fillRect(0,navY,W,H-navY);g.fillStyle='#d7e1e7';g.font=F(400,17);g.textAlign='center';g.fillText('菜单       主页       返回',W/2,navY+24);}
-    else if(holo){g.fillStyle='#020a12';g.fillRect(0,navY,W,H-navY);g.fillStyle='#9aa9b4';g.font=F(400,17);g.textAlign='center';g.fillText('◁          ○          ▢',W/2,navY+26);}
-    else{g.fillStyle=you?'rgba(35,39,62,.42)':'rgba(20,25,34,.32)';rr(g,W*.17,navY+3,W*.66,34,18);g.fill();g.fillStyle=you?'#f7f3ff':'#fff';g.font=F(400,17);g.textAlign='center';g.fillText('◁          ○          ▢',W/2,navY+26);}
-    // Physical camera hardware belongs to the device, not the installed OS.
-    // Repaint the native notch / Dynamic Island above every firmware renderer.
-    if(this.state!=='boot'&&this.state!=='shutdown'&&typeof this.drawCutout==='function')this.drawCutout(g);
-    g.restore();
+    const grad=g.createLinearGradient(0,0,W,H);
+    if(era==='early'||froyo||ginger){grad.addColorStop(0,wallTop);grad.addColorStop(.52,'#7d9aa4');grad.addColorStop(1,wallBottom);}
+    else if(honey||ics||jelly){grad.addColorStop(0,wallTop);grad.addColorStop(.5,wallBottom);grad.addColorStop(1,'#050b14');}
+    else if(materialYou){grad.addColorStop(0,wallTop);grad.addColorStop(.55,wallBottom);grad.addColorStop(1,'#6678b9');}
+    else{grad.addColorStop(0,wallTop);grad.addColorStop(1,wallBottom);}
+    g.fillStyle=grad;g.fillRect(0,0,W,H);
+    if(materialYou){g.globalAlpha=.18;g.fillStyle='#fff';g.beginPath();g.arc(W*.8,H*.25,W*.38,0,Math.PI*2);g.fill();g.globalAlpha=1;}
+    const statusH=early?20:froyo||ginger?22:24;
+    g.fillStyle=honey?'#061421':ics||jelly?'#101b25':era==='kitkat'?'rgba(0,0,0,.1)':materialYou?'rgba(36,42,66,.22)':'rgba(0,0,0,.17)';g.fillRect(0,0,W,statusH);
+    g.fillStyle=era==='kitkat'||lollipop||marsh||nougat||oreo||pie||materialYou?'#fff':'#e8f2f8';g.textAlign='left';g.textBaseline='middle';g.font=F(600,early?10:11);g.fillText(early?'9:41':froyo||ginger?'12:45':'13:26',10,statusH/2);g.textAlign='right';g.font=F(500,9);g.fillText('4G  ▮▮▮  ▰',W-10,statusH/2);g.textBaseline='alphabetic';
+    if(honey){g.fillStyle='#0a2638';g.fillRect(0,statusH,W,34);g.fillStyle='#d7f3ff';g.textAlign='left';g.font=F(500,13);g.fillText('Apps     Widgets',18,statusH+23);}
+    else if(ics||jelly){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,statusH,W,30);g.fillStyle='#33b5e5';g.font=F(500,12);g.textAlign='left';g.fillText('Google',18,statusH+20);}
+    else if(kitkat||lollipop||marsh||nougat||oreo||pie||materialYou){const sy=statusH+18;rounded(12,sy,W-24,34,era==='twelve'||materialYou?18:4,era==='kitkat'?'rgba(255,255,255,.88)':materialYou?'rgba(255,255,255,.8)':'rgba(255,255,255,.94)');g.fillStyle='#6b727a';g.textAlign='left';g.font=F(400,11);g.fillText('G   搜索',24,sy+22);}
+    const labels=['电话','联系人','浏览器','相机','信息','图库','音乐','设置'];
+    const symbols=['☎','●','◎','◉','✉','▣','♫','⚙'];
+    const colors=era==='early'||froyo?['#6cae78','#4f86b5','#c5d6d8','#66727a','#84949d','#a64d5d','#b27c3a','#536d9a']:ginger?['#6b8b78','#697d8c','#8c969b','#4e606d','#627a89','#9b6c63','#96784c','#5e6c76']:honey||ics||jelly?['#0b90bd','#0a789e','#0c9dc4','#0d80aa','#146c91','#0c8ab5','#1687ad','#176b91']:['#35a66c','#4285df','#e9eef5','#687a91','#d85e78','#7c69c8','#e4a33b','#64748b'];
+    const size=Math.min(early?42:50,(W-60)/4),gap=(W-4*size)/5,gridTop=honey?H*.31:ics||jelly?H*.3:kitkat||lollipop||marsh||nougat||oreo||pie||materialYou?H*.35:H*.34;
+    const visible=this.androidPage==='drawer'?['电话','联系人','浏览器','相机','信息','图库','音乐','设置','日历','时钟','计算器','下载','地图','邮件','Play 商店','文件']:labels;
+    visible.forEach((label,i)=>{const x=gap+(i%4)*(size+gap),y=gridTop+Math.floor(i/4)*(size+39);if(y>H-100)return;const ci=labels.indexOf(label),color=colors[ci<0?i%colors.length:ci];icon(x,y,size,label,color,symbols[ci<0?i%symbols.length:ci]);});
+    if(!honey&&!ics&&!jelly&&!this.androidPage.includes('drawer')&&!early&&!froyo&&!ginger){const wy=statusH+62;rounded(16,wy,W-32,58,era==='twelve'||materialYou?22:8,'rgba(255,255,255,.82)');g.fillStyle='#313842';g.textAlign='left';g.font=F(500,12);g.fillText('9:41',30,wy+24);g.font=F(400,10);g.fillText('星期三  ·  天气晴朗',30,wy+43);}
+    if(this.androidPage==='drawer'||honey){g.fillStyle=honey?'#071421':era==='early'||froyo||ginger?'rgba(0,0,0,.45)':'rgba(245,247,250,.88)';g.fillRect(0,H-72,W,72);g.fillStyle=honey?'#e7f8ff':era==='early'||froyo||ginger?'#fff':'#5f6368';g.textAlign='center';g.font=F(500,12);g.fillText(honey?'Apps       Widgets':'●    ●    ●    ●',W/2,H-31);}
+    else{const dockY=H-76;rounded(12,dockY,W-20,60,era==='twelve'||materialYou?28:era==='early'||froyo||ginger?5:18,era==='early'||froyo||ginger?'rgba(0,0,0,.28)':honey?'#071421':materialYou?'rgba(245,247,255,.38)':'rgba(255,255,255,.22)');['电话','信息','浏览器','应用'].forEach((label,i)=>{const x=(W/4)*i+W/8-size*.36;icon(x,dockY+5,size*.72,'',colors[i],symbols[i]);});}
+    if(!honey){g.fillStyle=era==='early'||froyo||ginger?'rgba(15,20,25,.8)':materialYou?'rgba(38,43,65,.42)':'rgba(25,30,38,.32)';g.fillRect(0,H-18,W,18);g.fillStyle='#fff';g.textAlign='center';g.font=F(400,12);g.fillText(early||froyo||ginger?'菜单             主页             返回':ics||jelly?'◁          ○          ▢':pie||n>=10?'◁          ━          ▢':'◁          ○          ▢',W/2,H-5);}
+    if(this.androidShade){g.fillStyle='rgba(0,0,0,.88)';g.fillRect(0,0,W,H*.72);g.fillStyle='#fff';g.textAlign='left';g.font=F(500,17);g.fillText('13:26   ·   通知',20,42);}
+    cutout();g.restore();
   };
 
 
