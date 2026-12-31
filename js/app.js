@@ -516,8 +516,9 @@
     items.forEach(([p, nm], i) => {
       const [h, w] = p.dims, y = (maxH - h) * k + 6;
       const c = i === 1 ? d.colors[cur.colorIdx].frame : '#555';
-      out += `<rect x="${x}" y="${y}" width="${w * k}" height="${h * k}" rx="${p.corner * k}" fill="${i ? 'rgba(232,200,138,0.08)' : 'none'}" stroke="${i ? '#e8c88a' : '#666'}" stroke-dasharray="${i ? '0' : '4 3'}"/>`;
-      out += `<rect x="${x + w * k * 0.08}" y="${y + h * k * 0.05}" width="${w * k * 0.84}" height="${h * k * 0.9}" rx="${p.corner * k * 0.7}" fill="${c}" opacity="0.18"/>`;
+      const corner = Number.isFinite(p.corner) ? p.corner : Math.min(h, w) * 0.08;
+      out += `<rect x="${x}" y="${y}" width="${w * k}" height="${h * k}" rx="${corner * k}" fill="${i ? 'rgba(232,200,138,0.08)' : 'none'}" stroke="${i ? '#e8c88a' : '#666'}" stroke-dasharray="${i ? '0' : '4 3'}"/>`;
+      out += `<rect x="${x + w * k * 0.08}" y="${y + h * k * 0.05}" width="${w * k * 0.84}" height="${h * k * 0.9}" rx="${corner * k * 0.7}" fill="${c}" opacity="0.18"/>`;
       out += `<text x="${x + w * k / 2}" y="${(maxH) * k + 22}" fill="#9a9aa2" font-size="11" text-anchor="middle">${nm}</text>`;
       out += `<text x="${x + w * k / 2}" y="${y + h * k / 2}" fill="#d0d0d6" font-size="10" text-anchor="middle">${h}×${w}</text>`;
       x += w * k + pad + 30;
