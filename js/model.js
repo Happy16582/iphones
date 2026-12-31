@@ -1211,7 +1211,44 @@
     dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
   }
 
-  window.createPhoneModel = (d, ci, os) => d.visionPro ? new VisionProModel(d,ci,os) : (d.mac ? new MacModel(d, ci, os) : (d.fold ? new FoldPhoneModel(d, ci, os) : new PhoneModel(d, ci, os)));
+
+  class WindowsWorkstationModel {
+    constructor(d,ci,os){this.data=d;this.colorIdx=ci;this.os=os;this.group=new T.Group();this.root=new T.Group();this.root.scale.setScalar(.01);this.group.add(this.root);this.disposables=[];this.parts=[];this.powerDown=false;this.build();}
+    mat(color,metal=.12,rough=.42){const m=new T.MeshStandardMaterial({color,metalness:metal,roughness:rough});this.disposables.push(m);return m;}
+    box(w,h,dep,x,y,z,mat,r=0){let geo;if(r){const s=new T.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);geo=new T.ExtrudeGeometry(s,{depth:dep,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:Math.min(r*.18,dep*.12),bevelThickness:Math.min(r*.18,dep*.12)});geo.translate(0,0,-dep/2);}else geo=new T.BoxGeometry(w,h,dep);const mesh=new T.Mesh(geo,mat);mesh.position.set(x,y,z);this.root.add(mesh);this.disposables.push(geo);return mesh;}
+    build(){
+      const d=this.data,old=d.year<2004,crt=d.year<2001,body=this.mat(d.colors[this.colorIdx].frame,old?.08:.42,old?.62:.32),dark=this.mat('#111318',.18,.3),bezel=this.mat(crt?'#c9c4b7':'#171a1f',old?.05:.25,.48),stand=this.mat(crt?'#aaa596':'#3a3e44',.25,.36),key=this.mat('#25282d',.1,.55),silver=this.mat('#b9bdc3',.55,.28);
+      const mw=crt?450:d.year<2015?520:610,mh=crt?360:d.year<2015?330:365,mz=crt?105:48,mx=-125,my=95;
+      if(crt){const shell=this.box(mw,mh,mz,mx,my,-18,body,24);this.box(mw*.9,mh*.84,12,mx,my,43,bezel,18);}
+      else {this.box(mw,mh,mz,mx,my,0,body,10);this.box(mw*.91,mh*.82,5,mx,my+5,mz/2+2,bezel,6);}
+      const sw=mw*(crt?.79:.89),sh=sw*(d.display.pts[1]/d.display.pts[0]),screenGeo=new T.PlaneGeometry(sw,sh),screenMat=new T.MeshBasicMaterial({map:this.os.texture,color:0xffffff,side:T.DoubleSide});
+      this.disposables.push(screenGeo,screenMat);this.screen=new T.Mesh(screenGeo,screenMat);this.screen.position.set(mx,my+8,crt?50:mz/2+5);this.root.add(this.screen);this.parts.push(this.screen);
+      if(!crt){this.box(46,120,42,mx,my-mh/2-56,0,stand,5);this.box(210,18,150,mx,my-mh/2-122,10,stand,8);}
+      else {this.box(185,38,180,mx,my-mh/2-35,8,body,7);}
+      // ThinkVision-era bezel controls, indicator and brand badge.
+      this.box(44,7,3,mx+mw*.34,my-mh*.47,mz/2+4,dark,2);
+      for(let i=0;i<4;i++){const m=new T.Mesh(new T.CylinderGeometry(3,3,2,16),i===3?this.mat('#58b77a',.1,.3):silver);m.rotation.x=Math.PI/2;m.position.set(mx+mw*.31+i*10,my-mh*.47-13,mz/2+5);this.root.add(m);this.disposables.push(m.geometry);}
+      // Tower case changes in silhouette with the period: beige horizontal-era, then black vertical workstation.
+      const tw=crt?185:190,th=crt?360:430,td=crt?390:430,tx=390,ty=-25;
+      this.box(tw,th,td,tx,ty,0,body,crt?10:7);
+      const frontZ=td/2+2;this.box(tw*.78,th*.9,5,tx,ty,frontZ,dark,crt?6:3);
+      if(d.year<2001){this.box(tw*.58,th*.42,9,tx,ty+th*.2,frontZ+4,bezel,4);this.box(tw*.35,8,5,tx,ty+th*.04,frontZ+8,silver,2);}
+      else {for(let i=0;i<12;i++)this.box(tw*.42,2,2,tx,ty+th*.31-i*10,frontZ+5,dark,1);this.box(tw*.5,4,3,tx,ty-th*.18,frontZ+5,silver,1);}
+      const pgeo=new T.CylinderGeometry(10,10,5,24),pmat=this.mat('#24282d',.3,.25);this.powerButton=new T.Mesh(pgeo,pmat);this.powerButton.rotation.x=Math.PI/2;this.powerButton.position.set(tx+tw*.29,ty-th*.39,frontZ+7);this.powerButton.userData={base:this.powerButton.position.clone()};this.root.add(this.powerButton);this.disposables.push(pgeo);
+      const led=this.mat('#4ccf91',.1,.3);this.box(5,5,3,tx-tw*.29,ty-th*.39,frontZ+7,led,2);
+      // Full keyboard and mouse make the exhibit read as a complete desktop station.
+      this.box(300,14,112,30,-245,130,key,5);for(let row=0;row<5;row++)for(let col=0;col<15;col++)this.box(15,2,12,-108+col*19,-235-row*4,90+row*19,silver,1);
+      const mouse=this.mat('#34383e',.2,.34),mgeo=new T.SphereGeometry(25,20,12);const mm=new T.Mesh(mgeo,mouse);mm.scale.set(.72,1,.9);mm.position.set(245,-239,130);this.root.add(mm);this.disposables.push(mgeo);
+      this.H=th+mh+150;this.W=tw+mw+160;this.D=Math.max(td,mz)+160;
+    }
+    isActiveScreen(obj){return obj===this.screen;}
+    viewDims(){return [this.H,this.W];}
+    setFlash(){} setMute(){} press(part){this.lastPressedPart=part||null;}
+    update(){if(this.screen.material){this.screen.material.opacity=this.os.brightness()>0?1:.06;this.screen.material.transparent=this.os.brightness()<=0;}if(this.powerButton)this.powerButton.position.z=this.powerButton.userData.base.z+(this.powerDown? -2:0);}
+    stepPress(){} dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
+  }
+
+  window.createPhoneModel = (d, ci, os) => d.visionPro ? new VisionProModel(d,ci,os) : (d.windowsPC ? new WindowsWorkstationModel(d,ci,os) : (d.mac ? new MacModel(d, ci, os) : (d.fold ? new FoldPhoneModel(d, ci, os) : new PhoneModel(d, ci, os))));
   window.PhoneModel = PhoneModel;
   window.displaySize = displaySize;
 })();
