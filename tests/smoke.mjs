@@ -112,14 +112,15 @@ try {
     const pull=()=>document.querySelector('#tearLayerPull').click();
     const reset=()=>document.querySelector('#tearLayerReset').click();
     clickLayer('display');pull();const displayPeels=state.display?.visible===true&&state.progress===10;reset();
-    clickLayer('screen');for(let i=0;i<10;i++)pull();const screenRemoved=e.model.screen.visible===false&&state.cracks?.children.length>0;reset();
+    clickLayer('screen');pull();const screenPeels=state.screen?.scale.y<1;for(let i=1;i<10;i++)pull();const screenRemoved=e.model.screen.visible===false&&state.cracks?.children.length>0;reset();
     clickLayer('touch');pull();const touchDisabled=window.__tearAllTouchDisabled?.(e.model,e.model.screen,{x:5,y:5})===true;const touchVisual=state.touchTiles.length===16&&state.touchTiles.filter(tile=>tile.visible).length===14;reset();
     clickLayer('camera');for(let i=0;i<10;i++)pull();const cameraRemoved=state.camera.length>0&&e.os.cameraLensRemoved===true;reset();
     clickLayer('back');for(let i=0;i<10;i++)pull();const backRemoved=e.model.backPlate.visible===false;reset();
     clickLayer('display');pull();window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-14'),{noAnim:true});const switchResets=state.owner===null&&state.display===null&&e.model.screen.visible;
-    return {displayPeels,screenRemoved,touchDisabled,touchVisual,cameraRemoved,backRemoved,switchResets,cameraRestored:!e.os.cameraLensRemoved&&state.camera.length===0,screenRestored:e.model.screen.visible,backRestored:e.model.backPlate.visible};
+    return {displayPeels,screenPeels,screenRemoved,touchDisabled,touchVisual,cameraRemoved,backRemoved,switchResets,cameraRestored:!e.os.cameraLensRemoved&&state.camera.length===0,screenRestored:e.model.screen.visible,backRestored:e.model.backPlate.visible};
   });
   assert.equal(layerAcceptance.displayPeels,true,'Display coating must peel progressively');
+  assert.equal(layerAcceptance.screenPeels,true,'Screen glass must visibly shrink as it is peeled');
   assert.equal(layerAcceptance.screenRemoved,true,'Screen glass must crack and disappear when fully peeled');
   assert.equal(layerAcceptance.touchDisabled,true,'Removed touch cells must stop responding');
   assert.equal(layerAcceptance.touchVisual,true,'Touch layer tiles must visibly peel away in sync with disabled touch cells');
