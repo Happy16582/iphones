@@ -143,7 +143,7 @@ try {
     incomplete: window.PHONES.map((p, i) => p && (Number.isFinite(p.year) && p.date && p.name && p.dims && p.colors?.length ? null : i)).filter(i => i !== null),
     duplicateIds: window.PHONES.map(p=>p.id).filter((id,i,all)=>all.indexOf(id)!==i)
   }));
-  assert.equal(catalogueIntegrity.length, 317, 'Catalogue must contain all Apple and Google museum exhibits');
+  assert.equal(catalogueIntegrity.length, 337, 'Catalogue must contain all Apple, Google and Lenovo Windows museum exhibits');
   assert.deepEqual(catalogueIntegrity.missing, [], 'Catalogue must not contain sparse or undefined entries');
   assert.deepEqual(catalogueIntegrity.incomplete, [], 'Every device needs a year, date, name, dimensions and color');
   assert.deepEqual(catalogueIntegrity.duplicateIds, [], 'Every museum exhibit must have a unique stable ID');
@@ -154,11 +154,12 @@ try {
       window.museum.select(i, { noAnim: true });
       if (!window.museum.current?.model?.group) throw new Error('Model failed at index ' + i);
       if (window.museum.current.d.family === 'mac' && (!window.museum.current.model.screen || !window.museum.current.model.screen.material?.map)) throw new Error('Mac display mesh or live texture missing: ' + window.museum.current.d.id);
+      if (window.museum.current.d.windowsPC && (!window.museum.current.model.screen || !window.museum.current.model.isActiveScreen(window.museum.current.model.screen) || window.museum.current.model.powerButton?.userData?.part!=='power')) throw new Error('Lenovo workstation screen or power button missing: '+window.museum.current.d.id);
       if (window.museum.current.d.family === 'ipad' && !(window.museum.current.model.W > window.museum.current.model.H)) throw new Error('iPad must render in landscape orientation: ' + window.museum.current.d.id);
     }
     return window.PHONES.length;
   });
-  assert.equal(modelCount, 317, 'All 317 Apple and Google exhibits must build a selectable model');
+  assert.equal(modelCount, 337, 'All 337 Apple, Google and Lenovo Windows exhibits must build a selectable model');
 
   // Layer-peeling acceptance: every layer must affect the live model and restore cleanly.
   const layerAcceptance = await page.evaluate(() => {
@@ -665,6 +666,54 @@ try {
   await page.locator('#backAppleMuseum').click();assert.equal(await page.evaluate(()=>window.museum.activeMuseum),'apple','Back navigation must restore Apple museum');
   await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-15-pro'),{noAnim:true}));
 
+
+  // Windows easter-egg museum: Lenovo desktop generations, interactive shell and bidirectional firmware compatibility.
+  await page.locator('#museumBrandTitle').click();
+  assert.equal(await page.evaluate(()=>window.museum.activeMuseum),'windows','One click on the Apple museum title must open Windows museum');
+  const windowsCatalogue=await page.evaluate(()=>{
+    const all=window.WINDOWS_DEVICES||[],first=all.find(d=>d.id==='lenovo-win-101'),latest=all.find(d=>d.id==='lenovo-win-11-25h2');
+    const index=window.PHONES.findIndex(d=>d.id==='lenovo-win-xp');window.museum.select(index,{noAnim:true});
+    const e=window.museum.current;e.os.powerShort();e.os.tick(performance.now()+5000);
+    const screen=e.model.screen,power=e.model.powerButton;
+    e.os.pointer('down',24,e.os.H-12);e.os.pointer('up',24,e.os.H-12);const startMenu=e.os.windowsStart===true;
+    e.os.pointer('down',40,e.os.H-340);e.os.pointer('up',40,e.os.H-340);const startMenuApp=e.os.state==='app';
+    e.os.pointer('down',e.os.W*.9,e.os.H*.2);e.os.pointer('up',e.os.W*.9,e.os.H*.2);
+    e.os.pointer('down',e.os.W-20,e.os.H-12);e.os.pointer('up',e.os.W-20,e.os.H-12);
+    e.os.pointer('down',24,40);e.os.pointer('up',24,40);const desktopApp=e.os.state==='app';
+    return {count:all.length,first:first?.windowsRelease,latest:latest?.windowsRelease,monitorModels:new Set(all.map(d=>d.monitorModel)).size,hosts:new Set(all.map(d=>d.hostModel)).size,allLenovo:all.every(d=>d.monitorModel&&d.hostModel),isWindows:e.os.isWindows,home:e.os.state==='app'||e.os.state==='home',screen:!!screen&&e.model.isActiveScreen(screen),power:power?.userData?.part,startMenu,startMenuApp,desktopApp,labTabs:[...document.querySelectorAll('.lab-tabs button')].map(x=>x.dataset.labTab)};
+  });
+  assert.equal(windowsCatalogue.count,20,'Windows museum must include 20 chronological workstation exhibits');
+  assert.equal(windowsCatalogue.first,'Windows 1.01','The timeline must begin with Windows 1.01');
+  assert.equal(windowsCatalogue.latest,'Windows 11 25H2','The timeline must include Windows 11 25H2');
+  assert.ok(windowsCatalogue.monitorModels>=10&&windowsCatalogue.hosts>=10,'Monitor and host hardware must evolve across generations');
+  assert.equal(windowsCatalogue.allLenovo,true,'Every Windows exhibit must contain a Lenovo display and host model');
+  assert.equal(windowsCatalogue.isWindows,true,'Windows exhibits must boot the Windows runtime');
+  assert.equal(windowsCatalogue.home,true,'Windows boot must reach the desktop or app window');
+  assert.equal(windowsCatalogue.screen,true,'Lenovo monitor must expose a live touchable display surface');
+  assert.equal(windowsCatalogue.power,'power','Lenovo tower must expose a physical power button hit target');
+  assert.equal(windowsCatalogue.startMenu,true,'Windows start menu must respond to screen interaction');
+  assert.equal(windowsCatalogue.startMenuApp,true,'Windows start menu must launch an app');
+  assert.equal(windowsCatalogue.desktopApp,true,'Windows desktop icons must launch application windows');
+  assert.deepEqual(windowsCatalogue.labTabs,['power','repair','drop','software','firmware'],'Windows museum must retain all shared lab features');
+  const crossFlash=await page.evaluate(()=>{
+    const apple=window.PHONES.find(d=>d.id==='iphone-15-pro'),appleIndex=window.PHONES.indexOf(apple);window.museum.select(appleIndex,{noAnim:true});const a=window.museum.current,originalOS=apple.os;
+    a.os.installFirmware('Windows','Windows 11 25H2');const appleToWindows=a.os.isWindows;
+    a.os.setAndroidMode('17');const windowsToAndroid=a.os.androidMode==='17'&&!a.os.isWindows;
+    a.os.go('boot');const androidBackToWindows=a.os.isWindows&&!a.os.androidMode;
+    a.os.installFirmware('iOS',originalOS);const appleRestore=!a.os.isWindows&&a.os.firmwareFamily==='iOS';
+    const pc=window.PHONES.find(d=>d.id==='lenovo-win-11'),pi=window.PHONES.indexOf(pc);window.museum.select(pi,{noAnim:true});const p=window.museum.current;
+    p.os.installFirmware('iOS','iOS 18');const windowsToApple=!p.os.isWindows&&p.os.firmwareFamily==='iOS';
+    p.os.installFirmware('Windows',pc.windowsRelease);const appleBackToWindows=p.os.isWindows;
+    const google=window.PHONES.find(d=>d.id==='pixel-11'),gi=window.PHONES.indexOf(google);window.museum.select(gi,{noAnim:true});const g=window.museum.current;
+    g.os.installFirmware('Windows','Windows 11 25H2');const androidToWindows=g.os.isWindows;
+    g.os.firmwareFamily=null;g.os.firmwareVersion=null;g.os.setAndroidMode(google.androidVersion||'17');const restoreAndroid=g.os.androidMode===String(google.androidVersion||'17')&&!g.os.isWindows;
+    return {appleToWindows,windowsToAndroid,androidBackToWindows,appleRestore,windowsToApple,appleBackToWindows,androidToWindows,restoreAndroid};
+  });
+  for(const [key,value] of Object.entries(crossFlash))assert.equal(value,true,'Cross-platform firmware test failed: '+key);
+  await page.locator('#museumBrandTitle').click();
+  assert.equal(await page.evaluate(()=>window.museum.activeMuseum),'apple','Clicking Windows museum title must return to Apple museum');
+  await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-15-pro'),{noAnim:true}));
+
   // Complete all ten teardown stages using actual 3D raycast clicks.
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-15-pro'), { noAnim: true }));
   await page.locator('[data-lab-tab="repair"]').click();
@@ -735,7 +784,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 317-device catalogue including 52 Google Android, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 337-device catalogue including 52 Google Android, 20 Lenovo Windows workstations, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
