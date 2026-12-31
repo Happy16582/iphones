@@ -2273,6 +2273,8 @@
   PhoneOS.prototype.tick=function(now){if(this.iaDownloading){this.iaProgress=Math.min(100,(Date.now()-this.iaDownloadStart)/50);if(Date.now()-this.iaDownloadStart>=5000){this.iaDownloading=false;this.iaDownloaded=true;this.iaProgress=100;}this.lastDraw=-1;}return baseTickForMuseumApps.call(this,now);};
   const basePowerShortForMuseumApps=PhoneOS.prototype.powerShort;
   PhoneOS.prototype.powerShort=function(){if(this.iaPrompt){this.iaPrompt=false;this.iaDownloaded=false;this.iaDownloading=false;this.setAndroidMode((this.iaVersion||'Android 2.2').replace(/^Android /,''));return;}return basePowerShortForMuseumApps.call(this);};
+  const basePowerLongForAndroidExit=PhoneOS.prototype.powerLong;
+  PhoneOS.prototype.powerLong=function(){if(this.androidMode&&this.androidOriginal){this.go('boot');return;}return basePowerLongForAndroidExit.call(this);};
 
   window.PhoneOS = PhoneOS;
 })();
