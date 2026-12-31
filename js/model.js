@@ -1163,6 +1163,12 @@
       this.box(148,78,12,0,7,0,frame,23);
       this.box(144,73,3,0,8,7.4,glass,22);
       const glint=this.mat('#26313c',.3,.18,{transparent:true,opacity:.18});this.box(130,4,0.4,0,40,9.2,glint,2);
+      // Outer-facing cover display: the powered-on visionOS canvas remains visible and touchable while the headset is not worn.
+      this.sw=116;this.sh=58;
+      this.screenMat=new T.MeshBasicMaterial({map:this.os.texture,color:0xffffff,side:T.DoubleSide,toneMapped:false});
+      const displayGeo=new T.PlaneGeometry(this.sw,this.sh),display=new T.Mesh(displayGeo,this.screenMat);
+      display.position.set(0,8,9.45);display.userData.part='screen';display.userData.visionOuterDisplay=true;this.root.add(display);this.screen=display;this.disposables.push(displayGeo,this.screenMat);
+      this.powerButton=this.box(10,5,9,66,40,-1,silver,2);this.powerButton.userData.part='power';this.powerButton.userData.press={axis:new T.Vector3(0,0,-1),depth:1.2};this.powerButton.userData.base=this.powerButton.position.clone();
       // Lower optical bridge and symmetric outward-facing sensor apertures.
       this.box(91,16,7,0,-34,1,frame,7);
       const sensorPositions=[[-61,-22,10],[-43,-27,10],[-24,-30,10],[24,-30,10],[43,-27,10],[61,-22,10],[-67,5,10],[67,5,10]];
@@ -1192,8 +1198,11 @@
     setFlash(){}
     setMute(){}
     press(){}
-    isActiveScreen(){return false;}
-    update(){}
+    isActiveScreen(obj){return obj===this.screen;}
+    update(){
+      if(this.screenMat){const target=this.os.brightness();this.screenMat.opacity=target>0?1:0.08;this.screenMat.needsUpdate=false;}
+      if(this.powerButton?.userData.press){const p=this.powerButton.userData.press;this.powerButton.position.copy(this.powerButton.userData.base).addScaledVector(p.axis,p.depth*(this.powerDown?1:0));}
+    }
     stepPress(){}
     dispose(){if(this.group.parent)this.group.parent.remove(this.group);this.disposables.forEach(x=>x.dispose&&x.dispose());}
   }
