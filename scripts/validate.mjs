@@ -111,6 +111,7 @@ const firmwareSource = read('js/firmware.js');
 if (!html.includes('clearMuseumSimulation') || !html.includes('iphoneMuseum')) errors.push('Museum simulation state must be cleared before app modules load');
 if (!softwareSource.includes("id==='virtualmachine'?{id:'virtualmachine',name:'虚拟机',type:'jailbreak'}") || !softwareSource.includes('if(list.includes(id)){d.os.openApp(id);return;}')) errors.push('Jailbreak and virtual machine install/open flow is incomplete');
 if(!osSource.includes('sendVirtualHardwareKey=function(key)')||!osSource.includes("guest.volume(1)")||!osSource.includes("guest.volume(-1)")||!osSource.includes("guest.powerShort()")||!osSource.includes("guest.home()")||!osSource.includes("vm.os.hasHome?['音量−','音量+','电源','Home']"))errors.push('Virtual machine hardware keys or non-full-screen Home-key visibility are incomplete');
+for(const token of ['更新系统','降级系统','Configuring jailbreak.','The system is being downgraded.','detection equipment:','Degrading in progress','发布提示者  Apple','查看完整的更新内容','vmCompatibleReleases','applyVirtualSystemChange'])if(!osSource.includes(token))errors.push('Virtual system update / downgrade feature is missing: '+token);
 if (!firmwareSource.includes("osFor(d)?.installMuseumApp({id:'terminal',name:'终端'})") || !firmwareSource.includes("os.openApp('terminal')")) errors.push('Installed terminal package does not launch on second click');
 if (!data.includes('window.PHONES.push')) errors.push('iPod touch catalogue is not appended at runtime');
 
