@@ -681,6 +681,44 @@ try {
   assert.ok(virtualMachineAcceptance.updateChoices>0&&virtualMachineAcceptance.downgradeChoices>0,'Compatible update and downgrade versions must be offered');
   console.log('Virtual machine acceptance passed: '+JSON.stringify(virtualMachineAcceptance));
 
+  // Native museum system update / downgrade operates on the selected exhibit's own PhoneOS,
+  // not on the downloadable virtual-machine guest.
+  const nativeSystemAcceptance=await page.evaluate(()=>{
+    const idx=window.PHONES.findIndex(d=>d.id==='iphone-15-pro');
+    window.museum.select(idx,{noAnim:true});
+    const device=window.museum.current,os=device.os;os.go('home');
+    const updateButton=document.getElementById('museumUpdateSystem'),downgradeButton=document.getElementById('museumDowngradeSystem');
+    const buttonsPresent=!!updateButton&&!!downgradeButton&&!updateButton.hidden&&!downgradeButton.hidden;
+    updateButton.click();
+    const updatePicker=os.systemVersionPicker,updateCount=updatePicker?.releases.length||0;
+    const latest=updatePicker?.releases.at(-1)?.version||'';
+    const updateLimit=latest==='iOS 27.3.1';
+    const panel=os.systemVersionPanel();os.systemVersionTap(os.W/2,panel.y+panel.h-33);
+    const updateApplied=os.firmwareVersion===latest&&!!os.systemVersionNotice;
+    const noticeOnDevice=!!os.systemVersionNotice&&os.systemVersionNotice.notes.length>=3;
+    const noticePanel=os.systemVersionPanel();os.systemVersionTap(os.W/2,noticePanel.y+noticePanel.h-78);
+    const expanded=os.systemVersionNotice?.expanded===true;
+    const confirmPanel=os.systemVersionPanel();os.systemVersionTap(os.W/2,confirmPanel.y+confirmPanel.h-41);
+    const noticeDismissed=!os.systemVersionNotice;
+    downgradeButton.click();
+    const downgradePicker=os.systemVersionPicker,downgradeCount=downgradePicker?.releases.length||0;
+    const downgradeLatest=downgradePicker?.releases.at(-1)?.version||'';
+    const panel2=os.systemVersionPanel();os.systemVersionTap(os.W/2,panel2.y+panel2.h-33);
+    const downgraded=os.firmwareVersion===downgradeLatest&&os.state==='boot'&&os.downgradeJustStarted;
+    const bannerPersistent=os.downgradeBootBanner?.deviceName===device.d.name;
+    os.go('home');const oneTimeCleared=!os.downgradeJustStarted;os.go('boot');
+    const laterBootBanner=!!os.downgradeBootBanner&&!os.downgradeJustStarted;
+    const oldIndex=window.PHONES.findIndex(d=>d.id==='iphone-4s');window.museum.select(oldIndex,{noAnim:true});
+    const oldOS=window.museum.current.os;oldOS.go('home');document.getElementById('museumUpdateSystem').click();
+    const oldLatest=oldOS.systemVersionPicker?.releases.at(-1)?.version||'';
+    const oldDeviceLimited=oldLatest==='iOS 9.3.6'&&!oldOS.systemVersionPicker.releases.some(r=>Number((r.version.match(/iOS\s+(\d+)/)||[])[1]||0)>9);
+    const oldPickerClosed=!!oldOS.closeSystemVersionUI();oldOS.closeSystemVersionUI();
+    return {buttonsPresent,updateCount,updateLimit,updateApplied,noticeOnDevice,expanded,noticeDismissed,downgradeCount,downgraded,bannerPersistent,oneTimeCleared,laterBootBanner,oldLatest,oldDeviceLimited,oldPickerClosed};
+  });
+  for(const key of ['buttonsPresent','updateLimit','updateApplied','noticeOnDevice','expanded','noticeDismissed','downgraded','bannerPersistent','oneTimeCleared','laterBootBanner','oldDeviceLimited'])assert.equal(nativeSystemAcceptance[key],true,'Native museum system update / downgrade failed: '+key);
+  assert.ok(nativeSystemAcceptance.updateCount>0&&nativeSystemAcceptance.downgradeCount>0,'Native museum system update and downgrade must list compatible releases');
+  console.log('Native museum system update acceptance passed: '+JSON.stringify(nativeSystemAcceptance));
+
   // Real software-lab flow: jailbreak packages and the virtual machine must switch
   // from Install to Installed · Open, then launch on the second tap.
   await page.evaluate(() => {
