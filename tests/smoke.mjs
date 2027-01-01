@@ -658,13 +658,13 @@ try {
     const fullScreenHasNoHome=!fullScreenHost.virtualMachine.os.hasHome;
     const fullScreenHomeHidden=!fullScreenHost.sendVirtualHardwareKey('home');
     host.appTap(20,host.H-108);const updatePage=vm.page==='update',updateChoices=vm.releaseOptions||[];
-    const choicesWithinDeviceLimit=updateChoices.length>0&&updateChoices.every(v=>Number((v.match(/\\d+(?:\\.\\d+)?/)||['0'])[0])<=3.1);
+    const choicesWithinDeviceLimit=updateChoices.length>0&&updateChoices.every(v=>Number((v.match(/(\d+(?:\.\d+)?)/)||['0'])[0])<=3.1);
     host.appTap(28,host.H-60);const updateApplied=vm.page==='running'&&vm.currentVersion===updateChoices[vm.releaseIndex]&&!!vm.notice;
     const noticeHasApple=!!vm.notice&&vm.notice.notes.length>=3;
     if(vm.notice){const top=70,bottom=host.H-124,h=bottom-top,ny=top+Math.max(12,h*.13),nh=Math.min(h*.76,260),moreY=ny+nh-48;host.appTap(35,moreY);const expanded=vm.notice?.expanded===true;host.appTap(host.W-45,ny+nh-22);}
     const noticeDismissed=!vm.notice;
     host.appTap(host.W-20,host.H-108);const downgradePage=vm.page==='downgrade',downgradeChoices=vm.releaseOptions||[];
-    const lowerOnly=downgradeChoices.length>0&&downgradeChoices.every(v=>Number((v.match(/\\d+(?:\\.\\d+)?/)||['99'])[0])<Number((vm.currentVersion.match(/\\d+(?:\\.\\d+)?/)||['0'])[0]));
+    const lowerOnly=downgradeChoices.length>0&&downgradeChoices.every(v=>Number((v.match(/(\d+(?:\.\d+)?)/)||['99'])[0])<Number((vm.currentVersion.match(/(\d+(?:\.\d+)?)/)||['0'])[0]));
     host.appTap(28,host.H-60);const downgradeRestarted=vm.page==='running'&&vm.os.state==='boot'&&vm.bootInfo?.deviceName===targetDevice.name&&vm.bootInfo?.showDegrading===true;
     const bootLines=!!vm.bootInfo&&['Configuring jailbreak.','The system is being downgraded.','detection equipment:'].every(v=>host.drawVirtualMachine.toString().includes(v)||String(vm.bootInfo.deviceName).includes(v));
     return {installed:host.apps.grid.includes('virtualmachine'),totalDevices,selected,running,isolated,sourceIsolated,render,volumeUp,volumeRaised,volumeDown,volumeRestored,powerDown,poweredOff,powerUp,poweredOn,homeSent,homeReturned,fullScreenHasNoHome,fullScreenHomeHidden,updatePage,updateChoices:updateChoices.length,choicesWithinDeviceLimit,updateApplied,noticeHasApple,expanded,noticeDismissed,downgradePage,downgradeChoices:downgradeChoices.length,lowerOnly,downgradeRestarted,bootLines};
