@@ -695,7 +695,7 @@ try {
     const updateLimit=latest==='iOS 27.3.1';
     const panel=os.systemVersionPanel();os.systemVersionTap(os.W/2,panel.y+panel.h-33);
     const updateApplied=os.firmwareVersion===latest&&!!os.systemVersionNotice;
-    const noticeOnDevice=!!os.systemVersionNotice&&os.systemVersionNotice.notes.length>=3;
+    const noticeOnDevice=!!os.systemVersionNotice&&os.systemVersionNotice.notes.length>=3;const noticeDrawText=os.drawSystemVersionOverlay.toString().includes('发布提示者 Apple')&&os.drawSystemVersionOverlay.toString().includes('查看完整的更新内容')&&os.drawSystemVersionOverlay.toString().includes('确定');
     const noticePanel=os.systemVersionPanel();os.systemVersionTap(os.W/2,noticePanel.y+noticePanel.h-78);
     const expanded=os.systemVersionNotice?.expanded===true;
     const confirmPanel=os.systemVersionPanel();os.systemVersionTap(os.W/2,confirmPanel.y+confirmPanel.h-41);
@@ -718,9 +718,9 @@ try {
     const ceiling=id=>window.MuseumSystemUpdate.getTrack(window.PHONES.find(d=>d.id===id))?.versions.at(-1)||'';
     const officialCeilings={iphone4s:ceiling('iphone-4s'),iphoneDuo:ceiling('iphone-duo'),ipad8:ceiling('ipad-8'),ipad9:ceiling('ipad-9'),watchSE1:ceiling('watch-se1-40'),appleTv4k1:ceiling('appletv-4k-1-2017'),appleTv4k2:ceiling('appletv-4k-2-2021'),macM1:ceiling('mac-macmini-m1')};
     const officialCeilingsCorrect=officialCeilings.iphone4s==='iOS 9.3.6'&&officialCeilings.iphoneDuo==='iOS 27.1'&&officialCeilings.ipad8==='iPadOS 26.7.5'&&officialCeilings.ipad9==='iPadOS 27.3.1'&&officialCeilings.watchSE1==='watchOS 26.6.2';
-    return {buttonsPresent,updateCount,updateLimit,updateApplied,noticeOnDevice,expanded,noticeDismissed,downgradeCount,downgraded,bannerPersistent,oneTimeCleared,laterBootBanner,bootCodeText,oldLatest,oldDeviceLimited,oldPickerClosed,appleDeviceCount:appleDevices.length,missingTracks,officialCeilings,officialCeilingsCorrect};
+    return {buttonsPresent,updateCount,updateLimit,updateApplied,noticeOnDevice,noticeDrawText,expanded,noticeDismissed,downgradeCount,downgraded,bannerPersistent,oneTimeCleared,laterBootBanner,bootCodeText,oldLatest,oldDeviceLimited,oldPickerClosed,appleDeviceCount:appleDevices.length,missingTracks,officialCeilings,officialCeilingsCorrect};
   });
-  for(const key of ['buttonsPresent','updateLimit','updateApplied','noticeOnDevice','expanded','noticeDismissed','downgraded','bannerPersistent','oneTimeCleared','laterBootBanner','bootCodeText','oldDeviceLimited'])assert.equal(nativeSystemAcceptance[key],true,'Native museum system update / downgrade failed: '+key);
+  for(const key of ['buttonsPresent','updateLimit','updateApplied','noticeOnDevice','noticeDrawText','expanded','noticeDismissed','downgraded','bannerPersistent','oneTimeCleared','laterBootBanner','bootCodeText','oldDeviceLimited'])assert.equal(nativeSystemAcceptance[key],true,'Native museum system update / downgrade failed: '+key);
   assert.deepEqual(nativeSystemAcceptance.missingTracks,[],'Every Apple museum exhibit must have a model-specific compatibility record or explicit no-screen track');
   assert.equal(nativeSystemAcceptance.officialCeilingsCorrect,true,'Model-specific Apple update ceilings must match the official supported release catalogue');
   assert.ok(nativeSystemAcceptance.updateCount>0&&nativeSystemAcceptance.downgradeCount>0,'Native museum system update and downgrade must list compatible releases');
