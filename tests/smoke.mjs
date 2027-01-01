@@ -936,6 +936,28 @@ try {
   // Complete all ten teardown stages using actual 3D raycast clicks.
   await page.evaluate(() => window.museum.select(window.PHONES.findIndex(p => p.id === 'iphone-15-pro'), { noAnim: true }));
   await page.locator('[data-lab-tab="repair"]').click();
+  // New virtual damage minigames: the firearm is a non-functional prop and all damage is local to the simulated exhibit.
+  await page.locator('#tearGunToggle').click();
+  assert.equal(await page.locator('#tearGunZoom').isEnabled(),true,'Taking out a virtual firearm should enable the zoom sight');
+  await page.locator('#tearGunZoom').click();
+  assert.equal(await page.locator('#tearGunZoom').textContent(),'8× 瞄准镜：开启');
+  await page.locator('#tearGunType').selectOption('pistol');
+  await page.locator('#tearGunFire').click();
+  const virtualShot=await page.evaluate(()=>({damage:window.__weaponLab&&window.museum.current.model.root.getObjectByName('Virtual ballistic damage')?.children.length||0,gun:!!window.museum.current.model.root.getObjectByName('Non-functional arcade firearm prop')}));
+  assert.ok(virtualShot.gun,'A 3D non-functional firearm prop should be mounted');
+  assert.ok(virtualShot.damage>0,'A virtual shot should create visible damage geometry');
+  await page.locator('#tearGunReset').click();
+  assert.equal(await page.locator('#tearGunReset').isDisabled(),true,'Repair should clear virtual firearm damage');
+  await page.locator('#tearGunToggle').click();
+  await page.locator('#tearBladeToggle').click();
+  assert.equal(await page.locator('#tearBladeCut').isEnabled(),true,'Taking out the blade should enable the cut action');
+  await page.locator('[data-blade-move="right"]').click();
+  await page.locator('#tearBladeCut').click();
+  await page.waitForTimeout(320);
+  const bladeApi=await page.evaluate(()=>({available:!!window.__teardown?.cutAt,knife:!!window.__teardown?.getKnifePosition(),count:window.__teardown?.cutCount?.()||0}));
+  assert.ok(bladeApi.available&&bladeApi.knife,'The blade minigame should connect to the actual teardown knife and mesh cutter');
+  await page.locator('#tearBladeRepair').click();
+  await page.locator('#tearBladeToggle').click();
   await page.locator('#tearNext').click();
   assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '1 / 10');
   assert.equal(await page.locator('#tearNext').isDisabled(), true, 'Bottom screws must be removed before proceeding');
