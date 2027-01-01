@@ -121,6 +121,8 @@
           <section class="hardware-repair" id="hardwareRepairLab" aria-label="手动硬件维修教程">
             <div class="tear-lighter-head"><strong>手动硬件维修教程</strong><span id="hardwareRepairDevice">正在识别机型…</span></div>
             <div class="lab-status" id="hardwareRepairStatus">检测摔落后的硬件状态；如主板或芯片彻底损坏，设备将无法开机。</div>
+            <div class="hardware-diagnosis"><button id="hardwareRepairDiagnose" class="primary" type="button">教程说明书：检测故障并生成维修教程</button><div id="hardwareDiagnosisReport" class="lab-status" aria-live="polite">点击“教程说明书”后，将识别当前设备的损坏等级、损坏部件，并生成对应的逐步维修教程。</div></div>
+
             <div class="hardware-repair-warning" id="hardwareRepairWarning" hidden>严重硬件故障：已锁定开机。必须按当前机型的维修顺序完成所有步骤，不能使用“一键维修”。</div>
             <div class="tear-progress"><div id="hardwareRepairProgress"></div></div>
             <div class="tear-stephead"><strong id="hardwareRepairStepTitle">选择当前设备以载入维修教程</strong><span id="hardwareRepairCount">0 / 0</span></div>
