@@ -164,7 +164,7 @@
       this.watchApp = false; this.watchMode = 'face'; this.watchFaceEdit = false;
       this.watchApps = this.watchAppCatalog();
       this.apps = this.isWindows ? {grid:['computer','browser','documents','recycle','settings','photos','music','store','terminal'],dock:['browser','documents','settings']} : (this.isAppleTV ? {grid:['tvplus','movies','shows','music','photos','appstore','settings','computers'],dock:['tvplus','movies','shows','music']} : (this.isMac ? {grid:['finder','safari','mail','calendar','photos','music','settings','terminal','messages','preview','maps','facetime'],dock:['finder','safari','mail','photos']} : appLists(this.osv, this.modern)));
-      if (kind === 'iPadOS' || this.d.family === 'ipad') {
+      if (kind === 'iPadOS' || ['ipad','ipad-mini','ipad-air','ipad-pro'].includes(this.d.family)) {
         this.apps.grid = this.apps.grid.filter(k => k !== 'phone');
         this.apps.dock = this.apps.dock.filter(k => k !== 'phone');
       }
