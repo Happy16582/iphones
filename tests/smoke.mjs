@@ -648,7 +648,7 @@ try {
     vm.source['kernel/main.c']=sourceBefore+'\\n// edited only inside VM';
     const sourceIsolated=!hostDevice.virtualSource&&vm.source['kernel/main.c']!==sourceBefore;
     const render=typeof host.drawVirtualMachine==='function';
-    const guest=vm.os,volumeBefore=guest.vol;
+    const guest=vm.os;guest.go('home');const volumeBefore=guest.vol;
     const volumeUp=host.sendVirtualHardwareKey('volumeUp'),volumeRaised=guest.vol>volumeBefore;
     const volumeDown=host.sendVirtualHardwareKey('volumeDown'),volumeRestored=Math.abs(guest.vol-volumeBefore)<0.0001;
     guest.go('home');const powerDown=host.sendVirtualHardwareKey('power'),poweredOff=guest.state==='sleep';
