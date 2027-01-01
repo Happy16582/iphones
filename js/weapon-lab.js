@@ -64,7 +64,7 @@
     const board=mat('#292e37',.35,.72),red=mat('#a63d45',.15,.7);
     addBox(g,W*1.32,H*1.18,2,0,0,-D*.5-13,board);
     [Math.min(W,H)*.18,Math.min(W,H)*.31,Math.min(W,H)*.44].forEach(r=>{const ring=new T.Mesh(new T.TorusGeometry(r,Math.max(1,W*.008),8,64),red);ring.position.z=-D*.5-11;g.add(ring);});
-    state.props.push(g);e.model.root.add(g);
+    state.props.push(g);e.model.root.add(g);state.target=g;
   }
   function restoreCamera(){
     const c=window.__cam;if(!c||!state.originalCamera)return;
