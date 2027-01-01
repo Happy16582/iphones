@@ -149,6 +149,7 @@
       this.windowsStart=false;this.windowsAppTitle='';
       this.androidMode = null; this.androidOriginal = null; this.androidKernel?.shutdown?.(); this.androidKernel = null;
       this.isAppleTV = kind === 'tvOS';
+      this.isVisionOS = kind === 'visionOS';
       this.firmwareVersion = String(version || '未知');
       this.firmwareMajor = major;
       this.firmwareMinor = minor;
