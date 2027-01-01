@@ -648,7 +648,16 @@ try {
     vm.source['kernel/main.c']=sourceBefore+'\\n// edited only inside VM';
     const sourceIsolated=!hostDevice.virtualSource&&vm.source['kernel/main.c']!==sourceBefore;
     const render=typeof host.drawVirtualMachine==='function';
-    return {installed:host.apps.grid.includes('virtualmachine'),totalDevices,selected,running,isolated,sourceIsolated,render};
+    const guest=vm.os,volumeBefore=guest.vol;
+    const volumeUp=host.sendVirtualHardwareKey('volumeUp'),volumeRaised=guest.vol>volumeBefore;
+    const volumeDown=host.sendVirtualHardwareKey('volumeDown'),volumeRestored=Math.abs(guest.vol-volumeBefore)<0.0001;
+    guest.go('home');const powerDown=host.sendVirtualHardwareKey('power'),poweredOff=guest.state==='sleep';
+    const powerUp=host.sendVirtualHardwareKey('power'),poweredOn=guest.state==='lock';
+    guest.go('app');const homeSent=host.sendVirtualHardwareKey('home'),homeReturned=guest.appAnim?.dir===-1;
+    const fullScreenHost=new window.PhoneOS(hostDevice);fullScreenHost.app='virtualmachine';fullScreenHost.virtualMachine={page:'running',os:new window.PhoneOS(hostDevice)};
+    const fullScreenHasNoHome=!fullScreenHost.virtualMachine.os.hasHome;
+    const fullScreenHomeHidden=!fullScreenHost.sendVirtualHardwareKey('home');
+    return {installed:host.apps.grid.includes('virtualmachine'),totalDevices,selected,running,isolated,sourceIsolated,render,volumeUp,volumeRaised,volumeDown,volumeRestored,powerDown,poweredOff,powerUp,poweredOn,homeSent,homeReturned,fullScreenHasNoHome,fullScreenHomeHidden};
   });
   assert.equal(virtualMachineAcceptance.installed,true,'Virtual machine must install as a home-screen app');
   assert.ok(virtualMachineAcceptance.totalDevices>=200,'Virtual machine list must contain the entire museum device catalogue');
@@ -657,6 +666,7 @@ try {
   assert.equal(virtualMachineAcceptance.isolated,true,'Virtual device must retain its own device descriptor and OS runtime');
   assert.equal(virtualMachineAcceptance.sourceIsolated,true,'Virtual source edits must remain private to the virtual machine');
   assert.equal(virtualMachineAcceptance.render,true,'Virtual machine must provide its own screen renderer');
+  for(const key of ['volumeUp','volumeRaised','volumeDown','volumeRestored','powerDown','poweredOff','powerUp','poweredOn','homeSent','homeReturned','fullScreenHasNoHome','fullScreenHomeHidden'])assert.equal(virtualMachineAcceptance[key],true,'Virtual hardware key behavior failed: '+key);
   console.log('Virtual machine acceptance passed: '+JSON.stringify(virtualMachineAcceptance));
 
   // Real software-lab flow: jailbreak packages and the virtual machine must switch
