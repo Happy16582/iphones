@@ -61,7 +61,7 @@
     this.cameraRequestExpired=false;
     const request=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
     request.then(lateStream=>{if(this.cameraRequestExpired||!this.active)lateStream.getTracks().forEach(t=>t.stop());}).catch(()=>{});
-    const timeout=new Promise((_,reject)=>{cameraTimer=setTimeout(()=>{this.cameraRequestExpired=true;reject(new Error('摄像头权限请求超时'));},30000);});
+    const timeout=new Promise((_,reject)=>{cameraTimer=setTimeout(()=>{this.cameraRequestExpired=true;reject(new Error('摄像头权限请求超时'));},8000);});
     const stream=await Promise.race([request,timeout]);clearTimeout(cameraTimer);this.cameraRequestExpired=false;
     if(!this.active){stream.getTracks().forEach(t=>t.stop());return;}
     this.stream=stream;video.srcObject=stream;await Promise.race([video.play(),new Promise((_,reject)=>{playTimer=setTimeout(()=>reject(new Error('摄像头视频启动超时')),8000);})]);clearTimeout(playTimer);cameraReady=true;fallback.hidden=true;status.textContent='后置摄像头已连接 · 实时环境透视';
