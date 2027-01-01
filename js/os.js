@@ -2166,8 +2166,9 @@
       g.fillText(isUpdate?'选择此设备支持的更高版本':'只能选择此设备曾支持的较低版本',24,145);
       const rows=Math.max(1,Math.floor((H-270)/34)),start=Math.max(0,Math.min(items.length-rows,(vm.releaseScroll||0)));
       for(let i=0;i<rows;i++){const idx=start+i,item=items[idx];if(!item)break;const yy=164+i*34;g.fillStyle=idx===selected?'#365b80':'#273344';rr(g,20,yy,W-40,29,7);g.fill();g.fillStyle='#fff';g.font=F(500,11);g.fillText(item,31,yy+19);}
-      g.fillStyle='#8fc7ff';g.font=F(600,11);g.fillText(isUpdate?'安装所选更新':'确认降级并重启',24,H-72);
-      g.fillStyle='#9ca8b8';g.font=F(400,10);g.fillText('点击版本选择 · 点击底部执行 · 返回按钮取消',24,H-50);
+      if(!items.length){g.fillStyle='#e7b5a7';g.font=F(500,12);g.fillText(isUpdate?'当前版本已是此设备可用的最高版本':'当前版本没有可用的更低版本',24,190);}
+      else{g.fillStyle=isUpdate?'#2469a8':'#70404a';rr(g,14,H-82,W-28,29,8);g.fill();g.fillStyle='#fff';g.font=F(700,11);g.textAlign='center';g.fillText(isUpdate?'安装所选更新':'确认降级并重启',W/2,H-63);g.textAlign='left';}
+      g.fillStyle='#9ca8b8';g.font=F(400,10);g.fillText('点击版本选择 · 上下滑动浏览',24,H-49);
       g.fillStyle='#303b4b';rr(g,14,H-42,W-28,29,8);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText('返回虚拟设备',W/2,H-23);g.textAlign='left';
     }else if(vm.page==='source'){
     }else if(vm.page==='source'){
