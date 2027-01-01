@@ -900,6 +900,7 @@ try {
   assert.equal(windowsPhoneAcceptance.crossFlash,true,'Apple devices must be able to cross-flash the Windows Phone runtime');
   console.log('Windows Phone acceptance passed: '+JSON.stringify(windowsPhoneAcceptance));
 
+  await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='lenovo-win-xp'),{noAnim:true}));
   await page.locator('[data-lab-tab="power"]').click();
   const windowsPowerLab=await page.evaluate(()=>({batteryDisabled:document.querySelector('#labBattery').disabled,wirelessDisabled:document.querySelector('#labWireless').disabled,charger:document.querySelector('#labChargerName').textContent}));
   assert.equal(windowsPowerLab.batteryDisabled,true,'A desktop workstation must not expose a phone battery slider');
