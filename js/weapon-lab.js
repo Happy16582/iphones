@@ -3,7 +3,7 @@
   if(!T)return;
   const ui={gun:$('tearGunToggle'),type:$('tearGunType'),zoom:$('tearGunZoom'),fire:$('tearGunFire'),gunReset:$('tearGunReset'),gunHud:$('tearGunHud'),blade:$('tearBladeToggle'),cut:$('tearBladeCut'),bladeRepair:$('tearBladeRepair'),bladeHud:$('tearBladeHud')};
   if(!ui.gun||!ui.blade)return;
-  const state={owner:null,gun:null,gunKind:null,zoom:false,damage:0,damageGroup:null,props:[],blade:false,move:{x:0,y:0},originalCamera:null,animating:false};
+  const state={owner:null,gun:null,gunKind:null,zoom:false,damage:0,damageGroup:null,props:[],blade:false,move:{x:0,y:0},originalCamera:null,tableSaved:null,table:null,animating:false};
   const mat=(color,metalness=.25,roughness=.5)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const addBox=(g,w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
   function dispose(o){if(!o)return;o.traverse?.(x=>{x.geometry?.dispose?.();if(x.material){(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>m?.dispose?.());}});o.parent?.remove(o);}
@@ -11,12 +11,30 @@
     if(state.owner&&state.gun)dispose(state.gun);
     state.props.forEach(dispose);state.props=[];state.gun=null;state.owner=null;state.gunKind=null;state.zoom=false;state.damage=0;state.blade=false;state.animating=false;
     if(state.damageGroup)dispose(state.damageGroup);state.damageGroup=null;
-    if(window.__teardown?.showKnife)window.__teardown.showKnife(false);
+    if(window.__teardown?.showKnife)window.__teardown.showKnife(false);setTableMode(false);
     restoreCamera();
     ui.gun.textContent='取出枪械';ui.zoom.textContent='8× 瞄准镜：关闭';ui.zoom.disabled=true;ui.fire.disabled=true;ui.gunReset.disabled=true;
     ui.blade.textContent='取出刀具';ui.cut.disabled=true;document.querySelectorAll('[data-blade-move]').forEach(b=>b.disabled=true);
   }
   function owner(){const e=window.museum?.current;if(e!==state.owner){clear();state.owner=e;}return e;}
+  function setTableMode(on){
+    const e=owner(),root=e?.model?.root,c=window.__cam,controls=window.__controls;if(!root||!c)return;
+    if(on&&!state.tableSaved){
+      state.tableSaved={rotation:root.rotation.clone(),position:root.position.clone(),camera:c.position.clone(),quaternion:c.quaternion.clone(),target:controls?.target?.clone?.()||new T.Vector3(),controlsEnabled:controls?.enabled!==false};
+      const [H,W,D]=e.d.dims;root.rotation.x=state.tableSaved.rotation.x-Math.PI/2;
+      const top=new T.Mesh(new T.PlaneGeometry(W*1.65,H*1.45),new T.MeshStandardMaterial({color:'#30343b',roughness:.86,metalness:.12,side:T.DoubleSide}));
+      top.name='Virtual cutting workbench';top.position.set(0,0,-D*.5-5);root.add(top);state.table=top;
+      root.updateMatrixWorld(true);const target=root.localToWorld(new T.Vector3(0,0,0));
+      c.position.copy(target).add(new T.Vector3(0,3.6,.35));c.lookAt(target);if(controls){controls.target.copy(target);controls.enabled=false;controls.update();}
+      window.__teardownActive=true;
+    }else if(!on&&state.tableSaved){
+      if(state.table){state.table.parent?.remove(state.table);state.table.geometry.dispose();state.table.material.dispose();state.table=null;}
+      root.rotation.copy(state.tableSaved.rotation);root.position.copy(state.tableSaved.position);
+      c.position.copy(state.tableSaved.camera);c.quaternion.copy(state.tableSaved.quaternion);
+      if(controls){controls.target.copy(state.tableSaved.target);controls.enabled=state.tableSaved.controlsEnabled;controls.update();}
+      c.updateProjectionMatrix();state.tableSaved=null;window.__teardownActive=false;
+    }
+  }
   function addProp(root,g){root.add(g);state.props.push(g);return g;}
   function buildGun(kind){
     const e=owner();if(!e?.model?.root)return;
@@ -114,8 +132,8 @@
   function toggleBlade(){
     const e=owner();if(!e)return;
     state.blade=!state.blade;
-    if(state.blade){window.__teardown?.showKnife?.(true);ui.blade.textContent='收起刀具';ui.cut.disabled=false;document.querySelectorAll('[data-blade-move]').forEach(b=>b.disabled=false);ui.bladeHud.textContent='刀具已取出，虚拟手机固定在切割台。使用方向键移动刀具位置，再点击切割。';}
-    else{window.__teardown?.showKnife?.(false);ui.blade.textContent='取出刀具';ui.cut.disabled=true;document.querySelectorAll('[data-blade-move]').forEach(b=>b.disabled=true);ui.bladeHud.textContent='刀具已收起。';}
+    if(state.blade){setTableMode(true);window.__teardown?.showKnife?.(true);ui.blade.textContent='收起刀具';ui.cut.disabled=false;document.querySelectorAll('[data-blade-move]').forEach(b=>b.disabled=false);ui.bladeHud.textContent='刀具已取出，虚拟手机固定在切割台。使用方向键移动刀具位置，再点击切割。';}
+    else{window.__teardown?.showKnife?.(false);setTableMode(false);ui.blade.textContent='取出刀具';ui.cut.disabled=true;document.querySelectorAll('[data-blade-move]').forEach(b=>b.disabled=true);ui.bladeHud.textContent='刀具已收起。';}
   }
   function moveBlade(dir){
     const d={up:[0,1],down:[0,-1],left:[-1,0],right:[1,0]}[dir];if(!d)return;
