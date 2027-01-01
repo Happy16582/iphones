@@ -268,3 +268,9 @@ body.lineup .lab-panel{display:none}
 .hardware-repair a{color:var(--accent,#78aaff);text-decoration:underline}
 .hardware-repair #hardwareRepairFinish{margin-top:10px;width:100%}
 @media(max-width:760px){.hardware-repair{padding:11px}.hardware-repair .tear-actions{display:grid;grid-template-columns:1fr 1fr}.hardware-repair #hardwareRepairStepDetail{min-height:110px}}
+
+.hardware-diagnosis{display:grid;gap:10px;margin:12px 0}
+.hardware-diagnosis #hardwareDiagnosisReport{line-height:1.65;overflow-wrap:anywhere}
+.hardware-diagnosis #hardwareDiagnosisReport ul{margin:8px 0 8px 20px;padding:0}
+.hardware-diagnosis #hardwareDiagnosisReport li{margin:5px 0}
+.hardware-diagnosis #hardwareRepairDiagnose{width:100%;min-height:44px}
