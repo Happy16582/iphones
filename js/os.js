@@ -2201,7 +2201,7 @@
     if(!updating&&vmVersionNumber(version)>=vmVersionNumber(current))return false;
     if(updating&&Math.floor(vmVersionNumber(version))>Math.floor(vmMaxMajor(d,kind)))return false;
     if(kind==='Android'&&vm.os.setAndroidMode){vm.os.setAndroidMode(version.replace(/^Android\s*/,''));vm.os.androidOriginal=null;}
-    else vm.os.installFirmware(kind==='WindowsPhone'?'Windows':kind,version);
+    else vm.os.installFirmware(kind==='WindowsPhone'?'Windows':(kind==='iPadOS'&&/^iOS\s/i.test(version)?'iOS':kind),version);
     vm.currentVersion=version;
     if(updating){
       const major=vmVersionNumber(version),notes=['系统核心与安全组件更新至 '+version+'。','优化系统响应、后台任务调度与内存管理。','改进电源管理、稳定性和应用兼容性。'];
