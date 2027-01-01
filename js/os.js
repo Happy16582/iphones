@@ -2197,7 +2197,7 @@
     if(updating&&vmVersionNumber(version)<=vmVersionNumber(current))return false;
     if(!updating&&vmVersionNumber(version)>=vmVersionNumber(current))return false;
     if(updating&&vmVersionNumber(version)>vmMaxMajor(d,kind))return false;
-    if(kind==='Android'&&vm.os.setAndroidMode)vm.os.setAndroidMode(version.replace(/^Android\s*/,''));
+    if(kind==='Android'&&vm.os.setAndroidMode){vm.os.setAndroidMode(version.replace(/^Android\s*/,''));vm.os.androidOriginal=null;}
     else vm.os.installFirmware(kind,version);
     vm.currentVersion=version;
     if(updating){
