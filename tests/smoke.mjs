@@ -961,6 +961,10 @@ try {
   assert.ok(bladeApi.available&&bladeApi.knife,'The blade minigame should connect to the actual teardown knife and mesh cutter');
   await page.locator('#tearBladeRepair').click();
   await page.locator('#tearBladeToggle').click();
+  const restoredFromTable=await page.evaluate(()=>({table:!!window.museum.current.model.root.getObjectByName('Virtual cutting workbench'),active:window.__teardownActive,rotation:window.museum.current.model.root.rotation.x}));
+  assert.equal(restoredFromTable.table,false,'Exiting knife mode should remove the workbench');
+  assert.equal(restoredFromTable.active,false,'Exiting knife mode should restore normal exhibit controls');
+  assert.ok(Math.abs(restoredFromTable.rotation-uprightBeforeBlade)<1,'Exiting knife mode should restore the original phone orientation');
   await page.locator('#tearNext').click();
   assert.equal((await page.locator('#tearStepCount').textContent()).trim(), '1 / 10');
   assert.equal(await page.locator('#tearNext').isDisabled(), true, 'Bottom screws must be removed before proceeding');
