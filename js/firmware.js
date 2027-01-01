@@ -163,7 +163,7 @@ function nativeSystemTrack(d){
 function nativeSystemNotes(d,kind,version){
  const major=sysVerParts(version)[0],map={5:['iCloud、iMessage 与通知中心','系统同步和消息体验升级'],7:['全新界面、控制中心与 AirDrop','多任务和系统交互改进'],9:['旧设备性能与电源管理优化','搜索与系统应用体验改进'],12:['系统响应和稳定性优化','屏幕使用时间与快捷指令'],14:['桌面小组件与 App 资源库','隐私权限控制增强'],16:['锁定屏幕个性化','信息与通知体验改进'],17:['待机显示、联系人海报与 NameDrop','交互式小组件'],18:['主屏幕和控制中心个性化','隐私、安全与应用体验改进'],26:['Liquid Glass 系统视觉更新','系统动画、应用体验和安全组件改进'],27:['最新安全修复与稳定性更新','系统组件优化及已知问题修复']};
  const generic=kind==='macOS'?['系统框架、驱动和安全组件更新','改善启动、窗口管理和应用兼容性']:kind==='watchOS'?['表盘、健康与运动系统组件更新','改善应用响应、连接稳定性和电源管理']:kind==='tvOS'?['媒体播放、遥控交互与系统服务更新','改善应用启动、网络连接和安全性']:kind==='visionOS'?['空间窗口、手势与眼动交互组件更新','改善空间渲染、稳定性和安全性']:['系统组件和安全修复','改善应用响应、动画流畅度和系统稳定性'];
- return [d.name+' 将运行 '+version+'.',...(map[major]||generic),'针对 '+(d.chip||'本机硬件平台')+' 同步调整系统资源和兼容组件。'];
+ return [d.name+' 将运行 '+version+'.',...(map[major]||generic),'针对 '+(d.chip||'本机硬件平台')+' 调整资源调度与兼容组件，目标是改善应用响应、动画稳定性和后台运行效率。'];
 }
 function nativeKindForVersion(track,version){return track.kind==='iPadOS'&&sysVerParts(version)[0]<13?'iOS':track.kind;}
 function openNativeSystemAction(mode){
