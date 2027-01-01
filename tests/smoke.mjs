@@ -1051,7 +1051,10 @@ try {
   assert.equal(await page.evaluate(()=>window.museum.current.os.state),'off','The physical power button must not boot a device with a destroyed SoC');
   const repairCount=await page.evaluate(()=>window.__hardwareRepair.steps);
   assert.equal(repairCount,10,'The iPhone manual repair guide must require ten ordered repair steps');
-  for(let i=0;i<repairCount;i++)await page.locator('#hardwareRepairNext').click();
+  await page.locator('#hardwareRepairNext').click();
+  await page.locator('#hardwareRepairNext').click();
+  assert.match(await page.locator('#hardwareRepairStepDetail').textContent(),/iPhone 15 Pro/,'Each iPhone generation must expose its own model-specific repair note');
+  for(let i=2;i<repairCount;i++)await page.locator('#hardwareRepairNext').click();
   assert.equal(await page.locator('#hardwareRepairFinish').isEnabled(),true,'Repair completion must remain locked until all manual steps are confirmed');
   await page.locator('#hardwareRepairFinish').click();
   const repairedBoard=await page.evaluate(()=>({critical:window.__lab.criticalFailure,locked:window.__hardwareRepair.isLocked(),state:window.museum.current.os.state}));
