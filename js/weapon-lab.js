@@ -132,11 +132,13 @@
     ui.gunReset.disabled=true;ui.gunHud.textContent='虚拟设备已修复，裂纹、碎片和损坏覆盖层已清除。';
   }
   function toggleGun(){
+    if(state.blade)toggleBlade();
     const e=owner();if(!e?.model?.root)return;
     if(state.gun){dispose(state.gun);state.gun=null;state.props=state.props.filter(x=>x.parent);setZoom(false);ui.gun.textContent='取出枪械';ui.zoom.disabled=true;ui.fire.disabled=true;ui.gunHud.textContent='枪械已收起。';return;}
     addTarget();buildGun(ui.type.value);ui.gun.textContent='收起枪械';ui.zoom.disabled=false;ui.fire.disabled=false;
   }
   function toggleBlade(){
+    if(state.gun)toggleGun();
     const e=owner();if(!e)return;
     state.blade=!state.blade;
     if(state.blade){setTableMode(true);window.__teardown?.showKnife?.(true);ui.blade.textContent='收起刀具';ui.cut.disabled=false;document.querySelectorAll('[data-blade-move]').forEach(b=>b.disabled=false);ui.bladeHud.textContent='刀具已取出，虚拟手机固定在切割台。使用方向键移动刀具位置，再点击切割。';}
