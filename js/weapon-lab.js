@@ -8,17 +8,18 @@
   const addBox=(g,w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
   function dispose(o){if(!o)return;o.traverse?.(x=>{x.geometry?.dispose?.();if(x.material){(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>m?.dispose?.());}});o.parent?.remove(o);}
   function clear(){
+    if(state.tableSaved)setTableMode(false);
+    if(window.__teardown?.showKnife)window.__teardown.showKnife(false);
     if(state.owner&&state.gun)dispose(state.gun);
     state.props.forEach(dispose);state.props=[];state.gun=null;state.target=null;state.owner=null;state.gunKind=null;state.zoom=false;state.damage=0;state.blade=false;state.animating=false;
     if(state.damageGroup)dispose(state.damageGroup);state.damageGroup=null;
-    if(window.__teardown?.showKnife)window.__teardown.showKnife(false);setTableMode(false);
     restoreCamera();
     ui.gun.textContent='取出枪械';ui.zoom.textContent='8× 瞄准镜：关闭';ui.zoom.disabled=true;ui.fire.disabled=true;ui.gunReset.disabled=true;
     ui.blade.textContent='取出刀具';ui.cut.disabled=true;document.querySelectorAll('[data-blade-move]').forEach(b=>b.disabled=true);
   }
   function owner(){const e=window.museum?.current;if(e!==state.owner){clear();state.owner=e;}return e;}
   function setTableMode(on){
-    const e=owner(),root=e?.model?.root,c=window.__cam,controls=window.__controls;if(!root||!c)return;
+    const e=state.owner,root=e?.model?.root,c=window.__cam,controls=window.__controls;if(!root||!c)return;
     if(on&&!state.tableSaved){
       state.tableSaved={rotation:root.rotation.clone(),position:root.position.clone(),camera:c.position.clone(),quaternion:c.quaternion.clone(),target:controls?.target?.clone?.()||new T.Vector3(),controlsEnabled:controls?.enabled!==false};
       const [H,W,D]=e.d.dims;root.rotation.x=state.tableSaved.rotation.x-Math.PI/2;
