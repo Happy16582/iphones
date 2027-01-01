@@ -186,7 +186,8 @@ function openNativeSystemAction(mode){
 
 const museumSystemButtons=document.querySelector('#controls .btns');
 if(museumSystemButtons&&!document.getElementById('museumUpdateSystem')){
- const add=(id,label,mode)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='museum-system-action';b.textContent=label;b.addEventListener('click',()=>openNativeSystemAction(mode));museumSystemButtons.appendChild(b);};
+ let anchor=document.getElementById('bPower');
+ const add=(id,label,mode)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='museum-system-action';b.textContent=label;b.addEventListener('click',()=>openNativeSystemAction(mode));if(anchor&&anchor.parentNode){anchor.after(b);anchor=b;}else museumSystemButtons.appendChild(b);};
  add('museumUpdateSystem','更新系统','update');add('museumDowngradeSystem','降级系统','downgrade');
 }
 window.MuseumSystemUpdate={getTrack:nativeSystemTrack,open:openNativeSystemAction,compareVersions:sysVerCmp};
