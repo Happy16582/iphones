@@ -738,7 +738,7 @@
     renderer.render(scene, camera);
   }
 
-  window.museum = { get current() { return cur; }, select, fitView, switchMuseum, get activeMuseum(){return activeMuseum;} }; window.__cam = camera;
+  window.museum = { get current() { return cur; }, select, fitView, switchMuseum, get activeMuseum(){return activeMuseum;} }; window.__cam = camera; window.__controls = controls;
   select(0, { noAnim: false });
   requestAnimationFrame(loop);
   setTimeout(() => { $('#loading').style.opacity = 0; }, 300);
