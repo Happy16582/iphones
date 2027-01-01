@@ -713,14 +713,24 @@ try {
     const oldLatest=oldOS.systemVersionPicker?.releases.at(-1)?.version||'';
     const oldDeviceLimited=oldLatest==='iOS 9.3.6'&&!oldOS.systemVersionPicker.releases.some(r=>Number((r.version.match(/iOS\s+(\d+)/)||[])[1]||0)>9);
     const oldPickerClosed=!!oldOS.closeSystemVersionUI();oldOS.closeSystemVersionUI();
+    const se2=window.PHONES.find(d=>d.id==='iphone-se-2'),se3=window.PHONES.find(d=>d.id==='iphone-se-3');
+    const se2Track=window.MuseumSystemUpdate.getTrack(se2),se3Track=window.MuseumSystemUpdate.getTrack(se3);
+    const se2Index=window.PHONES.indexOf(se2);window.museum.select(se2Index,{noAnim:true});
+    const se2Model=window.museum.current;
+    const se2Hardware=se2Model.d.year===2020&&se2Model.d.chip==='Apple A13 Bionic'&&se2Model.d.display.inch===4.7&&se2Model.d.front.solidHome===true&&!!se2Model.model?.group;
+    const se3Index=window.PHONES.indexOf(se3);window.museum.select(se3Index,{noAnim:true});
+    const se3Model=window.museum.current;
+    const se3Hardware=se3Model.d.year===2022&&se3Model.d.chip==='Apple A15 Bionic'&&se3Model.d.display.inch===4.7&&se3Model.d.front.solidHome===true&&!!se3Model.model?.group;
+    const seModelsCorrect=!!se2&&!!se3&&se2.modelNumber.includes('A2275')&&se3.modelNumber.includes('A2595')&&se2Hardware&&se3Hardware;
+
     const appleDevices=window.PHONES.filter(d=>d.museum!=='android'&&d.museum!=='windows');
     const missingTracks=appleDevices.filter(d=>!window.MuseumSystemUpdate?.getTrack(d)).map(d=>d.id);
     const ceiling=id=>window.MuseumSystemUpdate.getTrack(window.PHONES.find(d=>d.id===id))?.versions.at(-1)||'';
-    const officialCeilings={iphone4s:ceiling('iphone-4s'),iphoneDuo:ceiling('iphone-duo'),ipad8:ceiling('ipad-8'),ipad9:ceiling('ipad-9'),watchSE1:ceiling('watch-se1-40'),watchUltra2:ceiling('watch-ultra2-49'),appleTv4k1:ceiling('appletv-4k-1-2017'),appleTv4k2:ceiling('appletv-4k-2-2021'),macM1:ceiling('mac-macmini-m1'),macBook2006:ceiling('mac-macbook2006'),powerBookG4:ceiling('mac-powerbookg4'),imacG3:ceiling('mac-imacg3'),macPro2006:ceiling('mac-macpro2006')};
-    const officialCeilingsCorrect=officialCeilings.iphone4s==='iOS 9.3.6'&&officialCeilings.iphoneDuo==='iOS 27.1'&&officialCeilings.ipad8==='iPadOS 26.7.5'&&officialCeilings.ipad9==='iPadOS 27.3.1'&&officialCeilings.watchSE1==='watchOS 26.6.2'&&officialCeilings.watchUltra2==='watchOS 27.3.1'&&officialCeilings.appleTv4k1==='tvOS 26.6.1'&&officialCeilings.appleTv4k2==='tvOS 27.3.1'&&officialCeilings.macM1==='macOS 27.3.1'&&officialCeilings.macBook2006==='Mac OS X 10.6.8'&&officialCeilings.powerBookG4==='Mac OS X 10.4.11'&&officialCeilings.imacG3==='Mac OS X 10.3.9'&&officialCeilings.macPro2006==='Mac OS X 10.6.8';
-    return {buttonsPresent,updateCount,updateLimit,updateApplied,noticeOnDevice,noticeDrawText,expanded,noticeDismissed,downgradeCount,downgraded,bannerPersistent,oneTimeCleared,laterBootBanner,bootCodeText,oldLatest,oldDeviceLimited,oldPickerClosed,appleDeviceCount:appleDevices.length,missingTracks,officialCeilings,officialCeilingsCorrect};
+    const officialCeilings={iphone4s:ceiling('iphone-4s'),iphoneSe2:ceiling('iphone-se-2'),iphoneSe3:ceiling('iphone-se-3'),iphoneDuo:ceiling('iphone-duo'),ipad8:ceiling('ipad-8'),ipad9:ceiling('ipad-9'),watchSE1:ceiling('watch-se1-40'),watchUltra2:ceiling('watch-ultra2-49'),appleTv4k1:ceiling('appletv-4k-1-2017'),appleTv4k2:ceiling('appletv-4k-2-2021'),macM1:ceiling('mac-macmini-m1'),macBook2006:ceiling('mac-macbook2006'),powerBookG4:ceiling('mac-powerbookg4'),imacG3:ceiling('mac-imacg3'),macPro2006:ceiling('mac-macpro2006')};
+    const officialCeilingsCorrect=officialCeilings.iphone4s==='iOS 9.3.6'&&officialCeilings.iphoneSe2==='iOS 27.3.1'&&officialCeilings.iphoneSe3==='iOS 27.3.1'&&officialCeilings.iphoneDuo==='iOS 27.1'&&officialCeilings.ipad8==='iPadOS 26.7.5'&&officialCeilings.ipad9==='iPadOS 27.3.1'&&officialCeilings.watchSE1==='watchOS 26.6.2'&&officialCeilings.watchUltra2==='watchOS 27.3.1'&&officialCeilings.appleTv4k1==='tvOS 26.6.1'&&officialCeilings.appleTv4k2==='tvOS 27.3.1'&&officialCeilings.macM1==='macOS 27.3.1'&&officialCeilings.macBook2006==='Mac OS X 10.6.8'&&officialCeilings.powerBookG4==='Mac OS X 10.4.11'&&officialCeilings.imacG3==='Mac OS X 10.3.9'&&officialCeilings.macPro2006==='Mac OS X 10.6.8';
+    return {seModelsCorrect,buttonsPresent,updateCount,updateApplied,noticeOnDevice,noticeDrawText,expanded,noticeDismissed,downgradeCount,downgraded,bannerPersistent,oneTimeCleared,laterBootBanner,bootCodeText,oldLatest,oldDeviceLimited,oldPickerClosed,appleDeviceCount:appleDevices.length,missingTracks,officialCeilings,officialCeilingsCorrect};
   });
-  for(const key of ['buttonsPresent','updateLimit','updateApplied','noticeOnDevice','noticeDrawText','expanded','noticeDismissed','downgraded','bannerPersistent','oneTimeCleared','laterBootBanner','bootCodeText','oldDeviceLimited'])assert.equal(nativeSystemAcceptance[key],true,'Native museum system update / downgrade failed: '+key);
+  for(const key of ['seModelsCorrect','buttonsPresent','updateLimit','updateApplied','noticeOnDevice','noticeDrawText','expanded','noticeDismissed','downgraded','bannerPersistent','oneTimeCleared','laterBootBanner','bootCodeText','oldDeviceLimited'])assert.equal(nativeSystemAcceptance[key],true,'Native museum system update / downgrade failed: '+key);
   assert.deepEqual(nativeSystemAcceptance.missingTracks,[],'Every Apple museum exhibit must have a model-specific compatibility record or explicit no-screen track');
   assert.equal(nativeSystemAcceptance.officialCeilingsCorrect,true,'Model-specific Apple update ceilings must match the official supported release catalogue');
   assert.ok(nativeSystemAcceptance.updateCount>0&&nativeSystemAcceptance.downgradeCount>0,'Native museum system update and downgrade must list compatible releases');
@@ -1160,7 +1170,7 @@ try {
 
   assert.deepEqual(pageErrors, [], 'Browser should not emit uncaught page errors');
   assert.deepEqual(consoleErrors, [], 'Browser should not emit console errors');
-  console.log('Browser smoke test passed: the complete 368-device catalogue including 52 Google Android, 36 Lenovo Windows workstations and 15 Windows Phone handsets, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
+  console.log('Browser smoke test passed: the complete 370-device catalogue including 52 Google Android, 36 Lenovo Windows workstations and 15 Windows Phone handsets, 118 Mac and two Vision Pro exhibits, WebGL canvas, charging, battery persistence, all ten teardown stages including nine removable IC packages, and drop/pick-up.');
   console.log('Console errors: ' + JSON.stringify(consoleErrors) + '; failed requests: ' + JSON.stringify(failedRequests));
 } finally {
   await browser.close();
