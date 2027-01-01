@@ -66,7 +66,8 @@
     if(!this.active){stream.getTracks().forEach(t=>t.stop());return;}
     this.stream=stream;video.srcObject=stream;await Promise.race([video.play(),new Promise((_,reject)=>{playTimer=setTimeout(()=>reject(new Error('摄像头视频启动超时')),8000);})]);clearTimeout(playTimer);cameraReady=true;fallback.hidden=true;status.textContent='后置摄像头已连接 · 实时环境透视';
    }catch(error){
-    clearTimeout(cameraTimer);clearTimeout(playTimer);this.stopCamera();fallback.hidden=false;status.textContent='摄像头未连接 · 使用模拟环境';this.root.dataset.cameraError=error?.name||'unavailable';
+    clearTimeout(cameraTimer);clearTimeout(playTimer);clearTimeout(this.bootTimer);this.stopCamera();fallback.hidden=false;status.textContent='摄像头未连接 · 使用模拟环境';this.root.dataset.cameraError=error?.name||'unavailable';
+    this.root.classList.remove('vp-booting');this.root.querySelector('#vpBoot').hidden=true;this.root.querySelector('#vpUI').hidden=false;
    }
    if(!this.active)return;
   }
