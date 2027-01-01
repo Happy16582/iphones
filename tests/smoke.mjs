@@ -661,7 +661,7 @@ try {
     const choicesWithinDeviceLimit=updateChoices.length>0&&updateChoices.every(v=>Number((v.match(/(\d+(?:\.\d+)?)/)||['0'])[0])<=3.1);
     host.appTap(28,host.H-60);const updateApplied=vm.page==='running'&&vm.currentVersion===updateChoices[vm.releaseIndex]&&!!vm.notice;
     const noticeHasApple=!!vm.notice&&vm.notice.notes.length>=3;
-    if(vm.notice){const top=70,bottom=host.H-124,h=bottom-top,ny=top+Math.max(12,h*.13),nh=Math.min(h*.76,260),moreY=ny+nh-48;host.appTap(35,moreY);const expanded=vm.notice?.expanded===true;host.appTap(host.W-45,ny+nh-22);}
+    let expanded=false;if(vm.notice){const top=70,bottom=host.H-124,h=bottom-top,ny=top+Math.max(12,h*.13),nh=Math.min(h*.76,260),moreY=ny+nh-48;host.appTap(35,moreY);expanded=vm.notice?.expanded===true;host.appTap(host.W-45,ny+nh-22);}
     const noticeDismissed=!vm.notice;
     host.appTap(host.W-20,host.H-108);const downgradePage=vm.page==='downgrade',downgradeChoices=vm.releaseOptions||[];
     const lowerOnly=downgradeChoices.length>0&&downgradeChoices.every(v=>Number((v.match(/(\d+(?:\.\d+)?)/)||['99'])[0])<Number((vm.currentVersion.match(/(\d+(?:\.\d+)?)/)||['0'])[0]));
