@@ -1022,6 +1022,20 @@ try {
   await page.locator('#labPick').click();
   assert.match(await page.locator('#labDamageStatus').textContent(), /已捡起/);
 
+  // Extreme drop mode: a simulated 1 km fall is configured for approximately 500 ms.
+  assert.equal(await page.locator('#labDropSpeed option[value="extreme"]').count(), 1);
+  await page.locator('#labHeight').evaluate(el => {
+    el.value = '1000';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.locator('#labDropSpeed').selectOption('extreme');
+  const extremeStart=Date.now();
+  await page.locator('#labDrop').click();
+  await page.waitForFunction(() => !document.querySelector('#labDamageStatus').textContent.includes('极速下落'), null, { timeout: 5000 });
+  assert.ok(Date.now()-extremeStart<2500, 'Extreme 1 km drop should complete promptly');
+  await page.locator('#labPick').click();
+  await page.locator('#labDropSpeed').selectOption('normal');
+
   // Mobile viewport sanity: the phone browser must not create horizontal page overflow.
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(250);
