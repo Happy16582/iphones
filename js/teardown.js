@@ -627,6 +627,7 @@
   window.__teardown={
     reset:clear,
     cutAt,
+    cutCount(){return cutHistory.length;},
     showKnife(show){
       if(!current||!scene)return false;
       if(!knifeGroup)buildKnife();
