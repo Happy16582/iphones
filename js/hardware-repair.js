@@ -125,6 +125,7 @@
     const p=current(); if(!p||!$('hardwareRepairLab'))return;
     const guide=makeGuide(p.d), critical=isCritical();
     $('hardwareRepairDevice').textContent=guide.name+' · '+guide.intro.split('·').slice(-1)[0].trim();
+    const modelGuide=$('hardwareRepairModelGuide');if(modelGuide)modelGuide.href='https://www.ifixit.com/Search?query='+encodeURIComponent(guide.name+' repair guide');
     $('hardwareRepairWarning').hidden=!critical;
     $('hardwareRepairStatus').textContent=critical?'检测到主板或关键芯片彻底损坏。设备处于硬件锁定状态，必须完成以下维修流程。':'当前没有检测到主板 / 芯片级锁定故障。你仍可按当前机型学习完整维修流程。';
     if(deviceId!==p.d.id){deviceId=p.d.id;steps=guide.items;step=0;finished=false;}
