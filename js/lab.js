@@ -227,8 +227,16 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     add('portDamage','充电接口变形',.02+base*.34);
     add('frameWarp','机身结构弯曲',.005+base*.32,3);
     if(fold){add('hinge','折叠铰链断裂',.025+base*.25);add('innerScreen','折叠内屏损坏',.08+base*.42);add('innerDead','折叠内屏彻底损坏',.01+base*.18,3);add('outerScreen','折叠外屏重度损坏',.02+base*.24,3);}
+    // Catastrophic logic-board / silicon failures are separate from ordinary cosmetic damage.
+    const criticalChance=Math.min(.94,Math.pow(base,1.45)*.78+Math.min(.14,Math.max(0,impact-42)/1800));
+    if(roll(criticalChance)){
+      const critical=['boardDead','socDead','powerIcDead','nandDead','basebandDead'];
+      const key=critical[Math.floor(Math.random()*critical.length)];
+      const labels={boardDead:'主板彻底损坏（设备无法开机）',socDead:'主处理器 / SoC 芯片彻底损坏（设备无法开机）',powerIcDead:'电源管理芯片 PMIC 彻底损坏（设备无法开机）',nandDead:'NAND 存储芯片损坏（设备无法完成启动）',basebandDead:'基带芯片与主板电路损坏（设备无法正常启动）'};
+      items.push({key,name:labels[key],level:'彻底损坏'});
+    }
     if(impact>42&&items.length===0)add('crack','屏幕玻璃裂纹',.45,1);
-    return {height,impact,items};
+    return {height,impact,items,criticalFailure:items.some(x=>['boardDead','socDead','powerIcDead','nandDead','basebandDead'].includes(x.key))};
   }
   function renderDamageReport(dmg){
     const el=$('labDamageReport');if(!el)return;
@@ -350,7 +358,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     toast('已捡起手机');
   });
   $('labFixDamage').addEventListener('click',() => {
-    const p=phone();if(p){removeDamageVisual(p);damageById.delete(p.d.id);state.damage=null;state.damaged=false;state.batteryOut=false;state.charging=false;p.model?.root?.traverse(o=>{if(o.name==='phone-impact-damage'&&o.parent)o.parent.remove(o);});p.os.go('on');}
+    const p=phone();if(p&&(state.damage?.criticalFailure||(state.damage?.items||[]).some(x=>['boardDead','socDead','powerIcDead','nandDead','basebandDead'].includes(x.key)))){toast('主板或芯片彻底损坏：必须完成下方对应机型的手动维修教程，不能一键修复。');$('labDamageStatus').textContent='硬件级故障锁定：设备无法开机。请进入「手动硬件维修教程」逐步完成维修。';return;}if(p){removeDamageVisual(p);damageById.delete(p.d.id);state.damage=null;state.damaged=false;state.batteryOut=false;state.charging=false;p.model?.root?.traverse(o=>{if(o.name==='phone-impact-damage'&&o.parent)o.parent.remove(o);});p.os.go('on');}
     saveBattery();stage.classList.remove('lab-damaged');$('labDamageStatus').classList.remove('damaged');
     $('labDamageStatus').textContent='全面维修完成：屏幕、后盖、摄像头、电池与主板故障已清除。';renderDamageReport(null);toast('全面维修完成');updatePower();
   });
@@ -378,7 +386,9 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
           window.__labPhysicsActive=true; state.body=null;
           state.damage=generateDamage(p,state.height,state.maxImpact);
           state.damaged=state.damage.items.length>0;
+          if(state.damage.criticalFailure)p.os.go('off');
           damageById.set(p.d.id,state.damage);saveBattery();applyDamageVisual(p,state.damage);
+          window.dispatchEvent(new CustomEvent('museum:hardware-damage',{detail:{deviceId:p.d.id,critical:state.damage.criticalFailure,items:state.damage.items}}));
           stage.classList.remove('lab-damaged');
           $('labDamageStatus').classList.toggle('damaged',state.damaged);
           $('labDamageStatus').textContent=state.damaged?'碰撞检测完成：手机本体出现损伤。查看损伤报告并进行维修。':'碰撞检测完成：本次没有触发可见损伤。';
@@ -421,7 +431,11 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     }
     return false;
   };
-  window.__lab = { get battery(){return state.battery;}, get charging(){return state.charging;}, get damaged(){return state.damaged;}, get damage(){return state.damage;}, restore:()=>restore(phone()) };
+  const criticalKeys=['boardDead','socDead','powerIcDead','nandDead','basebandDead'];
+  window.__lab = { get battery(){return state.battery;}, get charging(){return state.charging;}, get damaged(){return state.damaged;}, get damage(){return state.damage;}, get criticalFailure(){return !!(state.damage?.criticalFailure||(state.damage?.items||[]).some(x=>criticalKeys.includes(x.key)));}, restore:()=>restore(phone()),
+    repairCritical(){const p=phone();if(!p||!state.damage)return false;state.damage.items=state.damage.items.filter(x=>!criticalKeys.includes(x.key));state.damage.criticalFailure=false;state.damaged=state.damage.items.length>0;damageById.set(p.d.id,state.damage);saveBattery();applyDamageVisual(p,state.damage);return true;},
+    simulateCriticalFailure(key='boardDead'){const p=phone();if(!p)return false;const labels={boardDead:'主板彻底损坏（设备无法开机）',socDead:'主处理器 / SoC 芯片彻底损坏（设备无法开机）',powerIcDead:'电源管理芯片 PMIC 彻底损坏（设备无法开机）',nandDead:'NAND 存储芯片损坏（设备无法完成启动）',basebandDead:'基带芯片与主板电路损坏（设备无法正常启动）'};if(!labels[key])return false;state.damage={height:state.height,impact:0,criticalFailure:true,items:[{key,name:labels[key],level:'彻底损坏'}]};state.damaged=true;damageById.set(p.d.id,state.damage);saveBattery();p.os.go('off');applyDamageVisual(p,state.damage);window.dispatchEvent(new CustomEvent('museum:hardware-damage',{detail:{deviceId:p.d.id,critical:true,items:state.damage.items}}));return true;}
+  };
   window.__labPhysicsActive=false;
   lastPhone=phone(); state.owner=lastPhone; state.battery=batteryById.get(lastPhone.d.id)??100;
   $('labPhoneName').textContent=lastPhone.d.name; updatePower();
