@@ -624,5 +624,32 @@
   // Build the service assembly only when the repair tab is opened.
   document.querySelector('[data-lab-tab=repair]').addEventListener('click',()=>{if(!current||current!==window.museum.current){clear();build(window.museum.current);apply();}});
   let last=null;function watch(){const e=window.museum.current;if(e!==last){if(current)clear();last=e;}requestAnimationFrame(watch);}requestAnimationFrame(watch);
-  window.__teardown={reset:clear};
+  window.__teardown={
+    reset:clear,
+    cutAt,
+    showKnife(show){
+      if(!current||!scene)return false;
+      if(!knifeGroup)buildKnife();
+      if(!knifeGroup)return false;
+      knifeGroup.visible=!!show;knifeMode=!!show;return true;
+    },
+    moveKnife(dx,dy){
+      if(!knifeGroup)return false;
+      const W=current?.d?.dims?.[1]||70,H=current?.d?.dims?.[0]||145;
+      knifeGroup.position.x=Math.max(-W*.55,Math.min(W*.9,knifeGroup.position.x+dx*W*.07));
+      knifeGroup.position.y=Math.max(-H*.48,Math.min(H*.48,knifeGroup.position.y+dy*H*.07));
+      return true;
+    },
+    slashKnife(){
+      if(!knifeGroup||!knifeGroup.visible||!current)return false;
+      const start=knifeGroup.rotation.z,begin=performance.now(),duration=420;
+      const animate=now=>{
+        const t=Math.min(1,(now-begin)/duration);
+        knifeGroup.rotation.z=start- Math.sin(Math.PI*t)*1.35;
+        if(t<1)requestAnimationFrame(animate);else knifeGroup.rotation.z=start;
+      };requestAnimationFrame(animate);
+      return true;
+    },
+    getKnifePosition(){return knifeGroup?knifeGroup.position.clone():null;}
+  };
 })();
