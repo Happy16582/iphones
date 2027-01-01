@@ -258,3 +258,13 @@ body.lineup .lab-panel{display:none}
 .tear-scope-active #stage{cursor:crosshair}
 .tear-scope-active #stage:after{content:"";position:absolute;inset:7% 8%;border:2px solid #b9d2b7;border-radius:50%;pointer-events:none;box-shadow:0 0 0 9999px #0005,inset 0 0 22px #0008}
 @media(max-width:600px){.tear-blade-controls{gap:8px}.tear-blade-move button{min-width:38px;min-height:38px}}
+
+
+/* Manual hardware repair workflow */
+.hardware-repair{margin:16px 0;padding:14px;border:1px solid var(--line,#39414b);border-radius:14px;background:rgba(30,36,44,.58)}
+.hardware-repair #hardwareRepairWarning{padding:11px 12px;margin:10px 0;border:1px solid #b64b42;border-radius:10px;background:rgba(130,30,25,.18);color:#ffb8ae;font-weight:650}
+.hardware-repair #hardwareRepairStepDetail{line-height:1.7;min-height:76px;white-space:normal}
+.hardware-repair #hardwareRepairProgress{height:100%;width:0;background:linear-gradient(90deg,#4b9dff,#59c7a5);border-radius:999px;transition:width .2s}
+.hardware-repair a{color:var(--accent,#78aaff);text-decoration:underline}
+.hardware-repair #hardwareRepairFinish{margin-top:10px;width:100%}
+@media(max-width:760px){.hardware-repair{padding:11px}.hardware-repair .tear-actions{display:grid;grid-template-columns:1fr 1fr}.hardware-repair #hardwareRepairStepDetail{min-height:110px}}
