@@ -1057,6 +1057,17 @@ try {
   for(let i=2;i<repairCount;i++)await page.locator('#hardwareRepairNext').click();
   assert.equal(await page.locator('#hardwareRepairFinish').isEnabled(),true,'Repair completion must remain locked until all manual steps are confirmed');
   await page.locator('#hardwareRepairFinish').click();
+  // The diagnostic booklet must identify exact damage and generate a tailored step sequence.
+  await page.evaluate(()=>window.__lab.simulateCriticalFailure('powerIcDead'));
+  await page.locator('#hardwareRepairDiagnose').click();
+  const diagnosisText=await page.locator('#hardwareDiagnosisReport').textContent();
+  assert.match(diagnosisText,/PMIC|电源管理芯片/,'The booklet must identify the actual failed component');
+  assert.match(diagnosisText,/彻底损坏/,'The booklet must identify the catastrophic damage level');
+  const diagnosticSteps=await page.evaluate(()=>window.__hardwareRepair.steps);
+  assert.ok(diagnosticSteps>=4,'The diagnosis must create a step-by-step repair procedure for the detected fault');
+  for(let i=0;i<diagnosticSteps;i++)await page.locator('#hardwareRepairNext').click();
+  await page.locator('#hardwareRepairFinish').click();
+  assert.equal(await page.evaluate(()=>window.__lab.criticalFailure),false,'Completing the diagnosis booklet must clear the diagnosed hardware fault');
   const repairedBoard=await page.evaluate(()=>({critical:window.__lab.criticalFailure,locked:window.__hardwareRepair.isLocked(),state:window.museum.current.os.state}));
   assert.equal(repairedBoard.critical,false,'Completing the manual board / SoC repair must clear the catastrophic fault');
   assert.equal(repairedBoard.locked,false,'Manual repair must release the power lock');
