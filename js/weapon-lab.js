@@ -36,7 +36,7 @@
       addBox(g,11,14,18,0,-9,4,rubber);addBox(g,3,4,10,0,6,-12,metal);
     }
     const sight=new T.Group();sight.name='decorative optic';addBox(sight,7,4,10,0,9,-length*.25,dark);g.add(sight);
-    g.position.set(W*.78,-H*.3,D*.5+Math.max(65,W*1.1));g.rotation.y=Math.PI;g.rotation.x=-.05;
+    g.position.set(W*.78,-H*.3,D*.5+Math.max(65,W*1.1));g.rotation.x=-.05;
     state.gun=addProp(e.model.root,g);state.gunKind=kind;
     ui.gunHud.textContent='已取出 '+({ak:'AK 风格步枪道具',rifle:'步枪道具',pistol:'手枪道具',smg:'机关枪道具'}[kind])+'。设备已固定在虚拟靶位；可启用 8× 画面放大。';
   }
