@@ -162,9 +162,11 @@
         <section class="lab-page" data-lab-page="drop" hidden>
           <div class="lab-stat"><span>摔落高度</span><strong id="labHeightText">1.0 m</strong></div>
           <input id="labHeight" type="range" min="0.2" max="1000" step="0.1" value="1">
+          <div class="lab-stat"><span>摔落速度</span><strong id="labDropSpeedText">标准物理速度</strong></div>
+          <select id="labDropSpeed" aria-label="摔落速度"><option value="normal">标准物理速度</option><option value="extreme">极速模式（1 公里约 500 毫秒）</option></select>
           <div class="lab-actions"><button id="labDrop">开始摔落</button><button id="labPick">捡起手机</button><button id="labFixDamage">全面维修</button></div>
           <div class="lab-status" id="labDamageStatus">机身完好。可选择高度进行碰撞测试。</div><div class="lab-damage-report" id="labDamageReport">损伤报告：暂无损伤。</div>
-          <p class="lab-note">摔落高度范围：0.2 米至 1,000 米（1 公里）。采用加速比例的实验物理模拟；高空冲击会显著提高严重损伤概率。</p>
+          <p class="lab-note">摔落高度范围：0.2 米至 1,000 米（1 公里）。极速模式下，1 公里落差约 500 毫秒完成；碰撞后会根据高度生成屏幕、边框、后盖、摄像头、按键、接口等多种虚拟损伤。</p>
         </section>
       </section>
       <button id="labRestorePanel" class="lab-restore-panel" type="button" hidden>↗ 还原维修实验室</button>
