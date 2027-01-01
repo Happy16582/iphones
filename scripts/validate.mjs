@@ -48,7 +48,10 @@ const firmwareCheck=read('js/firmware.js');
 if(!firmwareCheck.includes("if(f==='windows-pc'||f==='windows-phone')return 'Windows'")||!firmwareCheck.includes("if(source.nativeAndroid||f==='google'||f==='google-tablet')return 'Android'"))errors.push('Windows / Android cross-platform firmware families are not available');
 const data = read('js/data.js');
 const phoneCount = [...data.matchAll(/\bid:\s*'([^']+)'/g)].length;
-if (phoneCount !== 27) errors.push('Expected 27 base iPhone records, found ' + phoneCount);
+if (phoneCount !== 29) errors.push('Expected 29 iPhone hardware records including both later SE generations, found ' + phoneCount);
+const iphoneWindow={PHONES:[]};new Function('window',data)(iphoneWindow);
+for(const id of ['iphone-se-2','iphone-se-3'])if(!iphoneWindow.PHONES.some(d=>d.id===id&&d.family!=='windows'&&d.chip&&d.modelNumber&&d.display?.inch===4.7&&d.front?.solidHome))errors.push('Missing complete iPhone SE exhibit: '+id);
+if(iphoneWindow.PHONES.filter(d=>d.id==='iphone-se-2'||d.id==='iphone-se-3').length!==2)errors.push('iPhone SE second and third generation must be distinct exhibits');
 const ipodCount = [...data.matchAll(/"id":"ipod-touch-[1-7]"/g)].length;
 if (ipodCount !== 7) errors.push('Expected seven appended iPod touch records, found ' + ipodCount);
 const ipad = read('js/ipad-data.js');
@@ -136,4 +139,4 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices, 36 Lenovo Windows workstations and 15 Windows Phone devices, plus the independent custom phone studio.');
+console.log('Validation passed: JavaScript syntax, lab DOM IDs, 29 iPhone records including iPhone SE (2nd/3rd generation), seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices, 36 Lenovo Windows workstations and 15 Windows Phone devices, plus the independent custom phone studio.');
