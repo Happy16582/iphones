@@ -3,7 +3,7 @@
   if(!T)return;
   const ui={gun:$('tearGunToggle'),type:$('tearGunType'),zoom:$('tearGunZoom'),fire:$('tearGunFire'),gunReset:$('tearGunReset'),gunHud:$('tearGunHud'),blade:$('tearBladeToggle'),cut:$('tearBladeCut'),bladeRepair:$('tearBladeRepair'),bladeHud:$('tearBladeHud')};
   if(!ui.gun||!ui.blade)return;
-  const state={owner:null,gun:null,gunKind:null,zoom:false,damage:0,damageGroup:null,props:[],blade:false,move:{x:0,y:0},originalCamera:null,tableSaved:null,table:null,animating:false};
+  const state={owner:null,gun:null,gunKind:null,zoom:false,damage:0,damageGroup:null,props:[],blade:false,move:{x:0,y:0},originalCamera:null,tableSaved:null,table:null,aimPoint:null,animating:false};
   const mat=(color,metalness=.25,roughness=.5)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const addBox=(g,w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
   function dispose(o){if(!o)return;o.traverse?.(x=>{x.geometry?.dispose?.();if(x.material){(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>m?.dispose?.());}});o.parent?.remove(o);}
@@ -55,7 +55,7 @@
     }
     const sight=new T.Group();sight.name='decorative optic';addBox(sight,7,4,10,0,9,-length*.25,dark);g.add(sight);
     g.position.set(W*.78,-H*.3,D*.5+Math.max(65,W*1.1));g.rotation.x=-.05;
-    state.gun=addProp(e.model.root,g);state.gunKind=kind;
+    state.gun=addProp(e.model.root,g);state.gunKind=kind;state.aimPoint=null;
     ui.gunHud.textContent='已取出 '+({ak:'AK 风格步枪道具',rifle:'步枪道具',pistol:'手枪道具',smg:'机关枪道具'}[kind])+'。设备已固定在虚拟靶位；可启用 8× 画面放大。';
   }
   function addTarget(){
@@ -79,9 +79,9 @@
     ui.zoom.textContent='8× 瞄准镜：'+(on?'开启':'关闭');
     document.body.classList.toggle('tear-scope-active',on);
   }
-  function hitPoint(e){
-    const d=e.d.dims;return new T.Vector3((Math.random()-.5)*d[1]*.64,(Math.random()-.5)*d[0]*.68,d[2]*.5+1);
-  }
+  function hitPoint(e){const d=e.d.dims;return state.aimPoint?state.aimPoint.clone():new T.Vector3(0,0,d[2]*.5+1);}
+  const stageCanvas=document.querySelector('#stage canvas');
+  stageCanvas?.addEventListener('pointerup',ev=>{if(!state.gun||!window.__cam||!state.owner)return;const r=stageCanvas.getBoundingClientRect(),ndc=new T.Vector2(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1),ray=new T.Raycaster();ray.setFromCamera(ndc,window.__cam);state.owner.model.root.updateMatrixWorld(true);const hits=ray.intersectObject(state.owner.model.root,true).filter(h=>{let o=h.object;while(o&&o!==state.owner.model.root){if(o.name==='Virtual phone target mount'||o.userData?.tool==='knife'||o.name==='Non-functional arcade firearm prop')return false;o=o.parent;}return h.object.isMesh;});if(hits.length){state.aimPoint=state.owner.model.root.worldToLocal(hits[0].point.clone());ui.gunHud.textContent='已锁定瞄准点。点击发射即可在该位置产生虚拟命中效果。';}else{const d=state.owner.d.dims;state.aimPoint=new T.Vector3(ndc.x*d[1]*.42,ndc.y*d[0]*.42,d[2]*.5+1);ui.gunHud.textContent='瞄准点已移动。';}},true);
   function crackAt(e,point){
     if(!state.damageGroup){state.damageGroup=new T.Group();state.damageGroup.name='Virtual ballistic damage';e.model.root.add(state.damageGroup);}
     const W=e.d.dims[1],H=e.d.dims[0],D=e.d.dims[2],z=D*.5+2;
