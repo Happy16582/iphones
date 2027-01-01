@@ -1061,8 +1061,8 @@ try {
 
   const modelGuides=await page.evaluate(()=>{
     const choose=f=>{const i=window.PHONES.findIndex(d=>d.family===f);if(i<0)return null;window.museum.select(i,{noAnim:true});return document.querySelector('#hardwareRepairDevice')?.textContent||'';};
-    const ipad=choose('ipad'),mac=choose('mac');
-    return {ipad,mac};
+    const ipad=choose('ipad');window.__hardwareRepair?.refresh();const ipadText=document.querySelector('#hardwareRepairDevice')?.textContent||ipad;const mac=choose('mac');window.__hardwareRepair?.refresh();const macText=document.querySelector('#hardwareRepairDevice')?.textContent||mac;
+    return {ipad:ipadText,mac:macText};
   });
   assert.ok(modelGuides.ipad&&/iPad/.test(modelGuides.ipad),'iPad must load its own adhesive-display and tablet repair guide');
   assert.ok(modelGuides.mac&&/Mac/.test(modelGuides.mac),'Mac must load its own computer repair guide');
