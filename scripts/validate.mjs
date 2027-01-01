@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/custom-phone-3d.js', 'js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/windows-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
+for (const file of ['js/custom-phone-3d.js', 'js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/windows-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js', 'js/weapon-lab.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -17,7 +17,7 @@ for (const file of ['js/custom-phone-3d.js', 'js/app.js', 'js/data.js', 'js/mode
   if (result.status !== 0) errors.push(file + ': ' + (result.stderr || result.stdout).trim());
 }
 
-for (const file of ['js/lab.js', 'js/teardown.js', 'js/tearall.js']) {
+for (const file of ['js/lab.js', 'js/teardown.js', 'js/tearall.js', 'js/weapon-lab.js']) {
   const source = read(file);
   for (const match of source.matchAll(/\$\(['"]([A-Za-z][\w-]*)['"]\)/g)) {
     if (!ids.has(match[1])) errors.push(file + ': missing HTML id #' + match[1]);
@@ -103,6 +103,9 @@ if(!studioSource.includes('new PhoneOS(device)')||!studioSource.includes('os.poi
 if(!studioSource.includes('function applyAppearance()')||!read('js/custom-phone-3d.js').includes('appearanceDevice.rear.lenses'))errors.push('Museum device appearance templates are not connected to the 3D hardware model');
 if(!studioSource.includes('window.CustomPhone3D?.mount')||!read('js/custom-phone-3d.js').includes('new T.WebGLRenderer')||!read('js/custom-phone-3d.js').includes('liveOS.pointer'))errors.push('Custom phone is missing its interactive 3D model or museum OS screen runtime');
 if(!studioCss.includes('.ps-3d-preview')||!studioCss.includes('.phone-studio.open')||!studioCss.includes('@media(max-width:760px)'))errors.push('Phone creator responsive studio styling is missing');
+const weaponSource=read('js/weapon-lab.js'),teardownSource=read('js/teardown.js');
+for(const id of ['tearGunToggle','tearGunType','tearGunZoom','tearGunFire','tearGunReset','tearBladeToggle','tearBladeCut','tearBladeRepair'])if(!ids.has(id))errors.push('Missing virtual damage lab control #'+id);
+if(!html.includes('src="js/weapon-lab.js"')||!weaponSource.includes('Virtual ballistic damage')||!weaponSource.includes('8×')||!weaponSource.includes('window.__teardown?.cutAt')||!teardownSource.includes('cutCount(){return cutHistory.length;}'))errors.push('Virtual firearm and tabletop mesh-cutting gameplay is not fully connected');
 const softwareSource = read('js/software.js');
 const firmwareSource = read('js/firmware.js');
 if (!html.includes('clearMuseumSimulation') || !html.includes('iphoneMuseum')) errors.push('Museum simulation state must be cleared before app modules load');
