@@ -1036,6 +1036,38 @@ try {
   await page.locator('#labPick').click();
   await page.locator('#labDropSpeed').selectOption('normal');
 
+  // A catastrophic board / silicon failure must shut down the device and require every model-specific manual repair step.
+  await page.evaluate(()=>{
+    const p=window.museum.current;
+    if(p.d.id!=='iphone-15-pro')window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-15-pro'),{noAnim:true});
+    window.__lab.simulateCriticalFailure('socDead');
+  });
+  await page.locator('[data-lab-tab="repair"]').click();
+  await page.waitForFunction(()=>!!window.__hardwareRepair&&document.querySelector('#hardwareRepairWarning')&&!document.querySelector('#hardwareRepairWarning').hidden,null,{timeout:10000});
+  const criticalLocked=await page.evaluate(()=>({off:window.museum.current.os.state==='off',locked:window.__hardwareRepair.isLocked(),warning:document.querySelector('#hardwareRepairWarning').textContent}));
+  assert.equal(criticalLocked.off,true,'A destroyed SoC must leave the phone unable to power on');
+  assert.equal(criticalLocked.locked,true,'A destroyed SoC must lock the power control');
+  await page.locator('#bPower').click();
+  assert.equal(await page.evaluate(()=>window.museum.current.os.state),'off','The physical power button must not boot a device with a destroyed SoC');
+  const repairCount=await page.evaluate(()=>window.__hardwareRepair.steps);
+  assert.equal(repairCount,10,'The iPhone manual repair guide must require ten ordered repair steps');
+  for(let i=0;i<repairCount;i++)await page.locator('#hardwareRepairNext').click();
+  assert.equal(await page.locator('#hardwareRepairFinish').isEnabled(),true,'Repair completion must remain locked until all manual steps are confirmed');
+  await page.locator('#hardwareRepairFinish').click();
+  const repairedBoard=await page.evaluate(()=>({critical:window.__lab.criticalFailure,locked:window.__hardwareRepair.isLocked(),state:window.museum.current.os.state}));
+  assert.equal(repairedBoard.critical,false,'Completing the manual board / SoC repair must clear the catastrophic fault');
+  assert.equal(repairedBoard.locked,false,'Manual repair must release the power lock');
+  assert.notEqual(repairedBoard.state,'off','The repaired device must attempt to boot');
+
+  const modelGuides=await page.evaluate(()=>{
+    const choose=f=>{const i=window.PHONES.findIndex(d=>d.family===f);if(i<0)return null;window.museum.select(i,{noAnim:true});return document.querySelector('#hardwareRepairDevice')?.textContent||'';};
+    const ipad=choose('ipad'),mac=choose('mac');
+    return {ipad,mac};
+  });
+  assert.ok(modelGuides.ipad&&/iPad/.test(modelGuides.ipad),'iPad must load its own adhesive-display and tablet repair guide');
+  assert.ok(modelGuides.mac&&/Mac/.test(modelGuides.mac),'Mac must load its own computer repair guide');
+  await page.evaluate(()=>window.museum.select(window.PHONES.findIndex(d=>d.id==='iphone-15-pro'),{noAnim:true}));
+
   // Mobile viewport sanity: the phone browser must not create horizontal page overflow.
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(250);
