@@ -3,13 +3,13 @@
   if(!T)return;
   const ui={gun:$('tearGunToggle'),type:$('tearGunType'),zoom:$('tearGunZoom'),fire:$('tearGunFire'),gunReset:$('tearGunReset'),gunHud:$('tearGunHud'),blade:$('tearBladeToggle'),cut:$('tearBladeCut'),bladeRepair:$('tearBladeRepair'),bladeHud:$('tearBladeHud')};
   if(!ui.gun||!ui.blade)return;
-  const state={owner:null,gun:null,gunKind:null,zoom:false,damage:0,damageGroup:null,props:[],blade:false,move:{x:0,y:0},originalCamera:null,tableSaved:null,table:null,aimPoint:null,animating:false};
+  const state={owner:null,gun:null,target:null,gunKind:null,zoom:false,damage:0,damageGroup:null,props:[],blade:false,move:{x:0,y:0},originalCamera:null,tableSaved:null,table:null,aimPoint:null,animating:false};
   const mat=(color,metalness=.25,roughness=.5)=>new T.MeshStandardMaterial({color,metalness,roughness});
   const addBox=(g,w,h,d,x,y,z,m)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o;};
   function dispose(o){if(!o)return;o.traverse?.(x=>{x.geometry?.dispose?.();if(x.material){(Array.isArray(x.material)?x.material:[x.material]).forEach(m=>m?.dispose?.());}});o.parent?.remove(o);}
   function clear(){
     if(state.owner&&state.gun)dispose(state.gun);
-    state.props.forEach(dispose);state.props=[];state.gun=null;state.owner=null;state.gunKind=null;state.zoom=false;state.damage=0;state.blade=false;state.animating=false;
+    state.props.forEach(dispose);state.props=[];state.gun=null;state.target=null;state.owner=null;state.gunKind=null;state.zoom=false;state.damage=0;state.blade=false;state.animating=false;
     if(state.damageGroup)dispose(state.damageGroup);state.damageGroup=null;
     if(window.__teardown?.showKnife)window.__teardown.showKnife(false);setTableMode(false);
     restoreCamera();
@@ -134,8 +134,8 @@
   function toggleGun(){
     if(state.blade)toggleBlade();
     const e=owner();if(!e?.model?.root)return;
-    if(state.gun){dispose(state.gun);state.gun=null;state.props=state.props.filter(x=>x.parent);setZoom(false);ui.gun.textContent='取出枪械';ui.zoom.disabled=true;ui.fire.disabled=true;ui.gunHud.textContent='枪械已收起。';return;}
-    addTarget();buildGun(ui.type.value);ui.gun.textContent='收起枪械';ui.zoom.disabled=false;ui.fire.disabled=false;
+    if(state.gun){dispose(state.gun);state.gun=null;if(state.target){dispose(state.target);state.target=null;}state.props=state.props.filter(x=>x.parent);setZoom(false);ui.gun.textContent='取出枪械';ui.zoom.disabled=true;ui.fire.disabled=true;ui.gunHud.textContent='枪械已收起。';return;}
+    if(!state.target)addTarget();buildGun(ui.type.value);ui.gun.textContent='收起枪械';ui.zoom.disabled=false;ui.fire.disabled=false;
   }
   function toggleBlade(){
     if(state.gun)toggleGun();
