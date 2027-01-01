@@ -193,6 +193,8 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
   $('labHeight').addEventListener('input',e => {
     state.height=+e.target.value; $('labHeightText').textContent=state.height.toFixed(1)+' m';
   });
+  const dropSpeed=$('labDropSpeed');
+  if(dropSpeed)dropSpeed.addEventListener('change',()=>{const fast=dropSpeed.value==='extreme';$('labDropSpeedText').textContent=fast?'极速：1 km / 500 ms':'标准物理速度';});
 
 
   const levelName=n=>n===1?'轻度':n===2?'中度':'重度';
@@ -216,6 +218,14 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     add('batteryDead','电池损坏（只能连接充电器维持亮屏）',.012+base*.16);
     add('board','主板损坏',.006+base*.10);
     add('batteryBurnt','电池烧毁并灼伤屏幕',.002+base*.045);
+    add('frameDent','中框凹陷与边角变形',.08+base*.62);
+    add('frameScratch','机身边框多处刮伤',.16+base*.68,Math.max(1,lv-1));
+    add('rearGlass','后盖玻璃碎裂',.04+base*.58);
+    add('cameraGlass','摄像头保护玻璃碎裂',.035+base*.48);
+    add('buttonDamage','实体按键卡死或脱落',.025+base*.38);
+    add('speakerDamage','扬声器/麦克风网罩变形',.03+base*.42);
+    add('portDamage','充电接口变形',.02+base*.34);
+    add('frameWarp','机身结构弯曲',.005+base*.32,3);
     if(fold){add('hinge','折叠铰链断裂',.025+base*.25);add('innerScreen','折叠内屏损坏',.08+base*.42);add('innerDead','折叠内屏彻底损坏',.01+base*.18,3);add('outerScreen','折叠外屏重度损坏',.02+base*.24,3);}
     if(impact>42&&items.length===0)add('crack','屏幕玻璃裂纹',.45,1);
     return {height,impact,items};
@@ -267,6 +277,30 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     }
     if(keys.includes('back')&&p.model.backPlate){const back=p.model.backPlate.clone();back.position.copy(p.model.backPlate.position);back.position.z-=8;back.position.x+=p.d.dims[1]*.12;back.rotation.y=.12;group.add(back);}
     if(keys.includes('camera')){const mark=new T.Mesh(new T.SphereGeometry(4,16,12),new T.MeshBasicMaterial({color:'#080808'}));mark.position.set(-p.d.dims[1]*.34,p.d.dims[0]*.38,p.d.dims[2]/2+2);group.add(mark);}
+    const [phoneH,phoneW,phoneD]=p.d.dims;
+    const scratchMat=new T.LineBasicMaterial({color:'#aeb5bf',transparent:true,opacity:.82});
+    scratchMat.userData.phoneDamageOverlay=true;
+    if(keys.includes('frameScratch')||keys.includes('frameDent')||keys.includes('frameWarp')){
+      for(let i=0;i<(keys.includes('frameWarp')?10:keys.includes('frameDent')?6:4);i++){
+        const side=i%4,along=(Math.random()-.5)*phoneH*.78;
+        const x=side===0?-phoneW*.49:side===1?phoneW*.49:(Math.random()-.5)*phoneW*.9;
+        const y=side===2?-phoneH*.48:side===3?phoneH*.48:along;
+        const z=phoneD*.5+1.4;
+        const pts=[new T.Vector3(x,y,z),new T.Vector3(x+(Math.random()-.5)*phoneW*.09,y+(Math.random()-.5)*phoneH*.035,z+.25)];
+        const line=new T.Line(new T.BufferGeometry().setFromPoints(pts),scratchMat);line.name='phone-frame-scratch';group.add(line);
+      }
+    }
+    if(keys.includes('frameDent')||keys.includes('frameWarp')){
+      const dentMat=new T.MeshStandardMaterial({color:'#252a31',metalness:.78,roughness:.42});dentMat.userData.phoneDamageOverlay=true;
+      for(let i=0;i<(keys.includes('frameWarp')?5:2);i++){const dent=new T.Mesh(new T.SphereGeometry(Math.max(1,phoneW*.025),10,8),dentMat);dent.scale.set(1,.32,.22);dent.position.set((i%2?1:-1)*phoneW*.49,(i-2)*phoneH*.13,phoneD*.48);group.add(dent);}
+    }
+    if(keys.includes('rearGlass')||keys.includes('back')){
+      const rearMat=new T.MeshBasicMaterial({color:'#d9e4ef',transparent:true,opacity:.72,wireframe:true});rearMat.userData.phoneDamageOverlay=true;
+      const rear=new T.Mesh(new T.PlaneGeometry(phoneW*.82,phoneH*.82),rearMat);rear.name='phone-rear-glass-fracture';rear.position.set(0,0,-phoneD*.5-1);group.add(rear);
+    }
+    if(keys.includes('cameraGlass')){for(let i=0;i<3;i++){const lens=new T.Mesh(new T.CircleGeometry(Math.max(2,phoneW*.035),24),new T.MeshBasicMaterial({color:'#151a20',transparent:true,opacity:.9}));lens.position.set(-phoneW*.34+i*phoneW*.095,phoneH*.39,phoneD*.5+2.5);group.add(lens);}}
+    if(keys.includes('buttonDamage')){const button=new T.Mesh(new T.BoxGeometry(Math.max(2,phoneW*.12),Math.max(2,phoneH*.018),phoneD*.7),new T.MeshStandardMaterial({color:'#171a20',metalness:.65,roughness:.5}));button.position.set(phoneW*.5,phoneH*.16,0);group.add(button);}
+    if(keys.includes('speakerDamage')||keys.includes('portDamage')){const debrisMat=new T.MeshStandardMaterial({color:'#555d68',metalness:.65,roughness:.6});for(let i=0;i<7;i++){const bit=new T.Mesh(new T.BoxGeometry(phoneW*.018,phoneD*.65,Math.max(1,phoneD*.22)),debrisMat);bit.position.set((i-3)*phoneW*.035,-phoneH*.49,phoneD*.5+1);bit.rotation.z=(Math.random()-.5)*.35;group.add(bit);}}
     if(keys.includes('hinge')&&p.d.fold){const hinge=new T.Mesh(new T.BoxGeometry(7,p.d.dims[0]*.82,5),new T.MeshStandardMaterial({color:'#a32626',metalness:.5,roughness:.3}));hinge.position.set(0,0,0);group.add(hinge);}
     damageVisuals.set(p.d.id,group);
     if(keys.includes('board')||keys.includes('batteryBurnt')){p.os.go('off');}
@@ -285,7 +319,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
       state.bodyOwner.model.group.position.set(0,0,0);
       state.bodyOwner.model.group.rotation.set(0,0,0);
     }
-    state.body = null; state.bodyOwner = null; window.__labPhysicsActive = false;
+    state.body = null; state.bodyOwner = null; state.fastDrop=null; window.__labPhysicsActive = false;
   }
   function drop() {
     const p=phone(); if (!p) return;
@@ -298,13 +332,16 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     const [h,w,d]=p.d.dims;
     const body=new CANNON.Body({mass:.18,linearDamping:.08,angularDamping:.16,allowSleep:true});
     body.addShape(new CANNON.Box(new CANNON.Vec3(w/200,h/200,d/200)));
-    body.position.set(0,h/200+state.height*10,0); // 物理世界采用 10 倍高度比例，支持最高 1 km 的实验落差
+    const startY=h/200+state.height*10,landY=h/200+.25;
+    body.position.set(0,startY,0);
     body.quaternion.setFromEuler((Math.random()-.5)*.2,(Math.random()-.5)*.3,(Math.random()-.5)*.35);
     body.angularVelocity.set(1.4,1.1,1.8); state.physics.addBody(body);
     state.body=body; state.bodyOwner=p; state.maxImpact=0; state.damage=damageById.get(p.d.id)||null;state.damaged=!!(state.damage&&state.damage.items&&state.damage.items.length);
+    const extreme=dropSpeed?.value==='extreme';
+    state.fastDrop=extreme?{start:performance.now(),duration:Math.max(120,500*state.height/1000),from:startY,to:landY,rotation:body.quaternion.clone()}:null;
     stage.classList.remove('lab-damaged'); $('labDamageStatus').classList.toggle('damaged',state.damaged);
-    window.__labPhysicsActive=true; $('labDamageStatus').textContent='正在下落并计算碰撞冲击…';
-    toast('手机已释放：重力与碰撞模拟开始');
+    window.__labPhysicsActive=true; $('labDamageStatus').textContent=extreme?(state.height>=1000?'极速下落：1 公里 / 500 毫秒…':'极速下落中…'):'正在下落并计算碰撞冲击…';
+    toast(extreme?'极速摔落已启动':'手机已释放：重力与碰撞模拟开始');
   }
   $('labDrop').addEventListener('click',drop);
   $('labPick').addEventListener('click',() => {
@@ -323,8 +360,16 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
     if (state.body && state.physics) {
       if (state.bodyOwner !== phone()) stopDrop(true);
       else {
-        const dt=Math.min((now-previousFrame)/1000,1/30); state.physics.step(1/60,dt,3);
+        const dt=Math.min((now-previousFrame)/1000,1/30);
         const p=state.bodyOwner, b=state.body;
+        if(state.fastDrop){
+          const f=state.fastDrop,t=Math.min(1,(now-f.start)/f.duration),ease=t*t*(3-2*t);
+          b.position.set(0,f.from+(f.to-f.from)*ease,0);
+          b.velocity.set(0,(f.to-f.from)/(f.duration/1000),0);
+          b.quaternion.setFromEuler(.12*Math.sin(t*8),.18*Math.sin(t*5),.28*Math.sin(t*11));
+          state.maxImpact=Math.max(state.maxImpact,Math.abs(b.velocity.y));
+          if(t>=1){b.position.set(0,f.to,0);b.velocity.set(0,0,0);b.angularVelocity.set(0,0,0);state.fastDrop=null;b.sleep();}
+        }else state.physics.step(1/60,dt,3);
         p.model.group.position.set(b.position.x,b.position.y,b.position.z);
         p.model.group.quaternion.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);
         state.maxImpact=Math.max(state.maxImpact,Math.abs(b.velocity.y));
