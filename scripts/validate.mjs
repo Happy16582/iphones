@@ -48,7 +48,7 @@ const firmwareCheck=read('js/firmware.js');
 if(!firmwareCheck.includes("if(f==='windows-pc'||f==='windows-phone')return 'Windows'")||!firmwareCheck.includes("if(source.nativeAndroid||f==='google'||f==='google-tablet')return 'Android'"))errors.push('Windows / Android cross-platform firmware families are not available');
 const data = read('js/data.js');
 const phoneCount = [...data.matchAll(/\bid:\s*'([^']+)'/g)].length;
-if (phoneCount !== 29) errors.push('Expected 29 iPhone hardware records including both later SE generations, found ' + phoneCount);
+if (phoneCount !== 28) errors.push('Expected 28 explicit iPhone record / SE factory entries, found ' + phoneCount);
 const iphoneWindow={PHONES:[]};new Function('window',data)(iphoneWindow);
 for(const id of ['iphone-se-2','iphone-se-3'])if(!iphoneWindow.PHONES.some(d=>d.id===id&&d.family!=='windows'&&d.chip&&d.modelNumber&&d.display?.inch===4.7&&d.front?.solidHome))errors.push('Missing complete iPhone SE exhibit: '+id);
 if(iphoneWindow.PHONES.filter(d=>d.id==='iphone-se-2'||d.id==='iphone-se-3').length!==2)errors.push('iPhone SE second and third generation must be distinct exhibits');
