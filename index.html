@@ -133,6 +133,17 @@
             <div class="tear-lighter-actions"><button id="tearKnifeMode" type="button" disabled>切割模式：关闭</button><button id="tearKnifeReset" type="button" disabled>修复切割网格</button><button id="tearKnifeRepair" type="button">修复菜刀 / 全部复原</button></div>
             <small id="tearKnifeStatus">修复按钮会按切割的逆序合并碎片，恢复原始网格；可连续切割同一碎片后再统一修复。</small>
           </div>
+          <div class="tear-lighter tear-weapon-lab">
+            <div class="tear-lighter-head"><strong>虚拟射击实验</strong><button id="tearGunToggle" type="button">取出枪械</button></div>
+            <div class="tear-lighter-actions"><label>枪械类型 <select id="tearGunType"><option value="ak">AK 风格步枪</option><option value="rifle">步枪</option><option value="pistol">手枪</option><option value="smg">机关枪</option></select></label><button id="tearGunZoom" type="button" disabled>8× 瞄准镜：关闭</button><button id="tearGunFire" type="button" disabled>发射</button><button id="tearGunReset" type="button" disabled>修复设备</button></div>
+            <div class="tear-gun-hud" id="tearGunHud">枪械已收起。取出后，当前设备会固定在虚拟靶位上。</div>
+            <small>纯虚拟射击实验：非真实枪械结构或操作模拟。弹道、镜头跟随、屏幕破裂、外壳碎片和烟雾均为游戏特效。</small>
+          </div>
+          <div class="tear-lighter tear-blade-lab">
+            <div class="tear-lighter-head"><strong>桌面刀具实验</strong><button id="tearBladeToggle" type="button">取出刀具</button></div>
+            <div class="tear-blade-controls"><div class="tear-blade-move"><button data-blade-move="up" type="button" disabled>▲</button><div><button data-blade-move="left" type="button" disabled>◀</button><button data-blade-move="down" type="button" disabled>▼</button><button data-blade-move="right" type="button" disabled>▶</button></div></div><button id="tearBladeCut" type="button" disabled>举刀并切割</button><button id="tearBladeRepair" type="button">修复碎片</button></div>
+            <div class="tear-gun-hud" id="tearBladeHud">取出刀具后可移动虚拟刀具位置，再点击切割键。切割会尝试将真实 3D 网格分成独立碎片。</div>
+          </div>
           <div class="tear-everything">
             <div class="tear-lighter-head"><strong>撕掉一切 · 分层实验</strong><span class="tear-hint">逐步剥离设备表面结构</span></div>
             <div class="tear-everything-grid">
@@ -205,6 +216,7 @@
   <script src="js/phone-studio.js"></script>
   <script type="module" src="js/lab.js"></script>
   <script type="module" src="js/teardown.js"></script>
+  <script type="module" src="js/weapon-lab.js"></script>
   <script type="module" src="js/tearall.js"></script>
   <script type="module" src="js/firmware.js"></script>
 </body>
