@@ -165,15 +165,17 @@ function nativeSystemNotes(d,kind,version){
  const generic=kind==='macOS'?['系统框架、驱动和安全组件更新','改善启动、窗口管理和应用兼容性']:kind==='watchOS'?['表盘、健康与运动系统组件更新','改善应用响应、连接稳定性和电源管理']:kind==='tvOS'?['媒体播放、遥控交互与系统服务更新','改善应用启动、网络连接和安全性']:kind==='visionOS'?['空间窗口、手势与眼动交互组件更新','改善空间渲染、稳定性和安全性']:['系统组件和安全修复','改善应用响应、动画流畅度和系统稳定性'];
  return [d.name+' 将运行 '+version+'.',...(map[major]||generic),'针对 '+(d.chip||'本机硬件平台')+' 同步调整系统资源和兼容组件。'];
 }
+function nativeKindForVersion(track,version){return track.kind==='iPadOS'&&sysVerParts(version)[0]<13?'iOS':track.kind;}
 function openNativeSystemAction(mode){
  const c=current(),d=c&&c.d,os=c&&c.os;if(!d||!os){status('请先在博物馆中选择一台设备。');return;}
- const nativeTrack=nativeSystemTrack(d);if(os.firmwareVersion&&os.firmwareFamily&&nativeTrack&&os.firmwareFamily!==nativeTrack.kind){status('当前设备运行的不是原生 '+nativeTrack.kind+' 系统。请先恢复这台设备的原厂系统，再使用 Apple 软件更新。');return;}
  if(!os.isOn()){status('请先开机，再在设备屏幕中选择系统更新。');return;}
  const track=nativeSystemTrack(d);if(!track){status('此设备暂时没有可核实的官方系统兼容目录。');return;}if(track.unavailable){status(track.unavailable);return;}
- const current=String(os.firmwareVersion||record(d).nativeVersion||d.os||track.versions[0]||'');
- const options=track.versions.filter(v=>mode==='update'?sysVerCmp(v,current)>0:sysVerCmp(v,current)<0).map(v=>({version:v,summary:mode==='update'?'Apple 兼容版本 · 更新候选':'此机型支持的历史系统版本',notes:nativeSystemNotes(d,track.kind,v)}));
+ const currentVersion=String(os.firmwareVersion||record(d).nativeVersion||d.os||track.versions[0]||'');
+ const currentKind=nativeKindForVersion(track,currentVersion);
+ if(os.firmwareVersion&&os.firmwareFamily&&os.firmwareFamily!==currentKind){status('当前设备运行的不是原生 '+currentKind+' 系统。请先恢复这台设备的原厂系统，再使用 Apple 软件更新。');return;}
+ const options=track.versions.filter(v=>mode==='update'?sysVerCmp(v,currentVersion)>0:sysVerCmp(v,currentVersion)<0).map(v=>({version:v,kind:nativeKindForVersion(track,v),summary:mode==='update'?'Apple 兼容版本 · 更新候选':'此机型支持的历史系统版本',notes:nativeSystemNotes(d,nativeKindForVersion(track,v),v)}));
  os.showSystemVersionPicker(mode,options,selected=>{
-  const version=selected.version,rec=record(d);os.installFirmware(track.kind,version);rec.nativeVersion=version;rec.nativeSystemFamily=track.kind;
+  const version=selected.version,kind=selected.kind||track.kind,rec=record(d);os.installFirmware(kind,version);rec.nativeVersion=version;rec.nativeSystemFamily=kind;
   if(mode==='downgrade')rec.downgradeBootBanner={deviceName:d.name,version};saveRecord(d.id,rec);
   os.downgradeBootBanner=mode==='downgrade'?{deviceName:d.name,version}:null;
   if(mode==='downgrade'){os.downgradeJustStarted=true;os.go('boot');status(d.name+' 正在降级到 '+version+'，设备即将重启。');}
@@ -181,6 +183,7 @@ function openNativeSystemAction(mode){
   render();
  });
 }
+
 const museumSystemButtons=document.querySelector('#controls .btns');
 if(museumSystemButtons&&!document.getElementById('museumUpdateSystem')){
  const add=(id,label,mode)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='museum-system-action';b.textContent=label;b.addEventListener('click',()=>openNativeSystemAction(mode));museumSystemButtons.appendChild(b);};
