@@ -666,7 +666,7 @@ try {
     host.appTap(host.W-20,host.H-108);const downgradePage=vm.page==='downgrade',downgradeChoices=vm.releaseOptions||[];
     const lowerOnly=downgradeChoices.length>0&&downgradeChoices.every(v=>Number((v.match(/\\d+(?:\\.\\d+)?/)||['99'])[0])<Number((vm.currentVersion.match(/\\d+(?:\\.\\d+)?/)||['0'])[0]));
     host.appTap(28,host.H-60);const downgradeRestarted=vm.page==='running'&&vm.os.state==='boot'&&vm.bootInfo?.deviceName===targetDevice.name&&vm.bootInfo?.showDegrading===true;
-    const bootLines=!!vm.bootInfo&&['Configuring jailbreak.','The system is being downgraded.','detection equipment:'].every(v=>window.PhoneOS.toString().includes(v)||String(vm.bootInfo.deviceName).includes(v));
+    const bootLines=!!vm.bootInfo&&['Configuring jailbreak.','The system is being downgraded.','detection equipment:'].every(v=>host.drawVirtualMachine.toString().includes(v)||String(vm.bootInfo.deviceName).includes(v));
     return {installed:host.apps.grid.includes('virtualmachine'),totalDevices,selected,running,isolated,sourceIsolated,render,volumeUp,volumeRaised,volumeDown,volumeRestored,powerDown,poweredOff,powerUp,poweredOn,homeSent,homeReturned,fullScreenHasNoHome,fullScreenHomeHidden,updatePage,updateChoices:updateChoices.length,choicesWithinDeviceLimit,updateApplied,noticeHasApple,expanded,noticeDismissed,downgradePage,downgradeChoices:downgradeChoices.length,lowerOnly,downgradeRestarted,bootLines};
   });
   assert.equal(virtualMachineAcceptance.installed,true,'Virtual machine must install as a home-screen app');
