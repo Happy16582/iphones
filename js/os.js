@@ -609,7 +609,7 @@
       g.fillStyle='#1c1c20';g.textAlign='center';g.textBaseline='middle';
       if(picker){
         const title=picker.mode==='update'?'软件更新':'降级系统';g.font=F(700,Math.max(15,Math.min(20,W*.052)));g.fillText(title,W/2,y+25);
-        g.font=F(400,10);g.fillStyle='#6d7078';g.fillText((this.d.name||'当前设备')+' · '+(picker.mode==='update'?'选择可升级的官方系统':'选择此设备支持的旧系统'),W/2,y+48);
+        g.font=F(400,10);g.fillStyle='#6d7078';g.fillText((this.d.name||'当前设备')+' · '+(picker.mode==='update'?'机型兼容升级版本':'历史兼容版本 · 仅博物馆模拟降级'),W/2,y+48);
         const rowsTop=y+67,rowH=43,footer=y+h-66,visible=Math.max(1,Math.floor((footer-rowsTop)/rowH)),rows=picker.releases.slice(picker.scroll,picker.scroll+visible);
         if(!picker.releases.length){g.fillStyle='#666';g.font=F(500,12);g.fillText(picker.mode==='update'?'当前已是该设备可用的最高版本':'没有可用的更低版本',W/2,rowsTop+35);}
         rows.forEach((r,i)=>{const index=picker.scroll+i,ry=rowsTop+i*rowH,selected=index===picker.selected;g.fillStyle=selected?'#dceaff':'#fff';rr(g,x+10,ry,w-20,rowH-4,8);g.fill();g.textAlign='left';g.fillStyle='#1b1d22';g.font=F(600,12);g.fillText(r.version,x+23,ry+14);g.fillStyle='#69717e';g.font=F(400,9);g.fillText(r.summary||r.label||'Apple 官方兼容版本',x+23,ry+29);g.textAlign='right';g.fillStyle=selected?'#1267bd':'#9ba0a8';g.font=F(700,14);g.fillText(selected?'✓':'›',x+w-25,ry+20);});
