@@ -85,7 +85,7 @@ try {
   assert.equal(await page.locator('#phoneStudio').evaluate(el=>el.classList.contains('open')),true,'Phone creator should open as an independent studio');
   await page.waitForSelector('#ps3DPreview canvas',{timeout:12000});
   assert.ok(await page.locator('#psAppearanceDevice option').count()>20,'Appearance picker should list museum devices');
-  await page.locator('#psAppearanceDevice').selectOption({label:/iPhone 4 ·/});
+  await page.locator('#psAppearanceDevice').selectOption('iphone-4');
   await page.locator('#psApplyAppearance').click();
   const appearance=await page.evaluate(()=>({width:document.querySelector('#psWidth').value,height:document.querySelector('#psHeight').value,jack:document.querySelector('#psHeadphoneJack').checked,template:document.querySelector('#psAppearanceDevice').value}));
   assert.equal(Number(appearance.width),58.6,'Appearance template should copy museum device width');
