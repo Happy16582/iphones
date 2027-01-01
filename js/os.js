@@ -2187,7 +2187,7 @@
     Windows:['Windows 1.0','Windows 3.1','Windows NT 4.0','Windows 98','Windows 2000','Windows XP','Windows Vista','Windows 7','Windows 8.1','Windows 10','Windows 11 26H2','Windows 12']
   };
   function vmSystemKind(d){const f=String(d?.family||'');if(f==='mac')return 'macOS';if(f==='apple-watch')return 'watchOS';if(f==='apple-tv')return 'tvOS';if(f==='ipad'||f==='ipad-mini'||f==='ipad-air'||f==='ipad-pro')return 'iPadOS';if(f==='google'||f==='google-tablet'||d?.nativeAndroid)return 'Android';if(f==='windows-pc'||f==='windows-phone'||d?.windowsPC||d?.windowsPhone)return 'Windows';return 'iOS';}
-  function vmVersionNumber(v){const m=String(v||'').match(/(\\d+)(?:\\.(\\d+))?/);return m?Number(m[1])+Number(m[2]||0)/10:0;}
+  function vmVersionNumber(v){const m=String(v||'').match(/(\d+)(?:\.(\d+))?/);return m?Number(m[1])+Number(m[2]||0)/10:0;}
   function vmMaxMajor(d,kind){const year=Number(d?.year)||2027;if(kind==='iOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 18;if(year>=2017)return 16;if(year>=2015)return 15;if(year>=2013)return 12;if(year>=2012)return 10;if(year>=2011)return 9;if(year>=2010)return 7;if(year>=2009)return 4;return 3;}if(kind==='iPadOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 18;if(year>=2017)return 17;if(year>=2015)return 16;if(year>=2013)return 12;if(year>=2012)return 10;return 9;}if(kind==='watchOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 11;if(year>=2017)return 8;if(year>=2016)return 6;if(year>=2015)return 4;return 3;}if(kind==='Android')return year>=2024?18:year>=2022?16:year>=2020?14:year>=2018?12:year>=2016?10:year>=2014?7:year>=2012?5:year>=2010?4:2;if(kind==='Windows')return year>=2024?12:11;if(kind==='tvOS')return year>=2020?27:year>=2017?18:year>=2015?15:12;return year>=2020?27:year>=2018?26:year>=2016?15:year>=2014?12:10;}
   function vmCompatibleReleases(d,updating,currentOverride){const kind=vmSystemKind(d),all=VM_SYSTEM_RELEASES[kind]||VM_SYSTEM_RELEASES.iOS,max=vmMaxMajor(d,kind),current=String(currentOverride||d?.os||all[0]),currentN=vmVersionNumber(current);const list=all.filter(v=>{const n=vmVersionNumber(v);return n<=max&&(updating?n>currentN:n<currentN);});return list;}
   PhoneOS.prototype.applyVirtualSystemChange=function(updating){
@@ -2197,7 +2197,7 @@
     if(updating&&vmVersionNumber(version)<=vmVersionNumber(current))return false;
     if(!updating&&vmVersionNumber(version)>=vmVersionNumber(current))return false;
     if(updating&&vmVersionNumber(version)>vmMaxMajor(d,kind))return false;
-    if(kind==='Android'&&vm.os.setAndroidMode)vm.os.setAndroidMode(version.replace(/^Android\\s*/,''));
+    if(kind==='Android'&&vm.os.setAndroidMode)vm.os.setAndroidMode(version.replace(/^Android\s*/,''));
     else vm.os.installFirmware(kind,version);
     vm.currentVersion=version;
     if(updating){
