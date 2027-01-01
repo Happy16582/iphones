@@ -156,8 +156,8 @@ try {
   assert.equal(editedStudioPhone.count,1,'Editing a created phone must update it instead of duplicating it');
   assert.equal(editedStudioPhone.brand,'Studio Brand','Phone editor must save updated brand details');
   await page.locator('#psPowerOn').click();
-  const studioRuntime=await page.evaluate(()=>({iframe:!!document.querySelector('#psPhoneRuntime iframe'),sandbox:document.querySelector('#psPhoneRuntime iframe')?.getAttribute('sandbox')||''}));
-  assert.equal(studioRuntime.iframe,true,'Custom OS must boot in its own preview sandbox');
+  const studioRuntime=await page.evaluate(()=>({iframe:!!document.querySelector('#psPhoneRuntime iframe'),sandbox:document.querySelector('#psPhoneRuntime iframe')?.getAttribute('sandbox')||'',runtime:document.querySelector('#psPhoneRuntime')?.textContent||'',hasPhoneOS:!!window.PhoneOS,system:window.PhoneStudio.phones[0]?.system,base:window.PhoneStudio.systems[0]?.baseDeviceId}));
+  assert.equal(studioRuntime.iframe,true,'Custom OS must boot in its own preview sandbox: '+JSON.stringify(studioRuntime));
   assert.equal(studioRuntime.sandbox,'allow-scripts','Custom OS preview must not have same-origin access to the museum');
   await page.locator('#psPhoneRuntime [data-run-custom-app="0"]').click();
   assert.match(await page.locator('#psPhoneRuntime iframe').getAttribute('srcdoc'),/My Notes/,'Custom software must launch in an isolated preview');
