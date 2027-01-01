@@ -949,8 +949,11 @@ try {
   await page.locator('#tearGunReset').click();
   assert.equal(await page.locator('#tearGunReset').isDisabled(),true,'Repair should clear virtual firearm damage');
   await page.locator('#tearGunToggle').click();
+  const uprightBeforeBlade=await page.evaluate(()=>window.museum.current.model.root.rotation.x);
   await page.locator('#tearBladeToggle').click();
   assert.equal(await page.locator('#tearBladeCut').isEnabled(),true,'Taking out the blade should enable the cut action');
+  const tableMode=await page.evaluate(()=>({rotation:window.museum.current.model.root.rotation.x,table:!!window.museum.current.model.root.getObjectByName('Virtual cutting workbench'),active:window.__teardownActive}));
+  assert.ok(tableMode.table&&tableMode.active&&Math.abs(tableMode.rotation-uprightBeforeBlade)>1,'Knife mode should lay the phone flat on a 3D cutting table');
   await page.locator('[data-blade-move="right"]').click();
   await page.locator('#tearBladeCut').click();
   await page.waitForTimeout(320);
