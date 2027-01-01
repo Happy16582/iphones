@@ -120,8 +120,10 @@ for (const token of ['labDropSpeed', "duration:Math.max(120,500*state.height/100
 if (!html.includes('1 公里约 500 毫秒')) errors.push('Missing extreme drop speed UI copy');
 const repairSource=read('js/hardware-repair.js');
 for(const token of ['boardDead','socDead','powerIcDead','nandDead','basebandDead','family===\'iphone\'','family===\'ipad\'','family===\'mac\'','repairCritical','hardwareRepairFinish'])if(!repairSource.includes(token))errors.push('Missing manual catastrophic repair feature: '+token);
-for(const id of ['hardwareRepairLab','hardwareRepairStatus','hardwareRepairWarning','hardwareRepairStepTitle','hardwareRepairStepDetail','hardwareRepairTool','hardwareRepairNext','hardwareRepairPrev','hardwareRepairFinish'])if(!ids.has(id))errors.push('Missing manual repair UI control #'+id);
+for(const id of ['hardwareRepairLab','hardwareRepairStatus','hardwareRepairDiagnose','hardwareDiagnosisReport','hardwareRepairWarning','hardwareRepairStepTitle','hardwareRepairStepDetail','hardwareRepairTool','hardwareRepairNext','hardwareRepairPrev','hardwareRepairFinish'])if(!ids.has(id))errors.push('Missing manual repair UI control #'+id);
 if(!html.includes('src="js/hardware-repair.js"'))errors.push('Model-specific hardware repair module is not loaded');
+if(!repairSource.includes('buildDiagnosticSteps')||!repairSource.includes('hardwareRepairDiagnose')||!repairSource.includes('repairDiagnosedItems'))errors.push('Missing damage-aware tutorial manual flow');
+if(!labSource.includes('repairDiagnosedItems(keys=[]'))errors.push('Missing diagnosed fault repair API');
 if(!repairSource.includes('e.stopImmediatePropagation()')||!repairSource.includes('isCritical()'))errors.push('Critical hardware failure must block normal power-on until manual repair is complete');
 
 
