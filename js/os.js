@@ -2136,19 +2136,81 @@
       g.fillStyle='#c3cad5';g.font=F(400,10);g.fillText('上下滑动浏览 · 点击设备下载固件',18,H-48);
       if(vm.page==='downloading'){g.fillStyle='rgba(0,0,0,.78)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.textAlign='center';g.font=F(700,19);g.fillText('正在下载设备固件',W/2,H*.43);g.font=F(400,13);g.fillText(vm.target?.name||'',W/2,H*.43+28);rr(g,W*.15,H*.53,W*.7,9,5);g.fillStyle='#3ddc84';rr(g,W*.15,H*.53,W*.7*vm.progress/100,9,5);g.fill();g.fillStyle='#d5dce5';g.font=F(500,12);g.fillText(Math.floor(vm.progress)+'% · 预计 15 秒',W/2,H*.53+32);}
     }else if(vm.page==='running'&&vm.os){
-      const top=70,bottom=H-88,w=W-28,h=bottom-top,x=14;
+      const top=70,bottom=H-124,w=W-28,h=bottom-top,x=14;
       vm.os.tick(Date.now());g.fillStyle='#000';g.fillRect(x,top,w,h);
       const cv=vm.os.cv;if(cv&&cv.width>2&&cv.height>2){const scale=Math.min(w/cv.width,h/cv.height),dw=cv.width*scale,dh=cv.height*scale;g.drawImage(cv,x+(w-dw)/2,top+(h-dh)/2,dw,dh);}
-      const keyY=H-82,keyW=vm.os.hasHome?Math.min(66,(W-54)/4):Math.min(78,(W-42)/3),keys=vm.os.hasHome?['音量−','音量+','电源','Home']:['音量−','音量+','电源'],gap=6,total=keys.length*keyW+(keys.length-1)*gap,start=(W-total)/2;
+      if(vm.bootInfo&&vm.os.state==='boot'){
+        g.save();g.fillStyle='#9ce8b1';g.textAlign='left';g.font=F(500,Math.max(8,W*.018));const lines=['Configuring jailbreak.','The system is being downgraded.','detection equipment: '+(vm.bootInfo.deviceName||vm.target?.name||'Unknown device')];if(vm.bootInfo.showDegrading)lines.push('Degrading in progress');lines.forEach((line,i)=>g.fillText(line,x+8,top+16+i*13));g.restore();
+      }
+      if(vm.notice){
+        const nx=x+8,ny=top+Math.max(12,h*.13),nw=w-16,nh=Math.min(h*.76,260);
+        g.fillStyle='rgba(7,10,16,.94)';rr(g,nx,ny,nw,nh,12);g.fill();g.strokeStyle='rgba(255,255,255,.22)';rr(g,nx+.5,ny+.5,nw-1,nh-1,12);g.stroke();
+        g.fillStyle='#aebbd0';g.textAlign='left';g.font=F(600,10);g.fillText('发布提示者  Apple',nx+12,ny+20);
+        g.fillStyle='#fff';g.font=F(700,Math.min(16,W*.045));g.fillText('系统更新完成',nx+12,ny+44);
+        const notes=vm.notice.notes||[];g.fillStyle='#dce5f1';g.font=F(400,10);notes.slice(0,vm.notice.expanded?8:3).forEach((line,i)=>g.fillText('• '+line.slice(0,Math.floor((nw-30)/6)),nx+12,ny+66+i*15));
+        const moreY=ny+nh-48,okY=ny+nh-25;
+        g.fillStyle='#8fc7ff';g.font=F(500,10);g.fillText(vm.notice.expanded?'已显示完整更新内容':'查看完整的更新内容',nx+12,moreY+2);
+        g.fillStyle='#2469a8';rr(g,nx+nw-74,okY-12,62,22,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=F(600,10);g.fillText('确定',nx+nw-43,okY+3);
+      }
+      const actionY=H-120,actionGap=7,actionW=(W-38)/2;
+      [['更新系统','update'],['降级系统','downgrade']].forEach((item,i)=>{const bx=14+i*(actionW+actionGap);g.fillStyle=item[1]==='downgrade'?'#59404a':'#284c70';rr(g,bx,actionY,actionW,25,7);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=F(600,10);g.fillText(item[0],bx+actionW/2,actionY+16);});
+      const keyY=H-88,keyW=vm.os.hasHome?Math.min(66,(W-54)/4):Math.min(78,(W-42)/3),keys=vm.os.hasHome?['音量−','音量+','电源','Home']:['音量−','音量+','电源'],gap=6,total=keys.length*keyW+(keys.length-1)*gap,start=(W-total)/2;
       g.fillStyle='rgba(15,18,24,.96)';rr(g,8,keyY-5,W-16,42,10);g.fill();
       keys.forEach((label,i)=>{const bx=start+i*(keyW+gap);g.fillStyle=label==='电源'?'#75443f':'#34465d';rr(g,bx,keyY,keyW,32,8);g.fill();g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=1;rr(g,bx+.5,keyY+.5,keyW-1,31,8);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font=F(600,11);g.fillText(label,bx+keyW/2,keyY+20);});
       g.fillStyle='rgba(15,18,24,.96)';rr(g,12,H-38,W-24,29,8);g.fill();g.fillStyle='#fff';g.textAlign='left';g.font=F(500,10);g.fillText('返回列表',24,H-19);g.textAlign='right';g.fillText('编辑虚拟源码',W-24,H-19);g.textAlign='left';
+    }else if((vm.page==='update'||vm.page==='downgrade')&&vm.os){
+      const isUpdate=vm.page==='update',title=isUpdate?'更新系统':'降级系统',items=vm.releaseOptions||[],selected=vm.releaseIndex||0;
+      g.fillStyle='#182333';rr(g,12,78,W-24,H-145,12);g.fill();
+      g.fillStyle='#fff';g.font=F(700,18);g.fillText(title,24,108);
+      g.fillStyle='#aebbd0';g.font=F(400,10);g.fillText('设备：'+(vm.target?.name||'')+' · 当前：'+vm.currentVersion,24,128);
+      g.fillText(isUpdate?'选择此设备支持的更高版本':'只能选择此设备曾支持的较低版本',24,145);
+      const rows=Math.max(1,Math.floor((H-270)/34)),start=Math.max(0,Math.min(items.length-rows,(vm.releaseScroll||0)));
+      for(let i=0;i<rows;i++){const idx=start+i,item=items[idx];if(!item)break;const yy=164+i*34;g.fillStyle=idx===selected?'#365b80':'#273344';rr(g,20,yy,W-40,29,7);g.fill();g.fillStyle='#fff';g.font=F(500,11);g.fillText(item,31,yy+19);}
+      g.fillStyle='#8fc7ff';g.font=F(600,11);g.fillText(isUpdate?'安装所选更新':'确认降级并重启',24,H-72);
+      g.fillStyle='#9ca8b8';g.font=F(400,10);g.fillText('点击版本选择 · 点击底部执行 · 返回按钮取消',24,H-50);
+      g.fillStyle='#303b4b';rr(g,14,H-42,W-28,29,8);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText('返回虚拟设备',W/2,H-23);g.textAlign='left';
+    }else if(vm.page==='source'){
     }else if(vm.page==='source'){
       g.fillStyle='#1b2431';rr(g,12,78,W-24,H-145,10);g.fill();g.fillStyle='#dbe5f0';g.font=F(600,13);g.fillText(vm.sourceFile,24,102);g.font=F(400,10);g.fillStyle='#9eacbd';g.fillText('仅虚拟设备副本 · 不会修改博物馆文件',24,122);
       const lines=String(vm.source[vm.sourceFile]||'').split('\\n');g.fillStyle='#d7e1ec';g.font=F(400,11);lines.slice(0,Math.floor((H-190)/17)).forEach((line,i)=>g.fillText((i+1)+'  '+line.slice(0,Math.floor((W-65)/6)),24,151+i*17));
       g.fillStyle='#3b4e68';rr(g,14,H-55,W-28,38,9);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font=F(600,12);g.fillText('选择文件 / 编辑源码',W/2,H-31);
     }
     g.restore();
+  };
+  const VM_SYSTEM_RELEASES={
+    iOS:['iOS 1.0','iOS 2.0','iOS 3.1.3','iOS 4.2.1','iOS 5.1.1','iOS 6.1.6','iOS 7.1.2','iOS 8.4.1','iOS 9.3.6','iOS 10.3.4','iOS 11.4.1','iOS 12.5.7','iOS 13.7','iOS 14.8.1','iOS 15.8.5','iOS 16.7.15','iOS 17.7.8','iOS 18.7.3','iOS 26.3','iOS 27.3.1'],
+    iPadOS:['iOS 3.2','iOS 4.3.5','iOS 5.1.1','iOS 6.1.6','iOS 7.1.2','iOS 8.4.1','iOS 9.3.6','iOS 10.3.4','iOS 11.4.1','iOS 12.5.7','iPadOS 13.7','iPadOS 14.8.1','iPadOS 15.8.5','iPadOS 16.7.15','iPadOS 17.7.8','iPadOS 18.7.3','iPadOS 26.3','iPadOS 27.3.1'],
+    watchOS:['watchOS 1.0','watchOS 2.2.2','watchOS 3.2.3','watchOS 4.3.2','watchOS 5.3.9','watchOS 6.3.1','watchOS 7.6.2','watchOS 8.8.1','watchOS 9.6.3','watchOS 10.6.1','watchOS 11.6.1','watchOS 26.3','watchOS 27.3.1'],
+    macOS:['System 1.0','System 6.0.8','System 7.5.5','Mac OS 9.2.2','Mac OS X 10.4 Tiger','Mac OS X 10.6 Snow Leopard','OS X 10.9 Mavericks','OS X 10.11 El Capitan','macOS 10.15 Catalina','macOS 11 Big Sur','macOS 12 Monterey','macOS 13 Ventura','macOS 14 Sonoma','macOS 15 Sequoia','macOS 26 Tahoe','macOS 27.3.1'],
+    tvOS:['tvOS 9.0','tvOS 10.2.2','tvOS 11.4.1','tvOS 12.4.1','tvOS 13.4.8','tvOS 14.7','tvOS 15.6','tvOS 16.6','tvOS 17.6','tvOS 18.6','tvOS 26.3','tvOS 27.3.1'],
+    Android:['Android 1.0','Android 1.5','Android 2.2','Android 2.3.7','Android 4.0.4','Android 4.4.4','Android 5.1.1','Android 6.0.1','Android 7.1.2','Android 8.1','Android 9','Android 10','Android 11','Android 12','Android 13','Android 14','Android 15','Android 16','Android 17','Android 18'],
+    Windows:['Windows 1.0','Windows 3.1','Windows NT 4.0','Windows 98','Windows 2000','Windows XP','Windows Vista','Windows 7','Windows 8.1','Windows 10','Windows 11 26H2','Windows 12']
+  };
+  function vmSystemKind(d){const f=String(d?.family||'');if(f==='mac')return 'macOS';if(f==='apple-watch')return 'watchOS';if(f==='apple-tv')return 'tvOS';if(f==='ipad'||f==='ipad-mini'||f==='ipad-air'||f==='ipad-pro')return 'iPadOS';if(f==='google'||f==='google-tablet'||d?.nativeAndroid)return 'Android';if(f==='windows-pc'||f==='windows-phone'||d?.windowsPC||d?.windowsPhone)return 'Windows';return 'iOS';}
+  function vmVersionNumber(v){const m=String(v||'').match(/(\\d+)(?:\\.(\\d+))?/);return m?Number(m[1])+Number(m[2]||0)/10:0;}
+  function vmMaxMajor(d,kind){const year=Number(d?.year)||2027;if(kind==='iOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 18;if(year>=2017)return 16;if(year>=2015)return 15;if(year>=2013)return 12;if(year>=2012)return 10;if(year>=2011)return 9;if(year>=2010)return 7;if(year>=2009)return 4;return 3;}if(kind==='iPadOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 18;if(year>=2017)return 17;if(year>=2015)return 16;if(year>=2013)return 12;if(year>=2012)return 10;return 9;}if(kind==='watchOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 11;if(year>=2017)return 8;if(year>=2016)return 6;if(year>=2015)return 4;return 3;}if(kind==='Android')return year>=2024?18:year>=2022?16:year>=2020?14:year>=2018?12:year>=2016?10:year>=2014?7:year>=2012?5:year>=2010?4:2;if(kind==='Windows')return year>=2024?12:11;if(kind==='tvOS')return year>=2020?27:year>=2017?18:year>=2015?15:12;return year>=2020?27:year>=2018?26:year>=2016?15:year>=2014?12:10;}
+  function vmCompatibleReleases(d,updating){const kind=vmSystemKind(d),all=VM_SYSTEM_RELEASES[kind]||VM_SYSTEM_RELEASES.iOS,max=vmMaxMajor(d,kind),current=String(d?.__vmCurrentVersion||d?.os||all[0]),currentN=vmVersionNumber(current);const list=all.filter(v=>{const n=vmVersionNumber(v);return n<=max&&(updating?n>currentN:n<currentN);});return list;}
+  PhoneOS.prototype.applyVirtualSystemChange=function(updating){
+    const vm=this.virtualMachine;if(this.app!=='virtualmachine'||vm?.page!==(updating?'update':'downgrade')||!vm.target||!vm.os)return false;
+    const version=vm.releaseOptions?.[vm.releaseIndex];if(!version)return false;
+    const d=vm.target,kind=vmSystemKind(d),current=vm.currentVersion||d.os||'未知';
+    if(updating&&vmVersionNumber(version)<=vmVersionNumber(current))return false;
+    if(!updating&&vmVersionNumber(version)>=vmVersionNumber(current))return false;
+    if(updating&&vmVersionNumber(version)>vmMaxMajor(d,kind))return false;
+    if(kind==='Android'&&vm.os.setAndroidMode)vm.os.setAndroidMode(version.replace(/^Android\\s*/,''));
+    else vm.os.installFirmware(kind,version);
+    vm.currentVersion=version;vm.target.__vmCurrentVersion=version;
+    if(updating){
+      const major=vmVersionNumber(version),notes=['系统核心与安全组件更新至 '+version+'。','优化系统响应、后台任务调度与内存管理。','改进电源管理、稳定性和应用兼容性。'];
+      if(major>=16)notes.push('增强隐私权限控制、系统安全防护与设备间协作。');
+      if(major>=26)notes.push('更新界面材质、动画过渡与新一代系统服务。');
+      vm.notice={version,notes,expanded:false};
+      vm.os.go('home');vm.page='running';
+    }else{
+      vm.bootInfo={deviceName:d.name,showDegrading:true};
+      vm.os.go('off');vm.os.powerShort();vm.page='running';
+    }
+    this.lastDraw=-1;this.dirtyOff=true;return true;
   };
   // Physical-key events for the isolated guest OS; never forwarded to the host exhibit.
   PhoneOS.prototype.sendVirtualHardwareKey=function(key){
@@ -2170,11 +2232,26 @@
       const vm=this.virtualMachine||(this.virtualMachine={page:'list',scroll:0,sourceFile:'kernel/main.c',source:{'kernel/main.c':'// Isolated virtual device kernel\\nvoid boot_device(void) {\\n  mount_system_volume();\\n  start_system_services();\\n  launch_home_screen();\\n}\\n','system/boot.cfg':'device.boot_animation = true;\\nsystem.read_only = false;\\n','ui/launcher.js':'function launchApp(name) {\\n  openVirtualApp(name);\\n}\\n'},editCount:0});
       if(vm.page==='detected'&&y>=215&&y<=270){vm.target=this.d;vm.selected=(window.PHONES||[]).findIndex(d=>d.id===this.d.id);vm.page='downloading';vm.started=Date.now();vm.progress=0;}
       else if(vm.page==='detected'&&y>270&&y<=325){vm.page='list';vm.scroll=0;}
-      else if(vm.page==='running'&&vm.os&&y>=this.H-82&&y<=this.H-45){
+      else if(vm.page==='running'&&vm.os&&vm.notice){
+        const top=70,bottom=this.H-124,w=this.W-28,h=bottom-top,nx=22,ny=top+Math.max(12,h*.13),nw=w-16,nh=Math.min(h*.76,260),moreY=ny+nh-48,okY=ny+nh-25;
+        if(x>=nx+nw-82&&x<=nx+nw-12&&y>=okY-22&&y<=okY+8){vm.notice=null;}
+        else if(x>=nx+8&&x<=nx+nw-8&&y>=moreY-12&&y<=moreY+10){vm.notice.expanded=true;}
+      }
+      else if(vm.page==='running'&&vm.os&&y>=this.H-120&&y<=this.H-95){
+        const actionW=(this.W-38)/2;if(x<14+actionW){vm.page='update';vm.releaseOptions=vmCompatibleReleases(vm.target,true);vm.releaseIndex=Math.max(0,vm.releaseOptions.length-1);vm.releaseScroll=Math.max(0,vm.releaseOptions.length-5);}
+        else if(x>=21+actionW){vm.page='downgrade';vm.releaseOptions=vmCompatibleReleases(vm.target,false);vm.releaseIndex=0;vm.releaseScroll=0;}
+      }
+      else if(vm.page==='running'&&vm.os&&y>=this.H-88&&y<=this.H-45){
         const keys=vm.os.hasHome?['volumeDown','volumeUp','power','home']:['volumeDown','volumeUp','power'],keyW=vm.os.hasHome?Math.min(66,(this.W-54)/4):Math.min(78,(this.W-42)/3),gap=6,total=keys.length*keyW+(keys.length-1)*gap,start=(this.W-total)/2,index=Math.floor((x-start)/(keyW+gap));
         if(index>=0&&index<keys.length&&x>=start+index*(keyW+gap)&&x<=start+index*(keyW+gap)+keyW)this.sendVirtualHardwareKey(keys[index]);
       }
       else if(vm.page==='running'&&y>this.H-43){if(x<this.W*.5){vm.page='detected';vm.os=null;}else{vm.page='source';vm.sourceFile='kernel/main.c';}}
+      else if((vm.page==='update'||vm.page==='downgrade')&&vm.os){
+        const rows=Math.max(1,Math.floor((this.H-270)/34)),start=Math.max(0,Math.min(vm.releaseOptions.length-rows,(vm.releaseScroll||0)));
+        if(y>=164&&y<164+rows*34){const idx=start+Math.floor((y-164)/34);if(vm.releaseOptions[idx]){vm.releaseIndex=idx;}}
+        else if(y>=this.H-42){vm.page='running';}
+        else if(y>=this.H-82&&y<this.H-42){this.applyVirtualSystemChange(vm.page==='update');}
+      }
       else if(vm.page==='source'&&y>this.H-70){const files=Object.keys(vm.source);const choice=window.prompt('选择源码文件：'+files.join(' / '),vm.sourceFile);if(choice&&Object.prototype.hasOwnProperty.call(vm.source,choice)){vm.sourceFile=choice;const edited=window.prompt('编辑 '+choice+'（仅修改虚拟副本）',vm.source[choice]);if(edited!==null){vm.source[choice]=edited;vm.editCount++;}}else if(choice){const edited=window.prompt('创建虚拟源码文件 '+choice,'// New virtual source file\\n');if(edited!==null){vm.source[choice]=edited;vm.sourceFile=choice;vm.editCount++;}}vm.page='running';}
       else if(vm.page==='source'&&y<70){vm.page='running';}
       else if(vm.page==='list'&&y>=132&&y<this.H-55){const idx=(vm.scroll||0)+Math.floor((y-132)/43),d=(window.PHONES||[])[idx];if(d){vm.selected=idx;vm.target=d;vm.page='downloading';vm.started=Date.now();vm.progress=0;}}
@@ -2186,7 +2263,8 @@
   PhoneOS.prototype.pointer=function(type,x,y){
     if(this.app==='virtualmachine'&&this.virtualMachine){
       const vm=this.virtualMachine;
-      if(vm.page==='running'&&vm.os&&y<this.H-88&&y>65){const top=70,bottom=this.H-88,w=this.W-28,h=bottom-top,scale=Math.min(w/vm.os.W,h/vm.os.H),dw=vm.os.W*scale,dh=vm.os.H*scale,ox=14+(w-dw)/2,oy=top+(h-dh)/2;const px=(x-ox)/scale,py=(y-oy)/scale;if(type==='down'||type==='move'||type==='up'){vm.os.pointer(type,px,py);this.lastDraw=-1;this.dirtyOff=true;return;}}
+      if(vm.page==='running'&&vm.os&&vm.notice){if(type==='down'){this.vmPtr={x,y};return;}if(type==='up'&&this.vmPtr){const p=this.vmPtr;this.vmPtr=null;if(Math.hypot(x-p.x,y-p.y)<12)this.appTap(x,y);return;}return;}
+      if(vm.page==='running'&&vm.os&&y<this.H-124&&y>65){const top=70,bottom=this.H-124,w=this.W-28,h=bottom-top,scale=Math.min(w/vm.os.W,h/vm.os.H),dw=vm.os.W*scale,dh=vm.os.H*scale,ox=14+(w-dw)/2,oy=top+(h-dh)/2;const px=(x-ox)/scale,py=(y-oy)/scale;if(type==='down'||type==='move'||type==='up'){vm.os.pointer(type,px,py);this.lastDraw=-1;this.dirtyOff=true;return;}}
       if(type==='down'){this.vmPtr={x,y};return;}
       if(type==='move'&&this.vmPtr){this.vmPtr.lastY=y;return;}
       if(type==='up'&&this.vmPtr){const p=this.vmPtr;this.vmPtr=null;if(vm.page==='list'&&Math.abs(y-p.y)>18){const max=Math.max(0,(window.PHONES||[]).length-Math.max(1,Math.floor((this.H-185)/43)));vm.scroll=Math.max(0,Math.min(max,(vm.scroll||0)+Math.round((p.y-y)/43)));this.lastDraw=-1;this.dirtyOff=true;return;}if(Math.hypot(x-p.x,y-p.y)<12)this.appTap(x,y);return;}
@@ -2199,10 +2277,10 @@
     const changed=vmBaseTick.call(this,nowMs),vm=this.virtualMachine;
     if(this.app==='virtualmachine'&&vm?.page==='downloading'){
       vm.progress=Math.min(100,(Date.now()-vm.started)/150);
-      if(Date.now()-vm.started>=15000){vm.progress=100;vm.os=new PhoneOS(vm.target);vm.os.state='boot';vm.os.t0=Date.now()/1000;vm.os.t=vm.os.t0;vm.page='running';}
+      if(Date.now()-vm.started>=15000){vm.progress=100;vm.os=new PhoneOS(vm.target);vm.currentVersion=vm.target.os||'未知';vm.target.__vmCurrentVersion=vm.currentVersion;vm.os.state='boot';vm.os.t0=Date.now()/1000;vm.os.t=vm.os.t0;vm.page='running';}
       this.lastDraw=-1;this.dirtyOff=true;return true;
     }
-    if(this.app==='virtualmachine'&&vm?.page==='running'&&vm.os){vm.os.tick(nowMs);this.lastDraw=-1;}
+    if(this.app==='virtualmachine'&&vm?.page==='running'&&vm.os){const wasBooting=vm.os.state==='boot';vm.os.tick(nowMs);if(wasBooting&&vm.os.state!=='boot'&&vm.bootInfo)vm.bootInfo.showDegrading=false;this.lastDraw=-1;}
     return changed;
   };
   const museumOriginalDrawApp=PhoneOS.prototype.drawApp;
