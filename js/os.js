@@ -613,7 +613,8 @@
         const rowsTop=y+67,rowH=43,footer=y+h-66,visible=Math.max(1,Math.floor((footer-rowsTop)/rowH)),rows=picker.releases.slice(picker.scroll,picker.scroll+visible);
         if(!picker.releases.length){g.fillStyle='#666';g.font=F(500,12);g.fillText(picker.mode==='update'?'当前已是该设备可用的最高版本':'没有可用的更低版本',W/2,rowsTop+35);}
         rows.forEach((r,i)=>{const index=picker.scroll+i,ry=rowsTop+i*rowH,selected=index===picker.selected;g.fillStyle=selected?'#dceaff':'#fff';rr(g,x+10,ry,w-20,rowH-4,8);g.fill();g.textAlign='left';g.fillStyle='#1b1d22';g.font=F(600,12);g.fillText(r.version,x+23,ry+14);g.fillStyle='#69717e';g.font=F(400,9);g.fillText(r.summary||r.label||'Apple 官方兼容版本',x+23,ry+29);g.textAlign='right';g.fillStyle=selected?'#1267bd':'#9ba0a8';g.font=F(700,14);g.fillText(selected?'✓':'›',x+w-25,ry+20);});
-        g.textAlign='center';g.fillStyle='#737984';g.font=F(400,9);if(picker.releases.length>visible)g.fillText('上下滑动浏览 '+(picker.scroll+1)+'–'+Math.min(picker.scroll+visible,picker.releases.length)+' / '+picker.releases.length,W/2,footer-8);
+        g.textAlign='center';g.fillStyle='#737984';g.font=F(400,8);g.fillText(picker.mode==='downgrade'?'Apple 已停止签名的旧固件不能真实回刷；此处仅模拟降级':'仅列出此机型兼容版本；真实安装还取决于 Apple 当前签名状态',W/2,footer-8);
+        if(picker.releases.length>visible){g.fillStyle='#737984';g.font=F(400,8);g.fillText('上下滑动浏览 '+(picker.scroll+1)+'–'+Math.min(picker.scroll+visible,picker.releases.length)+' / '+picker.releases.length,W/2,footer-20);}
         const actionY=y+h-48;g.fillStyle=picker.mode==='update'?'#0878e8':'#bd3544';rr(g,x+10,actionY,w-20,30,9);g.fill();g.fillStyle='#fff';g.font=F(700,11);g.fillText(picker.mode==='update'?'安装所选更新':'降级并重启',W/2,actionY+15);
         g.fillStyle='#6e737c';g.font=F(500,10);g.fillText('取消',W/2,y+h-8);
       }else{
