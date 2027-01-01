@@ -117,10 +117,9 @@ if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-const labSource = readFileSync(new URL('../js/lab.js', import.meta.url), 'utf8');
-const museumHtml = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const labSource = read('js/lab.js');
 for (const token of ['labDropSpeed', "duration:Math.max(120,500*state.height/1000)", 'frameDent', 'frameScratch', 'rearGlass', 'cameraGlass', 'buttonDamage', 'speakerDamage', 'portDamage', 'frameWarp']) {
-  assert.ok(labSource.includes(token), 'Missing drop simulation feature: ' + token);
+  if (!labSource.includes(token)) errors.push('Missing drop simulation feature: ' + token);
 }
-assert.ok(museumHtml.includes('1 公里约 500 毫秒'), 'Missing extreme drop speed UI copy');
+if (!html.includes('1 公里约 500 毫秒')) errors.push('Missing extreme drop speed UI copy');
 console.log('Validation passed: JavaScript syntax, lab DOM IDs, 27 iPhone records, seven iPod touch records, 20 non-touch iPods, 46 iPad variants, 36 Apple Watch models, '+macs.length+' Macs, 52 Google devices, 36 Lenovo Windows workstations and 15 Windows Phone devices, plus the independent custom phone studio.');
