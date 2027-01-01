@@ -2189,7 +2189,7 @@
   function vmSystemKind(d){const f=String(d?.family||'');if(f==='mac')return 'macOS';if(f==='apple-watch')return 'watchOS';if(f==='apple-tv')return 'tvOS';if(f==='ipad'||f==='ipad-mini'||f==='ipad-air'||f==='ipad-pro')return 'iPadOS';if(f==='google'||f==='google-tablet'||d?.nativeAndroid)return 'Android';if(f==='windows-pc'||f==='windows-phone'||d?.windowsPC||d?.windowsPhone)return 'Windows';return 'iOS';}
   function vmVersionNumber(v){const m=String(v||'').match(/(\\d+)(?:\\.(\\d+))?/);return m?Number(m[1])+Number(m[2]||0)/10:0;}
   function vmMaxMajor(d,kind){const year=Number(d?.year)||2027;if(kind==='iOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 18;if(year>=2017)return 16;if(year>=2015)return 15;if(year>=2013)return 12;if(year>=2012)return 10;if(year>=2011)return 9;if(year>=2010)return 7;if(year>=2009)return 4;return 3;}if(kind==='iPadOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 18;if(year>=2017)return 17;if(year>=2015)return 16;if(year>=2013)return 12;if(year>=2012)return 10;return 9;}if(kind==='watchOS'){if(year>=2020)return 27;if(year>=2019)return 26;if(year>=2018)return 11;if(year>=2017)return 8;if(year>=2016)return 6;if(year>=2015)return 4;return 3;}if(kind==='Android')return year>=2024?18:year>=2022?16:year>=2020?14:year>=2018?12:year>=2016?10:year>=2014?7:year>=2012?5:year>=2010?4:2;if(kind==='Windows')return year>=2024?12:11;if(kind==='tvOS')return year>=2020?27:year>=2017?18:year>=2015?15:12;return year>=2020?27:year>=2018?26:year>=2016?15:year>=2014?12:10;}
-  function vmCompatibleReleases(d,updating){const kind=vmSystemKind(d),all=VM_SYSTEM_RELEASES[kind]||VM_SYSTEM_RELEASES.iOS,max=vmMaxMajor(d,kind),current=String(d?.__vmCurrentVersion||d?.os||all[0]),currentN=vmVersionNumber(current);const list=all.filter(v=>{const n=vmVersionNumber(v);return n<=max&&(updating?n>currentN:n<currentN);});return list;}
+  function vmCompatibleReleases(d,updating,currentOverride){const kind=vmSystemKind(d),all=VM_SYSTEM_RELEASES[kind]||VM_SYSTEM_RELEASES.iOS,max=vmMaxMajor(d,kind),current=String(currentOverride||d?.os||all[0]),currentN=vmVersionNumber(current);const list=all.filter(v=>{const n=vmVersionNumber(v);return n<=max&&(updating?n>currentN:n<currentN);});return list;}
   PhoneOS.prototype.applyVirtualSystemChange=function(updating){
     const vm=this.virtualMachine;if(this.app!=='virtualmachine'||vm?.page!==(updating?'update':'downgrade')||!vm.target||!vm.os)return false;
     const version=vm.releaseOptions?.[vm.releaseIndex];if(!version)return false;
@@ -2199,7 +2199,7 @@
     if(updating&&vmVersionNumber(version)>vmMaxMajor(d,kind))return false;
     if(kind==='Android'&&vm.os.setAndroidMode)vm.os.setAndroidMode(version.replace(/^Android\\s*/,''));
     else vm.os.installFirmware(kind,version);
-    vm.currentVersion=version;vm.target.__vmCurrentVersion=version;
+    vm.currentVersion=version;
     if(updating){
       const major=vmVersionNumber(version),notes=['系统核心与安全组件更新至 '+version+'。','优化系统响应、后台任务调度与内存管理。','改进电源管理、稳定性和应用兼容性。'];
       if(major>=16)notes.push('增强隐私权限控制、系统安全防护与设备间协作。');
@@ -2238,8 +2238,8 @@
         else if(x>=nx+8&&x<=nx+nw-8&&y>=moreY-12&&y<=moreY+10){vm.notice.expanded=true;}
       }
       else if(vm.page==='running'&&vm.os&&y>=this.H-120&&y<=this.H-95){
-        const actionW=(this.W-38)/2;if(x<14+actionW){vm.page='update';vm.releaseOptions=vmCompatibleReleases(vm.target,true);vm.releaseIndex=Math.max(0,vm.releaseOptions.length-1);vm.releaseScroll=Math.max(0,vm.releaseOptions.length-5);}
-        else if(x>=21+actionW){vm.page='downgrade';vm.releaseOptions=vmCompatibleReleases(vm.target,false);vm.releaseIndex=0;vm.releaseScroll=0;}
+        const actionW=(this.W-38)/2;if(x<14+actionW){vm.page='update';vm.releaseOptions=vmCompatibleReleases(vm.target,true,vm.currentVersion);vm.releaseIndex=Math.max(0,vm.releaseOptions.length-1);vm.releaseScroll=Math.max(0,vm.releaseOptions.length-5);}
+        else if(x>=21+actionW){vm.page='downgrade';vm.releaseOptions=vmCompatibleReleases(vm.target,false,vm.currentVersion);vm.releaseIndex=0;vm.releaseScroll=0;}
       }
       else if(vm.page==='running'&&vm.os&&y>=this.H-88&&y<=this.H-45){
         const keys=vm.os.hasHome?['volumeDown','volumeUp','power','home']:['volumeDown','volumeUp','power'],keyW=vm.os.hasHome?Math.min(66,(this.W-54)/4):Math.min(78,(this.W-42)/3),gap=6,total=keys.length*keyW+(keys.length-1)*gap,start=(this.W-total)/2,index=Math.floor((x-start)/(keyW+gap));
@@ -2277,7 +2277,7 @@
     const changed=vmBaseTick.call(this,nowMs),vm=this.virtualMachine;
     if(this.app==='virtualmachine'&&vm?.page==='downloading'){
       vm.progress=Math.min(100,(Date.now()-vm.started)/150);
-      if(Date.now()-vm.started>=15000){vm.progress=100;vm.os=new PhoneOS(vm.target);vm.currentVersion=vm.target.os||'未知';vm.target.__vmCurrentVersion=vm.currentVersion;vm.os.state='boot';vm.os.t0=Date.now()/1000;vm.os.t=vm.os.t0;vm.page='running';}
+      if(Date.now()-vm.started>=15000){vm.progress=100;vm.os=new PhoneOS(vm.target);vm.currentVersion=vm.target.os||'未知';vm.os.state='boot';vm.os.t0=Date.now()/1000;vm.os.t=vm.os.t0;vm.page='running';}
       this.lastDraw=-1;this.dirtyOff=true;return true;
     }
     if(this.app==='virtualmachine'&&vm?.page==='running'&&vm.os){const wasBooting=vm.os.state==='boot';vm.os.tick(nowMs);if(wasBooting&&vm.os.state!=='boot'&&vm.bootInfo)vm.bootInfo.showDegrading=false;this.lastDraw=-1;}
