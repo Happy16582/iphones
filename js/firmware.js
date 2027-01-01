@@ -31,6 +31,7 @@ function firmwareCatalog(){
 }
 function firmwareKind(source){
  const f=String(source.family||'');
+ if(f==='vision-pro'||source.visionPro)return 'visionOS';
  if(f==='apple-watch')return 'watchOS';
  if(f==='apple-tv')return 'tvOS';
  if(f==='mac')return 'macOS';
@@ -44,7 +45,7 @@ const $style=document.createElement('style');$style.textContent=`
 #firmwareLab{display:grid;gap:10px}#firmwareLab h4{margin:10px 0 4px;color:#f0d29a;font-size:13px}
 #firmwareLab .fw-field{display:grid;gap:5px;color:#bfc0c8}#firmwareLab select,#firmwareLab input{width:100%;min-width:0;padding:9px;border-radius:9px;border:1px solid #ffffff24;background:#22242a;color:#f5f5f7}
 #firmwareLab button{padding:9px 12px;border-radius:9px;border:1px solid #ffffff20;background:#30323a;color:#f5f5f7}#firmwareLab button.primary{background:#e8c88a;color:#171717;font-weight:700}
-#firmwareLab button:disabled{opacity:.4}#firmwareLab .fw-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#firmwareLab button:disabled{opacity:.4}.controls .btns .museum-system-action{background:#2869ae;border:1px solid #ffffff30;color:#fff;font-weight:700;padding:7px 10px;border-radius:9px;font-size:12px;white-space:nowrap}.controls .btns .museum-system-action:last-child{background:#713d4b}#firmwareLab .fw-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #firmwareLab .fw-console{min-height:76px;max-height:145px;overflow:auto;white-space:pre-wrap;font:11px/1.55 ui-monospace,monospace;background:#090b0f;color:#9ce8b1;padding:10px;border:1px solid #ffffff18;border-radius:9px}
 #firmwareLab .fw-progress{height:5px;background:#ffffff18;border-radius:9px;overflow:hidden}#firmwareLab .fw-progress i{display:block;height:100%;width:0;background:#e8c88a;transition:width .35s}
 #firmwareLab .fw-package{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px;border:1px solid #ffffff16;border-radius:10px;margin-top:7px}
@@ -88,7 +89,7 @@ function setOptions(d){
 function selectedSource(){return firmwareCatalog().find(x=>x.id===$('fwSource').value)||null;}
 function status(s){$('fwLog').textContent=s}
 function record(d){return installed.get(d.id)||loadRecord(d.id)||{packages:[],bricked:false,jailbroken:false,version:d.os||'未知'}}
-function render(){const c=current(),d=c?.d,os=c?.os;if(!d)return;const s=record(d);if(os&&s.packages?.includes('android17')){os.museumSettingsApps=os.museumSettingsApps||[];if(!os.museumSettingsApps.some(p=>p.id==='android17'))os.museumSettingsApps.push({id:'android17',name:'Android 17 启动器'});}$('fwDevice').textContent=d.name+' · '+typeOf(d)+' · 当前系统：'+(s.version||d.os||'未知');setOptions(d);drawPackages(d);window.__firmwareHomeFallback=!!(s.jailbroken&&os&&!os.hasHome&&s.systemFamily==='iOS'&&Number(os.osv)<10);const vol=$('bVolUp');if(vol&&window.__firmwareHomeFallback){vol.querySelector('span').textContent='长按：模拟 Home 键';vol.title='长按音量加：模拟主屏幕键'} }
+function render(){const c=current(),d=c?.d,os=c?.os;if(!d)return;const s=record(d);if(os)os.downgradeBootBanner=s.downgradeBootBanner||null;if(os&&s.packages?.includes('android17')){os.museumSettingsApps=os.museumSettingsApps||[];if(!os.museumSettingsApps.some(p=>p.id==='android17'))os.museumSettingsApps.push({id:'android17',name:'Android 17 启动器'});}$('fwDevice').textContent=d.name+' · '+typeOf(d)+' · 当前系统：'+(s.version||d.os||'未知');setOptions(d);drawPackages(d);window.__firmwareHomeFallback=!!(s.jailbroken&&os&&!os.hasHome&&s.systemFamily==='iOS'&&Number(os.osv)<10);const vol=$('bVolUp');if(vol&&window.__firmwareHomeFallback){vol.querySelector('span').textContent='长按：模拟 Home 键';vol.title='长按音量加：模拟主屏幕键'} }
 function drawPackages(d){
  const r=$('fwPackages'),s=record(d),v=s.version||d.os||'';
  const android22=eligibleAndroid(d,v);
@@ -137,4 +138,51 @@ out.textContent+='命令已在隔离的虚拟终端中模拟。未执行真实�
 $('fwFlash').addEventListener('click',flash);$('fwRecovery').addEventListener('click',()=>{const c=current();if(!c?.d)return;installed.delete(c.d.id);flash()});$('fwRun').addEventListener('click',run);
 document.querySelectorAll('[data-lab-tab="firmware"],[data-lab-tab="software"]').forEach(b=>b.addEventListener('click',()=>setTimeout(render,0)));
 let last='';function tick(){const c=current(),id=c?.d?.id;if(id&&id!==last){last=id;render()}requestAnimationFrame(tick)}requestAnimationFrame(tick);
+
+function sysVerParts(v){const m=String(v||'').match(/(\d+(?:\.\d+)*)/);return m?m[1].split('.').map(Number):[0];}
+function sysVerCmp(a,b){const x=sysVerParts(a),y=sysVerParts(b);for(let i=0;i<Math.max(x.length,y.length);i++){const n=(x[i]||0)-(y[i]||0);if(n)return n>0?1:-1;}return 0;}
+function sysSeries(kind,start,end,tail){const a=[];for(let n=start;n<=end;n++)a.push((kind==='iOS'&&n<=3?'iPhone OS ':kind==='iOS'||kind==='iPadOS'&&n<13?'iOS ':kind+' ')+n+'.0');if(tail&&!a.includes(tail))a.push(tail);return a;}
+const sysIphone={
+'iphone':[1,3,'iPhone OS 3.1.3'],'iphone-3g':[2,4,'iOS 4.2.1'],'iphone-3gs':[3,6,'iOS 6.1.6'],'iphone-4':[4,7,'iOS 7.1.2'],'iphone-4s':[5,9,'iOS 9.3.6'],'iphone-5':[6,10,'iOS 10.3.4'],'iphone-5c':[7,10,'iOS 10.3.3'],'iphone-5s':[7,12,'iOS 12.5.7'],'iphone-6':[8,12,'iOS 12.5.7'],'iphone-6s':[9,15,'iOS 15.8.5'],'iphone-se':[9,15,'iOS 15.8.5'],'iphone-7':[10,15,'iOS 15.8.5'],'iphone-8':[11,16,'iOS 16.7.12'],'iphone-x':[11,16,'iOS 16.7.12'],'iphone-xr':[12,18,'iOS 18.7.9'],'iphone-xs':[12,18,'iOS 18.7.9'],'iphone-11':[13,27,'iOS 27.3.1'],'iphone-11-pro':[13,27,'iOS 27.3.1'],'iphone-12':[14,27,'iOS 27.3.1'],'iphone-13':[15,27,'iOS 27.3.1'],'iphone-14-pro':[16,27,'iOS 27.3.1'],'iphone-15-pro':[17,27,'iOS 27.3.1'],'iphone-16-pro':[18,27,'iOS 27.3.1'],'iphone-17-pro':[26,27,'iOS 27.3.1'],'iphone-air':[26,27,'iOS 27.3.1'],'iphone-18-pro':[27,27,'iOS 27.3.1']};
+function sysIpad(id){const m={'ipad-1':[3,5,'iOS 5.1.1'],'ipad-2':[4,9,'iOS 9.3.5'],'ipad-3':[5,9,'iOS 9.3.6'],'ipad-4':[6,10,'iOS 10.3.4'],'ipad-5':[10,16,'iOS 16.7.12'],'ipad-6':[11,17,'iPadOS 17.7.11'],'ipad-7':[13,18,'iPadOS 18.7.9'],'ipad-8':[14,27,'iPadOS 27.3.1'],'ipad-9':[15,27,'iPadOS 27.3.1'],'ipad-10':[16,27,'iPadOS 27.3.1'],'ipad-a16':[18,27,'iPadOS 27.3.1'],'ipad-mini-1':[6,9,'iOS 9.3.6'],'ipad-mini-2':[7,12,'iOS 12.5.7'],'ipad-mini-3':[8,12,'iOS 12.5.7'],'ipad-mini-4':[9,15,'iOS 15.8.5'],'ipad-mini-5':[12,26,'iPadOS 26.7.5'],'ipad-mini-6':[15,27,'iPadOS 27.3.1'],'ipad-mini-7':[18,27,'iPadOS 27.3.1'],'ipad-mini-8':[26,27,'iPadOS 27.3.1'],'ipad-air-1':[7,12,'iOS 12.5.7'],'ipad-air-2':[8,15,'iPadOS 15.8.5'],'ipad-air-3':[12,26,'iPadOS 26.7.5'],'ipad-air-4':[14,27,'iPadOS 27.3.1'],'ipad-air-5':[15,27,'iPadOS 27.3.1'],'ipad-air-11-m2':[17,27,'iPadOS 27.3.1'],'ipad-air-13-m2':[17,27,'iPadOS 27.3.1'],'ipad-air-11-m3':[18,27,'iPadOS 27.3.1'],'ipad-air-13-m3':[18,27,'iPadOS 27.3.1'],'ipad-air-11-m4':[26,27,'iPadOS 27.3.1'],'ipad-air-13-m4':[26,27,'iPadOS 27.3.1'],'ipad-pro-12-9-1':[9,16,'iPadOS 16.7.12'],'ipad-pro-9-7':[9,16,'iPadOS 16.7.12'],'ipad-pro-12-9-2':[10,17,'iPadOS 17.7.11'],'ipad-pro-10-5':[10,17,'iPadOS 17.7.11'],'ipad-pro-11-1':[12,26,'iPadOS 26.7.5'],'ipad-pro-12-9-3':[12,26,'iPadOS 26.7.5'],'ipad-pro-11-2':[13,27,'iPadOS 27.3.1'],'ipad-pro-12-9-4':[13,27,'iPadOS 27.3.1'],'ipad-pro-11-3':[14,27,'iPadOS 27.3.1'],'ipad-pro-12-9-5':[14,27,'iPadOS 27.3.1'],'ipad-pro-11-4':[16,27,'iPadOS 27.3.1'],'ipad-pro-12-9-6':[16,27,'iPadOS 27.3.1'],'ipad-pro-11-m4':[17,27,'iPadOS 27.3.1'],'ipad-pro-13-m4':[17,27,'iPadOS 27.3.1'],'ipad-pro-11-m5':[26,27,'iPadOS 27.3.1'],'ipad-pro-13-m5':[26,27,'iPadOS 27.3.1']};return m[id]||null;}
+const sysMacMax={'mac-128k':'System 3.2','mac-plus':'System 7.5.5','mac-se30':'System 7.6.1','mac-colorclassic':'System 7.6.1','mac-powerbook100':'System 7.5.5','mac-powerbookg3':'Mac OS X 10.4.11','mac-powerbookg4':'Mac OS X 10.5.8','mac-ibookg3':'Mac OS X 10.4.11','mac-ibookg4':'Mac OS X 10.5.8','mac-imacg3':'Mac OS X 10.4.11','mac-imacg4':'Mac OS X 10.5.8','mac-imacg5':'Mac OS X 10.5.8','mac-emac':'Mac OS X 10.5.8','mac-imac-intel':'OS X 10.11.6','mac-macmini-g4':'Mac OS X 10.5.8','mac-powermacg4cube':'Mac OS X 10.4.11','mac-powermacg5':'Mac OS X 10.5.8','mac-macpro2006':'Mac OS X 10.7.5','mac-macbook2006':'Mac OS X 10.7.5','mac-macbookair2008':'Mac OS X 10.7.5','mac-macbookpro-retina':'macOS 10.15.7','mac-imacpro':'macOS 15.8.5','mac-macmini-m1':'macOS 27.3.1','mac-macbookair-m1':'macOS 27.3.1','mac-macbookpro-m1':'macOS 27.3.1','mac-imac-m1':'macOS 27.3.1','mac-macstudio':'macOS 27.3.1','mac-macpro-2023':'macOS 27.3.1','mac-macbookair-m3':'macOS 27.3.1','mac-macmini-m4':'macOS 27.3.1','mac-macbookpro-m4':'macOS 27.3.1','mac-macstudio-m4':'macOS 27.3.1','macbookneo-2026':'macOS 27.3.1'};
+function nativeSystemTrack(d){
+ const id=String(d.id||''),f=String(d.family||'');let kind='',versions=[];
+ if(sysIphone[id]){const v=sysIphone[id];kind='iOS';versions=sysSeries(kind,v[0],v[1],v[2]);}
+ else if(f==='ipod-touch'){const n=Number(d.generation)||1,m={1:[1,3,'iOS 3.1.3'],2:[2,4,'iOS 4.2.1'],3:[3,5,'iOS 5.1.1'],4:[4,6,'iOS 6.1.6'],5:[6,9,'iOS 9.3.5'],6:[8,12,'iOS 12.5.7'],7:[12,15,'iOS 15.8.5']}[n]||[1,3,'iOS 3.1.3'];kind='iOS';versions=sysSeries(kind,m[0],m[1],m[2]);}
+ else if(sysIpad(id)){const v=sysIpad(id);kind=v[1]<13?'iOS':'iPadOS';versions=sysSeries('iPadOS',v[0],v[1],v[2]);}
+ else if(f==='apple-watch'){const idn=id;let start=Number((String(d.os||'').match(/(\d+)/)||['1'])[0]),end=4,tail='watchOS 4.3.2';if(/watch-s[12]-/.test(idn)){end=6;tail='watchOS 6.3.1';}else if(/watch-s3-/.test(idn)){end=8;tail='watchOS 8.8.1';}else if(/watch-s[45]-/.test(idn)){end=10;tail='watchOS 10.6.1';}else if(/watch-(s[678]|se[12]|ultra[12])/.test(idn)){end=26;tail='watchOS 26.6.2';}else if(/watch-(s9|s10|s11|s12|se3|ultra3|ultra4)/.test(idn)){end=27;tail='watchOS 27.3.1';}kind='watchOS';versions=sysSeries(kind,Math.max(1,start),end,tail);}
+ else if(f==='apple-tv'){kind='tvOS';if(id==='appletv-1-2007')versions=['Apple TV Software 1.0','Apple TV Software 2.0','Apple TV Software 3.0.2'];else if(id==='appletv-2-2010')versions=['Apple TV Software 4.0','Apple TV Software 5.0','Apple TV Software 6.2.1'];else if(id.startsWith('appletv-3-'))versions=['Apple TV Software 5.1','Apple TV Software 6.0','Apple TV Software 7.2.2'];else if(id==='appletv-hd-2015'||id==='appletv-4k-1-2017')versions=['tvOS 9','tvOS 10','tvOS 11','tvOS 12','tvOS 13','tvOS 14','tvOS 15','tvOS 16','tvOS 17','tvOS 18','tvOS 26.6.1'];else versions=['tvOS 11','tvOS 12','tvOS 13','tvOS 14','tvOS 15','tvOS 16','tvOS 17','tvOS 18','tvOS 26','tvOS 27.3.1'];}
+ else if(f==='vision-pro'||d.visionPro){kind='visionOS';versions=['visionOS 1.0','visionOS 2.0','visionOS 26.0','visionOS 27.3.1'];}
+ else if(f==='mac'){kind='macOS';const max=sysMacMax[id];if(!max)return null;versions=MAC_SYSTEM_RELEASES.map(r=>r[1]).filter(v=>sysVerParts(v)[0]>0&&sysVerCmp(v,d.os||'System 1.0')>=0&&sysVerCmp(v,max)<=0);if(!versions.includes(max))versions.push(max);}
+ else if(f.startsWith('ipod-')&&f!=='ipod-touch'){if(d.noScreen||id.includes('shuffle'))return {kind:'iPod',versions:[],unavailable:'此 iPod 没有显示屏，无法在设备屏幕内进行系统更新。'};kind='iPod';const n=Number(d.generation)||Number((id.match(/-(\d+)$/)||[])[1]||1),t=d.ipodType||'classic',max=t==='classic'?(n>=6?'iPod Software 1.3.1':'iPod Software 1.2.1'):t==='mini'?'iPod Software 1.4.1':t==='nano'?(n>=6?'iPod Software 1.2.1':'iPod Software 1.3.1'):'iPod Software 1.1.5';versions=['iPod Software 1.0','iPod Software 1.1','iPod Software 1.2',max];}
+ else return null;
+ const cur=String(d.os||versions[0]||'');if(cur&&!versions.some(v=>sysVerCmp(v,cur)===0))versions.push(cur);
+ versions=[...new Set(versions)].sort(sysVerCmp);return {kind,versions};
+}
+function nativeSystemNotes(d,kind,version){
+ const major=sysVerParts(version)[0],map={5:['iCloud、iMessage 与通知中心','系统同步和消息体验升级'],7:['全新界面、控制中心与 AirDrop','多任务和系统交互改进'],9:['旧设备性能与电源管理优化','搜索与系统应用体验改进'],12:['系统响应和稳定性优化','屏幕使用时间与快捷指令'],14:['桌面小组件与 App 资源库','隐私权限控制增强'],16:['锁定屏幕个性化','信息与通知体验改进'],17:['待机显示、联系人海报与 NameDrop','交互式小组件'],18:['主屏幕和控制中心个性化','隐私、安全与应用体验改进'],26:['Liquid Glass 系统视觉更新','系统动画、应用体验和安全组件改进'],27:['最新安全修复与稳定性更新','系统组件优化及已知问题修复']};
+ const generic=kind==='macOS'?['系统框架、驱动和安全组件更新','改善启动、窗口管理和应用兼容性']:kind==='watchOS'?['表盘、健康与运动系统组件更新','改善应用响应、连接稳定性和电源管理']:kind==='tvOS'?['媒体播放、遥控交互与系统服务更新','改善应用启动、网络连接和安全性']:kind==='visionOS'?['空间窗口、手势与眼动交互组件更新','改善空间渲染、稳定性和安全性']:['系统组件和安全修复','改善应用响应、动画流畅度和系统稳定性'];
+ return [d.name+' 将运行 '+version+'.',...(map[major]||generic),'针对 '+(d.chip||'本机硬件平台')+' 同步调整系统资源和兼容组件。'];
+}
+function openNativeSystemAction(mode){
+ const c=current(),d=c&&c.d,os=c&&c.os;if(!d||!os){status('请先在博物馆中选择一台设备。');return;}
+ if(!os.isOn()){status('请先开机，再在设备屏幕中选择系统更新。');return;}
+ const track=nativeSystemTrack(d);if(!track){status('此设备暂时没有可核实的官方系统兼容目录。');return;}if(track.unavailable){status(track.unavailable);return;}
+ const current=String(os.firmwareVersion||record(d).nativeVersion||d.os||track.versions[0]||'');
+ const options=track.versions.filter(v=>mode==='update'?sysVerCmp(v,current)>0:sysVerCmp(v,current)<0).map(v=>({version:v,summary:mode==='update'?'Apple 兼容版本 · 更新候选':'此机型支持的历史系统版本',notes:nativeSystemNotes(d,track.kind,v)}));
+ os.showSystemVersionPicker(mode,options,selected=>{
+  const version=selected.version,rec=record(d);os.installFirmware(track.kind,version);rec.nativeVersion=version;rec.nativeSystemFamily=track.kind;
+  if(mode==='downgrade')rec.downgradeBootBanner={deviceName:d.name,version};saveRecord(d.id,rec);
+  os.downgradeBootBanner=mode==='downgrade'?{deviceName:d.name,version}:null;
+  if(mode==='downgrade'){os.downgradeJustStarted=true;os.go('boot');status(d.name+' 正在降级到 '+version+'，设备即将重启。');}
+  else{os.go('home');os.showSystemVersionNotice({version,notes:selected.notes,deviceName:d.name});status(d.name+' 已更新到 '+version+'。');}
+  render();
+ });
+}
+const museumSystemButtons=document.querySelector('#controls .btns');
+if(museumSystemButtons&&!document.getElementById('museumUpdateSystem')){
+ const add=(id,label,mode)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className='museum-system-action';b.textContent=label;b.addEventListener('click',()=>openNativeSystemAction(mode));museumSystemButtons.appendChild(b);};
+ add('museumUpdateSystem','更新系统','update');add('museumDowngradeSystem','降级系统','downgrade');
+}
 })();
