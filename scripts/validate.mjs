@@ -9,7 +9,7 @@ const html = read('index.html');
 const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]));
 const errors = [];
 
-for (const file of ['js/custom-phone-3d.js', 'js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/windows-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js', 'js/weapon-lab.js']) {
+for (const file of ['js/custom-phone-3d.js', 'js/app.js', 'js/data.js', 'js/model.js', 'js/os.js', 'js/software.js', 'js/ipad-data.js', 'js/ipod-data.js', 'js/apple-watch-data.js', 'js/mac-data.js', 'js/mac-generations.js', 'js/apple-tv-data.js', 'js/vision-pro-data.js', 'js/google-data.js', 'js/windows-data.js', 'js/vision-pro.js', 'js/firmware.js', 'js/lab.js', 'js/teardown.js', 'js/tearall.js', 'js/weapon-lab.js', 'js/hardware-repair.js']) {
   const source = read(file).replace(/^import .*?;\s*/m, '');
   const temp = path.join(os.tmpdir(), file.endsWith('lab.js') || file.endsWith('teardown.js') ? 'check.mjs' : 'check.js');
   fs.writeFileSync(temp, source);
@@ -17,7 +17,7 @@ for (const file of ['js/custom-phone-3d.js', 'js/app.js', 'js/data.js', 'js/mode
   if (result.status !== 0) errors.push(file + ': ' + (result.stderr || result.stdout).trim());
 }
 
-for (const file of ['js/lab.js', 'js/teardown.js', 'js/tearall.js', 'js/weapon-lab.js']) {
+for (const file of ['js/lab.js', 'js/teardown.js', 'js/tearall.js', 'js/weapon-lab.js', 'js/hardware-repair.js']) {
   const source = read(file);
   for (const match of source.matchAll(/\$\(['"]([A-Za-z][\w-]*)['"]\)/g)) {
     if (!ids.has(match[1])) errors.push(file + ': missing HTML id #' + match[1]);
@@ -118,6 +118,12 @@ for (const token of ['labDropSpeed', "duration:Math.max(120,500*state.height/100
   if (!labSource.includes(token)) errors.push('Missing drop simulation feature: ' + token);
 }
 if (!html.includes('1 公里约 500 毫秒')) errors.push('Missing extreme drop speed UI copy');
+const repairSource=read('js/hardware-repair.js');
+for(const token of ['boardDead','socDead','powerIcDead','nandDead','basebandDead','family===\'iphone\'','family===\'ipad\'','family===\'mac\'','repairCritical','hardwareRepairFinish'])if(!repairSource.includes(token))errors.push('Missing manual catastrophic repair feature: '+token);
+for(const id of ['hardwareRepairLab','hardwareRepairStatus','hardwareRepairWarning','hardwareRepairStepTitle','hardwareRepairStepDetail','hardwareRepairTool','hardwareRepairNext','hardwareRepairPrev','hardwareRepairFinish'])if(!ids.has(id))errors.push('Missing manual repair UI control #'+id);
+if(!html.includes('src="js/hardware-repair.js"'))errors.push('Model-specific hardware repair module is not loaded');
+if(!repairSource.includes('e.stopImmediatePropagation()')||!repairSource.includes('isCritical()'))errors.push('Critical hardware failure must block normal power-on until manual repair is complete');
+
 
 if (errors.length) {
   console.error(errors.join('\n'));
