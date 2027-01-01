@@ -594,7 +594,7 @@
     drawDowngradeBootCode(g){
       if(this.state!=='boot'||!this.downgradeBootBanner)return;
       const W=this.W,lines=['Configuring jailbreak.','The system is being downgraded.','detection equipment: '+this.downgradeBootBanner.deviceName];
-      if(this.downgradeJustStarted)lines.push('Degrading in progress');
+      if(this.downgradeJustStarted)lines.push('Degrading in progress 正在降级');
       g.save();g.fillStyle='#8fe5a7';g.font=F(400,Math.max(8,Math.min(10,W*.025)));g.textAlign='left';g.textBaseline='top';
       lines.forEach((line,i)=>g.fillText(line,7,7+i*Math.max(12,W*.03),W-14));g.restore();
     }
