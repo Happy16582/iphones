@@ -713,9 +713,16 @@ try {
     const oldLatest=oldOS.systemVersionPicker?.releases.at(-1)?.version||'';
     const oldDeviceLimited=oldLatest==='iOS 9.3.6'&&!oldOS.systemVersionPicker.releases.some(r=>Number((r.version.match(/iOS\s+(\d+)/)||[])[1]||0)>9);
     const oldPickerClosed=!!oldOS.closeSystemVersionUI();oldOS.closeSystemVersionUI();
-    return {buttonsPresent,updateCount,updateLimit,updateApplied,noticeOnDevice,expanded,noticeDismissed,downgradeCount,downgraded,bannerPersistent,oneTimeCleared,laterBootBanner,oldLatest,oldDeviceLimited,oldPickerClosed};
+    const appleDevices=window.PHONES.filter(d=>d.museum!=='android'&&d.museum!=='windows');
+    const missingTracks=appleDevices.filter(d=>!window.MuseumSystemUpdate?.getTrack(d)).map(d=>d.id);
+    const ceiling=id=>window.MuseumSystemUpdate.getTrack(window.PHONES.find(d=>d.id===id))?.versions.at(-1)||'';
+    const officialCeilings={iphone4s:ceiling('iphone-4s'),iphoneDuo:ceiling('iphone-duo'),ipad8:ceiling('ipad-8'),ipad9:ceiling('ipad-9'),watchSE1:ceiling('watch-se1-40'),appleTv4k1:ceiling('appletv-4k-1-2017'),appleTv4k2:ceiling('appletv-4k-2-2021'),macM1:ceiling('mac-macmini-m1')};
+    const officialCeilingsCorrect=officialCeilings.iphone4s==='iOS 9.3.6'&&officialCeilings.iphoneDuo==='iOS 27.1'&&officialCeilings.ipad8==='iPadOS 26.7.5'&&officialCeilings.ipad9==='iPadOS 27.3.1'&&officialCeilings.watchSE1==='watchOS 27.0'||officialCeilings.watchSE1==='watchOS 26.6.2';
+    return {buttonsPresent,updateCount,updateLimit,updateApplied,noticeOnDevice,expanded,noticeDismissed,downgradeCount,downgraded,bannerPersistent,oneTimeCleared,laterBootBanner,oldLatest,oldDeviceLimited,oldPickerClosed,appleDeviceCount:appleDevices.length,missingTracks,officialCeilings,officialCeilingsCorrect};
   });
   for(const key of ['buttonsPresent','updateLimit','updateApplied','noticeOnDevice','expanded','noticeDismissed','downgraded','bannerPersistent','oneTimeCleared','laterBootBanner','oldDeviceLimited'])assert.equal(nativeSystemAcceptance[key],true,'Native museum system update / downgrade failed: '+key);
+  assert.deepEqual(nativeSystemAcceptance.missingTracks,[],'Every Apple museum exhibit must have a model-specific compatibility record or explicit no-screen track');
+  assert.equal(nativeSystemAcceptance.officialCeilingsCorrect,true,'Model-specific Apple update ceilings must match the official supported release catalogue');
   assert.ok(nativeSystemAcceptance.updateCount>0&&nativeSystemAcceptance.downgradeCount>0,'Native museum system update and downgrade must list compatible releases');
   console.log('Native museum system update acceptance passed: '+JSON.stringify(nativeSystemAcceptance));
 
