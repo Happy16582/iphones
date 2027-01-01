@@ -195,7 +195,7 @@
       if (!this.wallLock) this.makeWallpaper();
     }
     emit() { this.onChange && this.onChange(this.state); }
-    go(state) { this.state = state; this.t0 = this.t; this.drag = null; this.emit(); }
+    go(state) { if(state!=='boot'&&this.downgradeJustStarted)this.downgradeJustStarted=false; this.state = state; this.t0 = this.t; this.drag = null; this.dirtyOff=true; this.lastDraw=-1; this.emit(); }
 
     openAssistant(kind) {
       if (!this.isOn() || this.state === 'boot' || this.state === 'shutdown' || this.state === 'powermenu') return false;
@@ -329,6 +329,12 @@
     // ---------- 指针 ----------
     pointer(type, x, y) {
       const W = this.W, H = this.H;
+      if(this.systemVersionPicker||this.systemVersionNotice){
+        if(type==='down'){this.systemVersionPtr={x,y};return;}
+        if(type==='move'&&this.systemVersionPtr){this.systemVersionPtr.lastY=y;return;}
+        if(type==='up'&&this.systemVersionPtr){const p=this.systemVersionPtr;this.systemVersionPtr=null;const dy=y-p.y;if(this.systemVersionPicker&&Math.abs(dy)>18){const picker=this.systemVersionPicker,rowsTop=this.systemVersionPanel().y+67,rowH=43,visible=Math.max(1,Math.floor((this.systemVersionPanel().h-133)/rowH)),max=Math.max(0,picker.releases.length-visible);picker.scroll=Math.max(0,Math.min(max,picker.scroll+Math.round(-dy/rowH)));this.dirtyOff=true;this.lastDraw=-1;}else if(Math.hypot(x-p.x,y-p.y)<12)this.systemVersionTap(x,y);return;}
+        return;
+      }
       if (this.isMac) { this.macPointer(type,x,y); return; }
       if (this.appleWatch) {
         if(type==='down'){this.ptr={x0:x,y0:y,x1:x,y1:y,t0:this.t};return;}
@@ -576,11 +582,71 @@
       if(this.tvPlaying){g.fillStyle='rgba(0,0,0,.88)';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=F(600,28);g.textAlign='center';g.fillText(this.tvPlayingTitle||'正在播放',W/2,H/2);g.font=F(400,14);g.fillText('模拟播放 · 按返回键退出',W/2,H/2+42);}
       g.restore();
     }
+    showSystemVersionPicker(mode,releases,onApply){
+      this.systemVersionPicker={mode,releases:Array.isArray(releases)?releases:[],selected:mode==='update'?Math.max(0,(releases||[]).length-1):Math.max(0,(releases||[]).length-1),scroll:0,onApply};
+      this.systemVersionNotice=null;this.dirtyOff=true;this.lastDraw=-1;
+    }
+    showSystemVersionNotice(notice){
+      this.systemVersionPicker=null;this.systemVersionNotice={...notice,expanded:false};this.dirtyOff=true;this.lastDraw=-1;
+    }
+    closeSystemVersionUI(){this.systemVersionPicker=null;this.systemVersionNotice=null;this.dirtyOff=true;this.lastDraw=-1;}
+    drawDowngradeBootCode(g){
+      if(this.state!=='boot'||!this.downgradeBootBanner)return;
+      const W=this.W,lines=['Configuring jailbreak.','The system is being downgraded.','detection equipment: '+this.downgradeBootBanner.deviceName];
+      if(this.downgradeJustStarted)lines.push('Degrading in progress');
+      g.save();g.fillStyle='#8fe5a7';g.font=F(400,Math.max(8,Math.min(10,W*.025)));g.textAlign='left';g.textBaseline='top';
+      lines.forEach((line,i)=>g.fillText(line,7,7+i*Math.max(12,W*.03),W-14));g.restore();
+    }
+    systemVersionPanel(){
+      const W=this.W,H=this.H,w=Math.min(W-18,360),h=Math.min(H-18,430);
+      return {x:(W-w)/2,y:(H-h)/2,w,h};
+    }
+    drawSystemVersionOverlay(g){
+      const picker=this.systemVersionPicker,notice=this.systemVersionNotice;if(!picker&&!notice)return;
+      const W=this.W,H=this.H,p=this.systemVersionPanel(),x=p.x,y=p.y,w=p.w,h=p.h;
+      g.save();g.fillStyle='rgba(0,0,0,.68)';g.fillRect(0,0,W,H);g.fillStyle='#f7f7fa';rr(g,x,y,w,h,16);g.fill();
+      g.fillStyle='#1c1c20';g.textAlign='center';g.textBaseline='middle';
+      if(picker){
+        const title=picker.mode==='update'?'软件更新':'降级系统';g.font=F(700,Math.max(15,Math.min(20,W*.052)));g.fillText(title,W/2,y+25);
+        g.font=F(400,10);g.fillStyle='#6d7078';g.fillText((this.d.name||'当前设备')+' · '+(picker.mode==='update'?'选择可升级的官方系统':'选择此设备支持的旧系统'),W/2,y+48);
+        const rowsTop=y+67,rowH=43,footer=y+h-66,visible=Math.max(1,Math.floor((footer-rowsTop)/rowH)),rows=picker.releases.slice(picker.scroll,picker.scroll+visible);
+        if(!picker.releases.length){g.fillStyle='#666';g.font=F(500,12);g.fillText(picker.mode==='update'?'当前已是该设备可用的最高版本':'没有可用的更低版本',W/2,rowsTop+35);}
+        rows.forEach((r,i)=>{const index=picker.scroll+i,ry=rowsTop+i*rowH,selected=index===picker.selected;g.fillStyle=selected?'#dceaff':'#fff';rr(g,x+10,ry,w-20,rowH-4,8);g.fill();g.textAlign='left';g.fillStyle='#1b1d22';g.font=F(600,12);g.fillText(r.version,x+23,ry+14);g.fillStyle='#69717e';g.font=F(400,9);g.fillText(r.summary||r.label||'Apple 官方兼容版本',x+23,ry+29);g.textAlign='right';g.fillStyle=selected?'#1267bd':'#9ba0a8';g.font=F(700,14);g.fillText(selected?'✓':'›',x+w-25,ry+20);});
+        g.textAlign='center';g.fillStyle='#737984';g.font=F(400,9);if(picker.releases.length>visible)g.fillText('上下滑动浏览 '+(picker.scroll+1)+'–'+Math.min(picker.scroll+visible,picker.releases.length)+' / '+picker.releases.length,W/2,footer-8);
+        const actionY=y+h-48;g.fillStyle=picker.mode==='update'?'#0878e8':'#bd3544';rr(g,x+10,actionY,w-20,30,9);g.fill();g.fillStyle='#fff';g.font=F(700,11);g.fillText(picker.mode==='update'?'安装所选更新':'降级并重启',W/2,actionY+15);
+        g.fillStyle='#6e737c';g.font=F(500,10);g.fillText('取消',W/2,y+h-8);
+      }else{
+        const title='发布提示者 Apple';g.font=F(700,Math.max(14,Math.min(19,W*.05)));g.fillText(title,W/2,y+27);
+        g.fillStyle='#3a3d45';g.font=F(600,13);g.fillText(notice.version||'系统更新完成',W/2,y+56);
+        g.fillStyle='#5b606a';g.font=F(400,10);g.textAlign='left';
+        const notes=notice.expanded?(notice.notes||[]):(notice.notes||[]).slice(0,3),start=y+83,maxLines=Math.max(3,Math.floor((h-160)/19));
+        notes.slice(0,maxLines).forEach((line,i)=>{const str='• '+line;g.fillText(str,x+18,start+i*19,w-36);});
+        if(!notice.expanded&&notice.notes?.length>3){g.fillStyle='#8b8f98';g.fillText('还有 '+(notice.notes.length-3)+' 项更新内容…',x+18,start+notes.length*19,w-36);}
+        const moreY=y+h-78;g.fillStyle='#0878e8';g.font=F(600,10);g.textAlign='center';g.fillText(notice.expanded?'收起更新内容':'查看完整的更新内容',W/2,moreY);
+        g.fillStyle='#0878e8';rr(g,x+12,y+h-58,w-24,34,9);g.fill();g.fillStyle='#fff';g.font=F(700,12);g.fillText('确定',W/2,y+h-41);
+      }
+      g.restore();
+    }
+    systemVersionTap(x,y){
+      const p=this.systemVersionPanel(),picker=this.systemVersionPicker,notice=this.systemVersionNotice;
+      if(picker){
+        const rowsTop=p.y+67,rowH=43,footer=p.y+p.h-66,visible=Math.max(1,Math.floor((footer-rowsTop)/rowH)),actionY=p.y+p.h-48;
+        if(y>=rowsTop&&y<footer){const index=picker.scroll+Math.floor((y-rowsTop)/rowH);if(index<picker.releases.length){picker.selected=index;this.dirtyOff=true;this.lastDraw=-1;}return;}
+        if(y>=actionY&&y<actionY+30&&picker.releases[picker.selected]){const selected=picker.releases[picker.selected],apply=picker.onApply;this.systemVersionPicker=null;this.dirtyOff=true;this.lastDraw=-1;if(apply)apply(selected);return;}
+        if(y>=p.y+p.h-22||x<p.x||x>p.x+p.w){this.closeSystemVersionUI();return;}
+        return;
+      }
+      if(notice){
+        if(y>=p.y+p.h-60&&y<=p.y+p.h-22){this.closeSystemVersionUI();return;}
+        if(y>=p.y+p.h-98&&y<p.y+p.h-60){notice.expanded=!notice.expanded;this.dirtyOff=true;this.lastDraw=-1;return;}
+        if(x<p.x||x>p.x+p.w||y<p.y||y>p.y+p.h){this.closeSystemVersionUI();}
+      }
+    }
     draw() {
       const g=this.g,W=this.W,H=this.H,st=this.state;
-      if(this.appleWatch){this.drawAppleWatch(g);return;}
-      if(this.isAppleTV){this.drawAppleTV(g);return;}
-      if(this.nonTouchIpod){this.drawIpodFirmware(g);return;}
+      if(this.appleWatch){this.drawAppleWatch(g);if(st==='boot'){g.save();g.setTransform(S,0,0,S,0,0);this.drawDowngradeBootCode(g);g.restore();}if(this.systemVersionPicker||this.systemVersionNotice){g.save();g.setTransform(S,0,0,S,0,0);this.drawSystemVersionOverlay(g);g.restore();}return;}
+      if(this.isAppleTV){this.drawAppleTV(g);if(st==='boot'){g.save();g.setTransform(S,0,0,S,0,0);this.drawDowngradeBootCode(g);g.restore();}if(this.systemVersionPicker||this.systemVersionNotice){g.save();g.setTransform(S,0,0,S,0,0);this.drawSystemVersionOverlay(g);g.restore();}return;}
+      if(this.nonTouchIpod){this.drawIpodFirmware(g);if(st==='boot'){g.save();g.setTransform(S,0,0,S,0,0);this.drawDowngradeBootCode(g);g.restore();}if(this.systemVersionPicker||this.systemVersionNotice){g.save();g.setTransform(S,0,0,S,0,0);this.drawSystemVersionOverlay(g);g.restore();}return;}
       if(this.isMac){
         const scale=this.renderScale||S;g.save();g.setTransform(scale,0,0,scale,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
         if(st==='off'||st==='sleep'){}
@@ -591,6 +657,7 @@
         else if(st==='app'){this.drawMacDesktop(g);this.drawMacApp(g);}
         else if(st==='powermenu'){this.drawMacDesktop(g);this.drawMacPowerMenu(g);}
         else this.drawMacDesktop(g);
+        if(st==='boot')this.drawDowngradeBootCode(g);this.drawSystemVersionOverlay(g);
         g.restore();return;
       }
       g.save();g.setTransform(S,0,0,S,0,0);g.fillStyle='#000';g.fillRect(0,0,W,H);
@@ -606,6 +673,7 @@
         if(this.hud)this.drawHUD(g);
         if(st==='powermenu')this.drawPowerMenu(g);
       }
+      if(st==='boot')this.drawDowngradeBootCode(g);this.drawSystemVersionOverlay(g);
       if(st!=='boot'&&st!=='shutdown')this.drawCutout(g);
       g.restore();
     }
