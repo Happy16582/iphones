@@ -95,6 +95,13 @@
     shard.position.set(point.x+(Math.random()-.5)*W*.5,point.y+(Math.random()-.5)*H*.4,D*.5+5);shard.rotation.set(Math.random(),Math.random(),Math.random());state.damageGroup.add(shard);
     const darken=new T.Mesh(new T.PlaneGeometry(W*.88,H*.88),new T.MeshBasicMaterial({color:'#080b12',transparent:true,opacity:Math.min(.72,state.damage*.11),depthWrite:false}));
     darken.position.set(0,0,D*.5+1.5);state.damageGroup.add(darken);
+    for(let i=0;i<5;i++){
+      const puff=new T.Mesh(new T.SphereGeometry(W*(.025+Math.random()*.02),8,8),new T.MeshBasicMaterial({color:'#77808a',transparent:true,opacity:.34,depthWrite:false}));
+      puff.position.copy(center).add(new T.Vector3((Math.random()-.5)*W*.12,(Math.random()-.5)*H*.1,8+i*2));state.damageGroup.add(puff);
+      const born=performance.now(),rise=1050;
+      const animateSmoke=now=>{if(!puff.parent)return;const t=Math.min(1,(now-born)/rise);puff.position.y+=.025;puff.scale.multiplyScalar(1.004);puff.material.opacity=.34*(1-t);if(t<1)requestAnimationFrame(animateSmoke);else{puff.parent.remove(puff);puff.geometry.dispose();puff.material.dispose();}};
+      requestAnimationFrame(animateSmoke);
+    }
     for(let i=0;i<8;i++){const spark=new T.Mesh(new T.SphereGeometry(Math.max(.5,W*.009),6,6),mat(i%2?'#ffb45d':'#d7e6ff',.25,.35));spark.position.copy(center).add(new T.Vector3((Math.random()-.5)*W*.25,(Math.random()-.5)*H*.2,Math.random()*12));state.damageGroup.add(spark);}
   }
   function tracer(e,point){
