@@ -281,7 +281,7 @@ import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cann
         for(let i=0;i<lines;i++){const x=(Math.random()-.5)*sw*.8,y=(Math.random()-.5)*sh*.8,ex=x+(Math.random()-.5)*sw*.42,ey=y+(Math.random()-.5)*sh*.42;pts.push(new T.Vector3(x,y,.035),new T.Vector3(ex,ey,.035),new T.Vector3(ex,ey,.035),new T.Vector3(ex+(Math.random()-.5)*sw*.16,ey+(Math.random()-.5)*sh*.16,.035));}
         const geo=new T.BufferGeometry().setFromPoints(pts);const lineMat=new T.LineBasicMaterial({color:'#dce8f4',transparent:true,opacity:.88});lineMat.userData.phoneDamageOverlay=true;const line=new T.LineSegments(geo,lineMat);line.name='phone-damage-cracks';line.renderOrder=33;sg.add(line);
       }
-      if(keys.includes('innerDead')||keys.includes('board'))overlay('#08080a',.82,0,0,sw,sh);
+      if(keys.some(k=>['innerDead','board','boardDead','socDead','powerIcDead','nandDead','basebandDead'].includes(k)))overlay('#08080a',.92,0,0,sw,sh);
     }
     if(keys.includes('back')&&p.model.backPlate){const back=p.model.backPlate.clone();back.position.copy(p.model.backPlate.position);back.position.z-=8;back.position.x+=p.d.dims[1]*.12;back.rotation.y=.12;group.add(back);}
     if(keys.includes('camera')){const mark=new T.Mesh(new T.SphereGeometry(4,16,12),new T.MeshBasicMaterial({color:'#080808'}));mark.position.set(-p.d.dims[1]*.34,p.d.dims[0]*.38,p.d.dims[2]/2+2);group.add(mark);}
