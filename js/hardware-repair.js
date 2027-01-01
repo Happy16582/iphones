@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const criticalKeys = ['boardDead','socDead','powerIcDead','nandDead','basebandDead'];
-  let deviceId = null, steps = [], step = 0, finished = false, diagnosticMode = false;
+  let deviceId = null, steps = [], step = 0, finished = false, diagnosticMode = false, diagnosedKeys = [];
   const current = () => window.museum?.current || null;
   const familyOf = d => {
     const f=String(d?.family||'').toLowerCase(), id=String(d?.id||'').toLowerCase();
@@ -185,7 +185,7 @@
     const modelGuide=$('hardwareRepairModelGuide');if(modelGuide)modelGuide.href='https://www.ifixit.com/Search?query='+encodeURIComponent(guide.name+' repair guide');
     $('hardwareRepairWarning').hidden=!critical;
     $('hardwareRepairStatus').textContent=critical?'检测到主板或关键芯片彻底损坏。设备处于硬件锁定状态，必须完成以下维修流程。':'当前设备可进行逐步维修检查。点击“教程说明书”以先识别具体故障。';
-    if(deviceId!==p.d.id){deviceId=p.d.id;steps=guide.items;step=0;finished=false;}
+    if(deviceId!==p.d.id){deviceId=p.d.id;steps=guide.items;step=0;finished=false;diagnosticMode=false;diagnosedKeys=[];}
     else if(!diagnosticMode)steps=guide.items;
     const item=steps[step];
     $('hardwareRepairStepTitle').textContent=item?item.title:'维修教程已完成';
@@ -205,7 +205,7 @@
     const p=current();if(!p)return;
     const damage=window.__lab?.damage||null;
     const report=buildDiagnosticSteps(p.d,damage);
-    diagnosticMode=true;steps=report.steps;step=0;finished=false;
+    diagnosticMode=true;diagnosedKeys=report.items.map(x=>x.key);steps=report.steps;step=0;finished=false;
     const reportEl=$('hardwareDiagnosisReport');
     if(!report.items.length){
       reportEl.innerHTML='<strong>检测结果：未发现已记录的摔落损坏</strong><br>当前设备没有已记录的损坏部件。你可以继续进行常规检查；如果现实设备仍无法开机，请不要把模拟检测结果当作真实硬件诊断。';
@@ -234,11 +234,15 @@
   $('hardwareRepairFinish')?.addEventListener('click',()=>{
     if(step<steps.length){$('hardwareRepairStatus').textContent='尚有维修步骤未完成，请按顺序逐项确认。';return;}
     const p=current();if(!p)return;
-    if(isCritical()){
+    if(diagnosticMode&&diagnosedKeys.length){
+      if(!window.__lab?.repairDiagnosedItems?.(diagnosedKeys)){ $('hardwareRepairStatus').textContent='维修状态未能更新，请检查设备后重试。';return; }
+      finished=false;step=0;diagnosticMode=false;diagnosedKeys=[];
+      $('hardwareRepairStatus').textContent='说明书中的故障项目已逐项完成处理，已清除对应模拟故障。设备正在尝试启动；请继续检查功能验收。';
+      window.dispatchEvent(new Event('museum:hardware-repaired'));
+    }else if(isCritical()){
       if(!window.__lab?.repairCritical?.()){ $('hardwareRepairStatus').textContent='维修状态未能更新，请检查设备后重试。';return; }
-      p.os.go('on');
-      finished=false;step=0;
-      $('hardwareRepairStatus').textContent='硬件维修步骤已全部完成：已更换故障板件 / 芯片并完成回装。设备正在尝试启动，请检查启动与功能诊断。';
+      p.os.go('on');finished=false;step=0;
+      $('hardwareRepairStatus').textContent='硬件维修步骤已全部完成：设备正在尝试启动，请检查启动与功能诊断。';
       window.dispatchEvent(new Event('museum:hardware-repaired'));
     }else{
       $('hardwareRepairStatus').textContent='教程已完成。当前设备没有被锁定的主板 / 芯片故障。';
