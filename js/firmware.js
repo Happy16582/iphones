@@ -176,7 +176,7 @@ function openNativeSystemAction(mode){
  const options=track.versions.filter(v=>mode==='update'?sysVerCmp(v,currentVersion)>0:sysVerCmp(v,currentVersion)<0).map(v=>({version:v,kind:nativeKindForVersion(track,v),summary:mode==='update'?'Apple 兼容版本 · 更新候选':'此机型支持的历史系统版本',notes:nativeSystemNotes(d,nativeKindForVersion(track,v),v)}));
  os.showSystemVersionPicker(mode,options,selected=>{
   const version=selected.version,kind=selected.kind||track.kind,rec=record(d);os.installFirmware(kind,version);rec.nativeVersion=version;rec.nativeSystemFamily=kind;
-  if(mode==='downgrade')rec.downgradeBootBanner={deviceName:d.name,version};saveRecord(d.id,rec);
+  if(mode==='downgrade')rec.downgradeBootBanner={deviceName:d.name,version};else delete rec.downgradeBootBanner;saveRecord(d.id,rec);
   os.downgradeBootBanner=mode==='downgrade'?{deviceName:d.name,version}:null;
   if(mode==='downgrade'){os.downgradeJustStarted=true;os.go('boot');status(d.name+' 正在降级到 '+version+'，设备即将重启。');}
   else{os.go('home');os.showSystemVersionNotice({version,notes:selected.notes,deviceName:d.name});status(d.name+' 已更新到 '+version+'。');}
